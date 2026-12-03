@@ -17,7 +17,7 @@
   var CNAME = { W: 'Blanco', U: 'Azul', B: 'Negro', R: 'Rojo', G: 'Verde' };
   var BASIC = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
   var PACK_CREATURES = 8, PACK_SPELLS = 4, PACK_LANDS = 8;
-  var IDB_NAME = 'captain_tcg_db', IDB_STORE = 'kv';
+  var IDB_NAME = (window.__CAPTAIN_ONLY === true) ? 'herald_tcg_db' : 'captain_tcg_db', IDB_STORE = 'kv';
   var _db = null, pool = null, poolSet = '', lastPacks = null, busy = false;
 
   var TX = {
@@ -120,7 +120,6 @@
     if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error('Código de set no válido.');
     var q = 'game:paper set:' + code;
     if (el('hgenCommon').checked) q += ' r:common';
-    if (el('hgenUB').checked) q += ' -is:universesbeyond';
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
     var basics = (typeof ensureBasics === 'function')
       ? ensureBasics().catch(function () {}) : Promise.resolve();
@@ -133,6 +132,7 @@
       var ci = c.ci || [];
       if (ci.length !== 1) return false;        /* monocolor: fuera incoloras y multicolor */
       if (sagas && /\bsaga\b/i.test(String(c.type || ''))) return false;
+      if (/planeswalker/i.test(String(c.type || ''))) return false;   /* sin planeswalkers en Heraldo */
       return true;
     });
     if (!out.length) throw new Error('Ese set no tiene cartas legales de un solo color con esos filtros.');
@@ -200,7 +200,8 @@
   /* ---------- guardar / exportar / importar ---------- */
   function trim(c) {
     var o = { name: c.name };
-    if (c.img) o.image_uris = { normal: c.img, small: c.sm || c.img };
+    if (c.img) { o.img = c.img; o.sm = c.sm || c.img; o.image_uris = { normal: c.img, small: c.sm || c.img }; }
+    if (c.printed_name) o.printed_name = c.printed_name;
     if (c.type) o.type_line = c.type;
     if (c.ci) o.color_identity = c.ci.slice();
     if (typeof c.cmc === 'number') o.cmc = c.cmc;
@@ -227,13 +228,14 @@
     });
     var entry = {
       name: 'Colección ' + String(poolSet || 'fdn').toUpperCase() + ' · ' + new Date().toLocaleDateString(),
-      set: poolSet, lang: 'es', packs: packs
+      set: poolSet, lang: (el('hgenLang') && el('hgenLang').value) || 'es', packs: packs
     };
     try {
       var arr = (await getCollections()).map(trimCollection);
       arr.unshift(entry);
       await setCollections(arr);
       pokeSetup();
+      try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
       savedStatus('Guardada «' + entry.name + '» (' + total + ' cartas, 20 por color). Ya sale en «Preparar partida».');
       renderSaved();
     } catch (e) {
@@ -272,6 +274,7 @@
         arr.unshift(col);
         await setCollections(arr);
         pokeSetup();
+        try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
         savedStatus('Importada «' + col.name + '».');
         renderSaved();
       } catch (e) {
@@ -310,6 +313,7 @@
           var gone = a.splice(i, 1)[0];
           await setCollections(a);
           pokeSetup();
+          try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
           savedStatus('Borrada «' + ((gone && gone.name) || 'colección') + '».');
           renderSaved();
         } else if (act === 'export') {
@@ -383,7 +387,7 @@
           '<label class="hgen-field">Código de set (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" placeholder="fdn, m21, neo…"></label>' +
           '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
           '<label class="hgen-check"><input type="checkbox" id="hgenCommon" checked> Solo comunes</label>' +
-          '<label class="hgen-check"><input type="checkbox" id="hgenUB" checked> Sin Universes Beyond</label>' +
+          '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +
         '<div class="hgen-status" id="hgenStatus">Elige un set y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +
         '<div class="hgen-row">' +

@@ -10,16 +10,13 @@
 (function () {
   'use strict';
   /* el paquete Herald/ va sin ?format= pero se declara con __CAPTAIN_ONLY */
-  var isCaptain = (function () {
-    if (window.__CAPTAIN_ONLY === true) return true;
-    try { if (typeof FORMAT !== 'undefined' && String(FORMAT).toLowerCase() === 'captain') return true; } catch (e) {}
-    return (new URLSearchParams(location.search).get('format') || '').toLowerCase() === 'captain';
-  })();
+  var isCaptain = (window.__CAPTAIN_ONLY === true) ||
+    (typeof FORMAT !== 'undefined' && String(FORMAT).toLowerCase() === 'captain');
   if (!isCaptain) return;
 
   var COLORS = ['W', 'U', 'B', 'R', 'G'];
   var BASIC = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
-  var PER = 20, IDB_NAME = 'captain_tcg_db', IDB_STORE = 'kv';
+  var PER = 20, IDB_NAME = (window.__CAPTAIN_ONLY === true) ? 'herald_tcg_db' : 'captain_tcg_db', IDB_STORE = 'kv';
 
   var TX = {
     es: {
@@ -41,7 +38,16 @@
       confirmDel: '¿Borrar «{name}»? No se puede deshacer.',
       deleted: 'Colección borrada.', full: 'Sobre de {c} completo (20/20).',
       empty: 'Este sobre está vacío: añade cartas del set o rellena con básicas.',
-      hint: '{n}/100 cartas'
+      hint: '{n}/100 cartas',
+      filterPlaceholder: 'Filtrar lista…',
+      typeAll: 'Tipo: todos', typeCreature: 'Criatura', typeInstant: 'Instantáneo', typeSorcery: 'Conjuro',
+      typeEnchantment: 'Encantamiento', typeArtifact: 'Artefacto', typeLand: 'Tierra', typePlaneswalker: 'Planeswalker',
+      mvAll: 'VMC: todos', mv7plus: '7+',
+      ciAll: 'Color: todos', ciMulti: 'Multicolor', ciColorless: 'Incoloro',
+      moveTitle: 'Cambiar de color',
+      savedTitle: 'Colecciones guardadas', noSaved: 'Sin colecciones guardadas todavía.',
+      langLabel: 'Idioma',
+      notEnoughRoom: 'No hay hueco suficiente en {c}', alreadyIn: '«{n}» ya está en {c}'
     },
     en: {
       tab: 'Collection editor', eyebrow: 'Five packs, one set', title: 'Collections',
@@ -62,12 +68,32 @@
       confirmDel: 'Delete “{name}”? This cannot be undone.',
       deleted: 'Collection deleted.', full: '{c} pack is full (20/20).',
       empty: 'This pack is empty: add cards from the set or fill with basics.',
-      hint: '{n}/100 cards'
+      hint: '{n}/100 cards',
+      filterPlaceholder: 'Filter list…',
+      typeAll: 'Type: all', typeCreature: 'Creature', typeInstant: 'Instant', typeSorcery: 'Sorcery',
+      typeEnchantment: 'Enchantment', typeArtifact: 'Artifact', typeLand: 'Land', typePlaneswalker: 'Planeswalker',
+      mvAll: 'MV: all', mv7plus: '7+',
+      ciAll: 'Color: all', ciMulti: 'Multicolor', ciColorless: 'Colorless',
+      moveTitle: 'Change color',
+      savedTitle: 'Saved collections', noSaved: 'No saved collections yet.',
+      langLabel: 'Language',
+      notEnoughRoom: 'Not enough room in {c}', alreadyIn: '“{n}” is already in {c}'
+    },
+    fr: {
+      filterPlaceholder: 'Filtrer la liste…',
+      typeAll: 'Type : tous', typeCreature: 'Créature', typeInstant: 'Éphémère', typeSorcery: 'Rituel',
+      typeEnchantment: 'Enchantement', typeArtifact: 'Artefact', typeLand: 'Terrain', typePlaneswalker: 'Planeswalker',
+      mvAll: 'VMC : tous', mv7plus: '7+',
+      ciAll: 'Couleur : tous', ciMulti: 'Multicolore', ciColorless: 'Incolore',
+      moveTitle: 'Changer de couleur',
+      savedTitle: 'Collections sauvegardées', noSaved: 'Aucune collection sauvegardée.',
+      langLabel: 'Langue',
+      notEnoughRoom: 'Pas assez de place dans {c}', alreadyIn: '«{n}» est déjà dans {c}'
     }
   };
   var lang = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
   function t(k, v) {
-    var s = (TX[lang] && TX[lang][k]) || TX.es[k] || k;
+    var s = (TX[lang] && TX[lang][k]) || (TX.en && TX.en[k]) || TX.es[k] || k;
     return v ? s.replace(/\{(\w+)\}/g, function (m, n) { return v[n] == null ? m : v[n]; }) : s;
   }
   function el(id) { return document.getElementById(id); }
@@ -122,7 +148,7 @@
   var S = {
     list: [],        /* colecciones guardadas */
     idx: -1,         /* índice de la que se edita (-1 = nueva) */
-    name: '', set: '',
+    name: '', set: '', lang: 'es', filter: '', typeFilter: '', mvFilter: '', ciFilter: '',
     packs: { W: [], U: [], B: [], R: [], G: [] },   /* cada carta: {name,img,sm} */
     color: 'W',
     pool: [], poolSet: '', poolCache: {}
@@ -139,7 +165,8 @@
       var raw = (c && c.packs && c.packs[col]) || [];
       packs[col] = (Array.isArray(raw) ? raw : []).map(cardOfRaw).filter(function (x) { return x && x.name; });
     });
-    return { name: String((c && c.name) || ''), set: String((c && c.set) || '').toLowerCase(), packs: packs };
+    return { name: String((c && c.name) || ''), set: String((c && c.set) || '').toLowerCase(),
+      lang: String((c && c.lang) || 'es'), packs: packs };
   }
   function readAll() {
     return idbGet('collections').then(function (arr) {
@@ -153,7 +180,7 @@
      coste no viaja en el dato: se resuelve al pintar desde el pool del set o desde la caché
      de cartas del tablero, y lo aprendido queda en una caché aparte de este editor
      (`heraldo:cc_mana`) para que las filas lo sigan mostrando tras recargar. */
-  var MANA_KEY = 'heraldo:cc_mana';
+  var MANA_KEY = (window.__CAPTAIN_ONLY === true) ? 'herald:cc_mana' : 'heraldo:cc_mana';
   var MANA = (function () {
     try { var o = JSON.parse(localStorage.getItem(MANA_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
   })();
@@ -198,6 +225,7 @@
         if (!c || !c.name || c.land) return false;
         if ((c.ci || []).length !== 1) return false;          /* monocolor, como el generador */
         if (/\bsaga\b/i.test(String(c.type || ''))) return false;
+        if (/planeswalker/i.test(String(c.type || ''))) return false;   /* sin planeswalkers en Heraldo */
         return true;
       });
       if (!out.length) { say(t('errNotInSet', { n: code, set: code.toUpperCase() }), true); return null; }
@@ -254,6 +282,7 @@
     el('ccName').value = S.name;
     el('ccSet').value = S.set;
     el('ccSetShow').textContent = S.set ? String(S.set).toUpperCase() : '—';
+    if (el('ccLang')) el('ccLang').value = S.lang || 'es';
     el('ccTitle').textContent = S.name || t('newTitle');
     el('ccCount').textContent = totalOf() + '/100';
     el('ccHint').textContent = t('hint', { n: totalOf() });
@@ -268,26 +297,104 @@
   function renderList() {
     var wrap = el('ccCards');
     if (!wrap) return;
-    var list = S.packs[S.color];
+    var all = S.packs[S.color] || [];
+    var filt = String(S.filter || '').toLowerCase().trim();
+    var typeF = String(S.typeFilter || '').toLowerCase();
+    var mvF = String(S.mvFilter || '');
+    var ciF = String(S.ciFilter || '').toUpperCase();
+    function cardType(c) { return String((c && c.type) || '').toLowerCase(); }
+    function cardMv(c) {
+      if (c && typeof c.cmc === 'number') return c.cmc;
+      var m = String((c && c.mana) || '');
+      /* suma aproximada de dígitos y símbolos de color */
+      var n = 0;
+      (m.match(/\{[^}]*\}/g) || []).forEach(function (t) { var d = t.replace(/[{}]/g, ''); if (/^\d+$/.test(d)) n += +d; else if (d) n += 1; });
+      return n;
+    }
+    function cardCi(c) { return (c && Array.isArray(c.ci)) ? c.ci.slice() : []; }
+    function matchesFilters(c) {
+      if (filt && String(c && c.name || '').toLowerCase().indexOf(filt) < 0) return false;
+      if (typeF) {
+        var t = cardType(c);
+        if (typeF === 'land') { if (!(c && c.land) && t.indexOf('land') < 0) return false; }
+        else if (t.indexOf(typeF) < 0) return false;
+      }
+      if (mvF) {
+        var mv = cardMv(c);
+        if (mvF === '7') { if (mv < 7) return false; }
+        else if (mv !== +mvF) return false;
+      }
+      if (ciF) {
+        var ci = cardCi(c);
+        if (ciF === 'M') { if (ci.length < 2) return false; }
+        else if (ciF === 'C') { if (ci.length) return false; }
+        else if (ci.indexOf(ciF) < 0 || ci.length !== 1) return false;
+      }
+      return true;
+    }
+    /* agrupa duplicados (p. ej. básicas rellenadas) en una sola fila con contador */
+    var groups = [];
+    all.forEach(function (c) {
+      if (!matchesFilters(c)) return;
+      var key = String(c && c.name || '').toLowerCase();
+      var g = groups.find(function (x) { return x.key === key; });
+      if (g) { g.count++; }
+      else { groups.push({ key: key, name: (c && c.name) || '', count: 1, card: c }); }
+    });
     el('ccAc').innerHTML = S.pool.filter(function (c) { return (c.ci || [])[0] === S.color; })
       .slice(0, 900).map(function (c) { return '<option value="' + esc(c.name) + '"></option>'; }).join('');
-    if (!list.length) {
+    if (!groups.length) {
       wrap.innerHTML = '<p class="mu sm" style="padding:6px">' + esc(t('empty')) + '</p>';
       return;
     }
-    wrap.innerHTML = list.map(function (c, i) {
-      return '<div class="cline" data-card="' + esc(c.name) + '">' +
-        '<span class="q">1×</span>' +
-        '<span class="n">' + esc(c.name) + '</span>' +
+    wrap.innerHTML = groups.map(function (g) {
+      var c = g.card;
+      var img = (c && (c.sm || c.img)) || '';
+      return '<div class="cline" data-card="' + esc(g.name) + '" data-nm="' + esc(g.name) + '" style="display:flex;align-items:center;gap:6px">' +
+        (img ? '<img src="' + esc(img) + '" alt="" style="width:26px;height:37px;object-fit:cover;border-radius:3px;flex:0 0 auto">' : '') +
+        '<span class="q">' + g.count + '×</span>' +
+        '<span class="n" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(g.name) + '</span>' +
         '<span class="m">' + mana(manaOf(c)) + '</span>' +
-        '<button class="sw" type="button" data-rm="' + i + '" title="' + esc(t('del')) + '">✕</button></div>';
+        '<select class="ccMove" data-move="' + esc(g.name) + '" title="' + esc(t('moveTitle')) + '" style="width:52px;font-size:11px">' +
+          COLORS.map(function (cc) { return '<option value="' + cc + '"' + (cc === S.color ? ' selected' : '') + '>' + cc + '</option>'; }).join('') +
+        '</select>' +
+        '<button class="sw" type="button" data-rmname="' + esc(g.name) + '" title="' + esc(t('del')) + '">✕</button></div>';
     }).join('');
   }
-  function render() { renderPick(); renderHead(); renderColors(); renderList(); }
+  function renderSaved() {
+    var wrap = el('ccSaved');
+    if (!wrap) return;
+    var arr = S.list || [];
+    if (!arr.length) { wrap.innerHTML = '<p class="mu sm">' + esc(t('noSaved')) + '</p>'; return; }
+    wrap.innerHTML = arr.map(function (col, i) {
+      var packs = col.packs || {};
+      var total = Object.keys(packs).reduce(function (s, k) { return s + (packs[k] || []).length; }, 0);
+      return '<div class="hgen-savedrow"><div class="hgen-savedinfo"><b>' + esc(col.name || 'Colección') +
+        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' cartas</span></div>' +
+        '<div class="hgen-savedacts"><button type="button" class="btn sec sm" data-ccact="load" data-i="' + i + '">Cargar</button>' +
+        '<button type="button" class="btn sec sm" data-ccact="export" data-i="' + i + '">Exportar</button>' +
+        '<button type="button" class="btn sec sm" data-ccact="del" data-i="' + i + '">Borrar</button></div></div>';
+    }).join('');
+    Array.prototype.forEach.call(wrap.querySelectorAll('button[data-ccact]'), function (b) {
+      b.onclick = function () {
+        var i = +b.getAttribute('data-i');
+        var act = b.getAttribute('data-ccact');
+        if (act === 'del') {
+          removeCollectionByIndex(i);
+        } else if (act === 'export') {
+          exportCollection(i);
+        } else {
+          var sel = el('ccPick');
+          if (sel) { sel.value = String(i); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+      };
+    });
+  }
+  function render() { renderPick(); renderHead(); renderColors(); renderList(); renderSaved(); }
 
   /* ---------- acciones ---------- */
   function newCollection() {
-    S.idx = -1; S.name = '';
+    S.idx = -1; S.name = ''; S.lang = 'es';
     if (!S.set) S.set = 'fdn';
     S.packs = { W: [], U: [], B: [], R: [], G: [] };
     S.color = 'W';
@@ -300,7 +407,7 @@
   function pick(i) {
     var c = S.list[i];
     if (!c) return newCollection();
-    S.idx = i; S.name = c.name || ''; S.set = c.set || 'fdn';
+    S.idx = i; S.name = c.name || ''; S.set = c.set || 'fdn'; S.lang = c.lang || 'es';
     S.packs = { W: [], U: [], B: [], R: [], G: [] };
     COLORS.forEach(function (col) { S.packs[col] = (c.packs[col] || []).slice(); });
     var code = String(S.set).toLowerCase();
@@ -330,7 +437,6 @@
     var list = S.packs[S.color];
     if (list.length >= PER) { say(t('errFull'), true); return; }
     var nm = BASIC[S.color];
-    if (list.some(function (x) { return x.name === nm; })) { say(t('errDup', { n: nm }), true); return; }
     list.push({ name: nm, img: '', sm: '' });
     say('');
     renderHead(); renderColors(); renderList();
@@ -352,7 +458,7 @@
       say(t('errCount', { list: miss.map(function (c) { return colorName(c) + ' ' + S.packs[c].length + '/' + PER; }).join(', ') }), true);
       return;
     }
-    var entry = { name: nm, set: code, lang: (window.LANG || 'es').slice(0, 2), packs: {} };
+    var entry = { name: nm, set: code, lang: S.lang || 'es', packs: {} };
     COLORS.forEach(function (c) {
       entry.packs[c] = S.packs[c].map(function (x) {
         var o = { name: x.name };
@@ -375,20 +481,32 @@
   }
   function removeCollection() {
     if (S.idx < 0) { say(t('needName'), true); return; }
-    var nm = S.list[S.idx].name;
+    removeCollectionByIndex(S.idx);
+  }
+  function removeCollectionByIndex(at) {
+    if (at < 0 || at >= (S.list || []).length) return;
+    var nm = S.list[at].name;
     if (!window.confirm(t('confirmDel', { name: nm }))) return;
-    var at = S.idx;
     idbGet('collections').then(function (arr) {
       var all = Array.isArray(arr) ? arr.slice() : [];
       all.splice(at, 1);
       return idbSet('collections', all);
     }).then(function () {
       try { if (window.__capSetup && window.__capSetup.resetExt) window.__capSetup.resetExt(); } catch (e) {}
-      return readAll();
-    }).then(function () {
+      try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
       newCollection();
       say(t('deleted'), false);
     }).catch(function (e) { say('No se pudo borrar: ' + ((e && e.message) || e), true); });
+  }
+  function exportCollection(i) {
+    var col = (S.list || [])[i];
+    if (!col) return;
+    var blob = new Blob([JSON.stringify(col, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = (col.name || 'coleccion') + '.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   }
 
   /* ---------- construcción de la sección ---------- */
@@ -398,16 +516,12 @@
 
     /* el Heraldo no usa la biblioteca de sobres ni el editor de mazos de 60 */
     sec.classList.add('cc-mode');
+    /* conserva el encabezado (primer hijo) y el panel; oculta el resto sin depender de ids */
+    if (sec.firstElementChild) sec.firstElementChild.classList.add('cc-keep');
     if (!document.getElementById('cc-hide')) {
       var st = document.createElement('style');
       st.id = 'cc-hide';
-      st.textContent = '#sobres.cc-mode #packTabs,' +
-        '#sobres.cc-mode .tabp,' +
-        '#sobres.cc-mode #exportPacks,' +
-        '#sobres.cc-mode #importPacks,' +
-        '#sobres.cc-mode #clearPacks,' +
-        '#sobres.cc-mode #importFile,' +
-        '#sobres.cc-mode #packCount{display:none!important}';
+      st.textContent = '#sobres.cc-mode > *:not(#t-coll):not(.cc-keep){display:none!important}';
       document.head.appendChild(st);
     }
     /* el análisis mide mazos de 60: aquí no pinta nada */
@@ -439,6 +553,8 @@
               '<input id="ccName" autocomplete="off" placeholder="Colección FDN"></div>' +
             '<div class="field" style="width:120px;margin:0"><label for="ccSet">' + esc(t('set')) + '</label>' +
               '<input id="ccSet" maxlength="8" autocomplete="off" placeholder="fdn"></div>' +
+            '<div class="field" style="width:110px;margin:0"><label for="ccLang">' + esc(t('langLabel')) + '</label>' +
+              '<select id="ccLang"><option value="es">ES</option><option value="en">EN</option><option value="fr">FR</option></select></div>' +
             '<div class="field" style="margin:0"><label>&nbsp;</label>' +
               '<button class="btn sec sm" type="button" id="ccLoad">' + esc(t('load')) + '</button></div>' +
           '</div>' +
@@ -450,7 +566,14 @@
             '<button class="btn sec sm" type="button" id="ccBasicAdd">' + esc(t('basic')) + '</button>' +
             '<button class="btn sec sm" type="button" id="ccFill">' + esc(t('fill')) + '</button>' +
           '</div>' +
+          '<div class="row tight" style="margin-top:8px"><input id="ccFilter" autocomplete="off" placeholder="' + esc(t('filterPlaceholder')) + '" style="flex:1;min-width:0"></div>' +
+          '<div class="row tight" style="margin-top:6px">' +
+            '<select id="ccTypeFilter" style="flex:1;min-width:0"><option value="">' + esc(t('typeAll')) + '</option><option value="Creature">' + esc(t('typeCreature')) + '</option><option value="Instant">' + esc(t('typeInstant')) + '</option><option value="Sorcery">' + esc(t('typeSorcery')) + '</option><option value="Enchantment">' + esc(t('typeEnchantment')) + '</option><option value="Artifact">' + esc(t('typeArtifact')) + '</option><option value="Land">' + esc(t('typeLand')) + '</option><option value="Planeswalker">' + esc(t('typePlaneswalker')) + '</option></select>' +
+            '<select id="ccMvFilter" style="width:110px"><option value="">' + esc(t('mvAll')) + '</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">' + esc(t('mv7plus')) + '</option></select>' +
+            '<select id="ccCiFilter" style="width:120px"><option value="">' + esc(t('ciAll')) + '</option>' + COLORS.map(function (cc) { return '<option value="' + cc + '">' + esc(colorName(cc)) + '</option>'; }).join('') + '<option value="M">' + esc(t('ciMulti')) + '</option><option value="C">' + esc(colorName('C')) + '</option></select>' +
+          '</div>' +
           '<div class="cardlist" id="ccCards" style="margin-top:10px;max-height:340px"></div>' +
+          '<div class="panel flat" style="margin-top:12px"><h3>' + esc(t('savedTitle')) + '</h3><div id="ccSaved"></div></div>' +
           '<div class="row" style="margin-top:12px;justify-content:space-between">' +
             '<button class="btn" type="button" id="ccSave">' + esc(t('save')) + '</button>' +
             '<span class="mu xs" id="ccHint"></span>' +
@@ -480,6 +603,7 @@
     el('ccSet').addEventListener('input', function () {
       S.set = this.value.trim().toLowerCase(); el('ccSetShow').textContent = S.set ? S.set.toUpperCase() : '—';
     });
+    el('ccLang').addEventListener('change', function () { S.lang = this.value; });
     el('ccLoad').addEventListener('click', loadPool);
     el('ccColors').addEventListener('click', function (e) {
       var b = e.target.closest('button[data-c]');
@@ -488,11 +612,43 @@
       renderColors(); renderList();
     });
     el('ccCards').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-rm]');
+      var b = e.target.closest('[data-rmname]');
       if (!b) return;
-      S.packs[S.color].splice(+b.dataset.rm, 1);
+      var nm = String(b.getAttribute('data-rmname') || '').toLowerCase();
+      S.packs[S.color] = (S.packs[S.color] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() !== nm; });
       renderHead(); renderColors(); renderList();
     });
+    el('ccCards').addEventListener('change', function (e) {
+      var sel = e.target && typeof e.target.closest === 'function' ? e.target.closest('select.ccMove') : null;
+      if (!sel) return;
+      var nm = String(sel.getAttribute('data-move') || '');
+      var to = sel.value;
+      var from = S.color;
+      if (!nm || to === from) { renderList(); return; }
+      var low = nm.toLowerCase();
+      var cards = (S.packs[from] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() === low; });
+      if (!cards.length) { renderList(); return; }
+      var target = S.packs[to] || [];
+      if (target.length + cards.length > PER) { say(t('notEnoughRoom', { c: colorName(to) }), true); renderList(); return; }
+      if (cards.some(function (c) { return target.some(function (t) { return String(t && t.name || '').toLowerCase() === low; }); })) {
+        say(t('alreadyIn', { n: nm, c: colorName(to) }), true); renderList(); return;
+      }
+      S.packs[from] = (S.packs[from] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() !== low; });
+      cards.forEach(function (c) { target.push({ name: c.name, img: c.img || '', sm: c.sm || '' }); });
+      S.packs[to] = target;
+      renderHead(); renderColors(); renderList();
+    });
+    el('ccCards').addEventListener('mouseover', function (e) {
+      var t = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-nm]') : null;
+      if (t && typeof showZoom === 'function') showZoom(t);
+    });
+    el('ccCards').addEventListener('mouseout', function (e) {
+      if (typeof scheduleHideZoom === 'function') scheduleHideZoom();
+    });
+    el('ccFilter').addEventListener('input', function () { S.filter = this.value; renderList(); });
+    el('ccTypeFilter').addEventListener('change', function () { S.typeFilter = this.value; renderList(); });
+    el('ccMvFilter').addEventListener('change', function () { S.mvFilter = this.value; renderList(); });
+    el('ccCiFilter').addEventListener('change', function () { S.ciFilter = this.value; renderList(); });
     var add = el('ccSearch');
     add.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
@@ -519,9 +675,6 @@
 
   function boot() {
     if (!build()) return;
-    /* el tablero cierra el cambio de idioma con `onLangChange` (lo llama `applyI18n`); el evento
-       `langchange` hoy no lo dispara nadie, pero se escucha por si alguna capa vuelve a usarlo */
-    document.addEventListener('langchange', relang);
     var prevLang = window.onLangChange;
     window.onLangChange = function () {
       var r = typeof prevLang === 'function' ? prevLang.apply(this, arguments) : undefined;
@@ -531,7 +684,25 @@
     newCollection();
     readAll().then(function () {
       if (S.list.length) pick(0); else render();
+      if (typeof renderPrintInfo === 'function') renderPrintInfo();
     });
+    function collectionPrintPacks() {
+      var out = [];
+      (S.list || []).forEach(function (col, ci) {
+        var packs = col.packs || {};
+        COLORS.forEach(function (color) {
+          var cards = (packs[color] || []).map(function (c) { return (c && c.name) ? c.name : String(c); });
+          if (!cards.length) return;
+          out.push({ id: 'coll:' + ci + ':' + color, name: (col.name || 'Colección') + ' · ' + colorName(color),
+            color: color, setCode: String(col.set || '').toLowerCase(), seq: ci, cards: cards,
+            basicArtLang: (typeof cLang === 'function' ? cLang() : 'es') });
+        });
+      });
+      return out;
+    }
+    function reloadAll() { return readAll().then(function () { renderPick(); if (typeof renderPrintInfo === 'function') renderPrintInfo(); }); }
+    window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks };
+    window.__captainPrintPacks = collectionPrintPacks;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

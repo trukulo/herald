@@ -892,6 +892,14 @@ window.__CAPTAIN_ONLY=true;
 
   </div>
 
+  <div class="panel captain-only" style="margin-top:18px">
+    <h3 style="margin-bottom:6px">Episodio (audio) · Mockumentary · What If</h3>
+    <p class="mu sm" style="margin-bottom:10px"><strong>No es real:</strong> este audio es una ficción, un documental falso ("mockumentary") en clave "What If". No describe hechos reales del formato Heraldo.</p>
+    <div style="max-width:100%;overflow:hidden;border-radius:8px">
+      <iframe src="https://www.ivoox.com/player_ej_184792793_6_1.html?c1=2c1404" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
+    </div>
+  </div>
+
 </section>
 
 
@@ -1276,7 +1284,7 @@ window.__CAPTAIN_ONLY=true;
 
         <div class="field" style="margin:0"><label for="vCount" data-i18n="v.count">Mazos</label><select id="vCount"><option selected>5</option><option>1</option><option>2</option><option>3</option><option>10</option></select></div>
 
-        <div class="field" style="margin:0"><label for="vSource" data-i18n="v.src">Cartas</label><select id="vSource"><option value="all" data-i18n="v.srcAll">Cualquier carta</option><option value="core" data-i18n="v.srcCore">Solo sets básicos</option><option value="set:fdn" data-i18n="v.srcFdn">Solo Foundations (FDN)</option></select></div>
+        <div class="field" style="margin:0"><label for="vSource" data-i18n="v.src">Cartas</label><select id="vSource"><option value="all" data-i18n="v.srcAll">Cualquier carta</option><option value="noUB" data-i18n="v.srcNoUb">Sin Universes Beyond</option><option value="core" data-i18n="v.srcCore">Solo sets básicos</option><option value="set:fdn" data-i18n="v.srcFdn">Solo Foundations (FDN)</option></select></div>
 
         <div class="field" style="margin:0"><label for="vSet" data-i18n="v.set">Set exacto</label><select id="vSet"><option value="" data-i18n="v.setAny">Cualquier set</option></select></div>
 
@@ -1793,7 +1801,7 @@ const I18N={
 
     'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Cada cambio de mano devuelve una carta al fondo de la biblioteca.',
 
-         'fmt.legalT':'Pool legal del generador','fmt.legalP':'Solo comunes, monocolor (sin incoloras ni multicolor), sin sagas, sin planeswalkers ni cartas de dos caras. Prohibidos los bucles infinitos y más de dos fichas por resolución de una misma carta. Cada sobre sale de un único set y se filtra por identidad de color.','fmt.legalLink':'Ver todas las cartas en Scryfall',
+         'fmt.legalT':'Pool legal del generador','fmt.legalP':'Solo comunes, monocolor (sin incoloras ni multicolor), sin sagas ni planeswalkers. Prohibidos los bucles infinitos y más de dos fichas por resolución de una misma carta. Cada sobre sale de un único set y se filtra por identidad de color.','fmt.legalLink':'Ver todas las cartas en Scryfall',
 
      'fmt.limT':'Limitaciones','fmt.limP':'Depende de Scryfall: si un color tiene pocas comunes en el set elegido, el sobre se completa con básicas. No hay raras ni míticas.',
 
@@ -2015,7 +2023,7 @@ const I18N={
 
     'fmt.r6t':'London mulligan','fmt.r6p':'Every new hand puts one card on the bottom of the library, starting with the first.',
 
-         'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Commons only, monocolour (no colourless or multicolour), no sagas, no planeswalkers and no double-faced cards. Infinite loops are banned, and so is creating more than two tokens in one resolution of a single card. Each pack comes from a single set and is filtered by colour identity.','fmt.legalLink':'View all cards on Scryfall',
+         'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Commons only, monocolour (no colourless or multicolour), no sagas and no planeswalkers. Infinite loops are banned, and so is creating more than two tokens in one resolution of a single card. Each pack comes from a single set and is filtered by colour identity.','fmt.legalLink':'View all cards on Scryfall',
 
      'fmt.limT':'Limitations','fmt.limP':'Depends on Scryfall: if a colour has few commons in the chosen set, the pack is padded with basics. No rares or mythics.',
 
@@ -2235,7 +2243,7 @@ const I18N={
 
     'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Chaque nouvelle main met une carte au fond de la bibliothèque.',
 
-    'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Uniquement des communes, monocolore (ni incolores ni multicolores), sans sagas, sans planeswalkers et sans cartes à double face. Les boucles infinies sont interdites, tout comme créer plus de deux jetons lors d’une même résolution d’une carte. Chaque booster vient d’un seul set et est filtré par identité de couleur.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
+    'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Uniquement des communes, monocolore (ni incolores ni multicolores), sans sagas ni planeswalkers. Les boucles infinies sont interdites, tout comme créer plus de deux jetons lors d’une même résolution d’une carte. Chaque booster vient d’un seul set et est filtré par identité de couleur.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
 
     'fmt.limT':'Limitations','fmt.limP':'Dépend de Scryfall : si une couleur a peu de communs dans le set choisi, le booster est complété par des terrains de base. Pas de rares ni de mythiques.',
 
@@ -5392,7 +5400,7 @@ function heraldEco(){
 
 }
 
-function saveKey(k){return (SAVE_KEYS.test(k)&&heraldEco())?'heraldo:'+k:k}
+function saveKey(k){if(!(SAVE_KEYS.test(k)&&heraldEco()))return k;return (window.__CAPTAIN_ONLY===true?'herald:':'heraldo:')+k}
 
 const store={
 
@@ -5429,7 +5437,7 @@ function deckFitsFormat(p){
 /* Una sola vez: lo que el Heraldo ya tenía guardado en el almacén común (sus mazos de 40
    con heraldo y sus sobres de 20, más la colección y la numeración) pasa a su espacio.
    No se borra nada del almacén común: los demás formatos siguen con lo suyo. */
-if(heraldEco()){
+if(heraldEco() && !window.__CAPTAIN_ONLY){
   try{
     ['cj2_packs','brawl_decks_v1'].forEach(function(k){
       if(localStorage.getItem('heraldo:'+k)!=null)return;
@@ -15449,15 +15457,22 @@ function printWindow(html,openedWindow){
 
 
 
+function allPrintPacks(){
+  let packs=state.packs.slice();
+  if(typeof window.__captainPrintPacks==='function') packs=packs.concat(window.__captainPrintPacks());
+  return packs;
+}
 function selectedPrintPacks(){
 
   const sel=$('#pScope');
 
   const v=sel?sel.value:'all';
 
-  if(!v||v==='all')return state.packs.slice();
+  const packs=allPrintPacks();
 
-  const p=state.packs.find(x=>String(x.id)===v);
+  if(!v||v==='all')return packs;
+
+  const p=packs.find(x=>String(x.id)===v);
 
   return p?[p]:[];
 
@@ -16501,9 +16516,11 @@ function renderPrintInfo(){
 
     const cur=sel.value;
 
-    sel.innerHTML=[`<option value="all">${esc(t('pr.scopeAll',{n:state.packs.length}))}</option>`]
+    const packs=allPrintPacks();
 
-      .concat(state.packs.map(p=>`<option value="${p.id}">${esc(packName(p))}</option>`)).join('');
+    sel.innerHTML=[`<option value="all">${esc(t('pr.scopeAll',{n:packs.length}))}</option>`]
+
+      .concat(packs.map(p=>`<option value="${p.id}">${esc(packName(p))}</option>`)).join('');
 
     if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
 
@@ -21165,7 +21182,7 @@ renderPrintInfo=function(){
 
     const val=sel?sel.value:'all';
 
-    const packs=val==='all'?state.packs.slice():state.packs.filter(p=>String(p.id)===val);
+    const packs=selectedPrintPacks();
 
     if(packs.length===1){
 
@@ -32977,7 +32994,7 @@ body.playing #jTable{padding-bottom:64px!important;box-sizing:border-box!importa
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261203e"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261203g"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261203i"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261203j"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
