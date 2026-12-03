@@ -740,13 +740,13 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312181f'/%3E%3Cpath d='M32 11l6.4 14.6 15.6 1.9-11.6 10.6 3.1 15.5L32 46.4 18.5 53.6l3.1-15.5L10 27.5l15.6-1.9z' fill='%23e8c574'/%3E%3C/svg%3E">
 
-<meta name="description" content="Brawl multijugador: 60 cartas singleton (1 comandante + 59), 25 vidas, identidad de color y comandante criatura legendaria o planiswalker. Construye, analiza, juega e imprime.">
+<meta name="description" content="Heraldo: colección de 100 cartas en cinco sobres de 20, mazo de 40 cartas, un heraldo en la zona de mando, singleton, 20 vidas y primer mulligan gratis. Construye, analiza, juega e imprime.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,850&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,850&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"></noscript>
 
-<style>@import url("css/board.css?v=20261203e");</style>
+<style>@import url("css/board.css?v=20261204a");</style>
 
 <style>@import url("css/board2.css");</style>
 
@@ -770,6 +770,78 @@ html.fmt-nocmd #jAiCmd,html.fmt-nocmd #jCmdDmg,html.fmt-nocmd .cmczdmg{display:n
 
 </style>
 
+<style id="deck-strips-css">
+
+/* ===== constructor: columnas por tipo, cartas apiladas =====
+   Cada carta es una fila de pocos píxeles con su arte recortado; al pasar
+   el ratón la fila crece hasta la carta entera. Sirve para el mazo (quitar,
+   mover de color) y para el pool de cartas disponibles (añadir). */
+
+/* máximo 3 columnas: las demás bajan a la fila siguiente y las cartas
+   aprovechan todo el ancho de la columna */
+
+.blist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;margin-top:8px}
+
+.blist>p{grid-column:1/-1}
+
+.blist .bgroup{min-width:0;border:1px solid var(--ln);border-radius:12px;background:#ffffff06;padding:8px}
+
+@media(max-width:980px){.blist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:640px){.blist{grid-template-columns:minmax(0,1fr)}}
+
+.blist .bgroup>h4{margin:0 0 6px;padding:0 2px 6px;border-bottom:1px solid #ffffff12;font:700 10.5px/1.1 'Hanken Grotesk',system-ui,-apple-system,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);display:flex;justify-content:space-between;gap:8px}
+
+.blist .bgroup>h4 span:last-child{color:var(--au2);font-variant-numeric:tabular-nums}
+
+.blist .brow{position:relative;height:28px;border-radius:7px;overflow:hidden;margin-top:4px;background-color:#0d151c;background-size:100% auto;background-position:50% calc(4.5% - 4px);background-repeat:no-repeat;cursor:pointer;box-shadow:0 -1px 0 #00000066;transition:height .18s ease,border-radius .18s ease,box-shadow .18s ease;z-index:1;isolation:isolate}
+
+.blist .brow:hover{height:auto;aspect-ratio:745/1040;border-radius:10px;box-shadow:0 14px 30px #000000aa;z-index:20;background-position:50% 0}
+
+.blist .brow .browname{position:absolute;left:0;right:0;top:0;height:24px;display:flex;align-items:center;padding:0 30px 0 9px;font:600 11.5px/1 'Hanken Grotesk',system-ui,-apple-system,sans-serif;color:#f1e8d3;background:linear-gradient(90deg,#0b0f14e6,#0b0f1455);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.blist .brow.noart{background-image:none!important;background-color:#0d151c}
+
+.blist .brow .browqty{position:absolute;right:5px;top:4px;height:16px;padding:0 5px;border-radius:999px;background:#0b0f14cc;border:1px solid #e8c57466;color:var(--au2);font:700 10px/16px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;z-index:3;pointer-events:none}
+
+.blist .brow:hover .browqty{display:none}
+
+.blist .browcard{margin-bottom:4px}
+
+.blist .browcard>.browmeta{display:flex;justify-content:space-between;gap:6px;padding:2px 3px 0;font:700 9px/1.2 'Hanken Grotesk',system-ui,-apple-system,sans-serif;color:var(--mu);pointer-events:none}
+
+.blist .browcard>.browmeta .rk{color:var(--au2)}
+
+.blist .browcard>.browmeta .pr{color:#b9e3c2}
+
+.blist .brow>.browacts{position:absolute;right:4px;top:3px;display:none;align-items:center;gap:3px;z-index:4}
+
+.blist .brow:hover>.browacts{display:flex}
+
+.blist .browacts .browdel{position:static;display:grid;width:18px;height:18px;padding:0;place-items:center;border:0;border-radius:5px;background:#0b0f14dd;color:#fff;cursor:pointer;font-size:12px;line-height:1}
+
+.blist .browacts select{height:18px;max-width:46px;padding:0 2px;border-radius:5px;border:1px solid #ffffff2e;background:#0b0f14dd;color:var(--tx);font:600 10px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;cursor:pointer}
+
+/* la vista apilada no necesita el scroll recortado de la lista */
+
+#ccCards.blist,#ccAvail.blist{max-height:none;overflow:visible}
+
+/* tabla de sets jugables */
+
+.cc-sets th,.cc-sets td{padding:5px 7px;border-bottom:1px solid #ffffff10;text-align:center;vertical-align:top}
+
+.cc-sets th{position:sticky;top:0;z-index:1;background:#141c26;color:var(--mu);font:700 10px/1.2 'Hanken Grotesk',system-ui,-apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+
+.cc-sets td:first-child{max-width:340px}
+
+.cc-sets tbody tr:hover td{background:#ffffff06}
+
+.cc-sets details summary{cursor:pointer;color:var(--mu)}
+
+.cc-sets details summary:hover{color:var(--tx)}
+
+</style>
+
 </head><script id="board-motion" src="js/board_motion.js?v=20261128e"></script><style id="board-motion-css">@import url("css/board_motion.css?v=20261202a");</style>
 
 <body>
@@ -790,6 +862,8 @@ window.__CAPTAIN_ONLY=true;
     <button data-go="formato" data-i18n="nav.format">El formato</button>
 
     <button data-go="sobres" data-i18n="nav.packs">Mazos</button>
+
+    <button data-go="sets" data-i18n="nav.sets">Sets</button>
 
     <button data-go="jugar" data-i18n="nav.play">Jugar</button>
 
@@ -926,9 +1000,9 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rule"><b data-i18n="fmt.r6t">Mulligan</b><span data-i18n="fmt.r6p">Mulligan de Londres: barajas de nuevo 7, robas 7 y devuelves una carta al fondo de la biblioteca por cada mulligan.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas comunes y monocolor de un mismo set. Si a un color le faltan comunes, el sobre se completa con tierras básicas de ese color.</span> <a href="https://scryfall.com/search?q=game%3Apaper+r%3Ac+date%3E%3D2015-01-01&order=name" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las comunes del set en Scryfall</a></div>
+    <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas monocolor de un mismo set, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.</span> <a href="https://scryfall.com/search?q=game%3Apaper+date%3E%3D2015-01-01+-t%3Aland&order=name" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las cartas del set en Scryfall</a></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.limT">Qué no entra</b><span data-i18n="fmt.limP">Nada de raras, míticas ni cartas de otros sets. El sobre siempre tiene 20 cartas: 8 tierras básicas, 8 criaturas y 4 hechizos.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.limT">Qué no entra</b><span data-i18n="fmt.limP">Nada de cartas de otros sets ni de otros colores. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.</span></div>
 
     <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez.</span></div>
 
@@ -1442,6 +1516,20 @@ window.__CAPTAIN_ONLY=true;
 
 </section>
 
+<section id="sets">
+
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+
+    <div><span class="eyebrow" data-i18n="sets.eyebrow">Colecciones disponibles</span><h1 style="font-size:clamp(30px,4.6vw,50px)" data-i18n="sets.title">Sets</h1></div>
+
+  </div>
+
+  <p class="lede" data-i18n="sets.desc">Consulta qué colecciones permiten montar un mazo de Heraldo desde 2015.</p>
+
+  <div id="ccSets" class="panel flat" style="margin-top:12px"></div>
+
+</section>
+
 <section id="documento"></section>
 
 <section id="generador"></section>
@@ -1661,11 +1749,11 @@ window.__CAPTAIN_ONLY=true;
 
 <section id="imprimir">
 
-  <span class="eyebrow" data-i18n="pr.eyebrow">Sobres listos para jugar</span>
+  <span class="eyebrow" data-i18n="pr.eyebrow">Colecciones listas para imprimir</span>
 
-  <h1 style="font-size:clamp(30px,4.6vw,50px)" data-i18n="pr.title">Imprimir sobres</h1>
+  <h1 style="font-size:clamp(30px,4.6vw,50px)" data-i18n="pr.title">Imprimir colecciones</h1>
 
-  <p class="lede mu" style="max-width:64ch;margin-top:10px" data-i18n="pr.ledeP">Cada sobre se imprime completo: 20 cartas a tamaño real, su carta de portada y las fichas o tokens que necesite. Nueve cartas por hoja, con guías de corte y reverso opcional.</p>
+  <p class="lede mu" style="max-width:64ch;margin-top:10px" data-i18n="pr.ledeP">Cada colección se imprime completa: sus 100 cartas a tamaño real, su carta de portada y las fichas o tokens que necesite. Nueve cartas por hoja, con guías de corte y reverso opcional.</p>
 
   <div class="grid" style="grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:start;margin-top:16px">
 
@@ -1677,7 +1765,7 @@ window.__CAPTAIN_ONLY=true;
 
         <div><label for="pPaper" data-i18n="pr.paper">Papel</label><select id="pPaper"><option value="a4">A4 · 210 × 297 mm</option><option value="letter">Letter · 215.9 × 279.4 mm</option></select></div>
 
-        <div><label for="pScope" data-i18n="pr.scope">Sobres</label><select id="pScope"></select></div>
+        <div><label for="pScope" data-i18n="pr.scope">Colecciones</label><select id="pScope"></select></div>
 
       </div>
 
@@ -1689,13 +1777,13 @@ window.__CAPTAIN_ONLY=true;
 
       <label class="row" style="text-transform:none;letter-spacing:0;font:500 14px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;color:var(--tx);gap:8px;margin:8px 0"><input type="checkbox" id="pDuplex" checked style="width:auto"> <span data-i18n="pr.duplex">Doble cara: hoja de reversos</span></label>
 
-      <label class="row" style="text-transform:none;letter-spacing:0;font:500 14px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;color:var(--tx);gap:8px;margin:8px 0"><input type="checkbox" id="pMarks" checked style="width:auto"> <span data-i18n="pr.marks">Marcas de corte</span></label>
+      <label class="row" style="text-transform:none;letter-spacing:0;font:500 14px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;color:var(--tx);gap:8px;margin:8px 0"><input type="checkbox" id="pMarks" checked style="width:auto"> <span data-i18n="pr.marks">Marcas de corte a sangre</span></label>
 
       <label class="row" style="text-transform:none;letter-spacing:0;font:500 14px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;color:var(--tx);gap:8px;margin:8px 0"><input type="checkbox" id="pListSum" checked style="width:auto"> <span data-i18n="pr.listSum">Resumen de todas las copias</span></label>
 
-      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="pProxy" data-i18n="pr.proxyBtn">Imprimir sobres</button><button class="btn sec" id="pList" data-i18n="pr.listBtn">Imprimir lista</button><span class="mu xs" id="pProxyInfo"></span></div>
+      <div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="pProxy" data-i18n="pr.proxyBtn">Imprimir colección</button><button class="btn sec" id="pList" data-i18n="pr.listBtn">Imprimir lista</button><span class="mu xs" id="pProxyInfo"></span></div>
 
-      <p class="mu xs" style="margin:6px 0 0" data-i18n="pr.listNote">La lista es texto: una ficha por carta, agrupada por sobre, para ir sacando las cartas de la caja y montar los mazos.</p>
+      <p class="mu xs" style="margin:6px 0 0" data-i18n="pr.listNote">La lista es texto: una ficha por carta, agrupada por colección, para ir sacando las cartas de la caja y montar los mazos.</p>
 
     </div>
 
@@ -1755,7 +1843,8 @@ const I18N={
 
   es:{
 
-    'nav.home':'Inicio','nav.format':'El formato','nav.packs':'Sobres','nav.deck':'Mazo y análisis','nav.play':'Jugar','nav.print':'Imprimir','nav.portal':'Portal',
+    'nav.home':'Inicio','nav.format':'El formato','nav.packs':'Sobres','nav.sets':'Sets','nav.deck':'Mazo y análisis','nav.play':'Jugar','nav.print':'Imprimir','nav.portal':'Portal',
+    'sets.eyebrow':'Colecciones disponibles','sets.title':'Sets','sets.desc':'Consulta qué colecciones permiten montar un mazo de Heraldo desde 2015.',
 
     'home.eyebrow':'Formato de 40 cartas · singleton','home.h1a':'Dos sobres.','home.h1b':'Un heraldo.',
 
@@ -1801,7 +1890,7 @@ const I18N={
 
     'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Cada cambio de mano devuelve una carta al fondo de la biblioteca.',
 
-         'fmt.legalT':'Pool legal del generador','fmt.legalP':'Solo comunes, monocolor (sin incoloras ni multicolor), sin sagas ni planeswalkers. Prohibidos los bucles infinitos y más de dos fichas por resolución de una misma carta. Cada sobre sale de un único set y se filtra por identidad de color.','fmt.legalLink':'Ver todas las cartas en Scryfall',
+         'fmt.legalT':'Pool legal del generador','fmt.legalP':'Solo comunes, monocolor (sin incoloras ni multicolor). Prohibidos los bucles infinitos y más de dos fichas por resolución de una misma carta. Cada sobre sale de un único set y se filtra por identidad de color.','fmt.legalLink':'Ver todas las cartas en Scryfall',
 
      'fmt.limT':'Limitaciones','fmt.limP':'Depende de Scryfall: si un color tiene pocas comunes en el set elegido, el sobre se completa con básicas. No hay raras ni míticas.',
 
@@ -1877,9 +1966,9 @@ const I18N={
 
     'pr.eyebrow':'Para la mesa','pr.title':'Imprimir','pr.listT':'Lista del mazo','pr.listP':'Una hoja limpia con el heraldo, la lista agrupada y los datos del mazo. Perfecta para llevar a la tienda.','pr.listBtn':'Imprimir lista',
 
-    'pr.proxyT':'Proxies','pr.proxyP':'Nueve cartas por hoja a tamaño real (63 × 88 mm), con guías de corte y reversos opcionales.','pr.paper':'Papel','pr.scope':'Qué imprimir','pr.scopeDeck':'El mazo completo (40)','pr.scopePacks':'Los dos sobres completos (40)',
+    'pr.proxyT':'Proxies','pr.proxyP':'Nueve cartas por hoja a tamaño real (63,5 × 88,9 mm), sin separación entre ellas, con guías de corte y reversos opcionales.','pr.paper':'Papel','pr.scope':'Qué imprimir','pr.scopeDeck':'El mazo completo (40)','pr.scopePacks':'Los dos sobres completos (40)',
 
-    'pr.lands':'Incluir tierras','pr.duplex':'Doble cara: hoja de reversos','pr.marks':'Marcas de corte','pr.cover':'Portada del mazo','pr.proxyBtn':'Imprimir proxies','pr.preview':'Vista previa',
+    'pr.lands':'Incluir tierras','pr.duplex':'Doble cara: hoja de reversos','pr.marks':'Marcas de corte a sangre','pr.cover':'Portada del mazo','pr.proxyBtn':'Imprimir proxies','pr.preview':'Vista previa',
 
     'footer.left':'Brawl · formato no oficial, hecho por jugadores. Cartas y arte: Scryfall / Wizards of the Coast.','footer.right':'Datos en tu navegador · sin cuentas',
 
@@ -1977,7 +2066,8 @@ const I18N={
 
   en:{
 
-    'nav.home':'Home','nav.format':'The format','nav.packs':'Packs','nav.deck':'Deck & analysis','nav.play':'Play','nav.print':'Print','nav.portal':'Portal',
+    'nav.home':'Home','nav.format':'The format','nav.packs':'Packs','nav.sets':'Sets','nav.deck':'Deck & analysis','nav.play':'Play','nav.print':'Print','nav.portal':'Portal',
+    'sets.eyebrow':'Available collections','sets.title':'Sets','sets.desc':'Check which collections can build a Herald deck from 2015 onwards.',
 
     'home.eyebrow':'40-card format · singleton','home.h1a':'Two packs.','home.h1b':'One herald.',
 
@@ -2023,7 +2113,7 @@ const I18N={
 
     'fmt.r6t':'London mulligan','fmt.r6p':'Every new hand puts one card on the bottom of the library, starting with the first.',
 
-         'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Commons only, monocolour (no colourless or multicolour), no sagas and no planeswalkers. Infinite loops are banned, and so is creating more than two tokens in one resolution of a single card. Each pack comes from a single set and is filtered by colour identity.','fmt.legalLink':'View all cards on Scryfall',
+         'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Commons only, monocolour (no colourless or multicolour). Infinite loops are banned, and so is creating more than two tokens in one resolution of a single card. Each pack comes from a single set and is filtered by colour identity.','fmt.legalLink':'View all cards on Scryfall',
 
      'fmt.limT':'Limitations','fmt.limP':'Depends on Scryfall: if a colour has few commons in the chosen set, the pack is padded with basics. No rares or mythics.',
 
@@ -2097,9 +2187,9 @@ const I18N={
 
     'pr.eyebrow':'For the table','pr.title':'Print','pr.listT':'Deck list','pr.listP':'One clean sheet with the herald, the grouped list and the deck data. Perfect to take to the shop.','pr.listBtn':'Print list',
 
-    'pr.proxyT':'Proxies','pr.proxyP':'Nine cards per sheet at real size (63 × 88 mm), with cut guides and optional backs.','pr.paper':'Paper','pr.scope':'What to print','pr.scopeDeck':'The whole deck (40)','pr.scopePacks':'Both packs complete (40)',
+    'pr.proxyT':'Proxies','pr.proxyP':'Nine cards per sheet at real size (63.5 × 88.9 mm), with no gaps between them, cut guides and optional backs.','pr.paper':'Paper','pr.scope':'What to print','pr.scopeDeck':'The whole deck (40)','pr.scopePacks':'Both packs complete (40)',
 
-    'pr.lands':'Include lands','pr.duplex':'Two-sided: back sheet','pr.marks':'Cut marks','pr.cover':'Deck cover','pr.proxyBtn':'Print proxies','pr.preview':'Preview',
+    'pr.lands':'Include lands','pr.duplex':'Two-sided: back sheet','pr.marks':'Bleed cut marks','pr.cover':'Deck cover','pr.proxyBtn':'Print proxies','pr.preview':'Preview',
 
     'footer.left':'Brawl · unofficial format, made by players. Cards and art: Scryfall / Wizards of the Coast.','footer.right':'Data in your browser · no accounts',
 
@@ -2197,7 +2287,8 @@ const I18N={
 
   fr:{
 
-    'nav.home':'Accueil','nav.format':'Le format','nav.packs':'Boosters','nav.deck':'Deck & analyse','nav.play':'Jouer','nav.print':'Imprimer','nav.portal':'Portail',
+    'nav.home':'Accueil','nav.format':'Le format','nav.packs':'Boosters','nav.sets':'Sets','nav.deck':'Deck & analyse','nav.play':'Jouer','nav.print':'Imprimer','nav.portal':'Portail',
+    'sets.eyebrow':'Collections disponibles','sets.title':'Sets','sets.desc':'Consulte quelles collections permettent de monter un deck Héraut depuis 2015.',
 
     'home.eyebrow':'Format 40 cartes · singleton','home.h1a':'Deux boosters.','home.h1b':'Un héraut.',
 
@@ -2243,7 +2334,7 @@ const I18N={
 
     'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Chaque nouvelle main met une carte au fond de la bibliothèque.',
 
-    'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Uniquement des communes, monocolore (ni incolores ni multicolores), sans sagas ni planeswalkers. Les boucles infinies sont interdites, tout comme créer plus de deux jetons lors d’une même résolution d’une carte. Chaque booster vient d’un seul set et est filtré par identité de couleur.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
+    'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Uniquement des communes, monocolore (ni incolores ni multicolores). Les boucles infinies sont interdites, tout comme créer plus de deux jetons lors d’une même résolution d’une carte. Chaque booster vient d’un seul set et est filtré par identité de couleur.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
 
     'fmt.limT':'Limitations','fmt.limP':'Dépend de Scryfall : si une couleur a peu de communs dans le set choisi, le booster est complété par des terrains de base. Pas de rares ni de mythiques.',
 
@@ -2317,9 +2408,9 @@ const I18N={
 
     'pr.eyebrow':'Pour la table','pr.title':'Imprimer','pr.listT':'Liste du deck','pr.listP':'Une feuille propre avec le héraut, la liste groupée et les données du deck. Parfaite pour la boutique.','pr.listBtn':'Imprimer la liste',
 
-    'pr.proxyT':'Proxies','pr.proxyP':'Neuf cartes par feuille à taille réelle (63 × 88 mm), avec guides de découpe et dos optionnels.','pr.paper':'Papier','pr.scope':'Quoi imprimer','pr.scopeDeck':'Le deck complet (40)','pr.scopePacks':'Les deux boosters complets (40)',
+    'pr.proxyT':'Proxies','pr.proxyP':'Neuf cartes par page à taille réelle (63,5 × 88,9 mm), sans espace entre elles, avec guides de découpe et dos optionnels.','pr.paper':'Papier','pr.scope':'Quoi imprimer','pr.scopeDeck':'Le deck complet (40)','pr.scopePacks':'Les deux boosters complets (40)',
 
-    'pr.lands':'Inclure les terrains','pr.duplex':'Recto-verso : feuille de dos','pr.marks':'Traits de coupe','pr.cover':'Couverture du deck','pr.proxyBtn':'Imprimer les proxies','pr.preview':'Aperçu',
+    'pr.lands':'Inclure les terrains','pr.duplex':'Recto-verso : feuille de dos','pr.marks':'Traits de coupe à fond perdu','pr.cover':'Couverture du deck','pr.proxyBtn':'Imprimer les proxies','pr.preview':'Aperçu',
 
     'footer.left':'Brawl · format non officiel, fait par des joueurs. Cartes et illustrations : Scryfall / Wizards of the Coast.','footer.right':'Données dans votre navigateur · sans compte',
 
@@ -2497,17 +2588,11 @@ function locOf(c){
 
   const pick=k=>{const v=LOC[k];return (v&&v.name)?v:null};
 
-  /* la versión localizada tiene que ser del mismo set: nunca la imagen de otra reimpresión */
+  /* la versión localizada tiene que ser del mismo set: nunca la imagen de otra reimpresión.
+     Si ese set no tiene impresión en el idioma elegido, se usa la impresión original
+     de la carta (la del set), no el arte localizado de otro set. */
 
-  if(c.set){
-
-    const hit=pick(lk(L+'|'+String(c.set).toLowerCase(),c.name));
-
-    if(hit)return hit;
-
-    /* ese set puede no tener impresión localizada: se usa la del idioma que haya */
-
-  }
+  if(c.set)return pick(lk(L+'|'+String(c.set).toLowerCase(),c.name));
 
   return pick(lk(L,c.name));
 
@@ -3255,11 +3340,11 @@ Object.assign(I18N.fr,{
 
 Object.assign(I18N.es,{
 
-  'pr.title':'Imprimir sobres','pr.eyebrow':'Sobres listos para jugar','pr.proxyT':'Qué se imprime','pr.proxyBtn':'Imprimir sobres','pr.scope':'Sobres',
+  'pr.title':'Imprimir colecciones','pr.eyebrow':'Colecciones listas para imprimir','pr.proxyT':'Qué se imprime','pr.proxyBtn':'Imprimir colección','pr.scope':'Colecciones',
 
-  'pr.ledeP':'Cada sobre se imprime completo: 20 cartas a tamaño real, su carta de portada y las fichas o tokens que necesite. Nueve cartas por hoja, con guías de corte y reverso opcional.',
+  'pr.ledeP':'Cada colección se imprime completa: sus 100 cartas a tamaño real, su carta de portada y las fichas o tokens que necesite. Nueve cartas por hoja, con guías de corte y reverso opcional.',
 
-  'pr.coverCard':'Carta de portada','pr.tokens':'Fichas y tokens','pr.scopeAll':'Todos los sobres ({n})',
+  'pr.coverCard':'Carta de portada','pr.tokens':'Fichas y tokens','pr.scopeAll':'Todas las colecciones ({n})',
 
   'pr.backT':'Reverso','pr.backP':'Sube una imagen y se usará como dorso de todas las cartas. Se guarda en tu navegador.',
 
@@ -3267,25 +3352,25 @@ Object.assign(I18N.es,{
 
   'pr.backNone':'Sin imagen: reverso con el emblema.','pr.backSet':'Imagen cargada','pr.backOk':'Reverso actualizado.','pr.backErr':'No se pudo leer la imagen.','pr.backBig':'La imagen es muy grande: se usará solo en esta sesión.',
 
-  'pr.info2':'{p} sobres · {n} cartas · {h} hojas','pr.noPacks':'No hay sobres que imprimir.','pr.tokenWord':'Ficha','pr.sheetWord':'hoja',
+  'pr.info2':'Colecciones: {p} · {n} cartas · {h} hojas','pr.noPacks':'No hay colecciones completas que imprimir.','pr.tokenWord':'Ficha','pr.sheetWord':'hoja',
 
-  'pr.toastPacks':'{p} sobres · {n} cartas · {h} hojas. Elige 100 % y sin ajustar a página.',
+  'pr.toastPacks':'Colección(es): {n} · {c} cartas · {h} hojas. Elige 100 % y sin ajustar a página.',
 
-  'pr.listBtn':'Imprimir lista','pr.listSum':'Resumen de copias repetidas','pr.listNote':'La lista es texto: una ficha por carta, agrupada por sobre, para ir sacando las cartas de la caja y montar los mazos.',
+  'pr.listBtn':'Imprimir lista','pr.listSum':'Resumen de copias repetidas','pr.listNote':'La lista es texto: una ficha por carta, agrupada por colección, para ir sacando las cartas de la caja y montar los mazos.',
 
-  'pr.listTitle':'Lista de cartas','pr.listSub':'{p} sobres · {n} cartas','pr.listHint':'Marca cada carta al sacarla de la caja. El resumen del final lista solo lo que se repite (básicas y cartas que salen en varios sobres) para sacarlo una sola vez.',
+  'pr.listTitle':'Lista de la colección','pr.listSub':'Colecciones: {p} · {n} cartas','pr.listHint':'Marca cada carta al sacarla de la caja. El resumen del final lista solo lo que se repite (básicas y cartas que salen en varios sitios) para sacarlo una sola vez.',
 
-  'pr.listToast':'Lista de {p} sobres ({n} cartas) enviada a imprimir.','pr.listSumTitle':'Copias repetidas','pr.listDistinct':'distintas','pr.listCreatures':'criaturas','pr.listSpells':'hechizos',
+  'pr.listToast':'Lista enviada a imprimir: {p} colección(es) · {n} cartas.','pr.listSumTitle':'Copias repetidas','pr.listDistinct':'distintas','pr.listCreatures':'criaturas','pr.listSpells':'hechizos',
 
 });
 
 Object.assign(I18N.en,{
 
-  'pr.title':'Print packs','pr.eyebrow':'Packs ready to play','pr.proxyT':'What gets printed','pr.proxyBtn':'Print packs','pr.scope':'Packs',
+  'pr.title':'Print collections','pr.eyebrow':'Collections ready to print','pr.proxyT':'What gets printed','pr.proxyBtn':'Print collection','pr.scope':'Collections',
 
-  'pr.ledeP':'Each pack prints complete: 20 cards at real size, its cover card and any tokens it needs. Nine cards per sheet, with cut guides and optional backs.',
+  'pr.ledeP':'Each collection prints in full: its 100 cards at real size, its cover card and any tokens it needs. Nine cards per sheet, with cut guides and optional backs.',
 
-  'pr.coverCard':'Cover card','pr.tokens':'Tokens','pr.scopeAll':'All packs ({n})',
+  'pr.coverCard':'Cover card','pr.tokens':'Tokens','pr.scopeAll':'All collections ({n})',
 
   'pr.backT':'Back side','pr.backP':'Upload an image and it becomes the back of every card. It is saved in your browser.',
 
@@ -3293,25 +3378,25 @@ Object.assign(I18N.en,{
 
   'pr.backNone':'No image: emblem back.','pr.backSet':'Image loaded','pr.backOk':'Back updated.','pr.backErr':'Could not read that image.','pr.backBig':'That image is very large: it will be used for this session only.',
 
-  'pr.info2':'{p} packs · {n} cards · {h} sheets','pr.noPacks':'No packs to print.','pr.tokenWord':'Token','pr.sheetWord':'sheet',
+  'pr.info2':'Collections: {p} · {n} cards · {h} sheets','pr.noPacks':'No complete collections to print.','pr.tokenWord':'Token','pr.sheetWord':'sheet',
 
-  'pr.toastPacks':'{p} packs · {n} cards · {h} sheets. Choose 100 % with no page scaling.',
+  'pr.toastPacks':'Collection(s): {n} · {c} cards · {h} sheets. Choose 100 % with no page scaling.',
 
-  'pr.listBtn':'Print list','pr.listSum':'Repeated copies summary','pr.listNote':'The list is text: one line per card, grouped by pack, so you can pull the cards from the box and build the decks.',
+  'pr.listBtn':'Print list','pr.listSum':'Repeated copies summary','pr.listNote':'The list is text: one line per card, grouped by collection, so you can pull the cards from the box and build the decks.',
 
-  'pr.listTitle':'Card list','pr.listSub':'{p} packs · {n} cards','pr.listHint':'Tick each card as you take it out. The summary at the end lists only what repeats (basics and cards shared by several packs) so you pull it once.',
+  'pr.listTitle':'Collection list','pr.listSub':'Collections: {p} · {n} cards','pr.listHint':'Tick each card as you take it out. The summary at the end lists only what repeats (basics and cards shared between packs) so you pull it once.',
 
-  'pr.listToast':'List of {p} packs ({n} cards) sent to print.','pr.listSumTitle':'Repeated copies','pr.listDistinct':'distinct','pr.listCreatures':'creatures','pr.listSpells':'spells',
+  'pr.listToast':'List sent to print: {p} collection(s) · {n} cards.','pr.listSumTitle':'Repeated copies','pr.listDistinct':'distinct','pr.listCreatures':'creatures','pr.listSpells':'spells',
 
 });
 
 Object.assign(I18N.fr,{
 
-  'pr.title':'Imprimer les boosters','pr.eyebrow':'Boosters prêts à jouer','pr.proxyT':'Ce qui est imprimé','pr.proxyBtn':'Imprimer les boosters','pr.scope':'Boosters',
+  'pr.title':'Imprimer les collections','pr.eyebrow':'Collections prêtes à imprimer','pr.proxyT':'Ce qui est imprimé','pr.proxyBtn':'Imprimer la collection','pr.scope':'Collections',
 
-  'pr.ledeP':'Chaque booster s’imprime complet : 20 cartes à taille réelle, sa carte de couverture et les jetons nécessaires. Neuf cartes par feuille, avec guides de découpe et dos optionnel.',
+  'pr.ledeP':'Chaque collection s’imprime entière : ses 100 cartes à taille réelle, sa carte de couverture et les jetons nécessaires. Neuf cartes par page, avec guides de découpe et dos optionnel.',
 
-  'pr.coverCard':'Carte de couverture','pr.tokens':'Jetons','pr.scopeAll':'Tous les boosters ({n})',
+  'pr.coverCard':'Carte de couverture','pr.tokens':'Jetons','pr.scopeAll':'Toutes les collections ({n})',
 
   'pr.backT':'Revers','pr.backP':'Ajoutez une image : elle deviendra le dos de toutes les cartes. Elle est enregistrée dans votre navigateur.',
 
@@ -3319,15 +3404,15 @@ Object.assign(I18N.fr,{
 
   'pr.backNone':'Sans image : dos avec l’emblème.','pr.backSet':'Image chargée','pr.backOk':'Dos mis à jour.','pr.backErr':'Impossible de lire cette image.','pr.backBig':'Image très lourde : utilisée seulement pour cette session.',
 
-  'pr.info2':'{p} boosters · {n} cartes · {h} feuilles','pr.noPacks':'Aucun booster à imprimer.','pr.tokenWord':'Jeton','pr.sheetWord':'feuille',
+  'pr.info2':'Collections : {p} · {n} cartes · {h} feuilles','pr.noPacks':'Aucune collection complète à imprimer.','pr.tokenWord':'Jeton','pr.sheetWord':'feuille',
 
-  'pr.toastPacks':'{p} boosters · {n} cartes · {h} feuilles. Choisissez 100 % sans ajustement à la page.',
+  'pr.toastPacks':'Collection(s) : {n} · {c} cartes · {h} feuilles. Choisissez 100 % sans ajustement à la page.',
 
-  'pr.listBtn':'Imprimer la liste','pr.listSum':'Récapitulatif des copies en double','pr.listNote':'La liste est du texte : une ligne par carte, groupée par booster, pour sortir les cartes de la boîte et monter les decks.',
+  'pr.listBtn':'Imprimer la liste','pr.listSum':'Récapitulatif des copies en double','pr.listNote':'La liste est du texte : une ligne par carte, groupée par collection, pour sortir les cartes de la boîte et monter les decks.',
 
-  'pr.listTitle':'Liste des cartes','pr.listSub':'{p} boosters · {n} cartes','pr.listHint':'Cochez chaque carte en la sortant. Le récapitulatif final ne liste que ce qui se répète (terrains de base et cartes présentes dans plusieurs boosters).',
+  'pr.listTitle':'Liste de la collection','pr.listSub':'Collections : {p} · {n} cartes','pr.listHint':'Cochez chaque carte en la sortant. Le récapitulatif final ne liste que ce qui se répète (terrains de base et cartes présentes dans plusieurs paquets).',
 
-  'pr.listToast':'Liste de {p} boosters ({n} cartes) envoyée à l’impression.','pr.listSumTitle':'Copies en double','pr.listDistinct':'différentes','pr.listCreatures':'créatures','pr.listSpells':'sorts',
+  'pr.listToast':'Liste envoyée à l’impression : {p} collection(s) · {n} cartes.','pr.listSumTitle':'Copies en double','pr.listDistinct':'différentes','pr.listCreatures':'créatures','pr.listSpells':'sorts',
 
 });
 
@@ -3351,11 +3436,11 @@ Object.keys(I18N).forEach(l=>{
 
 /* el botón del análisis lleva a la impresión de sobres */
 
-I18N.es['deck.printBtn']='Imprimir sobres';
+I18N.es['deck.printBtn']='Imprimir colección';
 
-I18N.en['deck.printBtn']='Print packs';
+I18N.en['deck.printBtn']='Print collection';
 
-I18N.fr['deck.printBtn']='Imprimer les boosters';
+I18N.fr['deck.printBtn']='Imprimer la collection';
 
 
 
@@ -4547,7 +4632,7 @@ Object.assign(I18N.fr,{
 
 Object.assign(I18N.es,{
 
-  'nav.home':'Inicio','nav.format':'El formato','nav.packs':'Mazos','nav.play':'Jugar','nav.print':'Imprimir','nav.portal':'Portal','nav.fmtPage':'Página del formato',
+  'nav.home':'Inicio','nav.format':'El formato','nav.packs':'Mazos','nav.sets':'Sets','nav.play':'Jugar','nav.print':'Imprimir','nav.portal':'Portal','nav.fmtPage':'Página del formato',
 
   'home.eyebrow':'Formato Brawl · 60 cartas · singleton',
 
@@ -4667,7 +4752,7 @@ Object.assign(I18N.es,{
 
 Object.assign(I18N.en,{
 
-  'nav.home':'Home','nav.format':'The format','nav.packs':'Decks','nav.play':'Play','nav.print':'Print','nav.portal':'Portal','nav.fmtPage':'Format page',
+  'nav.home':'Home','nav.format':'The format','nav.packs':'Decks','nav.sets':'Sets','nav.play':'Play','nav.print':'Print','nav.portal':'Portal','nav.fmtPage':'Format page',
 
   'home.eyebrow':'Brawl format · 60 cards · singleton',
 
@@ -4785,7 +4870,7 @@ Object.assign(I18N.en,{
 
 Object.assign(I18N.fr,{
 
-  'nav.home':'Accueil','nav.format':'Le format','nav.packs':'Decks','nav.play':'Jouer','nav.print':'Imprimer','nav.portal':'Portail','nav.fmtPage':'Page du format',
+  'nav.home':'Accueil','nav.format':'Le format','nav.packs':'Decks','nav.sets':'Sets','nav.play':'Jouer','nav.print':'Imprimer','nav.portal':'Portail','nav.fmtPage':'Page du format',
 
   'home.eyebrow':'Format Brawl · 60 cartes · singleton',
 
@@ -6716,11 +6801,10 @@ function packCardImg(p,name,vi){
 
     if(basic&&set){const en=pick('en|'+set+'|'+name);if(en)return en.img}
 
-    /* la carta no está en ese set en ese idioma: vale la impresión de otro set */
+    /* si el set es conocido, no se cambia a la impresión localizada de otro set;
+       se usa la imagen guardada de la colección (o la original de la carta). */
 
-    const any=pick(lk(L,name));
-
-    if(any)return any.img;
+    if(!set){const any=pick(lk(L,name));if(any)return any.img}
 
   }
 
@@ -15458,6 +15542,11 @@ function printWindow(html,openedWindow){
 
 
 function allPrintPacks(){
+  /* Heraldo imprime colecciones completas, no la biblioteca de sobres sueltos
+     ni los mazos de otros formatos que puedan quedar en el navegador. */
+  if(window.__CAPTAIN_ONLY===true&&typeof window.__captainPrintPacks==='function'){
+    return window.__captainPrintPacks();
+  }
   let packs=state.packs.slice();
   if(typeof window.__captainPrintPacks==='function') packs=packs.concat(window.__captainPrintPacks());
   return packs;
@@ -15772,11 +15861,21 @@ async function printProxies(){
 
   /* doble cara «long edge»: cada hoja de reversos va justo detrás de su anverso */
 
+  /* Marcas de corte vectoriales: una sola línea por borde compartido,
+     centrada en el corte y a sangre (0,3 mm por fuera de la cuadrícula). */
+  const cutSvg=marks?(()=>{
+    const xs=[0,63.5,127,190.5],ys=[0,88.9,177.8,266.7];
+    let s='<svg class="cutmarks-svg" viewBox="-0.3 -0.3 191.1 267.3" fill="none" stroke="#e53935" stroke-width="0.6" aria-hidden="true">';
+    xs.forEach(x=>{s+=`<line x1="${x}" y1="-0.3" x2="${x}" y2="267"></line>`});
+    ys.forEach(y=>{s+=`<line x1="-0.3" y1="${y}" x2="190.8" y2="${y}"></line>`});
+    return s+'</svg>';
+  })():'';
+
   const sheets=pages.map(pg=>
 
-    `<section class="sheet">${pg.map(cellHtml).join('')}</section>`+
+    `<section class="sheet">${pg.map(cellHtml).join('')}${cutSvg}</section>`+
 
-    (duplex?`<section class="sheet backsheet">${pg.map(()=>backHtml()).join('')}</section>`:'')
+    (duplex?`<section class="sheet backsheet">${pg.map(()=>backHtml()).join('')}${cutSvg}</section>`:'')
 
   ).join('');
 
@@ -15784,7 +15883,7 @@ async function printProxies(){
 
   const backCss=bu?`.back{background-image:url('${bu}');background-size:cover;background-position:center}`:'';
 
-  const html=`<!DOCTYPE html><html lang="${LANG}"><head>
+  const html=`<!DOCTYPE html><html lang="${LANG}"><head><style>
 
     @page{size:${size};margin:4mm}
 
@@ -15792,11 +15891,13 @@ async function printProxies(){
 
     body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:#fff}
 
-    .sheet{display:grid;width:100%;grid-template-columns:repeat(3,63mm);grid-auto-rows:88mm;gap:2mm;justify-content:center;align-content:start;page-break-after:always;padding:0;margin:0}
+    .sheet{position:relative;display:grid;width:190.5mm;height:266.7mm;grid-template-columns:repeat(3,63.5mm);grid-auto-rows:88.9mm;gap:0;justify-content:center;align-content:start;page-break-after:always;padding:0;margin:0 auto}
 
     .sheet:last-child{page-break-after:auto}
 
-    .px{width:63mm;height:88mm;overflow:hidden;position:relative;background:#0b1117;border:.3mm solid #999;${marks?'outline:.2mm dashed #bbb;outline-offset:-1.4mm;':''}}
+    .cutmarks-svg{position:absolute;left:-.3mm;top:-.3mm;width:191.1mm;height:267.3mm;pointer-events:none;z-index:5;overflow:visible}
+
+    .px{width:63.5mm;height:88.9mm;overflow:hidden;position:relative;background:#0b1117;border:0}
 
     .px img{width:100%;height:100%;object-fit:cover;display:block}
 
@@ -16030,7 +16131,7 @@ body.playing .jbody-split .jmid #jCoach{max-height:26px;max-width:55%;overflow:h
 
   printWindow(html,printTab);
 
-  toast(t('pr.toastPacks',{n:packs.length,c:total,h:pages.length}));
+  toast(t('pr.toastPacks',{n:packs.length,c:packs.reduce((s,p)=>s+(p.cards||[]).length,0),h:pages.length}));
 
 }
 
@@ -16536,9 +16637,11 @@ function renderPrintInfo(){
 
   const withTokens=$('#pTokens')?$('#pTokens').checked:true;
 
-  let total=0;
+  let total=0,cardsTotal=0;
 
   packs.forEach(p=>{
+
+    cardsTotal+=p.cards.length;
 
     total+=p.cards.length+(withCover?1:0)+(withTokens?packTokens(p).length:0);
 
@@ -16546,9 +16649,9 @@ function renderPrintInfo(){
 
   const sheets=Math.ceil(total/9);
 
-  $('#pProxyInfo').textContent=packs.length?t('print.info2',{p:packs.length,n:total,h:sheets}):t('pr.noPacks');
+  $('#pProxyInfo').textContent=packs.length?t('print.info2',{p:packs.length,n:cardsTotal,h:sheets}):t('pr.noPacks');
 
-  $('#pPreviewInfo').textContent='63 × 88 mm · 9 / '+t('pr.sheetWord');
+  $('#pPreviewInfo').textContent='63,5 × 88,9 mm · 9 / '+t('pr.sheetWord');
 
   const p=packs[0];
 
@@ -17264,6 +17367,9 @@ function packName(p){
 }
 
 function packColors(p){
+
+  /* una colección completa tiene los cinco colores, no solo los dos más usados */
+  if(p&&p.collection)return ['W','U','B','R','G'].filter(k=>CN[k]);
 
   const id=cmdIdentityOf(p);
 
@@ -21118,6 +21224,8 @@ coverCardHtml=function(p){
 
   const cc=p&&p.commander?cardOf(p.commander):null;
 
+  const coll=!!(p&&p.collection);
+
   return `<div class="px covercard">
 
     ${art?`<img class="covart" src="${esc(art)}" alt="">`:''}
@@ -21126,15 +21234,15 @@ coverCardHtml=function(p){
 
     <div class="covin">
 
-      <div class="covbrand">COMMANDER · B${cmdClampBr(p&&p.bracket)}</div>
+      <div class="covbrand">${coll?'HERALDO · COLECCIÓN':`COMMANDER · B${cmdClampBr(p&&p.bracket)}`}</div>
 
-      <div class="covname">${esc(cc?cardName(cc):nm)}</div>
+      <div class="covname">${esc(coll?nm:(cc?cardName(cc):nm))}</div>
 
-      <div class="covmeta">${(p.cards||[]).length+1} ${esc(t('print.cards'))}${cols.length?' · '+cols.map(k=>esc(CNL(k))).join(' / '):''}</div>
+      <div class="covmeta">${coll?(p.cards||[]).length:(p.cards||[]).length+1} ${esc(t('print.cards'))}${cols.length?' · '+cols.map(k=>esc(CNL(k))).join(' / '):''}</div>
 
     </div>
 
-    <div class="covmark">♛</div>
+    <div class="covmark">${coll?'♔':'♛'}</div>
 
   </div>`;
 
@@ -21190,13 +21298,13 @@ renderPrintInfo=function(){
 
       const withTokens=$('#pTokens')?$('#pTokens').checked:true;
 
-      let total=0;
+      let total=0,cardsTotal=0;
 
-      packs.forEach(p=>{total+=p.cards.length+(withCover?1:0)+(withTokens?packTokens(p).length:0)});
+      packs.forEach(p=>{cardsTotal+=p.cards.length;total+=p.cards.length+(withCover?1:0)+(withTokens?packTokens(p).length:0)});
 
       const el=$('#pProxyInfo');
 
-      if(el)el.textContent=t('print.infoOne',{n:total,h:Math.ceil(total/9)});
+      if(el)el.textContent=t('print.infoOne',{n:cardsTotal,h:Math.ceil(total/9)});
 
     }
 
@@ -21206,9 +21314,13 @@ renderPrintInfo=function(){
 
 const cmdPrintWin=printWindow;
 
-printWindow=function(html){
+printWindow=function(html,openedWindow){
 
-  return cmdPrintWin(String(html).replace(/Commander/g,'Brawl').replace(/HERALDO/g,'COMMANDER'));
+  /* Heraldo conserva su marca en la portada; el reemplazo es de otros formatos.
+     `openedWindow` debe conservarse: es la pestaña que ya muestra el aviso de espera. */
+  if(window.__CAPTAIN_ONLY===true)return cmdPrintWin(String(html),openedWindow);
+
+  return cmdPrintWin(String(html).replace(/Commander/g,'Brawl').replace(/HERALDO/g,'COMMANDER'),openedWindow);
 
 };
 
@@ -31972,12 +32084,15 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'game.startLine': 'Heraldo: {c}. 20 vidas. Mazo de 40 cartas: 39 en la biblioteca y el heraldo en la zona de mando.',
         'game.started': 'Partida iniciada. Tu heraldo: {c}',
         'print.footer': '40 cartas · singleton · 20 vidas · sin daño de comandante. Generado con Heraldo.',
-        'pr.eyebrow': 'Sobres listos para jugar', 'pr.title': 'Imprimir sobres', 'pr.proxyBtn': 'Imprimir sobres',
-        'pr.ledeP': 'Cada sobre se imprime completo: sus 20 cartas a tamaño real, y los cinco sobres forman la colección de 100. Su carta de portada y las fichas que necesite, nueve cartas por hoja, con guías de corte y reverso opcional.',
-        'pr.scope': 'Sobres', 'pr.scopeDeck': 'La colección completa (100)', 'pr.scopeAll': 'Toda la colección ({n})', 'pr.noPacks': 'No hay sobres que imprimir.',
-        'pr.listTitle': 'Lista de cartas', 'pr.listSub': '{p} sobres · {n} cartas',
+        'pr.eyebrow': 'Colecciones listas para imprimir', 'pr.title': 'Imprimir colecciones', 'pr.proxyBtn': 'Imprimir colección',
+        'pr.ledeP': 'Cada colección se imprime completa: sus 100 cartas a tamaño real, su carta de portada y las fichas o tokens que necesite. Nueve cartas por hoja, con guías de corte y reverso opcional.',
+        'pr.scope': 'Colecciones', 'pr.scopeDeck': 'La colección completa (100)', 'pr.scopeAll': 'Todas las colecciones ({n})', 'pr.noPacks': 'No hay colecciones completas que imprimir.',
+        'pr.listTitle': 'Lista de la colección', 'pr.listSub': 'Colecciones: {p} · {n} cartas',
         'pr.backTip': 'Si no eliges imagen, el reverso lleva el emblema del Heraldo. Imprime los reversos espejados para que coincidan al cortar.',
-        'print.info2': '{p} sobres · {n} cartas · {h} hojas', 'print.infoOne': '1 sobre · {n} cartas · {h} hojas', 'print.noPacks': 'No hay sobres que imprimir.',
+        'print.info2': 'Colecciones: {p} · {n} cartas · {h} hojas', 'print.infoOne': '1 colección · {n} cartas · {h} hojas', 'print.noPacks': 'No hay colecciones completas que imprimir.',
+        'pr.toastPacks': 'Colección(es): {n} · {c} cartas · {h} hojas. Elige 100 % y sin ajustar a página.',
+        'pr.listHint': 'Marca cada carta al sacarla de la caja. El resumen del final lista solo lo que se repite (básicas y cartas que salen en varios sitios) para sacarlo una sola vez.',
+        'pr.listToast': 'Lista enviada a imprimir: {p} colección(es) · {n} cartas.',
 
         'fmt.eyebrow': 'Reglas del formato',
         'fmt.t1': 'Cinco sobres.', 'fmt.t2': 'Un heraldo.',
@@ -31985,7 +32100,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r1t': 'Una colección · 100 cartas', 'fmt.r1p': 'La colección son cinco sobres de 20 cartas, uno por color. Cada mazo usa dos sobres completos: 40 cartas exactas.',
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'Ninguna carta repetida salvo las tierras básicas.',
         'fmt.r3t': 'Un color por sobre', 'fmt.r3p': 'Cada sobre es monocolor: sin cartas multicolores ni incoloras, salvo las tierras básicas de su color. No hay tierras no básicas.',
-        'fmt.r4t': 'Cartas legales', 'fmt.r4p': 'Comunes cuya primera publicación oficial sea del 1 de enero de 2015 o posterior. Las reimpresiones no rejuvenecen una carta antigua.',
+        'fmt.r4t': 'Cartas legales', 'fmt.r4p': 'Cartas monocolor del set elegido, de cualquier rareza, cuya primera publicación oficial sea del 1 de enero de 2015 o posterior. Las reimpresiones no rejuvenecen una carta antigua.',
         'fmt.r5t': 'Límites de la partida', 'fmt.r5p': 'Sin bucles infinitos y como mucho dos fichas por resolución de un mismo hechizo o habilidad disparada. El resto de mecánicas se juega con las reglas de Magic.',
         'fmt.r6t': '20 vidas · primer mulligan gratis', 'fmt.r6p': 'Se empieza a 20. Pierde quien llegue a 0 o intente robar con la biblioteca vacía. El primer mulligan no tiene penalización; a partir del segundo, cada uno devuelve una carta al fondo.',
         'fmt.zoneT': 'La zona de mando',
@@ -32001,14 +32116,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': '¿Y si mi heraldo muere?', 'fmt.a1': 'Vuelve a la zona de mando. Puedes lanzarlo otra vez pagando su coste más {2} por cada lanzamiento anterior.',
         'fmt.q2': '¿Puedo cambiar de heraldo entre partidas?', 'fmt.a2': 'Sí. Se elige al preparar el mazo entre las criaturas de los dos sobres; la app te deja cambiarlo y recalcula el análisis.',
         'fmt.q3': '¿Las tierras básicas rompen el singleton?', 'fmt.a3': 'No. Son la única excepción: todo lo demás debe ser único.',
-        'fmt.q4': '¿Hay lista de cartas prohibidas?', 'fmt.a4': 'No hay lista nominal: la legalidad sale del pool común de cada colección y de los límites de la partida.',
+        'fmt.q4': '¿Hay lista de cartas prohibidas?', 'fmt.a4': 'No hay lista nominal: la legalidad sale del pool legal de cada colección y de los límites de la partida.',
         'fmt.brT': 'El heraldo', 'fmt.brP': 'Cualquier criatura de tus dos sobres puede ser heraldo.',
         'fmt.cta1': 'Preparar mi colección', 'fmt.cta2': 'Ver un mazo analizado',
 
         'fmt.legalT': 'El pool de la colección',
-        'fmt.legalP': 'Cada colección se monta con cartas comunes y monocolor de un mismo set. Si a un color le faltan comunes, el sobre se completa con tierras básicas de ese color.',
-        'fmt.legalLink': 'Ver las comunes del set en Scryfall',
-        'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de raras, míticas ni cartas de otros sets. El sobre siempre tiene 20 cartas: 8 tierras básicas, 8 criaturas y 4 hechizos.',
+        'fmt.legalP': 'Cada colección se monta con cartas monocolor de un mismo set, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.',
+        'fmt.legalLink': 'Ver las cartas del set en Scryfall',
+        'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de cartas de otros sets ni de otros colores. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.',
         'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego y un mismo color puede vetarse otra vez.',
         'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 20 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Gana el último en pie; no hay mejor de tres.',
         'fmt.proT': 'Encuentro Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida. Pensado para jugar en serio una colección.',
@@ -32070,12 +32185,15 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'game.startLine': 'Herald: {c}. 20 life. 40-card deck: 39 in the library and the herald in the command zone.',
         'game.started': 'Game started. Your herald: {c}',
         'print.footer': '40 cards · singleton · 20 life · no commander damage. Generated with Herald.',
-        'pr.eyebrow': 'Packs ready to play', 'pr.title': 'Print packs', 'pr.proxyBtn': 'Print packs',
-        'pr.ledeP': 'Each pack prints complete: its 20 cards at real size, and the five packs make the 100-card collection. Its cover card and any tokens it needs, nine cards per sheet, with cut guides and optional backs.',
-        'pr.scope': 'Packs', 'pr.scopeDeck': 'The whole collection (100)', 'pr.scopeAll': 'The whole collection ({n})', 'pr.noPacks': 'No packs to print.',
-        'pr.listTitle': 'Card list', 'pr.listSub': '{p} packs · {n} cards',
+        'pr.eyebrow': 'Collections ready to print', 'pr.title': 'Print collections', 'pr.proxyBtn': 'Print collection',
+        'pr.ledeP': 'Each collection prints in full: its 100 cards at real size, its cover card and any tokens it needs. Nine cards per sheet, with cut guides and optional backs.',
+        'pr.scope': 'Collections', 'pr.scopeDeck': 'The whole collection (100)', 'pr.scopeAll': 'All collections ({n})', 'pr.noPacks': 'No complete collections to print.',
+        'pr.listTitle': 'Collection list', 'pr.listSub': 'Collections: {p} · {n} cards',
         'pr.backTip': 'With no image, the back carries the Herald emblem. Print the backs mirrored so they line up when cut.',
-        'print.info2': '{p} packs · {n} cards · {h} sheets', 'print.infoOne': '1 pack · {n} cards · {h} sheets', 'print.noPacks': 'No packs to print.',
+        'print.info2': 'Collections: {p} · {n} cards · {h} sheets', 'print.infoOne': '1 collection · {n} cards · {h} sheets', 'print.noPacks': 'No complete collections to print.',
+        'pr.toastPacks': 'Collection(s): {n} · {c} cards · {h} sheets. Choose 100 % with no page scaling.',
+        'pr.listHint': 'Tick each card as you take it out. The summary at the end lists only what repeats (basics and cards shared between packs) so you pull it once.',
+        'pr.listToast': 'List sent to print: {p} collection(s) · {n} cards.',
 
         'fmt.eyebrow': 'Format rules',
         'fmt.t1': 'Five packs.', 'fmt.t2': 'One herald.',
@@ -32083,7 +32201,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r1t': 'One collection · 100 cards', 'fmt.r1p': 'A collection is five 20-card packs, one per colour. Each deck uses two full packs: exactly 40 cards.',
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'No card repeats except basic lands.',
         'fmt.r3t': 'One colour per pack', 'fmt.r3p': 'Every pack is monocolour: no multicolour or colourless cards, except the basic lands of its colour. No nonbasic lands.',
-        'fmt.r4t': 'Legal cards', 'fmt.r4p': 'Commons whose first official printing is 1 January 2015 or later. Reprints do not make an old card younger.',
+        'fmt.r4t': 'Legal cards', 'fmt.r4p': 'Monocolour cards from the chosen set, of any rarity, whose first official printing is 1 January 2015 or later. Reprints do not make an old card younger.',
         'fmt.r5t': 'Game limits', 'fmt.r5p': 'No infinite loops and at most two tokens per resolution of a single spell or triggered ability. Everything else follows the Magic rules.',
         'fmt.r6t': '20 life · first mulligan free', 'fmt.r6p': 'You start at 20. You lose at 0 or when drawing from an empty library. The first mulligan is free; from the second on, each one puts a card on the bottom.',
         'fmt.zoneT': 'The command zone',
@@ -32099,14 +32217,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': 'What if my herald dies?', 'fmt.a1': 'It returns to the command zone. You can cast it again for its cost plus {2} for each previous cast.',
         'fmt.q2': 'Can I change herald between games?', 'fmt.a2': 'Yes. It is chosen when preparing the deck, from the creatures in both packs; the app lets you change it and recalculates the analysis.',
         'fmt.q3': 'Do basic lands break singleton?', 'fmt.a3': 'No. They are the only exception: everything else must be unique.',
-        'fmt.q4': 'Is there a banned list?', 'fmt.a4': 'There is no named list: legality comes from the common pool of each collection and the game limits.',
+        'fmt.q4': 'Is there a banned list?', 'fmt.a4': 'There is no named list: legality comes from the legal pool of each collection and the game limits.',
         'fmt.brT': 'The herald', 'fmt.brP': 'Any creature from your two packs can be the herald.',
         'fmt.cta1': 'Prepare my collection', 'fmt.cta2': 'See an analysed deck',
 
         'fmt.legalT': 'The collection pool',
-        'fmt.legalP': 'Every collection is built from common, monocolour cards of one set. If a colour lacks commons, the pack is completed with basic lands of that colour.',
-        'fmt.legalLink': 'See the set commons on Scryfall',
-        'fmt.limT': 'What does not get in', 'fmt.limP': 'No rares, mythics or cards from other sets. A pack always has 20 cards: 8 basic lands, 8 creatures and 4 spells.',
+        'fmt.legalP': 'Every collection is built from monocolour cards of one set, of any rarity. Nonbasic lands are out; basic lands complete the pack.',
+        'fmt.legalLink': 'See the set cards on Scryfall',
+        'fmt.limT': 'What does not get in', 'fmt.limP': 'No cards from other sets or other colours. A pack has 20 cards; the recommended recipe is 8 basic lands, 8 creatures and 4 spells.',
         'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play and the same colour may be banned again.',
         'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 20 life. Everyone picks and announces their herald at once, you may attack any opponent and everyone draws on their first turn. Last one standing wins; no best of three.',
         'fmt.proT': 'Pro match', 'fmt.proP': 'Best of three with bans in the second and third game. Meant for playing a collection seriously.',
@@ -32168,12 +32286,15 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'game.startLine': 'Héraut : {c}. 20 points de vie. Deck de 40 cartes : 39 en bibliothèque et le héraut en zone de commandement.',
         'game.started': 'Partie lancée. Votre héraut : {c}',
         'print.footer': '40 cartes · singleton · 20 points de vie · sans dégâts de commandant. Généré avec Héraut.',
-        'pr.eyebrow': 'Boosters prêts à jouer', 'pr.title': 'Imprimer les boosters', 'pr.proxyBtn': 'Imprimer les boosters',
-        'pr.ledeP': 'Chaque booster s’imprime complet : ses 20 cartes à taille réelle, et les cinq boosters forment la collection de 100. Sa carte de couverture et les jetons nécessaires, neuf cartes par page, avec guides de découpe et dos optionnel.',
-        'pr.scope': 'Boosters', 'pr.scopeDeck': 'La collection complète (100)', 'pr.scopeAll': 'Toute la collection ({n})', 'pr.noPacks': 'Aucun booster à imprimer.',
-        'pr.listTitle': 'Liste des cartes', 'pr.listSub': '{p} boosters · {n} cartes',
+        'pr.eyebrow': 'Collections prêtes à imprimer', 'pr.title': 'Imprimer les collections', 'pr.proxyBtn': 'Imprimer la collection',
+        'pr.ledeP': 'Chaque collection s’imprime entière : ses 100 cartes à taille réelle, sa carte de couverture et les jetons nécessaires. Neuf cartes par page, avec guides de découpe et dos optionnel.',
+        'pr.scope': 'Collections', 'pr.scopeDeck': 'La collection complète (100)', 'pr.scopeAll': 'Toutes les collections ({n})', 'pr.noPacks': 'Aucune collection complète à imprimer.',
+        'pr.listTitle': 'Liste de la collection', 'pr.listSub': 'Collections : {p} · {n} cartes',
         'pr.backTip': 'Sans image, le dos porte l’emblème du Héraut. Imprimez les dos en miroir pour qu’ils s’alignent à la découpe.',
-        'print.info2': '{p} boosters · {n} cartes · {h} feuilles', 'print.infoOne': '1 booster · {n} cartes · {h} feuilles', 'print.noPacks': 'Aucun booster à imprimer.',
+        'print.info2': 'Collections : {p} · {n} cartes · {h} feuilles', 'print.infoOne': '1 collection · {n} cartes · {h} feuilles', 'print.noPacks': 'Aucune collection complète à imprimer.',
+        'pr.toastPacks': 'Collection(s) : {n} · {c} cartes · {h} feuilles. Choisissez 100 % sans ajustement à la page.',
+        'pr.listHint': 'Cochez chaque carte en la sortant. Le récapitulatif final ne liste que ce qui se répète (terrains de base et cartes présentes dans plusieurs paquets).',
+        'pr.listToast': 'Liste envoyée à l’impression : {p} collection(s) · {n} cartes.',
 
         'fmt.eyebrow': 'Règles du format',
         'fmt.t1': 'Cinq boosters.', 'fmt.t2': 'Un héraut.',
@@ -32181,7 +32302,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r1t': 'Une collection · 100 cartes', 'fmt.r1p': 'La collection, ce sont cinq boosters de 20 cartes, un par couleur. Chaque deck utilise deux boosters complets : 40 cartes exactement.',
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'Aucune carte répétée sauf les terrains de base.',
         'fmt.r3t': 'Une couleur par booster', 'fmt.r3p': 'Chaque booster est monocolore : pas de cartes multicolores ni incolores, sauf les terrains de base de sa couleur. Pas de terrains non-base.',
-        'fmt.r4t': 'Cartes légales', 'fmt.r4p': 'Des communes dont la première publication officielle date du 1er janvier 2015 ou après. Les réimpressions ne rajeunissent pas une vieille carte.',
+        'fmt.r4t': 'Cartes légales', 'fmt.r4p': 'Cartes monocolores du set choisi, de n’importe quelle rareté, dont la première publication officielle date du 1er janvier 2015 ou après. Les réimpressions ne rajeunissent pas une vieille carte.',
         'fmt.r5t': 'Limites de partie', 'fmt.r5p': 'Pas de boucles infinies et deux jetons au plus par résolution d’un même sort ou capacité déclenchée. Le reste suit les règles de Magic.',
         'fmt.r6t': '20 points de vie · premier mulligan gratuit', 'fmt.r6p': 'On commence à 20. On perd à 0 ou en piochant dans une bibliothèque vide. Le premier mulligan est gratuit ; dès le second, chacun met une carte au fond.',
         'fmt.zoneT': 'La zone de commandement',
@@ -32197,14 +32318,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': 'Et si mon héraut meurt ?', 'fmt.a1': 'Il retourne en zone de commandement. Vous pouvez le relancer pour son coût plus {2} par lancement précédent.',
         'fmt.q2': 'Puis-je changer de héraut entre deux parties ?', 'fmt.a2': 'Oui. Il se choisit à la préparation, parmi les créatures des deux boosters ; l’appli permet de le changer et recalcule l’analyse.',
         'fmt.q3': 'Les terrains de base cassent-ils le singleton ?', 'fmt.a3': 'Non. C’est la seule exception : tout le reste doit être unique.',
-        'fmt.q4': 'Y a-t-il une liste de cartes interdites ?', 'fmt.a4': 'Pas de liste nominative : la légalité vient du pool commun de chaque collection et des limites de partie.',
+        'fmt.q4': 'Y a-t-il une liste de cartes interdites ?', 'fmt.a4': 'Pas de liste nominative : la légalité vient du pool légal de chaque collection et des limites de partie.',
         'fmt.brT': 'Le héraut', 'fmt.brP': 'N’importe quelle créature de vos deux boosters peut être le héraut.',
         'fmt.cta1': 'Préparer ma collection', 'fmt.cta2': 'Voir un deck analysé',
 
         'fmt.legalT': 'Le pool de la collection',
-        'fmt.legalP': 'Chaque collection se monte avec des cartes communes et monocolores d’un même set. S’il manque des communes à une couleur, le booster est complété avec des terrains de base de cette couleur.',
-        'fmt.legalLink': 'Voir les communes du set sur Scryfall',
-        'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Ni rares, ni mythiques, ni cartes d’autres sets. Un booster a toujours 20 cartes : 8 terrains de base, 8 créatures et 4 sorts.',
+        'fmt.legalP': 'Chaque collection se monte avec des cartes monocolores d’un même set, de n’importe quelle rareté. Les terrains non-base sont exclus ; les bases complètent le paquet.',
+        'fmt.legalLink': 'Voir les cartes du set sur Scryfall',
+        'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Pas de cartes d’autres sets ni d’autres couleurs. Un booster a 20 cartes ; la recette recommandée est 8 terrains de base, 8 créatures et 4 sorts.',
         'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas et une même couleur peut être bannie plusieurs fois.',
         'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 20 points de vie. Tous choisissent et annoncent leur héraut en même temps, on peut attaquer n’importe quel adversaire et tous piochent à leur premier tour. Le dernier debout gagne ; pas de meilleur des trois.',
         'fmt.proT': 'Rencontre Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties. Pour jouer une collection sérieusement.',
@@ -32945,9 +33066,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 #cmOver #cmStatus{flex:1 1 100%;min-height:1.1em}
 </style>
 
-<script id="herald-doc" src="data/herald_doc.js?v=20261203c"></script>
+<script id="herald-doc" src="data/herald_doc.js?v=20261204j"></script>
 
-<script id="cap-setup" src="js/cap_setup.js?v=20261203a"></script>
+<script id="cap-setup" src="js/cap_setup.js?v=20261204k"></script>
 
 <style id="cap-setup-css">@import url("css/cap_setup.css?v=20261203b");</style>
 <style id="bar-clear-css">
@@ -32994,7 +33115,9 @@ body.playing #jTable{padding-bottom:64px!important;box-sizing:border-box!importa
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261203i"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261203l"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261204j"></script>
+<script id="herald-sets" src="data/herald_sets.js?v=20261204b"></script>
+<script id="herald-prices" src="data/herald_prices.js?v=20261204a"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261204x"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>

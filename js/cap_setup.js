@@ -8,6 +8,9 @@
   if(typeof FORMAT==='undefined'||FORMAT!=='captain')return;
   var COLORS=['W','U','B','R','G'], made=false, EXT=null, cols=[], picked=null, defCap=null, fullDeck=null;
   var pool=null, poolSet='', poolName='';
+  /* El editor y el generador de Herald guardan en `herald_tcg_db`; en el
+     tablero unificado la base sigue siendo `captain_tcg_db`. */
+  var IDB_NAME=(window.__CAPTAIN_ONLY===true)?'herald_tcg_db':'captain_tcg_db';
   function el(id){return document.getElementById(id)}
   /* el idioma de herald.html manda al entrar */
   try{
@@ -21,7 +24,7 @@
   function idbOpen(){
     return new Promise(function(res,rej){
       try{
-        var req=indexedDB.open('captain_tcg_db',1);
+        var req=indexedDB.open(IDB_NAME,1);
         req.onupgradeneeded=function(e){var db=e.target.result;if(!db.objectStoreNames.contains('kv'))db.createObjectStore('kv')};
         req.onsuccess=function(e){res(e.target.result)};
         req.onerror=function(e){rej(e.target.error||e)};
@@ -46,6 +49,8 @@
     var out=[];
     return idbGet('collections').then(function(arr){
       (Array.isArray(arr)?arr:[]).forEach(function(c,ci){
+        var setCode=String(c.set||'').toLowerCase();
+        if(!c||setCode==='plst'||setCode==='sld')return; /* The List y Secret Lair no valen */
         var all=(c&&c.packs)||{},packs={},total=0,colors=[];
         COLORS.forEach(function(col){
           var cs=names(all[col]);

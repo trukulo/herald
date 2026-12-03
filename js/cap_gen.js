@@ -118,6 +118,7 @@
     if (typeof searchCards !== 'function') throw new Error('La red de cartas del tablero no está disponible.');
     var code = String((el('hgenSet') && el('hgenSet').value) || 'fdn').trim().toLowerCase();
     if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error('Código de set no válido.');
+    if (code === 'plst') throw new Error('«The List» (PLST) mezcla sets y no es una colección válida.');
     var q = 'game:paper set:' + code;
     if (el('hgenCommon').checked) q += ' r:common';
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
@@ -129,6 +130,8 @@
     var out = (list || []).filter(function (c) {
       if (!c || !c.name) return false;
       if (c.land) return false;                 /* las tierras del sobre son básicas */
+      if (String(c.set || '').toLowerCase() !== code) return false;  /* mismo símbodo de colección */
+      if (Array.isArray(c.promo_types) && c.promo_types.indexOf('thelist') >= 0) return false;
       var ci = c.ci || [];
       if (ci.length !== 1) return false;        /* monocolor: fuera incoloras y multicolor */
       if (sagas && /\bsaga\b/i.test(String(c.type || ''))) return false;
