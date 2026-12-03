@@ -47,7 +47,9 @@
       moveTitle: 'Cambiar de color',
       savedTitle: 'Colecciones guardadas', noSaved: 'Sin colecciones guardadas todavía.',
       langLabel: 'Idioma',
-      notEnoughRoom: 'No hay hueco suficiente en {c}', alreadyIn: '«{n}» ya está en {c}'
+      notEnoughRoom: 'No hay hueco suficiente en {c}', alreadyIn: '«{n}» ya está en {c}',
+      availTitle: 'Cartas disponibles (no metidas aún)', analysisTitle: 'Análisis del sobre',
+      addOne: '+1', removeOne: '−1', removeAll: '✕'
     },
     en: {
       tab: 'Collection editor', eyebrow: 'Five packs, one set', title: 'Collections',
@@ -77,7 +79,9 @@
       moveTitle: 'Change color',
       savedTitle: 'Saved collections', noSaved: 'No saved collections yet.',
       langLabel: 'Language',
-      notEnoughRoom: 'Not enough room in {c}', alreadyIn: '“{n}” is already in {c}'
+      notEnoughRoom: 'Not enough room in {c}', alreadyIn: '“{n}” is already in {c}',
+      availTitle: 'Available cards (not added yet)', analysisTitle: 'Pack analysis',
+      addOne: '+1', removeOne: '−1', removeAll: '✕'
     },
     fr: {
       filterPlaceholder: 'Filtrer la liste…',
@@ -88,7 +92,9 @@
       moveTitle: 'Changer de couleur',
       savedTitle: 'Collections sauvegardées', noSaved: 'Aucune collection sauvegardée.',
       langLabel: 'Langue',
-      notEnoughRoom: 'Pas assez de place dans {c}', alreadyIn: '«{n}» est déjà dans {c}'
+      notEnoughRoom: 'Pas assez de place dans {c}', alreadyIn: '«{n}» est déjà dans {c}',
+      availTitle: 'Cartes disponibles (pas encore ajoutées)', analysisTitle: 'Analyse du booster',
+      addOne: '+1', removeOne: '−1', removeAll: '✕'
     }
   };
   var lang = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
@@ -243,7 +249,7 @@
     }).join(' · ');
     say(t('poolOk', { set: S.poolSet.toUpperCase(), n: S.pool.length, by: by }), false);
     hydrateMana();
-    renderList();
+    renderList(); renderAvail(); renderAnalysis();
   }
   function findPool(name, color) {
     var low = String(name || '').trim().toLowerCase();
@@ -281,7 +287,7 @@
   function renderHead() {
     el('ccName').value = S.name;
     el('ccSet').value = S.set;
-    el('ccSetShow').textContent = S.set ? String(S.set).toUpperCase() : '—';
+    var _ss = el('ccSetShow'); if (_ss) _ss.textContent = S.set ? String(S.set).toUpperCase() : '—';
     if (el('ccLang')) el('ccLang').value = S.lang || 'es';
     el('ccTitle').textContent = S.name || t('newTitle');
     el('ccCount').textContent = totalOf() + '/100';
@@ -355,11 +361,99 @@
         '<span class="q">' + g.count + '×</span>' +
         '<span class="n" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(g.name) + '</span>' +
         '<span class="m">' + mana(manaOf(c)) + '</span>' +
+        '<button class="sw" type="button" data-dec="' + esc(g.name) + '" title="' + esc(t('removeOne')) + '">' + esc(t('removeOne')) + '</button>' +
+        '<button class="sw" type="button" data-inc="' + esc(g.name) + '" title="' + esc(t('addOne')) + '">' + esc(t('addOne')) + '</button>' +
         '<select class="ccMove" data-move="' + esc(g.name) + '" title="' + esc(t('moveTitle')) + '" style="width:52px;font-size:11px">' +
           COLORS.map(function (cc) { return '<option value="' + cc + '"' + (cc === S.color ? ' selected' : '') + '>' + cc + '</option>'; }).join('') +
         '</select>' +
-        '<button class="sw" type="button" data-rmname="' + esc(g.name) + '" title="' + esc(t('del')) + '">✕</button></div>';
+        '<button class="sw" type="button" data-rmname="' + esc(g.name) + '" title="' + esc(t('del')) + '">' + esc(t('removeAll')) + '</button></div>';
     }).join('');
+  }
+  function countInPack(name) {
+    var low = String(name || '').toLowerCase();
+    return (S.packs[S.color] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() === low; }).length;
+  }
+  function renderAvail() {
+    var wrap = el('ccAvail');
+    if (!wrap) return;
+    if (!S.poolSet) { wrap.innerHTML = '<p class="mu sm" style="padding:6px">' + esc(t('errLoad')) + '</p>'; return; }
+    var poolCards = S.pool.filter(function (c) { return (c.ci || [])[0] === S.color; });
+    /* solo las que no están ya en el sobre (no básicas) */
+    var avail = poolCards.filter(function (c) { return countInPack(c.name) === 0; });
+    var filt = String(S.filter || '').toLowerCase().trim();
+    var typeF = String(S.typeFilter || '').toLowerCase();
+    var mvF = String(S.mvFilter || '');
+    var ciF = String(S.ciFilter || '').toUpperCase();
+    function cardType(c) { return String((c && c.type) || '').toLowerCase(); }
+    function cardMv(c) {
+      if (c && typeof c.cmc === 'number') return c.cmc;
+      var m = String((c && c.mana) || '');
+      var n = 0;
+      (m.match(/\{[^}]*\}/g) || []).forEach(function (t) { var d = t.replace(/[{}]/g, ''); if (/^\d+$/.test(d)) n += +d; else if (d) n += 1; });
+      return n;
+    }
+    function matchesFilters(c) {
+      if (filt && String(c && c.name || '').toLowerCase().indexOf(filt) < 0) return false;
+      if (typeF) {
+        var t = cardType(c);
+        if (typeF === 'land') { if (!(c && c.land) && t.indexOf('land') < 0) return false; }
+        else if (t.indexOf(typeF) < 0) return false;
+      }
+      if (mvF) {
+        var mv = cardMv(c);
+        if (mvF === '7') { if (mv < 7) return false; }
+        else if (mv !== +mvF) return false;
+      }
+      if (ciF) {
+        var ci = (c && Array.isArray(c.ci)) ? c.ci.slice() : [];
+        if (ciF === 'M') { if (ci.length < 2) return false; }
+        else if (ciF === 'C') { if (ci.length) return false; }
+        else if (ci.indexOf(ciF) < 0 || ci.length !== 1) return false;
+      }
+      return true;
+    }
+    avail = avail.filter(matchesFilters);
+    if (!avail.length) { wrap.innerHTML = '<p class="mu sm" style="padding:6px">' + esc(t('empty')) + '</p>'; return; }
+    wrap.innerHTML = avail.slice(0, 200).map(function (c) {
+      var img = (c && (c.sm || c.img)) || '';
+      return '<div class="cline" data-avail="' + esc(c.name) + '" style="display:flex;align-items:center;gap:6px;cursor:pointer">' +
+        (img ? '<img src="' + esc(img) + '" alt="" style="width:26px;height:37px;object-fit:cover;border-radius:3px;flex:0 0 auto">' : '') +
+        '<span class="n" style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(c.name) + '</span>' +
+        '<span class="m">' + mana(manaOf({ name: c.name, mana: c.mana })) + '</span>' +
+        '<button class="btn sec sm" type="button" data-addavail="' + esc(c.name) + '">+</button></div>';
+    }).join('');
+  }
+  function renderAnalysis() {
+    var wrap = el('ccAnalysis');
+    if (!wrap) return;
+    var list = S.packs[S.color] || [];
+    /* curva de maná */
+    var curve = [0,0,0,0,0,0,0,0];
+    var types = {};
+    list.forEach(function (c) {
+      var m = manaOf(c);
+      var n = 0;
+      (String(m).match(/\{[^}]*\}/g) || []).forEach(function (t) { var d = t.replace(/[{}]/g, ''); if (/^\d+$/.test(d)) n += +d; else if (d) n += 1; });
+      if (n > 7) n = 7;
+      curve[n]++;
+      var tp = (function () { /* tipo desde pool si está */ var p = poolNamed(c.name); return p ? String(p.type || '') : ''; })();
+      var key = tp ? tp.split('—')[0].trim() : 'Otro';
+      types[key] = (types[key] || 0) + 1;
+    });
+    var max = Math.max.apply(null, curve.concat([1]));
+    var bars = curve.map(function (v, i) {
+      var h = Math.round((v / max) * 48);
+      return '<div style="display:flex;flex-direction:column;align-items:center;gap:2px">' +
+        '<div style="width:18px;height:' + h + 'px;background:var(--au,#c9a227);border-radius:2px 2px 0 0"></div>' +
+        '<span class="mu xs">' + (i === 7 ? '7+' : i) + '</span>' +
+        '<span class="mu xs">' + v + '</span></div>';
+    }).join('');
+    var typeRows = Object.keys(types).map(function (k) { return '<span class="badge sm">' + esc(k) + ' ' + types[k] + '</span>'; }).join(' ');
+    wrap.innerHTML =
+      '<div class="panel flat" style="margin-top:4px"><h3 style="margin:0 0 6px">' + esc(t('analysisTitle')) + '</h3>' +
+      '<div class="mu xs" style="margin-bottom:6px">' + list.length + '/' + PER + ' cartas</div>' +
+      '<div style="display:flex;align-items:flex-end;gap:4px;height:60px;margin-bottom:4px">' + bars + '</div>' +
+      '<div class="row tight" style="flex-wrap:wrap;gap:4px">' + typeRows + '</div></div>';
   }
   function renderSaved() {
     var wrap = el('ccSaved');
@@ -390,7 +484,7 @@
       };
     });
   }
-  function render() { renderPick(); renderHead(); renderColors(); renderList(); renderSaved(); }
+  function render() { renderPick(); renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis(); renderSaved(); }
 
   /* ---------- acciones ---------- */
   function newCollection() {
@@ -431,7 +525,7 @@
     rememberMana(c.name, c.mana);
     el('ccSearch').value = '';
     say('');
-    renderHead(); renderColors(); renderList();
+    renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
   }
   function addBasic() {
     var list = S.packs[S.color];
@@ -439,14 +533,14 @@
     var nm = BASIC[S.color];
     list.push({ name: nm, img: '', sm: '' });
     say('');
-    renderHead(); renderColors(); renderList();
+    renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
   }
   function fillBasics() {
     var list = S.packs[S.color];
     if (list.length >= PER) { say(t('errFull'), true); return; }
     while (list.length < PER) list.push({ name: BASIC[S.color], img: '', sm: '' });
     say(t('full', { c: colorName(S.color) }));
-    renderHead(); renderColors(); renderList();
+    renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
   }
   function save() {
     var nm = String(S.name || '').trim();
@@ -538,7 +632,7 @@
     panel.className = 'tabp on';
     panel.id = 't-coll';
     panel.innerHTML =
-      '<div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);align-items:start">' +
+      '<div class="grid" style="grid-template-columns:1fr;align-items:start">' +
         '<div class="panel">' +
           '<div class="row" style="justify-content:space-between">' +
             '<h3 id="ccTitle">' + esc(t('title')) + '</h3><span class="badge" id="ccCount">0/100</span>' +
@@ -573,19 +667,14 @@
             '<select id="ccCiFilter" style="width:120px"><option value="">' + esc(t('ciAll')) + '</option>' + COLORS.map(function (cc) { return '<option value="' + cc + '">' + esc(colorName(cc)) + '</option>'; }).join('') + '<option value="M">' + esc(t('ciMulti')) + '</option><option value="C">' + esc(colorName('C')) + '</option></select>' +
           '</div>' +
           '<div class="cardlist" id="ccCards" style="margin-top:10px;max-height:340px"></div>' +
+          '<div class="mu xs" style="margin-top:6px;font-weight:600">' + esc(t('availTitle')) + '</div>' +
+          '<div class="cardlist" id="ccAvail" style="margin-top:4px;max-height:220px"></div>' +
+          '<div id="ccAnalysis" style="margin-top:8px"></div>' +
           '<div class="panel flat" style="margin-top:12px"><h3>' + esc(t('savedTitle')) + '</h3><div id="ccSaved"></div></div>' +
           '<div class="row" style="margin-top:12px;justify-content:space-between">' +
             '<button class="btn" type="button" id="ccSave">' + esc(t('save')) + '</button>' +
             '<span class="mu xs" id="ccHint"></span>' +
           '</div>' +
-        '</div>' +
-        '<div class="panel flat">' +
-          '<h3>' + esc(t('helpT')) + '</h3>' +
-          '<p class="sm mu">' + esc(t('helpP')) + '</p>' +
-          '<div class="metric"><span>' + esc(t('m1')) + '</span><b>5</b></div>' +
-          '<div class="metric"><span>' + esc(t('m2')) + '</span><b>' + PER + '</b></div>' +
-          '<div class="metric"><span>' + esc(t('m3')) + '</span><b id="ccSetShow">—</b></div>' +
-          '<p class="sm mu" style="margin-top:10px">' + esc(t('helpP2')) + '</p>' +
         '</div>' +
       '</div>';
     sec.appendChild(panel);
@@ -609,14 +698,54 @@
       var b = e.target.closest('button[data-c]');
       if (!b) return;
       S.color = b.dataset.c;
-      renderColors(); renderList();
+      renderColors(); renderList(); renderAvail(); renderAnalysis();
     });
     el('ccCards').addEventListener('click', function (e) {
+      var dec = e.target.closest('[data-dec]');
+      if (dec) {
+        var nm = String(dec.getAttribute('data-dec') || '');
+        var low = nm.toLowerCase();
+        var arr = S.packs[S.color] || [];
+        var idx = -1;
+        for (var i = arr.length - 1; i >= 0; i--) { if (String(arr[i] && arr[i].name || '').toLowerCase() === low) { idx = i; break; } }
+        if (idx >= 0) { arr.splice(idx, 1); S.packs[S.color] = arr; }
+        renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
+        return;
+      }
+      var inc = e.target.closest('[data-inc]');
+      if (inc) {
+        var nm2 = String(inc.getAttribute('data-inc') || '');
+        var list = S.packs[S.color] || [];
+        if (list.length >= PER) { say(t('errFull'), true); return; }
+        var c = findPool(nm2, S.color);
+        if (!c) { /* básica */
+          if (BASIC[S.color] === nm2) {
+            list.push({ name: nm2, img: '', sm: '' });
+            S.packs[S.color] = list;
+            renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
+            return;
+          }
+          say(t('errNotInSet', { n: nm2, set: (S.poolSet || '').toUpperCase() }), true); return;
+        }
+        if (list.some(function (x) { return x.name.toLowerCase() === c.name.toLowerCase(); })) {
+          say(t('errDup', { n: c.name }), true); return;
+        }
+        list.push({ name: c.name, img: c.img || '', sm: c.sm || c.img || '' });
+        rememberMana(c.name, c.mana);
+        S.packs[S.color] = list;
+        renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
+        return;
+      }
       var b = e.target.closest('[data-rmname]');
       if (!b) return;
-      var nm = String(b.getAttribute('data-rmname') || '').toLowerCase();
-      S.packs[S.color] = (S.packs[S.color] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() !== nm; });
-      renderHead(); renderColors(); renderList();
+      var nm3 = String(b.getAttribute('data-rmname') || '').toLowerCase();
+      S.packs[S.color] = (S.packs[S.color] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() !== nm3; });
+      renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
+    });
+    if (el('ccAvail')) el('ccAvail').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-addavail]');
+      if (!b) return;
+      addCard(String(b.getAttribute('data-addavail') || ''));
     });
     el('ccCards').addEventListener('change', function (e) {
       var sel = e.target && typeof e.target.closest === 'function' ? e.target.closest('select.ccMove') : null;
@@ -636,7 +765,7 @@
       S.packs[from] = (S.packs[from] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() !== low; });
       cards.forEach(function (c) { target.push({ name: c.name, img: c.img || '', sm: c.sm || '' }); });
       S.packs[to] = target;
-      renderHead(); renderColors(); renderList();
+      renderHead(); renderColors(); renderList(); renderAvail(); renderAnalysis();
     });
     el('ccCards').addEventListener('mouseover', function (e) {
       var t = e.target && typeof e.target.closest === 'function' ? e.target.closest('[data-nm]') : null;
@@ -645,10 +774,10 @@
     el('ccCards').addEventListener('mouseout', function (e) {
       if (typeof scheduleHideZoom === 'function') scheduleHideZoom();
     });
-    el('ccFilter').addEventListener('input', function () { S.filter = this.value; renderList(); });
-    el('ccTypeFilter').addEventListener('change', function () { S.typeFilter = this.value; renderList(); });
-    el('ccMvFilter').addEventListener('change', function () { S.mvFilter = this.value; renderList(); });
-    el('ccCiFilter').addEventListener('change', function () { S.ciFilter = this.value; renderList(); });
+    el('ccFilter').addEventListener('input', function () { S.filter = this.value; renderList(); renderAvail(); });
+    el('ccTypeFilter').addEventListener('change', function () { S.typeFilter = this.value; renderList(); renderAvail(); });
+    el('ccMvFilter').addEventListener('change', function () { S.mvFilter = this.value; renderList(); renderAvail(); });
+    el('ccCiFilter').addEventListener('change', function () { S.ciFilter = this.value; renderList(); renderAvail(); });
     var add = el('ccSearch');
     add.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter') return;
