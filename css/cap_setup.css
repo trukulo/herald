@@ -1,0 +1,37 @@
+#cpsOver{position:fixed;inset:0;z-index:140;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(6,8,12,.82)}
+#cpsOver.on{display:flex}
+#cpsOver .cps-card{width:min(640px,100%);max-height:92vh;overflow:auto;background:var(--panel,#14181f);border:1px solid var(--line,#2b3442);border-radius:14px;padding:20px 22px;color:var(--ink,#e9edf3);box-shadow:0 24px 70px rgba(0,0,0,.55)}
+#cpsOver h2{margin:0 0 4px;font-size:1.28rem}
+#cpsOver .cps-sub{margin:0 0 14px;font-size:.86rem;opacity:.75;line-height:1.35}
+#cpsOver label,#cpsOver .cps-mode{font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;opacity:.7}
+#cpsOver .cps-row label,#cpsOver .cps-colors label{display:flex;flex-direction:column;gap:6px}
+#cpsOver .cps-row{display:flex;gap:10px;margin-bottom:10px}
+#cpsOver .cps-row label{flex:1;min-width:0}
+#cpsOver .cps-note{margin:0 0 10px;font-size:.8rem;color:#e2c47a}
+#cpsOver .cps-mode{margin:4px 0 6px}
+#cpsOver select{width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line,#2b3442);background:#0e1218;color:inherit;font:inherit}
+#cpsOver .cps-modes{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+#cpsOver .cps-rad{display:flex;flex-direction:row;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--line,#2b3442);border-radius:10px;text-transform:none;letter-spacing:0;font-size:.9rem;opacity:1;cursor:pointer;flex:1 1 210px}
+#cpsOver .cps-rad:has(input:checked){border-color:#c8a24a;box-shadow:inset 0 0 0 1px #c8a24a}
+#cpsOver .cps-colors{display:none;gap:10px;margin-bottom:12px}
+#cpsOver .cps-colors.on{display:flex}
+#cpsOver .cps-colors label{flex:1;text-transform:none;letter-spacing:0;font-size:.8rem;opacity:1}
+#cpsOver .cps-actions{display:flex;align-items:center;gap:10px;margin-top:6px;flex-wrap:wrap}
+#cpsOver .cps-actions .btn{min-width:150px}
+#cpsOver #cpsStatus,#cpsOver #cpsStatus2{flex:1 1 100%;min-height:1.1em}
+#cpsOver .cps-count{margin:4px 0 8px}
+#cpsOver .cps-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:44vh;overflow:auto;margin-bottom:10px}
+#cpsOver .cps-cap{display:flex;flex-direction:column;gap:2px;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--line,#2b3442);background:#0e1218;color:inherit;font:inherit;cursor:pointer}
+#cpsOver .cps-cap .nm{font-size:.9rem;line-height:1.2}
+#cpsOver .cps-cap.on{border-color:#c8a24a;box-shadow:inset 0 0 0 1px #c8a24a;background:#171d26}
+
+/* El panel viejo de «Prepara la partida» (combinaciones de dos sobres, heraldos de
+   la biblioteca y fila Duelo/Brawl) no pinta nada con el flujo colección -> colores.
+   Va por CSS y no borrando nodos: el motor lee #jMine, #jCap y #jFormatRow al
+   arrancar, y #jFormatRow lo crea el tablero después de cargar esta capa. */
+html.fmt-captain #jSetup .grid.g3 > div:has(#jMine),
+html.fmt-captain #jSetup .grid.g3 > div:has(#jTheir),
+html.fmt-captain #jPairRow,
+html.fmt-captain #jSetup .row:has(#jCap),
+html.fmt-captain #jSetup .row:has(#jRoles),
+html.fmt-captain #jSetup #jFormatRow{display:none!important}

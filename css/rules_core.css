@@ -1,0 +1,48 @@
+/* ===== rules-core · piezas de interfaz de las reglas ampliadas ===== */
+/* Panel lateral: deja ver el campo (antes se centraba encima de las cartas) */
+#rulesPick{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:flex-end;padding:14px 18px;background:transparent}
+#rulesPick .rpk{position:relative;pointer-events:auto;width:min(340px,42vw);max-height:min(88vh,900px);overflow:auto;background:#0d1420f5;border:1px solid #e8c57455;border-radius:12px;padding:14px 16px 16px;box-shadow:0 18px 50px #000c}
+#rulesPick .rpk-hd{font:800 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e8c574;margin:0 24px 4px 0}
+#rulesPick .rpk-sub{font:400 12px/1.45 'Hanken Grotesk',system-ui,sans-serif;color:#93a3b3;margin:0 24px 10px 0}
+#rulesPick .rpk-art{display:flex;justify-content:center;margin:0 0 10px;padding:4px;background:#070b11;border:1px solid #ffffff12;border-radius:8px}
+#rulesPick .rpk-art img{display:block;max-width:100%;max-height:38vh;width:auto;border-radius:6px;object-fit:contain}
+#rulesPick .rpk-opts{display:flex;flex-direction:column;gap:6px}
+#rulesPick .rpk-opts button{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #e8c57444;background:#141c26;color:#f0e6d2;border-radius:6px;padding:8px 10px;font:600 12.5px/1.35 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+#rulesPick .rpk-th{width:28px;height:39px;object-fit:cover;border-radius:3px;flex:0 0 auto}
+#rulesPick .rpk-opts button:hover:not(:disabled){background:#26201a;border-color:#e8c574}
+#rulesPick .rpk-opts button:disabled{opacity:.4;cursor:not-allowed}
+#rulesPick .rpk-x{position:absolute;top:8px;right:8px;border:1px solid #ffffff22;background:#101a26;color:#cfe3f5;border-radius:5px;width:22px;height:22px;line-height:1;cursor:pointer}
+/* insignia de habilidad con sacrificio en tus permanentes */
+.rules-act{position:absolute;left:3px;bottom:3px;z-index:6;min-width:17px;height:17px;padding:0 4px;
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  border:1px solid #e8c57499;border-radius:999px;background:#1a1206ee;color:#f3dca2;
+  font:800 9px/1 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;
+  box-shadow:0 2px 6px #000a}
+.rules-act:hover{background:#e8c574;color:#211706;border-color:#f6e7bb}
+
+/* ===== ventanas de montón (cementerio, exilio, mando): líquidas y centradas ===== */
+/* el contenedor solo centra; el panel mide lo que ocupan las cartas */
+#jPileView{position:fixed;inset:0;z-index:9996;display:none;align-items:center;align-content:center;justify-content:center;
+  padding:24px;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:auto}
+#jPileView.on{display:flex;animation:fade .18s ease}
+#jPileView .pv-panel{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-content:flex-start;
+  gap:8px;width:fit-content;min-width:240px;max-width:min(1180px,94vw);max-height:min(86vh,920px);
+  overflow:auto;padding:42px 14px 14px;background:#04070af2;border:1px solid var(--au,#e3b64b);
+  border-radius:14px;box-shadow:0 24px 70px #000}
+/* cabecera fuera del flujo: así no estira el ancho del panel */
+#jPileView .pvh{position:absolute;left:14px;right:14px;top:10px;width:auto;max-width:calc(100% - 28px);
+  margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jPileView .jempty{margin:8px auto}
+#jPileView .bcard{width:clamp(84px,9.5vh,112px)}
+@media (max-width:700px), (max-height:620px){
+  #jPileView{padding:10px}
+  #jPileView .pv-panel{max-width:96vw;max-height:92vh;padding:40px 10px 10px}
+  #jPileView .bcard{width:72px}
+}
+/* el zoom de carta nunca supera la ventana y no deforma la imagen */
+#cardZoom{max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);object-fit:contain;background:#080d13}
+@media (max-width:700px){
+  #rulesPick{align-items:flex-end;justify-content:center;padding:8px}
+  #rulesPick .rpk{width:100%;max-width:100%;max-height:58vh}
+  #rulesPick .rpk-art img{max-height:28vh}
+}

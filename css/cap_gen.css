@@ -1,0 +1,34 @@
+/* Generador de colecciones del Heraldo dentro del tablero (3 dic 2026).
+   Capa `cap-gen`: solo se enciende con ?format=captain. */
+
+.hgen-hero{max-width:min(900px,100%);margin:0 auto 14px}
+.hgen-hero h1{margin:4px 0 6px;font-family:var(--serif,"Fraunces",Georgia,serif);font-size:clamp(1.5rem,3.2vw,2.1rem);letter-spacing:.01em}
+.hgen-hero p{margin:0;font-size:.9rem;line-height:1.45;opacity:.78;max-width:72ch}
+.hgen-panel{max-width:1180px;margin:0 auto 16px;padding:14px 16px;border:1px solid var(--line,#2b3442);border-radius:12px;background:#0b0f14a8}
+.hgen-panel h2{margin:0 0 4px;font-size:1rem;letter-spacing:.01em}
+.hgen-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin:10px 0}
+.hgen-field{display:flex;flex-direction:column;gap:5px;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.hgen-field input{width:150px;padding:8px 10px;border-radius:9px;border:1px solid var(--line,#2b3442);background:#0e1218;color:inherit;font:inherit;letter-spacing:0;text-transform:none}
+.hgen-check{display:flex;align-items:center;gap:6px;font-size:.8rem;opacity:.85;padding-bottom:8px;cursor:pointer}
+.hgen-status{min-height:1.2em;font-size:.8rem;color:#9fd39f;margin:2px 0 4px}
+.hgen-status.err{color:#e2857a}
+.hgen-packs{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+.hgen-pack h3{margin:0 0 8px;font-size:.92rem;display:flex;align-items:center;gap:8px}
+.hgen-pack h3 .mu{font-weight:400;opacity:.6;font-size:.78rem}
+.hgen-dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.hgen-dot.W{background:#f0e5b4}.hgen-dot.U{background:#6db2ee}.hgen-dot.B{background:#a690c4}.hgen-dot.R{background:#ee7e5e}.hgen-dot.G{background:#6fcb7c}
+.hgen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.hgen-tile{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hgen-tile img{width:100%;border-radius:8px;display:block;background:#12171e}
+.hgen-tile .nm{font-size:.7rem;line-height:1.2;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hgen-noart{display:flex;align-items:center;justify-content:center;min-height:88px;border:1px dashed #ffffff22;border-radius:8px;font-size:.72rem;text-align:center;padding:6px}
+.hgen-saved h2{margin-bottom:2px}
+.hgen-savedrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 10px;border:1px solid #ffffff12;border-radius:10px;margin-top:8px;background:#0e1218}
+.hgen-savedinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hgen-savedinfo b{font-size:.86rem;line-height:1.25}
+.hgen-savedacts{display:flex;gap:6px;flex-wrap:wrap}
+.hgen-savedacts .btn{padding:6px 10px;font-size:.78rem;min-width:0}
+@media (max-width:640px){
+  .hgen-field input{width:100%}
+  .hgen-row{align-items:stretch}
+}

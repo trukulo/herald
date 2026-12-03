@@ -1,0 +1,47 @@
+/* ===== mana-icons · coste de maná y color como iconos =====
+   Se usa en la búsqueda de cartas (Forja y tableros) para ver el coste y los
+   colores al lado del título. `.mpip` es un símbolo de maná, `.cpip` un punto
+   de color. Sin imágenes externas: círculos de color con la letra, como en el
+   resto del tablero. */
+.mpip{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;
+  border-radius:50%;font:700 8.5px/1 "Hanken Grotesk",system-ui,-apple-system,sans-serif;
+  color:#10161d;vertical-align:-2px;box-shadow:inset 0 0 0 1px #00000035,-0 0 0 1px #ffffff12;flex:0 0 auto}
+.mpip+.mpip{margin-left:1px}
+.mc .mpip{color:#10161d}   /* gana a las reglas de color del contenedor */
+.mpip.W{background:linear-gradient(180deg,#fbf4d5,#e3d7a4)}
+.mpip.U{background:linear-gradient(180deg,#a6d9ff,#5f9ed6)}
+.mpip.B{background:linear-gradient(180deg,#c6b9d9,#8a7aa2)}
+.mpip.R{background:linear-gradient(180deg,#ffb59a,#e0674a)}
+.mpip.G{background:linear-gradient(180deg,#ade7b3,#5fa86b)}
+.mpip.C{background:linear-gradient(180deg,#e2e9ef,#b7c3ce)}
+.mpip.N{background:linear-gradient(180deg,#eff3f7,#c9d3dd)}
+.mpip.X{background:linear-gradient(180deg,#f3e6ff,#c3abda)}
+.mpip.hy{width:auto;min-width:19px;padding:0 3px;border-radius:8px;font-size:8px;
+  background:linear-gradient(90deg,#e8dcae,#a6d9ff);letter-spacing:.02em}
+.mc{display:inline-flex;align-items:center;flex:0 0 auto}
+.mc.cost{margin-left:6px}
+.mc.ci{margin-left:5px;gap:2px}
+.cpip{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px #00000045}
+.cpip.W{background:#f3e6b3}.cpip.U{background:#6db2ee}.cpip.B{background:#a690c4}
+.cpip.R{background:#ee7e5e}.cpip.G{background:#6fcb7c}.cpip.C{background:#aab6c1}
+/* fila de título + símbolos (Forja y buscador de los tableros) */
+.rnm{display:flex;align-items:center;gap:6px;min-width:0}
+.rnm b{flex:0 1 auto;min-width:0}
+.ds-nm{display:flex;align-items:center;gap:4px;min-width:0}
+.ds-nm b{flex:0 1 auto;min-width:0}
+.ds-nm .mpip{width:13px;height:13px;font-size:7.5px}
+.ds-nm .cpip{width:8px;height:8px}
+.rnm .mpip{width:15px;height:15px}
+/* filas con fondo sólido: la tinta la pone colorRowAttr en --row-ink */
+.result[data-colors]{border-color:#00000055}
+.result[data-colors] .rmain b{color:var(--row-ink,#eaf2f8)}
+.result[data-colors] .rmain .meta{color:var(--row-ink,#c3ced8);opacity:.78}
+.result[data-colors] .rmain .own{border:1px solid #00000040}
+.result[data-colors]:hover{filter:brightness(1.07)}
+.result[data-colors] .mc .mpip{box-shadow:inset 0 0 0 1px #00000055,0 0 0 1px #ffffff26}
+.ds-card[data-colors]{border-color:#ffffff2e}
+.ds-card[data-colors] .ds-cmeta b,
+.ds-card[data-colors] .ds-cmeta>span:not(.ds-nm),
+.ds-card[data-colors] .ds-cmeta em{color:var(--row-ink,#eaf2f8)}
+.ds-card[data-colors] .ds-cmeta>span:not(.ds-nm),.ds-card[data-colors] .ds-cmeta em{opacity:.8}
+.ds-card[data-colors]:hover{filter:brightness(1.07)}

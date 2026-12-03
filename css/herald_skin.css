@@ -1,0 +1,99 @@
+/* Piel del Heraldo (3 dic 2026). Capa `herald-skin-css`.
+   El aire de la web oficial de Magic: lienzo casi negro, oro antiguo, filetes de un píxel,
+   esquinas rectas, versalitas espaciadas y titulares serif en crema.
+   Solo bajo `html.fmt-captain`, y los controles (botones, campos, etiquetas) solo en las
+   secciones del sitio: la mesa de juego (`#jugar`/`#jTable`) conserva los suyos para no
+   perder legibilidad. No cambia ninguna disposición. */
+
+html.fmt-captain{
+  --bg:#08080a; --bg2:#040405; --pn:#111114; --pn2:#17171b; --ln:#2a2a30;
+  --tx:#f3efe6; --mu:#a49d90; --au:#d2ab5e; --au2:#efd9a6; --r:3px;
+  --panel:#111114; --line:#2a2a30; --ink:#f3efe6; --gold:#d2ab5e;
+  --serif:Fraunces,Georgia,serif; color-scheme:dark;
+}
+/* el lienzo del sitio; con la mesa puesta (`arena-mat-on`) manda la madera del tablero */
+html.fmt-captain body:not(.arena-mat-on){
+  background:radial-gradient(1200px 640px at 50% -10%,#1b1710 0,#0b0b0d 54%,#050506 100%) fixed!important;
+}
+html.fmt-captain body{color:var(--tx)}
+
+/* ---------- cabecera ---------- */
+html.fmt-captain header{background:#050506f2!important;border-bottom:1px solid #d2ab5e3d!important;
+  padding:10px 22px!important}
+html.fmt-captain .logo{color:var(--tx)!important;font:700 13px/1 'Hanken Grotesk',system-ui,sans-serif!important;
+  letter-spacing:.24em;text-transform:uppercase}
+html.fmt-captain .logo svg{fill:var(--au)}
+html.fmt-captain nav button{font:600 11px/1 'Hanken Grotesk',system-ui,sans-serif!important;
+  letter-spacing:.16em;text-transform:uppercase;border-radius:0;padding:10px 12px}
+html.fmt-captain nav button.on{background:none!important;box-shadow:inset 0 -2px var(--au);color:var(--tx)}
+html.fmt-captain :is(.langsw,.langsel,.fmtpick){background:#0a0a0c!important;border:1px solid #ffffff24!important;
+  border-radius:2px!important}
+html.fmt-captain :is(.langsw,.langsel,.fmtpick) :is(button,select){border-radius:0!important;
+  font-size:11px!important;letter-spacing:.12em;text-transform:uppercase}
+
+/* ---------- etiquetas y titulares ---------- */
+html.fmt-captain .eyebrow{background:#d2ab5e12!important;border:1px solid #d2ab5e44!important;
+  border-radius:2px!important;padding:6px 10px!important;color:var(--au);font-size:10.5px;letter-spacing:.24em}
+html.fmt-captain .eyebrow::before{content:'';flex:0 0 auto;width:7px;height:7px;
+  transform:rotate(45deg);background:var(--au)}
+html.fmt-captain :is(h1,h2,h3,h4){font-family:Fraunces,Georgia,serif;font-weight:600;letter-spacing:-.012em}
+
+/* ---------- portada ---------- */
+html.fmt-captain .home-cover{position:relative;background:#0a0a0c!important;border:1px solid #ffffff14!important;
+  border-radius:2px!important;box-shadow:0 18px 40px #0008}
+html.fmt-captain .home-cover img{height:clamp(170px,26vh,300px);filter:saturate(1.05) contrast(1.04)}
+html.fmt-captain .hero :is(h1,h1 span){color:#f7f3ea!important}
+html.fmt-captain .hero .lede{color:#b8b1a3}
+
+/* ---------- superficies ---------- */
+html.fmt-captain .panel{background:#0f0f12!important;border:1px solid #ffffff14!important;border-radius:2px!important}
+html.fmt-captain .feature{background:#0f0f12;border:1px solid #ffffff14;border-radius:2px;transition:border-color .15s,background .15s}
+html.fmt-captain .feature::before{height:1px!important;
+  background:linear-gradient(90deg,transparent,var(--au),transparent)!important}
+html.fmt-captain .feature:hover{border-color:#d2ab5e66;background:#121216}
+
+/* ---------- controles del sitio (la mesa queda fuera a propósito) ---------- */
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) :is(input,select,textarea){
+  background:#0a0a0c!important;border:1px solid #ffffff24!important;border-radius:2px!important;color:var(--tx)!important}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) :is(input,select,textarea):focus{
+  outline:none!important;border-color:var(--au)!important;box-shadow:0 0 0 3px #d2ab5e26}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) label{
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.72}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) .btn{
+  background:var(--au)!important;color:#0a0a0b!important;border:1px solid var(--au)!important;
+  border-radius:2px!important;font:700 11.5px/1 'Hanken Grotesk',system-ui,sans-serif!important;
+  letter-spacing:.14em!important;text-transform:uppercase;padding:13px 18px!important}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) .btn:hover{
+  background:var(--au2)!important;border-color:var(--au2)!important;filter:none!important;transform:none!important}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) :is(.btn.sec,.btn.ghost){
+  background:transparent!important;border:1px solid #ffffff2e!important;color:var(--tx)!important}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) :is(.btn.sec,.btn.ghost):hover{
+  background:#d2ab5e0f!important;border-color:var(--au)!important;color:var(--au2)!important}
+html.fmt-captain :is(#inicio,#formato,#sobres,#generador,#documento,#imprimir,#jSetup,#cpsOver) .btn.sm{
+  padding:9px 12px!important;font-size:10.5px!important;letter-spacing:.1em!important}
+html.fmt-captain #sobres .tabs button{text-transform:uppercase;letter-spacing:.1em;font-size:11px;border-radius:2px}
+
+/* ---------- documento ---------- */
+html.fmt-captain .hdoc-toc{background:#0d0d10;border:1px solid #ffffff14;border-radius:2px}
+html.fmt-captain .hdoc-toc h2{color:var(--au);letter-spacing:.2em}
+html.fmt-captain .hdoc-toc a.lvl1.on{color:var(--au2);border-left-color:var(--au)}
+html.fmt-captain .hdoc-langs button{background:#0d0d10;border-radius:2px;letter-spacing:.16em}
+html.fmt-captain .hdoc-langs button.on{border-color:var(--au);color:var(--au2)}
+html.fmt-captain .hdoc-body{color:#d9d3c6}
+html.fmt-captain .hdoc-body h1{border-bottom:1px solid #ffffff14}
+html.fmt-captain .hdoc-body h2{color:var(--au2)}
+html.fmt-captain .hdoc-body strong{color:#fff}
+html.fmt-captain .hdoc-progress i{background:linear-gradient(90deg,#8a6d33,var(--au2))}
+html.fmt-captain :is(.hdoc-pg,.hdoc-mode){background:#0d0d10;border-radius:2px;letter-spacing:.12em;
+  text-transform:uppercase;font-size:10.5px}
+
+/* ---------- generador y preparar partida ---------- */
+html.fmt-captain .hgen-panel{border-radius:2px}
+html.fmt-captain #cpsOver{background:rgba(3,3,4,.9)}
+html.fmt-captain #cpsOver .cps-card{background:#0d0d10;border:1px solid #ffffff18;border-radius:3px}
+html.fmt-captain #cpsOver .cps-rad{border-radius:2px}
+html.fmt-captain #cpsOver .cps-rad:has(input:checked){border-color:var(--au);box-shadow:inset 0 0 0 1px var(--au)}
+html.fmt-captain #cpsOver .cps-note{color:var(--au2)}
+
+/* ---------- pie ---------- */
+html.fmt-captain footer{border-top:1px solid #ffffff14}
