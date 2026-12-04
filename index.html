@@ -740,7 +740,7 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312181f'/%3E%3Cpath d='M32 11l6.4 14.6 15.6 1.9-11.6 10.6 3.1 15.5L32 46.4 18.5 53.6l3.1-15.5L10 27.5l15.6-1.9z' fill='%23e8c574'/%3E%3C/svg%3E">
 
-<meta name="description" content="Heraldo: colección de 100 cartas en cinco sobres de 20, mazo de 40 cartas, un heraldo en la zona de mando, singleton, 20 vidas y primer mulligan gratis. Construye, analiza, juega e imprime.">
+<meta name="description" content="Heraldo: colección de 100 cartas en cinco sobres de 20, mazo de 40 cartas, un heraldo en la zona de mando, singleton, 20 vidas (25 en multijugador) y mulligan de Londres desde el primero. Construye, analiza, juega e imprime.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -758,7 +758,7 @@
 
 <script id="bracket-rules" src="js/bracket_rules.js?v=20261129a"></script>
 
-<script id="format-config" src="js/format_config.js?v=20261203b"></script>
+<script id="format-config" src="js/format_config.js?v=20261204c"></script>
 
 <style id="fmt-css">
 
@@ -9968,59 +9968,28 @@ function anaSeedOf(a,b){
 }
 
 function anaSide(deck){
-
-  const d=anaShuffle(deck.slice());
-
-  let hand=d.slice(0,7),mull=0;
-
+  const all=anaShuffle(deck.slice());
+  /* la apertura real son 2 tierras fijas en la zona de mando + 5 robadas */
+  const lands=all.filter(c=>c.land).slice(0,2);
+  const rest=all.filter(c=>lands.indexOf(c)<0);
+  let hand=rest.slice(0,5),mull=0;
+  const full=()=>lands.concat(hand);
   const keep=h=>{
-
-    const L=h.filter(c=>c.land).length;
-
-    if(L<2||L>5)return false;
-
+    const total=lands.length+h.filter(c=>c.land).length;
+    if(total<2||total>5)return false;
     return h.some(c=>!c.land&&c.cmc<=3);
-
   };
-
-  while(mull<2&&!keep(hand)){mull++;hand=d.slice(0,7)}
-
-  /* mulligan de Londres: devolver `mull` cartas, las más flojas, sin bajar de 2 tierras */
-
-  let rest=d.slice(7);
-
+  while(mull<2&&!keep(hand)){mull++;hand=rest.slice(0,5)}
+  /* London desde el primero: se pone al fondo una carta por mulligan */
+  let lib=rest.slice(5);
   if(mull&&hand.length){
-
-    let lands=hand.filter(c=>c.land).length;
-
-    const order=hand.map((c,i)=>({c,i})).sort((a,b)=>{
-
-      const la=a.c.land?1:0,lb=b.c.land?1:0;
-
-      return la-lb||a.c.val-b.c.val;
-
-    });
-
+    const order=hand.map((c,i)=>({c,i})).sort((a,b)=>a.c.val-b.c.val);
     const back=new Set();
-
-    for(const x of order){
-
-      if(back.size>=mull)break;
-
-      if(x.c.land&&lands<=2)continue;
-
-      back.add(x.i);if(x.c.land)lands--;
-
-    }
-
-    rest=rest.concat([...back].map(i=>hand[i]));
-
+    for(const x of order){if(back.size>=mull)break;back.add(x.i)}
+    lib=lib.concat([...back].map(i=>hand[i]));
     hand=hand.filter((c,i)=>!back.has(i));
-
   }
-
-  return {lib:anaShuffle(rest),hand,bf:[],lands:0,src:{W:0,U:0,B:0,R:0,G:0},life:20,turn:0};
-
+  return {lib:anaShuffle(lib),hand:full(),bf:[],lands:lands.length,src:{W:0,U:0,B:0,R:0,G:0},life:20,turn:0};
 }
 
 function anaCanCast(c,mana,src){
@@ -11968,7 +11937,7 @@ const FORMAT_CONFIG=(window.MTG_FORMATS)||{
 
   standard:{life:20,deckSize:60,singleton:false,commanderDamage:false,freeMulligan:false,name:'Standard',legality:'standard'},
 
-  captain:{life:20,deckSize:40,singleton:true,commander:true,commanderDamage:false,freeMulligan:true,name:'Heraldo',legality:'commander'},
+  captain:{life:20,lifeFFA:25,deckSize:40,singleton:true,commander:true,commanderDamage:false,freeMulligan:false,name:'Heraldo',legality:'commander'},
 
   cube:{life:25,lifeFFA:30,deckSize:40,singleton:true,commander:true,commanderDamage:false,freeMulligan:true,name:'Cube Draft Brawl',legality:'commander'},
 
@@ -13836,7 +13805,8 @@ async function aiTurn(){
 
   await sleep(700);
 
-  draw(P,1);renderBoard();await sleep(900);
+  if(G._skipFirstDraw===seatIdx){G._skipFirstDraw=null}else{draw(P,1)}
+  renderBoard();await sleep(900);
 
   const li=aiBestLand(P);
 
@@ -14178,6 +14148,23 @@ async function playerMulligan(){
 
 }
 
+function rollFirstSeat(){
+  const seats=G.seats||[];
+  if(seats.length<2)return 0;
+  let rolls=seats.map(()=>1+Math.floor(Math.random()*6));
+  let best=Math.max.apply(null,rolls);
+  let winners=rolls.map((r,i)=>r===best?i:-1).filter(i=>i>=0);
+  let guard=0;
+  while(winners.length>1&&guard++<50){
+    winners.forEach(i=>{rolls[i]=1+Math.floor(Math.random()*6)});
+    best=Math.max.apply(null,rolls);
+    winners=rolls.map((r,i)=>r===best?i:-1).filter(i=>i>=0);
+  }
+  const w=winners[0]||0;
+  logLine(t('game.dieRoll',{r:best,p:seats[w].name}),'sys');
+  return w;
+}
+
 async function startGame(myDeck,oppDeck,mode){
 
   /* una partida jugada = un sobre para la Forja (sección Sobres y álbum) */
@@ -14262,7 +14249,7 @@ async function startGame(myDeck,oppDeck,mode){
 
   G.seats.forEach(dealCommandLands);
 
-  G.turn='you';G.turnNo=1;G.phase='main1';G.log=[];G.over=false;G.busy=false;G.auto=false;G.selected.clear();
+  G.turn='you';G.turnNo=1;G.phase='main1';G.log=[];G.over=false;G.busy=false;G.auto=false;G.selected.clear();G._heraldHidden=true;G._skipFirstDraw=null;
 
   G.diff=$('#jDiff').value;G._seenBf=new Set();G._handCount=0;
 
@@ -14298,17 +14285,27 @@ async function startGame(myDeck,oppDeck,mode){
 
   if(_mullCancel)return;
 
+  G._heraldHidden=false;
+  renderCommand();
+
   if(is4){G.seats.forEach(p=>playLeylines(p))}else{playLeylines(G.you)}
 
-  if(is4){draw(G.you,1);if(G.you.hand.length>7)logLine(t('game.drawTurn',{p:G.you.name}),'sys')}
+  const starter=rollFirstSeat();
+  G.active=starter;
 
-  logLine(t('game.yourTurnLog',{n:1}),'sys');
-
-  logLine(t('game.startLine',{c:myDeck.captain?cardName(cardOf(myDeck.captain)):t('deck.none')}),'sys');
-
-  renderBoard();renderPhase();renderCommand();
-
-  jBanner(t('game.turnYou'),t('game.turn',{n:G.turnNo}));
+  if(starter===0){
+    if(is4){draw(G.you,1);if(G.you.hand.length>7)logLine(t('game.drawTurn',{p:G.you.name}),'sys')}
+    logLine(t('game.yourTurnLog',{n:1}),'sys');
+    logLine(t('game.startLine',{c:myDeck.captain?cardName(cardOf(myDeck.captain)):t('deck.none')}),'sys');
+    renderBoard();renderPhase();renderCommand();
+    jBanner(t('game.turnYou'),t('game.turn',{n:G.turnNo}));
+  }else{
+    G.turn='ai';G.ai=G.seats[starter];
+    if(!is4)G._skipFirstDraw=starter;
+    logLine(t('game.startLine',{c:myDeck.captain?cardName(cardOf(myDeck.captain)):t('deck.none')}),'sys');
+    renderBoard();renderPhase();renderCommand();
+    setTimeout(()=>aiTurnForSeat(starter),700);
+  }
 
 }
 
@@ -14338,24 +14335,11 @@ function checkLife(){
 
   if(G.seats&&G.seats.length>2){
 
-    /* mesa de N: cada asiento a 0 sale */
-
-    for(let i=0;i<G.seats.length;i++){
-
-      if(G.alive[i]&&G.seats[i].life<=0)eliminateSeat(i);
-
-    }
-
-    const alive=G.alive.filter(Boolean).length;
-
-    if(alive<=1){
-
-      const last=G.alive.findIndex(Boolean);
-
-      endGame(last===0?'you':'ai');
-
-    }
-
+    /* multijugador: nadie se elimina por tener 0 o menos vidas. Gana quien deja
+       a todos los demás en 0 o menos y es el único con vidas positivas. */
+    const positive=[];
+    for(let i=0;i<G.seats.length;i++)if(G.seats[i].life>0)positive.push(i);
+    if(positive.length===1)endGame(positive[0]===0?'you':'ai');
     return;
 
   }
@@ -15291,6 +15275,8 @@ function renderCommand(){
   const c=G.you&&G.you.cmd;
 
   if(!c){box.innerHTML=`<span class="mu">${t('game.noCaptain')}</span>`;return}
+
+  if(G._heraldHidden){box.innerHTML=`<div class="mu">${t('game.heraldHidden')}</div>`;return}
 
   const tax=G.you.cmdCount*2;
 
@@ -32285,11 +32271,11 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r1t': 'Una colección · 100 cartas', 'fmt.r1p': 'La colección son cinco sobres de 20 cartas, uno por color. Cada mazo usa dos sobres completos: 40 cartas exactas.',
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'Ninguna carta repetida salvo las tierras básicas.',
         'fmt.r3t': 'Un color por sobre', 'fmt.r3p': 'Cada sobre es monocolor: sin cartas multicolores ni incoloras, salvo las tierras básicas de su color. No hay tierras no básicas.',
-        'fmt.r4t': 'Cartas legales', 'fmt.r4p': 'Cartas monocolor del set elegido, de cualquier rareza, cuya primera publicación oficial sea del 1 de enero de 2015 o posterior. Las reimpresiones no rejuvenecen una carta antigua.',
-        'fmt.r5t': 'Límites de la partida', 'fmt.r5p': 'Sin bucles infinitos y como mucho dos fichas por resolución de un mismo hechizo o habilidad disparada. El resto de mecánicas se juega con las reglas de Magic.',
-        'fmt.r6t': '20 vidas · primer mulligan gratis', 'fmt.r6p': 'Se empieza a 20. Pierde quien llegue a 0 o intente robar con la biblioteca vacía. El primer mulligan no tiene penalización; a partir del segundo, cada uno devuelve una carta al fondo.',
+        'fmt.r4t': 'Cartas legales', 'fmt.r4p': 'Cartas monocolor del set elegido, de cualquier rareza. La legalidad depende del set: si el set es de 2015 o posterior, todas sus cartas entran, incluidas las reimpresiones antiguas. Las básicas valen de cualquier impresión si no tienen efectos. El único baneo es Secret Lairs (SLD).',
+        'fmt.r5t': 'Reglas de Magic', 'fmt.r5p': 'Todo lo demás son las reglas estándar de Magic: no hay límites caseros de fichas, bucles ni prohibiciones genéricas. El único baneo del formato es el set Secret Lairs (SLD).',
+        'fmt.r6t': 'Apertura · 2 tierras y mano de 5', 'fmt.r6p': 'Antes de barajar apartas una básica de cada color: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). London mulligan desde el primero: cada mano nueva deja una carta al fondo. Jugar una tierra de mando consume tu jugada de tierra del turno.',
         'fmt.zoneT': 'La zona de mando',
-        'fmt.zoneP': 'Tu heraldo no está en la biblioteca: empieza aparte, visible para todos, y se lanza pagando su coste. Si muere o es exiliado vuelve a la zona de mando y el siguiente lanzamiento cuesta {2} más. No impone identidad de color y no hace daño de comandante.',
+        'fmt.zoneP': 'Tu heraldo no está en la biblioteca: empieza oculto durante la elección y se revela tras el mulligan, en la revelación simultánea. Si fuera a ir a cualquier otra zona (cementerio, exilio, mano o biblioteca), regresa obligatoriamente a la zona de mando. Cada lanzamiento desde allí cuesta {2} más que el anterior. No impone identidad de color y no hace daño de comandante.',
         'fmt.zoneW': 'El heraldo no hace daño de comandante: es un líder, no una condición de victoria alterna.',
         'fmt.goodT': 'Qué hace bueno a un heraldo',
         'fmt.goodP': 'Es una criatura de tus dos sobres: tiene que aportar valor por sí sola y ser barata de repetir, porque vuelve pagando {2} más.',
@@ -32301,7 +32287,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': '¿Y si mi heraldo muere?', 'fmt.a1': 'Vuelve a la zona de mando. Puedes lanzarlo otra vez pagando su coste más {2} por cada lanzamiento anterior.',
         'fmt.q2': '¿Puedo cambiar de heraldo entre partidas?', 'fmt.a2': 'Sí. Se elige al preparar el mazo entre las criaturas de los dos sobres; la app te deja cambiarlo y recalcula el análisis.',
         'fmt.q3': '¿Las tierras básicas rompen el singleton?', 'fmt.a3': 'No. Son la única excepción: todo lo demás debe ser único.',
-        'fmt.q4': '¿Hay lista de cartas prohibidas?', 'fmt.a4': 'No hay lista nominal: la legalidad sale del pool legal de cada colección y de los límites de la partida.',
+        'fmt.q4': '¿Hay lista de cartas prohibidas?', 'fmt.a4': 'Solo hay un baneo: el set Secret Lairs (SLD). El resto de la legalidad sale del set elegido, que debe ser de 2015 o posterior.',
         'fmt.brT': 'El heraldo', 'fmt.brP': 'Cualquier criatura de tus dos sobres puede ser heraldo.',
         'fmt.cta1': 'Preparar mi colección', 'fmt.cta2': 'Ver un mazo analizado',
 
@@ -32310,9 +32296,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalLink': 'Ver las cartas del set en Scryfall',
         'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de cartas de otros sets ni de otros colores. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.',
         'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego y un mismo color puede vetarse otra vez.',
-        'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Gana el último en pie; no hay mejor de tres.',
+        'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana quien deja a todos los demás en 0 o menos y es el único con vidas positivas. No hay mejor de tres.',
         'fmt.proT': 'Encuentro Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida. Pensado para jugar en serio una colección.',
-        'fmt.podiumT': 'Podio por colecciones', 'fmt.podiumP': 'El campeón es el jugador con más partidas ganadas. El segundo puesto va al jugador con más victorias cuyo set sea distinto del campeón; el tercero, al mejor con un set distinto del campeón y del segundo. Así se premia la diversidad de colecciones y no solo el set más fuerte del momento.',
+        'fmt.podiumT': 'Podio por colecciones', 'fmt.podiumP': 'El campeón es el jugador con más partidas ganadas. Para el segundo y el tercer puesto solo cuentan jugadores con balance positivo de victorias: el segundo es el de más victorias con un set distinto del campeón; el tercero, el mejor con un set distinto del campeón y del segundo. Un balance negativo o neutro no entra al podio.',
         'fmt.cmpT': 'Heraldo frente a Estándar, Commander y Pauper',
         'fmt.cmpP': 'Heraldo no sustituye a los formatos establecidos: propone otra forma de jugar con las cartas que ya tienes. La diferencia principal es la regla de una sola colección.',
         'fmt.cmp1T': 'Estándar', 'fmt.cmp1P': 'Vive de sets recientes y de un metajuego que cambia con cada lanzamiento. Exige comprar cartas nuevas con frecuencia y competir contra listas optimizadas. Heraldo elimina esa carrera: no persigues la rareza del momento, juegas la colección que tienes.',
@@ -32323,10 +32309,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Preparación de la partida',
         'fmt.protocolIntro': 'Siempre en el mismo orden: colección, colores y heraldo.',
         'fmt.proto1T': '1 · Colección', 'fmt.proto1P': 'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color.',
-        'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres (40 cartas). De ahí aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar.',
-        'fmt.proto3T': '3 · Heraldo', 'fmt.proto3P': 'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes.',
-        'fmt.proto4T': '4 · Revelación', 'fmt.proto4P': 'Los heraldos se revelan a la vez.',
-        'fmt.proto5T': '5 · A jugar', 'fmt.proto5P': 'Empieza la partida a 20 vidas. Las dos tierras de la zona de mando siguen visibles y pueden jugarse una por turno.',
+        'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.',
+        'fmt.proto3T': '3 · Heraldo', 'fmt.proto3P': 'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.',
+        'fmt.proto4T': '4 · Mulligan y revelación', 'fmt.proto4P': 'Cada jugador hace su mulligan de Londres y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.',
+        'fmt.proto5T': '5 · A jugar', 'fmt.proto5P': 'Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.',
 
         'gp.setupT': 'Prepara la partida',
         'gp.setupP': 'Elige colección, dos de sus colores y el heraldo en la pantalla de preparación. La IA juega con otros dos sobres de la misma colección.',
@@ -32394,11 +32380,11 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r1t': 'One collection · 100 cards', 'fmt.r1p': 'A collection is five 20-card packs, one per colour. Each deck uses two full packs: exactly 40 cards.',
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'No card repeats except basic lands.',
         'fmt.r3t': 'One colour per pack', 'fmt.r3p': 'Every pack is monocolour: no multicolour or colourless cards, except the basic lands of its colour. No nonbasic lands.',
-        'fmt.r4t': 'Legal cards', 'fmt.r4p': 'Monocolour cards from the chosen set, of any rarity, whose first official printing is 1 January 2015 or later. Reprints do not make an old card younger.',
-        'fmt.r5t': 'Game limits', 'fmt.r5p': 'No infinite loops and at most two tokens per resolution of a single spell or triggered ability. Everything else follows the Magic rules.',
-        'fmt.r6t': '20 life · first mulligan free', 'fmt.r6p': 'You start at 20. You lose at 0 or when drawing from an empty library. The first mulligan is free; from the second on, each one puts a card on the bottom.',
+        'fmt.r4t': 'Legal cards', 'fmt.r4p': 'Monocolour cards from the chosen set, of any rarity. Legality depends on the set: if the set is from 2015 or later, all its cards are allowed, including old reprints. Basic lands may be any printing if they have no effects. The only ban is Secret Lairs (SLD).',
+        'fmt.r5t': 'Magic rules', 'fmt.r5p': 'Everything else follows the standard Magic rules: no house limits on tokens or loops and no generic bans. The only ban in the format is the Secret Lairs set (SLD).',
+        'fmt.r6t': 'Opening · 2 lands and a 5-card hand', 'fmt.r6p': 'Before shuffling, set aside one basic land of each colour: they stay face up in the command zone and are playable. Shuffle 37, draw 5 and start at 20 life (25 in multiplayer). London mulligan from the first one: every new hand puts one card on the bottom. Playing a command land uses up your land play for the turn.',
         'fmt.zoneT': 'The command zone',
-        'fmt.zoneP': 'Your herald is not in the library: it starts apart, visible to everyone, and is cast by paying its cost. If it dies or is exiled it returns to the command zone and the next cast costs {2} more. It does not impose a colour identity and it does not deal commander damage.',
+        'fmt.zoneP': 'Your herald is not in the library: it stays hidden during selection and is revealed after the mulligan, in the simultaneous reveal. If it would go to any other zone (graveyard, exile, hand or library), it must return to the command zone. Each cast from there costs {2} more than the previous one. It does not impose a colour identity and it does not deal commander damage.',
         'fmt.zoneW': 'The herald deals no commander damage: it is a leader, not an alternative win condition.',
         'fmt.goodT': 'What makes a good herald',
         'fmt.goodP': 'It is a creature from your two packs: it has to bring value on its own and be cheap to recast, because it keeps coming back for {2} more.',
@@ -32410,7 +32396,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': 'What if my herald dies?', 'fmt.a1': 'It returns to the command zone. You can cast it again for its cost plus {2} for each previous cast.',
         'fmt.q2': 'Can I change herald between games?', 'fmt.a2': 'Yes. It is chosen when preparing the deck, from the creatures in both packs; the app lets you change it and recalculates the analysis.',
         'fmt.q3': 'Do basic lands break singleton?', 'fmt.a3': 'No. They are the only exception: everything else must be unique.',
-        'fmt.q4': 'Is there a banned list?', 'fmt.a4': 'There is no named list: legality comes from the legal pool of each collection and the game limits.',
+        'fmt.q4': 'Is there a banned list?', 'fmt.a4': 'There is only one ban: the Secret Lairs set (SLD). All other legality comes from the chosen set, which must be from 2015 or later.',
         'fmt.brT': 'The herald', 'fmt.brP': 'Any creature from your two packs can be the herald.',
         'fmt.cta1': 'Prepare my collection', 'fmt.cta2': 'See an analysed deck',
 
@@ -32419,9 +32405,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalLink': 'See the set cards on Scryfall',
         'fmt.limT': 'What does not get in', 'fmt.limP': 'No cards from other sets or other colours. A pack has 20 cards; the recommended recipe is 8 basic lands, 8 creatures and 4 spells.',
         'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play and the same colour may be banned again.',
-        'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Everyone picks and announces their herald at once, you may attack any opponent and everyone draws on their first turn. Last one standing wins; no best of three.',
+        'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who leaves everyone else at 0 or less and is the only one with positive life. No best of three.',
         'fmt.proT': 'Pro match', 'fmt.proP': 'Best of three with bans in the second and third game. Meant for playing a collection seriously.',
-        'fmt.podiumT': 'Podium by collections', 'fmt.podiumP': 'The champion is the player with the most games won. Second place goes to the player with the most wins whose set is different from the champion’s; third place goes to the best player whose set is different from both the champion’s and the runner-up’s. This rewards collection diversity and not just the strongest set of the moment.',
+        'fmt.podiumT': 'Podium by collections', 'fmt.podiumP': 'The champion is the player with the most games won. Only players with a positive win balance count for second and third place: second is the player with the most wins and a set different from the champion’s; third is the best player with a set different from both the champion’s and the runner-up’s. A negative or even balance does not reach the podium.',
         'fmt.cmpT': 'Herald versus Standard, Commander and Pauper',
         'fmt.cmpP': 'Herald does not replace established formats: it offers another way to play with the cards you already own. The main difference is the single-collection rule.',
         'fmt.cmp1T': 'Standard', 'fmt.cmp1P': 'It lives on recent sets and a metagame that changes with every release. It demands frequent purchases and competing against optimised lists. Herald removes that race: you do not chase the rare of the moment, you play the collection you own.',
@@ -32432,10 +32418,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Setting up a game',
         'fmt.protocolIntro': 'Always in the same order: collection, colours and herald.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Each player plays their 100-card collection: five 20-card packs, one per colour.',
-        'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs (40 cards). Set aside one basic land of each colour face up in the command zone: they stay visible and can be played.',
-        'fmt.proto3T': '3 · Herald', 'fmt.proto3P': 'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled.',
-        'fmt.proto4T': '4 · Reveal', 'fmt.proto4P': 'Heralds are revealed at the same time.',
-        'fmt.proto5T': '5 · Play', 'fmt.proto5P': 'The game starts at 20 life. The two lands in the command zone stay visible and may be played, one per turn.',
+        'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each colour face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.',
+        'fmt.proto3T': '3 · Herald', 'fmt.proto3P': 'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled and each player draws 5.',
+        'fmt.proto4T': '4 · Mulligan and reveal', 'fmt.proto4P': 'Each player takes their London mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.',
+        'fmt.proto5T': '5 · Play', 'fmt.proto5P': 'Roll a die and the highest starts. In 1v1 the starting player does not draw on their first turn; in 3-4 everyone draws. Play to 20 life (25 in multiplayer) and the two command lands stay visible.',
 
         'gp.setupT': 'Set up the game',
         'gp.setupP': 'Pick the collection, two of its colours and the herald in the setup screen. The AI plays two other packs from the same collection.',
@@ -32503,11 +32489,11 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r1t': 'Une collection · 100 cartes', 'fmt.r1p': 'La collection, ce sont cinq boosters de 20 cartes, un par couleur. Chaque deck utilise deux boosters complets : 40 cartes exactement.',
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'Aucune carte répétée sauf les terrains de base.',
         'fmt.r3t': 'Une couleur par booster', 'fmt.r3p': 'Chaque booster est monocolore : pas de cartes multicolores ni incolores, sauf les terrains de base de sa couleur. Pas de terrains non-base.',
-        'fmt.r4t': 'Cartes légales', 'fmt.r4p': 'Cartes monocolores du set choisi, de n’importe quelle rareté, dont la première publication officielle date du 1er janvier 2015 ou après. Les réimpressions ne rajeunissent pas une vieille carte.',
-        'fmt.r5t': 'Limites de partie', 'fmt.r5p': 'Pas de boucles infinies et deux jetons au plus par résolution d’un même sort ou capacité déclenchée. Le reste suit les règles de Magic.',
-        'fmt.r6t': '20 points de vie · premier mulligan gratuit', 'fmt.r6p': 'On commence à 20. On perd à 0 ou en piochant dans une bibliothèque vide. Le premier mulligan est gratuit ; dès le second, chacun met une carte au fond.',
+        'fmt.r4t': 'Cartes légales', 'fmt.r4p': 'Cartes monocolores du set choisi, de n’importe quelle rareté. La légalité dépend du set : si le set date de 2015 ou après, toutes ses cartes entrent, y compris les anciennes réimpressions. Les terrains de base peuvent être de n’importe quelle impression sans effet. Le seul bannissement est Secret Lairs (SLD).',
+        'fmt.r5t': 'Règles de Magic', 'fmt.r5p': 'Tout le reste suit les règles standard de Magic : pas de limite maison de jetons ni de boucles et pas d’interdiction générique. Le seul bannissement du format est le set Secret Lairs (SLD).',
+        'fmt.r6t': 'Ouverture · 2 terrains et main de 5', 'fmt.r6p': 'Avant de mélanger, tu écartes un terrain de base de chaque couleur : ils restent face visible en zone de commandement et sont jouables. Tu mélanges 37, tu pioches 5 et tu commences à 20 points de vie (25 en multijoueur). Mulligan de Londres dès le premier : chaque nouvelle main met une carte au fond. Jouer un terrain de commandement consomme ta pose de terrain du tour.',
         'fmt.zoneT': 'La zone de commandement',
-        'fmt.zoneP': 'Votre héraut n’est pas dans la bibliothèque : il commence à part, visible de tous, et se lance en payant son coût. S’il meurt ou est exilé, il retourne en zone de commandement et le prochain lancement coûte {2} de plus. Il n’impose pas d’identité de couleur et n’inflige pas de dégâts de commandant.',
+        'fmt.zoneP': 'Votre héraut n’est pas dans la bibliothèque : il reste caché pendant le choix et est révélé après le mulligan, lors de la révélation simultanée. S’il devait aller dans une autre zone (cimetière, exil, main ou bibliothèque), il retourne obligatoirement en zone de commandement. Chaque lancement depuis là coûte {2} de plus que le précédent. Il n’impose pas d’identité de couleur et n’inflige pas de dégâts de commandant.',
         'fmt.zoneW': 'Le héraut n’inflige pas de dégâts de commandant : c’est un chef, pas une condition de victoire alternative.',
         'fmt.goodT': 'Ce qui fait un bon héraut',
         'fmt.goodP': 'C’est une créature de vos deux boosters : elle doit apporter de la valeur seule et être peu chère à relancer, car elle revient pour {2} de plus.',
@@ -32519,7 +32505,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': 'Et si mon héraut meurt ?', 'fmt.a1': 'Il retourne en zone de commandement. Vous pouvez le relancer pour son coût plus {2} par lancement précédent.',
         'fmt.q2': 'Puis-je changer de héraut entre deux parties ?', 'fmt.a2': 'Oui. Il se choisit à la préparation, parmi les créatures des deux boosters ; l’appli permet de le changer et recalcule l’analyse.',
         'fmt.q3': 'Les terrains de base cassent-ils le singleton ?', 'fmt.a3': 'Non. C’est la seule exception : tout le reste doit être unique.',
-        'fmt.q4': 'Y a-t-il une liste de cartes interdites ?', 'fmt.a4': 'Pas de liste nominative : la légalité vient du pool légal de chaque collection et des limites de partie.',
+        'fmt.q4': 'Y a-t-il une liste de cartes interdites ?', 'fmt.a4': 'Il n’y a qu’un seul bannissement : le set Secret Lairs (SLD). Le reste de la légalité vient du set choisi, qui doit dater de 2015 ou après.',
         'fmt.brT': 'Le héraut', 'fmt.brP': 'N’importe quelle créature de vos deux boosters peut être le héraut.',
         'fmt.cta1': 'Préparer ma collection', 'fmt.cta2': 'Voir un deck analysé',
 
@@ -32528,9 +32514,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalLink': 'Voir les cartes du set sur Scryfall',
         'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Pas de cartes d’autres sets ni d’autres couleurs. Un booster a 20 cartes ; la recette recommandée est 8 terrains de base, 8 créatures et 4 sorts.',
         'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas et une même couleur peut être bannie plusieurs fois.',
-        'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. Tous choisissent et annoncent leur héraut en même temps, on peut attaquer n’importe quel adversaire et tous piochent à leur premier tour. Le dernier debout gagne ; pas de meilleur des trois.',
+        'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui laisse tous les autres à 0 ou moins et qui est le seul à avoir des points de vie positifs. Pas de meilleur des trois.',
         'fmt.proT': 'Rencontre Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties. Pour jouer une collection sérieusement.',
-        'fmt.podiumT': 'Podium par collections', 'fmt.podiumP': 'Le champion est le joueur qui a gagné le plus de parties. La deuxième place revient au joueur ayant le plus de victoires dont le set est différent de celui du champion ; la troisième, au meilleur joueur dont le set est différent à la fois de celui du champion et de celui du deuxième. Cette règle récompense la diversité des collections et pas seulement le set le plus fort du moment.',
+        'fmt.podiumT': 'Podium par collections', 'fmt.podiumP': 'Le champion est le joueur qui a gagné le plus de parties. Seuls les joueurs avec un bilan positif de victoires comptent pour la deuxième et la troisième place : la deuxième revient au joueur avec le plus de victoires et un set différent de celui du champion ; la troisième, au meilleur joueur avec un set différent à la fois de celui du champion et de celui du deuxième. Un bilan négatif ou neutre n’entre pas au podium.',
         'fmt.cmpT': 'Héraut face à Standard, Commander et Pauper',
         'fmt.cmpP': 'Héraut ne remplace pas les formats établis : il propose une autre façon de jouer avec les cartes que tu possèdes déjà. La différence principale est la règle d’une seule collection.',
         'fmt.cmp1T': 'Standard', 'fmt.cmp1P': 'Il vit avec les sets récents et un métajeu qui change à chaque sortie. Il exige d’acheter souvent et d’affronter des listes optimisées. Héraut supprime cette course : on ne court pas après la rareté du moment, on joue la collection que l’on possède.',
@@ -32541,10 +32527,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Préparation de la partie',
         'fmt.protocolIntro': 'Toujours dans le même ordre : collection, couleurs et héraut.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur.',
-        'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Il en écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables.',
-        'fmt.proto3T': '3 · Héraut', 'fmt.proto3P': 'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes.',
-        'fmt.proto4T': '4 · Révélation', 'fmt.proto4P': 'Les hérauts sont révélés en même temps.',
-        'fmt.proto5T': '5 · Jouer', 'fmt.proto5P': 'La partie commence à 20 points de vie. Les deux terrains de la zone de commandement restent visibles et peuvent être joués, un par tour.',
+        'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.',
+        'fmt.proto3T': '3 · Héraut', 'fmt.proto3P': 'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes et chacun pioche 5.',
+        'fmt.proto4T': '4 · Mulligan et révélation', 'fmt.proto4P': 'Chaque joueur fait son mulligan de Londres, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.',
+        'fmt.proto5T': '5 · Jouer', 'fmt.proto5P': 'On lance un dé et le plus haut commence. En 1 contre 1, le joueur qui commence ne pioche pas à son premier tour ; à 3-4, tout le monde pioche. On joue à 20 points de vie (25 en multijoueur) et les deux terrains de commandement restent visibles.',
 
         'gp.setupT': 'Préparez la partie',
         'gp.setupP': 'Choisissez la collection, deux de ses couleurs et le héraut dans l’écran de préparation. L’IA joue deux autres boosters de la même collection.',
@@ -32808,11 +32794,11 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 
     if (typeof I18N !== 'undefined') {
 
-      Object.assign(I18N.es, { 'game.mullCount': 'La IA hace mulligan ({n}).', 'gp.preparing': 'Preparando la mesa…', 'game.phaseOut': 'Fuera de fase: {n}.' });
+      Object.assign(I18N.es, { 'game.mullCount': 'La IA hace mulligan ({n}).', 'gp.preparing': 'Preparando la mesa…', 'game.phaseOut': 'Fuera de fase: {n}.', 'game.heraldHidden': 'Heraldo oculto hasta la revelación simultánea.', 'game.dieRoll': 'Dado: {r}. Empieza {p}.' });
 
-      Object.assign(I18N.en, { 'game.mullCount': 'The AI takes a mulligan ({n}).', 'gp.preparing': 'Setting up the table…', 'game.phaseOut': 'Phased out: {n}.' });
+      Object.assign(I18N.en, { 'game.mullCount': 'The AI takes a mulligan ({n}).', 'gp.preparing': 'Setting up the table…', 'game.phaseOut': 'Phased out: {n}.', 'game.heraldHidden': 'Herald hidden until the simultaneous reveal.', 'game.dieRoll': 'Die roll: {r}. {p} starts.' });
 
-      Object.assign(I18N.fr, { 'game.mullCount': 'L’IA fait un mulligan ({n}).', 'gp.preparing': 'Préparation de la table…', 'game.phaseOut': 'Hors phase : {n}.' });
+      Object.assign(I18N.fr, { 'game.mullCount': 'L’IA fait un mulligan ({n}).', 'gp.preparing': 'Préparation de la table…', 'game.phaseOut': 'Hors phase : {n}.', 'game.heraldHidden': 'Héraut caché jusqu’à la révélation simultanée.', 'game.dieRoll': 'Lancer de dé : {r}. {p} commence.' });
 
     }
 
@@ -33275,7 +33261,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 #cmOver #cmStatus{flex:1 1 100%;min-height:1.1em}
 </style>
 
-<script id="herald-doc" src="data/herald_doc.js?v=20261204m"></script>
+<script id="herald-doc" src="data/herald_doc.js?v=20261204n"></script>
 
 <script id="cap-setup" src="js/cap_setup.js?v=20261204k"></script>
 
@@ -33327,6 +33313,6 @@ body.playing #jTable{padding-bottom:64px!important;box-sizing:border-box!importa
 <script id="cap-gen" src="js/cap_gen.js?v=20261204j"></script>
 <script id="herald-sets" src="data/herald_sets.js?v=20261204b"></script>
 <script id="herald-prices" src="data/herald_prices.js?v=20261204a"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261204x"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261204y"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>

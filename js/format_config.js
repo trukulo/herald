@@ -31,8 +31,8 @@
        40 cartas = 39 en la biblioteca + el capitán (igual que commander 99 + 1). */
     captain: {
       id: 'captain', name: 'Heraldo',
-      life: 20, deckSize: 40, commander: true, commanderDamage: false, commanderDamageLimit: 0,
-      copies: 1, freeMulligan: true, seats: 2, board: 'game.html', ready: true,
+      life: 20, lifeFFA: 25, deckSize: 40, commander: true, commanderDamage: false, commanderDamageLimit: 0,
+      copies: 1, freeMulligan: false, seats: 2, board: 'game.html', ready: true,
       packs: 2, packSize: 20, legality: 'commander',
       /* su página propia todavía no es una redirección: game.html enlaza aquí */
     },

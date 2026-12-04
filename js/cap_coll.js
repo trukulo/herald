@@ -393,6 +393,12 @@
     var code = String(S.set || '').trim().toLowerCase();
     if (!/^[a-z0-9]{2,8}$/.test(code)) { say(t('errSet'), true); return Promise.resolve(null); }
     if (code === 'plst') { say('«The List» (PLST) mezcla sets y no es una colección válida.', true); return Promise.resolve(null); }
+    if (code === 'sld') { say('Secret Lairs (SLD) es el único set baneado del formato.', true); return Promise.resolve(null); }
+    var meta = SET_STATS.filter(function (x) { return String(x.code || '').toLowerCase() === code; })[0];
+    if (!meta || String(meta.released || '').slice(0, 4) < '2015') {
+      say('Ese set no es legal: la colección debe ser de 2015 o posterior.', true);
+      return Promise.resolve(null);
+    }
     if (S.poolCache[code]) { S.pool = S.poolCache[code]; S.poolSet = code; afterPool(); return Promise.resolve(S.pool); }
     if (typeof searchCards !== 'function') { say(t('errLoad'), true); return Promise.resolve(null); }
     say(t('loading', { set: code.toUpperCase() }), false);
@@ -402,8 +408,6 @@
         if (String(c.set || '').toLowerCase() !== code) return false;  /* mismo símbodo de colección */
         if (Array.isArray(c.promo_types) && c.promo_types.indexOf('thelist') >= 0) return false;
         if ((c.ci || []).length !== 1) return false;          /* monocolor, como el generador */
-        if (/\bsaga\b/i.test(String(c.type || ''))) return false;
-        if (/planeswalker/i.test(String(c.type || ''))) return false;
         return true;
       });
       if (!out.length) { say(t('errNotInSet', { n: code, set: code.toUpperCase() }), true); return null; }
@@ -779,6 +783,7 @@
        (las 8 tierras básicas completan el paquete de 20). */
     var list = SET_STATS.filter(function (s) {
       if (EXCLUDED_SETS[String(s.code || '').toUpperCase()]) return false;
+      if (String(s.released || '').slice(0, 4) < '2015') return false;
       return ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
     }).sort(function (a, b) {
       return String(b.released || '').localeCompare(String(a.released || ''));
