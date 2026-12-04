@@ -36,7 +36,7 @@
   /* Precios orientativos por set (USD, una copia de cada carta única). */
   var SET_PRICES = (window.__HERALD_PRICES && typeof window.__HERALD_PRICES === 'object') ? window.__HERALD_PRICES : {};
   /* Un paquete de 20 puede completarse con 8 tierras básicas: 12 cartas no básicas
-     por color bastan. Para la columna Common, 12 comunes por color. */
+     por color bastan. Para la columna C+U, 12 comunes e infrecuentes por color. */
   var MIN_PACK_NONBASIC = 12;
   /* Sets que no sirven como colección de Heraldo aunque tengan cartas por color:
      The List mezcla sets y Secret Lair es una colección de variantes. */
@@ -79,11 +79,11 @@
       typeOther: 'Otro',
       grpCreature: 'Criaturas', grpInstant: 'Instantáneos', grpSorcery: 'Conjuros', grpEnchantment: 'Encantamientos',
       grpArtifact: 'Artefactos', grpPlaneswalker: 'Planeswalkers', grpLand: 'Tierras', grpOther: 'Otras',
-      setsTitle: 'Colecciones jugables desde 2015', setsHint: 'Solo aparecen las colecciones con al menos 12 cartas legales por color: 8 básicas completan el paquete. Comunes indica si además se puede jugar solo con comunes (12 por color).', setsCommon: 'Comunes', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores y rarezas', setsFilter: 'Filtrar set…',
-      setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceCommon: 'Precio comunes',
+      setsTitle: 'Colecciones jugables desde 2015', setsHint: 'Solo aparecen las colecciones con al menos 12 cartas legales por color: 8 básicas completan el paquete. «C+U» indica si además se puede jugar con la versión económica: solo comunes e infrecuentes (12 por color).', setsCommon: 'C+U', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores y rarezas', setsFilter: 'Filtrar set…',
+      setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceCommon: 'Precio C+U',
       diffTitle: 'Dificultad estimada para montar la colección según el mínimo de cartas legales por color.',
       diff1: 'Muy fácil', diff2: 'Fácil', diff3: 'Media', diff4: 'Difícil', diff5: 'Muy difícil',
-      setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» incluye todas las rarezas; «Precio comunes» solo las comunes.',
+      setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» incluye todas las rarezas; «Precio C+U» solo comunes e infrecuentes, el pool del Heraldo Económico.',
       priceTitle: 'Precio de una copia de cada carta única en USD según Scryfall ({d}).', priceNoData: 'Sin datos de precio', setsPriceUpdated: 'Precios actualizados: {d}.',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
       avgMv: 'VMC media', creatures: 'Criaturas', spells: 'Hechizos', lands: 'Tierras', basicTarget: 'Básicas'
@@ -124,11 +124,11 @@
       typeOther: 'Other',
       grpCreature: 'Creatures', grpInstant: 'Instants', grpSorcery: 'Sorceries', grpEnchantment: 'Enchantments',
       grpArtifact: 'Artifacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Lands', grpOther: 'Other',
-      setsTitle: 'Playable collections since 2015', setsHint: 'Only collections with at least 12 legal cards per colour: 8 basics complete the pack. Common shows whether it can also be played with commons only (12 per colour).', setsCommon: 'Common', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours and rarities', setsFilter: 'Filter set…',
-      setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceCommon: 'Common price',
+      setsTitle: 'Playable collections since 2015', setsHint: 'Only collections with at least 12 legal cards per colour: 8 basics complete the pack. “C+U” shows whether it can also be played with the budget pool: commons and uncommons only (12 per colour).', setsCommon: 'C+U', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours and rarities', setsFilter: 'Filter set…',
+      setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceCommon: 'C+U price',
       diffTitle: 'Estimated difficulty for building the collection, based on the minimum legal cards per colour.',
       diff1: 'Very easy', diff2: 'Easy', diff3: 'Medium', diff4: 'Hard', diff5: 'Very hard',
-      setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” includes every rarity; “Common price” only commons.',
+      setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” includes every rarity; “C+U price” only commons and uncommons, the Herald Economy pool.',
       priceTitle: 'Price of one copy of each unique card in USD, from Scryfall ({d}).', priceNoData: 'No price data', setsPriceUpdated: 'Prices updated: {d}.',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
       avgMv: 'Avg. MV', creatures: 'Creatures', spells: 'Spells', lands: 'Lands', basicTarget: 'Basics'
@@ -152,11 +152,11 @@
       typeOther: 'Autre',
       grpCreature: 'Créatures', grpInstant: 'Éphémères', grpSorcery: 'Rituels', grpEnchantment: 'Enchantements',
       grpArtifact: 'Artefacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Terrains', grpOther: 'Autres',
-      setsTitle: 'Collections jouables depuis 2015', setsHint: 'Seules les collections avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet. Communes indique si elle peut aussi se jouer uniquement avec des communes (12 par couleur).', setsCommon: 'Communes', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs et raretés', setsFilter: 'Filtrer le set…',
-      setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceCommon: 'Prix des communes',
+      setsTitle: 'Collections jouables depuis 2015', setsHint: 'Seules les collections avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet. « C+U » indique si elle peut aussi se jouer avec la version économique : uniquement des communes et des peu communes (12 par couleur).', setsCommon: 'C+U', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs et raretés', setsFilter: 'Filtrer le set…',
+      setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceCommon: 'Prix C+U',
       diffTitle: 'Difficulté estimée pour monter la collection selon le minimum de cartes légales par couleur.',
       diff1: 'Très facile', diff2: 'Facile', diff3: 'Moyenne', diff4: 'Difficile', diff5: 'Très difficile',
-      setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » inclut toutes les raretés ; « Prix des communes » seulement les communes.',
+      setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » inclut toutes les raretés ; « Prix C+U » seulement les communes et les peu communes, le pool du Héraut Économique.',
       priceTitle: 'Prix d’une copie de chaque carte unique en USD selon Scryfall ({d}).', priceNoData: 'Pas de données de prix', setsPriceUpdated: 'Prix actualisés : {d}.',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
       avgMv: 'VMC moy.', creatures: 'Créatures', spells: 'Sorts', lands: 'Terrains', basicTarget: 'Basiques'
@@ -802,7 +802,7 @@
       '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsCommon')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th>' + esc(t('setsPriceCommon')) + '</th></tr></thead>';
     list.forEach(function (s) {
       var ok = ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
-      var okC = ['W','U','B','R','G'].every(function (c) { return s.rc[c] && (s.rc[c].C || 0) >= MIN_PACK_NONBASIC; });
+      var okC = ['W','U','B','R','G'].every(function (c) { return s.rc[c] && ((s.rc[c].C || 0) + (s.rc[c].U || 0)) >= MIN_PACK_NONBASIC; });
       var price = SET_PRICES[s.code] || null;
       var det = ['W','U','B','R','G'].map(function (c) {
         var r = s.rc[c] || { C: 0, U: 0, R: 0, M: 0 };
@@ -818,7 +818,7 @@
         '<td>' + (okC ? esc(t('yes')) : esc(t('no'))) + '</td>' +
         '<td style="text-align:center">' + diffHtml(setDifficulty(s)) + '</td>' +
         '<td style="text-align:right">' + moneyCell(price && price.set, price && price.updated) + '</td>' +
-        '<td style="text-align:right">' + moneyCell(price && price.common, price && price.updated) + '</td>' +
+        '<td style="text-align:right">' + moneyCell(price && price.cu, price && price.updated) + '</td>' +
         '</tr>' +
         '<tr><td colspan="12" style="padding:0 0 6px"><details><summary class="mu xs">' + esc(t('details')) + '</summary><div class="mu xs" style="padding:4px 0">' + esc(det) + '</div></details></td></tr>' +
         '</tbody>';

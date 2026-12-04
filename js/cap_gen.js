@@ -120,7 +120,7 @@
     if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error('Código de set no válido.');
     if (code === 'plst') throw new Error('«The List» (PLST) mezcla sets y no es una colección válida.');
     var q = 'game:paper set:' + code;
-    if (el('hgenCommon').checked) q += ' r:common';
+    if (el('hgenCommon').checked) q += ' (r:common or r:uncommon)';
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
     var basics = (typeof ensureBasics === 'function')
       ? ensureBasics().catch(function () {}) : Promise.resolve();
@@ -407,7 +407,7 @@
         '<div class="hgen-row">' +
           '<label class="hgen-field">Código de set (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" placeholder="fdn, m21, neo…"></label>' +
           '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
-          '<label class="hgen-check"><input type="checkbox" id="hgenCommon"> Solo comunes (opcional)</label>' +
+          '<label class="hgen-check"><input type="checkbox" id="hgenCommon"> Comunes e infrecuentes (económico)</label>' +
           '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +
         '<div class="hgen-status" id="hgenStatus">Elige un set y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +
