@@ -24017,11 +24017,45 @@ paintAudit();
 
      Si se cumple y dice «instead», se queda solo la cláusula mejorada. */
 
+  function gyTypeCount(P){
+
+    const set=new Set();
+
+    ((P&&P.gy)||[]).forEach(nm=>{
+
+      const c=cardOfSafe(nm);
+
+      if(!c)return;
+
+      const t=String(c.type||'').toLowerCase();
+
+      if(/creature/.test(t))set.add('creature');
+
+      if(/instant/.test(t))set.add('instant');
+
+      if(/sorcery/.test(t))set.add('sorcery');
+
+      if(/artifact/.test(t))set.add('artifact');
+
+      if(/enchantment/.test(t))set.add('enchantment');
+
+      if(/land/.test(t))set.add('land');
+
+      if(/planeswalker/.test(t))set.add('planeswalker');
+
+      if(/battle/.test(t))set.add('battle');
+
+    });
+
+    return set.size;
+
+  }
+
   function gateText(card,P){
 
     const raw=String((card&&card.oracle)||'');
 
-    if(!raw||!/spell mastery|threshold|morbid|raid/i.test(raw))return raw;
+    if(!raw||!/spell mastery|threshold|morbid|raid|delirium/i.test(raw))return raw;
 
     const sents=raw.replace(/\r/g,'').split(/\n|\.\s+/).map(s=>s.trim()).filter(Boolean);
 
@@ -24033,7 +24067,9 @@ paintAudit();
 
       {re:/^morbid\b/i,ok:!!G._diedTurn},
 
-      {re:/^raid\b/i,ok:!!G._attacked}
+      {re:/^raid\b/i,ok:!!G._attacked},
+
+      {re:/^delirium\b|^if there are four or more card types in your graveyard/i,ok:gyTypeCount(P)>=4}
 
     ].map(g=>Object.assign(g,{sents:sents.filter(s=>g.re.test(s))}));
 

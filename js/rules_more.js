@@ -67,6 +67,21 @@
         'rm.spectacle': 'Espectáculo: {c} cuesta {cost}.',
         'rm.cycle': 'Ciclar: se descarta {c} y se roba una carta.',
         'rm.cycleLand': 'Ciclaje de tierra: {c} por una tierra básica.',
+        'rm.cycleType': 'Ciclaje de {t}: {c} busca una carta de ese tipo.',
+        'rm.cycleNoType': 'Ciclaje de {t}: no queda ninguna carta de ese tipo.',
+        'rm.suspendBtn': 'Suspender · {cost} ({n} contadores)',
+        'rm.suspend': '{c} queda suspendida con {n} contador(es) de tiempo.',
+        'rm.suspendTick': 'Suspender: a {c} le queda(n) {n} contador(es) de tiempo.',
+        'rm.suspendCast': 'Suspender: {c} se lanza sin pagar su coste.',
+        'rm.reboundExile': 'Rebote: {c} se exilia y se relanzará en tu próximo mantenimiento.',
+        'rm.reboundCast': 'Rebote: {c} se lanza de nuevo sin pagar su coste.',
+        'rm.evoke': 'Evocar',
+        'rm.evokeSub': '¿Lanzar {c} por su coste de evocación {cost}? Se sacrificará al entrar.',
+        'rm.evokeYes': 'Evocar por {cost}',
+        'rm.evokeNo': 'Pagar su coste normal',
+        'rm.evokeSac': 'Evocar: {c} se sacrifica después de entrar.',
+        'rm.stormCopy': 'Tormenta: {c} se copia {n} vez/veces.',
+        'rm.exert': 'Ejercer: {c} no se endereza en tu próximo turno.',
         'rm.cycleBtn': 'Ciclar {cost}',
         'rm.cycleNo': 'No hay maná para ciclar.',
         'rm.prepared': 'Preparada: lanzar la copia de {c}',
@@ -95,9 +110,43 @@
         'rm.crew': 'Tripular {n}',
         'rm.crewSub': '{c}: gira criaturas con fuerza total {n} o más.',
         'rm.crewDone': '{c} se convierte en criatura hasta el final del turno.',
-        'rm.exhaustUsed': 'La habilidad de agotar de {c} ya se usó.'
+        'rm.exhaustUsed': 'La habilidad de agotar de {c} ya se usó.',
+        'rm.poison': 'Veneno: {p} recibe {n} contador(es) de veneno.'
         ,'rm.transform':'Transformar'
         ,'rm.transformDone':'Se transforma: {c}.'
+        ,'rm.evolve':'Evolucionar: +1/+1 a {c}.'
+        ,'rm.fabricatePick':'Fabricar'
+        ,'rm.fabricateSub':'{c}: elige contadores o servos.'
+        ,'rm.fabricateCtr':'{n} contador(es) +1/+1'
+        ,'rm.fabricateServo':'{n} Servo(s) 1/1'
+        ,'rm.fabricate':'Fabricar: {c} elige {n}.'
+        ,'rm.bloodthirst':'Sed de sangre: {c} entra con {n} contador(es) +1/+1.'
+        ,'rm.populate':'Poblar: copia de {t}.'
+        ,'rm.cascadeNone':'Cascada: no hay ningún hechizo más barato.'
+        ,'rm.cascadeCast':'Cascada: se lanza {c} sin pagar su coste.'
+        ,'rm.dredge':'Dragar {n}'
+        ,'rm.dredgeDone':'Dragar: se muelen {n} cartas y {c} vuelve a la mano.'
+        ,'rm.scavenge':'Escarbar {cost}'
+        ,'rm.scavengeDone':'Escarbar: {c} exiliada, {n} contador(es) +1/+1 en {t}.'
+        ,'rm.escapeCast':'Escapar: {c} se lanza desde el cementerio.'
+        ,'rm.escapeNo':'Escapar: no hay suficientes cartas en el cementerio.'
+        ,'rm.gyActs':'Acciones del cementerio'
+        ,'rm.overload':'Sobrecargar'
+        ,'rm.overloadSub':'¿Lanzar {c} por su coste de sobrecarga {cost}?'
+        ,'rm.overloadYes':'Sobrecargar por {cost}'
+        ,'rm.overloadNo':'Coste normal'
+        ,'rm.overloadDone':'Sobrecarga: {c} afecta a cada uno.'
+        ,'rm.bushido':'Bushido: {c} gana +{n}/+{n}.'
+        ,'rm.afflict':'Aflicción: {p} pierde {n} de vida.'
+        ,'rm.training':'Entrenamiento: +1/+1 a {c}.'
+        ,'rm.exalted':'Exaltado: +1/+1 a {c}.'
+        ,'rm.battlecry':'Grito de guerra: +1/+0 a los demás atacantes.'
+        ,'rm.renown':'Renombre: +{n}/+{n} a {c}.'
+        ,'rm.ingest':'Ingerir: se exilia la primera carta de la biblioteca rival.'
+        ,'rm.undying':'Indestructible (undying): {c} vuelve con +1/+1.'
+        ,'rm.persist':'Persistir: {c} vuelve con -1/-1.'
+        ,'rm.night':'Cae la noche.'
+        ,'rm.day':'Amanece.'
       });
       Object.assign(I18N.en, {
         'rm.army': 'A {k} Army token is created.',
@@ -115,6 +164,21 @@
         'rm.spectacle': 'Spectacle: {c} costs {cost}.',
         'rm.cycle': 'Cycling: {c} is discarded and a card is drawn.',
         'rm.cycleLand': 'Landcycling: {c} for a basic land.',
+        'rm.cycleType': 'Typecycling: {c} searches for a {t} card.',
+        'rm.cycleNoType': 'Typecycling: no {t} card left in the library.',
+        'rm.suspendBtn': 'Suspend · {cost} ({n} counters)',
+        'rm.suspend': '{c} is suspended with {n} time counter(s).',
+        'rm.suspendTick': 'Suspend: {c} has {n} time counter(s) left.',
+        'rm.suspendCast': 'Suspend: {c} is cast without paying its mana cost.',
+        'rm.reboundExile': 'Rebound: {c} is exiled and will be cast again next upkeep.',
+        'rm.reboundCast': 'Rebound: {c} is cast again without paying its mana cost.',
+        'rm.evoke': 'Evoke',
+        'rm.evokeSub': 'Cast {c} for its evoke cost {cost}? It will be sacrificed when it enters.',
+        'rm.evokeYes': 'Evoke for {cost}',
+        'rm.evokeNo': 'Pay its normal cost',
+        'rm.evokeSac': 'Evoke: {c} is sacrificed after entering.',
+        'rm.stormCopy': 'Storm: {c} is copied {n} time(s).',
+        'rm.exert': 'Exert: {c} won’t untap during your next untap step.',
         'rm.cycleBtn': 'Cycle {cost}',
         'rm.cycleNo': 'Not enough mana to cycle.',
         'rm.prepared': 'Prepared: cast the copy of {c}',
@@ -143,9 +207,43 @@
         'rm.crew': 'Crew {n}',
         'rm.crewSub': '{c}: tap creatures with total power {n} or more.',
         'rm.crewDone': '{c} becomes a creature until end of turn.',
-        'rm.exhaustUsed': '{c} already used its exhaust ability.'
+        'rm.exhaustUsed': '{c} already used its exhaust ability.',
+        'rm.poison': 'Poison: {p} gets {n} poison counter(s).'
         ,'rm.transform':'Transform'
         ,'rm.transformDone':'Transforms: {c}.'
+        ,'rm.evolve':'Evolve: +1/+1 on {c}.'
+        ,'rm.fabricatePick':'Fabricate'
+        ,'rm.fabricateSub':'{c}: choose counters or servos.'
+        ,'rm.fabricateCtr':'{n} +1/+1 counter(s)'
+        ,'rm.fabricateServo':'{n} 1/1 Servo(s)'
+        ,'rm.fabricate':'Fabricate: {c} chooses {n}.'
+        ,'rm.bloodthirst':'Bloodthirst: {c} enters with {n} +1/+1 counter(s).'
+        ,'rm.populate':'Populate: a copy of {t}.'
+        ,'rm.cascadeNone':'Cascade: no cheaper spell found.'
+        ,'rm.cascadeCast':'Cascade: {c} is cast without paying its cost.'
+        ,'rm.dredge':'Dredge {n}'
+        ,'rm.dredgeDone':'Dredge: {n} cards milled and {c} returns to hand.'
+        ,'rm.scavenge':'Scavenge {cost}'
+        ,'rm.scavengeDone':'Scavenge: {c} exiled, {n} +1/+1 counter(s) on {t}.'
+        ,'rm.escapeCast':'Escape: {c} is cast from the graveyard.'
+        ,'rm.escapeNo':'Escape: not enough cards in the graveyard.'
+        ,'rm.gyActs':'Graveyard actions'
+        ,'rm.overload':'Overload'
+        ,'rm.overloadSub':'Cast {c} for its overload cost {cost}?'
+        ,'rm.overloadYes':'Overload for {cost}'
+        ,'rm.overloadNo':'Normal cost'
+        ,'rm.overloadDone':'Overload: {c} affects each.'
+        ,'rm.bushido':'Bushido: {c} gets +{n}/+{n}.'
+        ,'rm.afflict':'Afflict: {p} loses {n} life.'
+        ,'rm.training':'Training: +1/+1 on {c}.'
+        ,'rm.exalted':'Exalted: +1/+1 on {c}.'
+        ,'rm.battlecry':'Battle cry: +1/+0 to the other attackers.'
+        ,'rm.renown':'Renown: +{n}/+{n} on {c}.'
+        ,'rm.ingest':'Ingest: the top card of the defending library is exiled.'
+        ,'rm.undying':'Undying: {c} returns with a +1/+1 counter.'
+        ,'rm.persist':'Persist: {c} returns with a -1/-1 counter.'
+        ,'rm.night':'Night falls.'
+        ,'rm.day':'Day breaks.'
       });
       Object.assign(I18N.fr, {
         'rm.army': 'Un jeton d’Armée {k} est créé.',
@@ -163,6 +261,21 @@
         'rm.spectacle': 'Spectacle : {c} coûte {cost}.',
         'rm.cycle': 'Recyclage : {c} est défaussé et une carte est piochée.',
         'rm.cycleLand': 'Recyclage de terrain : {c} contre un terrain de base.',
+        'rm.cycleType': 'Recyclage de {t} : {c} cherche une carte de ce type.',
+        'rm.cycleNoType': 'Recyclage de {t} : aucune carte de ce type restante.',
+        'rm.suspendBtn': 'Suspension · {cost} ({n} marqueurs)',
+        'rm.suspend': '{c} est suspendue avec {n} marqueur(s) de temps.',
+        'rm.suspendTick': 'Suspension : il reste {n} marqueur(s) de temps à {c}.',
+        'rm.suspendCast': 'Suspension : {c} est lancée sans payer son coût.',
+        'rm.reboundExile': 'Rebond : {c} est exilée et sera relancée à votre prochain entretien.',
+        'rm.reboundCast': 'Rebond : {c} est relancée sans payer son coût.',
+        'rm.evoke': 'Évoquer',
+        'rm.evokeSub': 'Lancer {c} pour son coût d’évocation {cost} ? Elle sera sacrifiée en entrant.',
+        'rm.evokeYes': 'Évoquer pour {cost}',
+        'rm.evokeNo': 'Payer son coût normal',
+        'rm.evokeSac': 'Évocation : {c} est sacrifiée après être entrée.',
+        'rm.stormCopy': 'Tempête : {c} est copiée {n} fois.',
+        'rm.exert': 'Exercer : {c} ne se redresse pas à votre prochaine étape de dégagement.',
         'rm.cycleBtn': 'Recycler {cost}',
         'rm.cycleNo': 'Pas assez de mana pour recycler.',
         'rm.prepared': 'Préparée : lancer la copie de {c}',
@@ -191,9 +304,43 @@
         'rm.crew': 'Équipage {n}',
         'rm.crewSub': '{c} : engagez des créatures de force totale {n} ou plus.',
         'rm.crewDone': '{c} devient une créature jusqu’à la fin du tour.',
-        'rm.exhaustUsed': '{c} a déjà utilisé sa capacité d’épuisement.'
+        'rm.exhaustUsed': '{c} a déjà utilisé sa capacité d’épuisement.',
+        'rm.poison': 'Poison : {p} reçoit {n} marqueur(s) de poison.'
         ,'rm.transform':'Transformer'
         ,'rm.transformDone':'Se transforme : {c}.'
+        ,'rm.evolve':'Évoluer : +1/+1 sur {c}.'
+        ,'rm.fabricatePick':'Fabriquer'
+        ,'rm.fabricateSub':'{c} : choisissez des marqueurs ou des servos.'
+        ,'rm.fabricateCtr':'{n} marqueur(s) +1/+1'
+        ,'rm.fabricateServo':'{n} Servo(s) 1/1'
+        ,'rm.fabricate':'Fabriquer : {c} choisit {n}.'
+        ,'rm.bloodthirst':'Soif de sang : {c} arrive avec {n} marqueur(s) +1/+1.'
+        ,'rm.populate':'Peupler : une copie de {t}.'
+        ,'rm.cascadeNone':'Cascade : aucun sort moins cher trouvé.'
+        ,'rm.cascadeCast':'Cascade : {c} est lancé sans payer son coût.'
+        ,'rm.dredge':'Draguer {n}'
+        ,'rm.dredgeDone':'Draguer : {n} cartes meulées et {c} revient en main.'
+        ,'rm.scavenge':'Charogner {cost}'
+        ,'rm.scavengeDone':'Charogner : {c} exilée, {n} marqueur(s) +1/+1 sur {t}.'
+        ,'rm.escapeCast':'Échapper : {c} est lancé depuis le cimetière.'
+        ,'rm.escapeNo':'Échapper : pas assez de cartes au cimetière.'
+        ,'rm.gyActs':'Actions du cimetière'
+        ,'rm.overload':'Surcharger'
+        ,'rm.overloadSub':'Lancer {c} pour son coût de surcharge {cost} ?'
+        ,'rm.overloadYes':'Surcharger pour {cost}'
+        ,'rm.overloadNo':'Coût normal'
+        ,'rm.overloadDone':'Surcharge : {c} affecte chacun.'
+        ,'rm.bushido':'Bushido : {c} gagne +{n}/+{n}.'
+        ,'rm.afflict':'Affliction : {p} perd {n} de vie.'
+        ,'rm.training':'Entraînement : +1/+1 sur {c}.'
+        ,'rm.exalted':'Exalté : +1/+1 sur {c}.'
+        ,'rm.battlecry':'Cri de guerre : +1/+0 aux autres attaquants.'
+        ,'rm.renown':'Renom : +{n}/+{n} sur {c}.'
+        ,'rm.ingest':'Ingestion : la première carte de la bibliothèque est exilée.'
+        ,'rm.undying':'Indestructible : {c} revient avec un marqueur +1/+1.'
+        ,'rm.persist':'Persistance : {c} revient avec un marqueur -1/-1.'
+        ,'rm.night':'La nuit tombe.'
+        ,'rm.day':'Le jour se lève.'
       });
     }
   } catch (e) {}
@@ -280,12 +427,19 @@
     const o = textOf(card);
     const fm = o.match(/(?:^|\n)\s*flashback\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
     if (fm) return { mode: 'flashback', mana: fm[1], discard: /flashback[^\n]*discard a card/i.test(o) };
+    /* escapar: coste alternativo y cartas que se exilian de más */
+    const em = o.match(/\bescape\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)[^\n]*?exile\s+(\w+)\s+other cards?\s+from your graveyard/i);
+    if (em) {
+      const w = low(em[2]);
+      const n = /^\d+$/.test(w) ? +w : ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6 }[w] || 1);
+      return { mode: 'escape', mana: em[1], exiles: n, discard: false };
+    }
     if (/(?:^|\n)\s*jump-start/i.test(o)) return { mode: 'jump', mana: String(card.mana || ''), discard: true };
     return null;
   }
   function cleanGyText(text) {
     return String(text || '')
-      .replace(/(?:^|\n)\s*(?:flashback|jump-start)[^\n]*/gi, '\n')
+      .replace(/(?:^|\n)\s*(?:flashback|jump-start|escape[\u2014:\u2013-])[^\n]*/gi, '\n')
       .replace(/\n{2,}/g, '\n').trim();
   }
 
@@ -451,6 +605,9 @@
 
   /* ---------- costOf: afinidad + espectáculo + coste extra ---------- */
   let EXTRA = null;   /* {name, cost} mientras se lanza una carta concreta */
+  let MADNESS = null; /* {name, cost} mientras se lanza una carta descartada por locura */
+  let FREE = null;    /* nombre de la carta que se lanza sin pagar su coste (suspender) */
+  let EVOKE = null;   /* {name, cost} mientras se lanza por su coste de evocación */
   const costBase = costOf;
   costOf = function (card) {
     const c = costBase.apply(this, arguments);
@@ -486,6 +643,24 @@
       if (EXTRA && card && low(card.name) === EXTRA.name && EXTRA.cost) {
         c.generic += EXTRA.cost.generic || 0;
         Object.keys(EXTRA.cost.colors || {}).forEach(k => { c.colors[k] = (c.colors[k] || 0) + EXTRA.cost.colors[k]; });
+      }
+      /* locura: mientras se lanza la carta descartada, se paga su coste de locura */
+      if (MADNESS && card && low(card.name) === MADNESS.name) {
+        c.generic = MADNESS.cost.generic;
+        c.colors = Object.assign({}, MADNESS.cost.colors);
+        c.madness = true;
+      }
+      /* evocar: coste alternativo; el permanente se sacrifica al entrar */
+      if (EVOKE && card && low(card.name) === EVOKE.name) {
+        c.generic = EVOKE.cost.generic;
+        c.colors = Object.assign({}, EVOKE.cost.colors);
+        c.evoke = true;
+      }
+      /* suspender: el último contador permite lanzarla sin pagar su coste */
+      if (FREE && card && low(card.name) === FREE) {
+        c.generic = 0;
+        c.colors = {};
+        c.free = true;
       }
     } catch (e) {}
     return c;
@@ -639,6 +814,73 @@
           if (!mod) return true;
         }
       }
+      /* explorar: la criatura que explora mira la primera carta */
+      const ex = mod.match(/\b(?:target creature you control|target creature|this creature|it) explores?\b/i);
+      if (ex) {
+        let subject = null;
+        if (/this creature|it/i.test(ex[0])) {
+          subject = arguments[4] || (P.bf || []).find(x => x.card && low(x.card.name) === low(card.name));
+        } else {
+          subject = (P.bf || []).filter(isCrea).sort((a, b) => ((b.pow || 0) + (b.a || 0)) - ((a.pow || 0) + (a.a || 0)))[0];
+        }
+        if (subject) doExplore(P, subject, src);
+        mod = mod.replace(/\b(?:target creature you control|target creature|this creature|it) explores?\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
+      /* provocar: la criatura rival debe atacar */
+      const gm = mod.match(/\bgoad (target creature(?: you don't control)?|each creature your opponents control)\b/i);
+      if (gm) {
+        markGoad(P, /each creature/i.test(gm[1]));
+        mod = mod.replace(/\bgoad (?:target creature(?: you don't control)?|each creature your opponents control)\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
+      /* reforzar (bolster) */
+      const bo = mod.match(/\bbolster (\d+)\b/i);
+      if (bo) {
+        doBolster(P, num(bo[1]));
+        mod = mod.replace(/\bbolster \d+\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
+      /* monstruosidad (monstrosity) */
+      const mo = mod.match(/\bmonstrosity (\d+)\b/i);
+      if (mo) {
+        doMonstrosity(P, card, num(mo[1]));
+        mod = mod.replace(/\bmonstrosity \d+\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
+      /* confabular (connive) */
+      const co = mod.match(/\b(?:target creature you control|target creature|this creature|it) connives?\b/i);
+      if (co) {
+        let subject = null;
+        if (/this creature|it/i.test(co[0])) {
+          subject = arguments[4] || (P.bf || []).find(x => x.card && low(x.card.name) === low(card.name));
+        } else {
+          subject = (P.bf || []).filter(isCrea).sort((a, b) => ((b.pow || 0) + (b.a || 0)) - ((a.pow || 0) + (a.a || 0)))[0];
+        }
+        if (subject) doConnive(P, subject);
+        mod = mod.replace(/\b(?:target creature you control|target creature|this creature|it) connives?\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
+      /* apoyar (support) */
+      const su = mod.match(/\bsupport (\d+)\b/i);
+      if (su) {
+        doSupport(P, num(su[1]));
+        mod = mod.replace(/\bsupport \d+\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
+      /* poblar (populate) */
+      if (/\bpopulate\b/i.test(mod)) {
+        doPopulate(P);
+        mod = mod.replace(/\bpopulate\b\.?/gi, ' ').replace(/\s{2,}/g, ' ').trim();
+        changed = true;
+        if (!mod) return true;
+      }
       G._rmSrc = src;
     } catch (e) {}
     let out;
@@ -743,6 +985,18 @@
     resolveCombat = function (atkP, defP, attackers, blocks) {
       try {
         const atks = (attackers || []).filter(a => a && a.card);
+        /* ejercer: se marca al atacar; no se endereza en el próximo turno */
+        atks.forEach(a => {
+          const o = low(textOf(a.card));
+          if (!/\bexert\b/i.test(o) || !/when(?:ever)? you exert/i.test(o)) return;
+          a._exerted = true;
+          a._exertedTapped = !/\bvigilance\b/i.test(o);
+          const em = textOf(a.card).match(/(?:when(?:ever)? you exert[^,]*,\s*)([^.\n]+)/i);
+          if (em) {
+            try { applySpell(atkP, { name: nameOf(a.card), type: '', oracle: em[1], creature: false }, nameOf(a.card)); } catch (e) {}
+          }
+          log(T('rm.exert', { c: nameOf(a.card) }), who(atkP));
+        });
         atks.forEach(a => {
           if (!/\bmentor\b/i.test(low(textOf(a.card)))) return;
           const mine = (a.pow || 0) + (a.a || 0);
@@ -753,7 +1007,26 @@
           log(T('rm.mentor', { t: nameOf(tg) }), who(atkP));
         });
       } catch (e) {}
-      return combatBase.apply(this, arguments);
+      const r = combatBase.apply(this, arguments);
+      try {
+        /* tóxico / infectar: daño de combate a un jugador = contadores de veneno */
+        const unblocked = (attackers || []).filter(a => {
+          const b = blocks && blocks[a.id];
+          return !b || (Array.isArray(b) ? b.length === 0 : false);
+        });
+        unblocked.forEach(a => {
+          const o = low(textOf(a.card));
+          const tm = o.match(/\btoxic (\d+)/) || (/\btoxic\b/.test(o) ? [0, 1] : null);
+          const infect = /\binfect\b/.test(o);
+          if (!tm && !infect) return;
+          const n = infect ? Math.max(0, (a.pow || 0) + (a.a || 0)) : +tm[1];
+          if (!n) return;
+          defP.poison = (defP.poison || 0) + n;
+          log(T('rm.poison', { p: defP.name || '', n }), who(atkP));
+          if (defP.poison >= 10) defP.life = 0;
+        });
+      } catch (e) {}
+      return r;
     };
   }
 
@@ -822,9 +1095,14 @@
     if (!nm) return false;
     if (want != null && low(nm) !== low(want)) return false;
     const card = cardOf2(nm);
-    const m = textOf(card).match(/cycling ((?:\{[^}]+\})+)/i);
+    const text = textOf(card);
+    const m = text.match(/cycling ((?:\{[^}]+\})+)/i);
     if (!m) return false;
-    const land = /landcycling/i.test(textOf(card));
+    const land = /landcycling/i.test(text);
+    /* «Forestcycling», «Wizardcycling»…: busca una carta de ese tipo en la
+       biblioteca en vez de robar. */
+    const tm = text.match(/([A-Za-z]+)cycling ((?:\{[^}]+\})+)/i);
+    const typeWord = tm && !land ? tm[1] : '';
     const cost = manaCost(m[1]);
     if (!canPay(P, cost, 0)) { if (P === G.you && typeof toast === 'function') toast(T('rm.cycleNo')); return false; }
     payMana(P, cost, 0);
@@ -833,12 +1111,93 @@
     if (land) {
       returnBasicLand(P);
       log(T('rm.cycleLand', { c: nameOf(card) }), who(P));
+    } else if (typeWord) {
+      const needle = low(typeWord);
+      const li = (P.lib || []).findIndex(n => {
+        const c = cardOf2(n);
+        return c && (low(c.type).indexOf(needle) >= 0 || low(c.name).indexOf(needle) >= 0);
+      });
+      if (li >= 0) {
+        const found = P.lib.splice(li, 1)[0];
+        P.hand.push(found);
+        log(T('rm.cycleType', { c: nameOf(card), t: typeWord }), who(P));
+      } else {
+        log(T('rm.cycleNoType', { c: nameOf(card), t: typeWord }), who(P));
+      }
     } else {
       try { draw(P, 1); } catch (e) {}
       log(T('rm.cycle', { c: nameOf(card) }), who(P));
     }
     try { renderBoard(); } catch (e) {}
     return true;
+  }
+
+  /* ---------- suspender ---------- */
+  function suspendInfo(card) {
+    const m = textOf(card).match(/suspend\s+(\d+)\s*[\u2014\u2013-]\s*((?:\{[^}]+\})+)/i);
+    if (!m) return null;
+    return { n: Math.max(1, +m[1]), mana: m[2] };
+  }
+
+  function suspendCard(P, idx, want) {
+    const nm = (P.hand || [])[idx];
+    if (!nm) return false;
+    if (want != null && low(nm) !== low(want)) return false;
+    const card = cardOf2(nm);
+    const info = card ? suspendInfo(card) : null;
+    if (!info) return false;
+    const cost = manaCost(info.mana);
+    if (!canPay(P, cost, 0)) { if (P === G.you && typeof toast === 'function') toast(T('rm.cycleNo')); return false; }
+    payMana(P, cost, 0);
+    P.hand.splice(idx, 1);
+    P.exile.push(card.name || nm);
+    G._suspend = G._suspend || [];
+    G._suspend.push({ p: P, name: card.name || nm, n: info.n });
+    log(T('rm.suspend', { c: nameOf(card), n: info.n }), who(P));
+    try { renderBoard(); } catch (e) {}
+    return true;
+  }
+
+  /* mantenimiento: quitar un contador de tiempo y lanzar la carta al llegar a 0 */
+  const upBase = (typeof upkeepTriggers === 'function') ? upkeepTriggers : null;
+  if (upBase) {
+    upkeepTriggers = function (P) {
+      const r = upBase.apply(this, arguments);
+      try {
+        if (!P) return r;
+        const keep = [];
+        (G._suspend || []).forEach(s => {
+          if (s.p !== P) { keep.push(s); return; }
+          s.n -= 1;
+          if (s.n > 0) { keep.push(s); log(T('rm.suspendTick', { c: s.name, n: s.n }), who(P)); return; }
+          P.exile = (P.exile || []).filter(n => low(n) !== low(s.name));
+          P.hand.push(s.name);
+          const hi = P.hand.length - 1;
+          FREE = low(s.name);
+          try { playFromHand(P, hi, false); } finally { FREE = null; }
+          log(T('rm.suspendCast', { c: s.name }), who(P));
+        });
+        G._suspend = keep;
+        /* rebote: relanzar desde el exilio sin pagar su coste */
+        if (G._rebound && G._rebound.length) {
+          const rk = [];
+          G._rebound.forEach(s => {
+            if (s.p !== P) { rk.push(s); return; }
+            P.exile = (P.exile || []).filter(n => low(n) !== low(s.name));
+            P.hand.push(s.name);
+            const hi = P.hand.length - 1;
+            FREE = low(s.name);
+            G._fromRebound = true;
+            try { playFromHand(P, hi, false); } catch (e) {}
+            finally { FREE = null; G._fromRebound = false; }
+            log(T('rm.reboundCast', { c: s.name }), who(P));
+          });
+          G._rebound = rk;
+        }
+        try { checkDeaths(); renderBoard(); } catch (e) {}
+      } catch (e) {}
+      return r;
+    };
   }
 
   function aiSplitChoice(P, card) {
@@ -880,9 +1239,14 @@
     if (!card) return false;
     const info = flashbackInfo(card);
     if (!info) return false;
-    const jump = (fixedMode || info.mode) === 'jump';
+    const mode = fixedMode || info.mode;
+    const jump = mode === 'jump';
     const gi = (P.gy || []).findIndex(n => low(n) === low(name));
     if (gi < 0) return false;
+    if (mode === 'escape' && (P.gy || []).length - 1 < (info.exiles || 0)) {
+      if (P === G.you && typeof toast === 'function') toast(T('rm.escapeNo'));
+      return false;
+    }
     const cost = manaCost(info.mana);
     if (!canPay(P, cost, 0)) { if (P === G.you && typeof toast === 'function') toast(T('rm.needMana', { c: nameOf(card) })); return false; }
     if (info.discard && !(P.hand || []).length) { if (P === G.you && typeof toast === 'function') toast(T('rm.discardNo')); return false; }
@@ -893,13 +1257,18 @@
       if (dumped) log(T('rm.jumpCast', { d: nameOf(cardOf2(dumped)), c: nameOf(card) }), who(P));
     }
     P.gy.splice(gi, 1);
+    /* escapar: además se exilian otras cartas del cementerio */
+    if (mode === 'escape') {
+      const need = Math.max(0, info.exiles || 0);
+      for (let i = 0; i < need && (P.gy || []).length; i++) P.exile.push(P.gy.shift());
+    }
     const clean = cleanGyText(textOf(card));
     G._fromGy = low(card.name);
     try {
       applySpell(P, Object.assign({}, card, { oracle: clean, faces: [] }), nameOf(card));
     } finally { G._fromGy = null; }
-    P.exile.push(card.name || name);
-    log(T('rm.flashbackCast', { c: nameOf(card) }), who(P));
+    if (mode !== 'escape') P.exile.push(card.name || name);
+    log(T(mode === 'escape' ? 'rm.escapeCast' : 'rm.flashbackCast', { c: nameOf(card) }), who(P));
     try { checkDeaths(); renderBoard(); } catch (e) {}
     return true;
   }
@@ -923,6 +1292,39 @@
     if (r) {
       if (kickCost) log(T('rm.kicked', { c: nameOf(card) }), who(P));
       if (useSpec) log(T('rm.spectacle', { c: nameOf(card), cost: specMana }), who(P));
+      /* tormenta: copia el hechizo una vez por cada hechizo lanzado antes este turno */
+      if (G._stormTurn !== G.turnNo) { G._stormTurn = G.turnNo; G._stormCount = 0; }
+      const isStorm = /\bstorm\b/i.test(textOf(card)) && /instant|sorcery/i.test(String(card.type || ''));
+      const copies = isStorm ? (G._stormCount || 0) : 0;
+      G._stormCount = (G._stormCount || 0) + 1;
+      if (copies > 0) {
+        for (let i = 0; i < copies; i++) {
+          try { applySpell(P, Object.assign({}, card, { _stormCopy: true }), nameOf(card)); } catch (e) {}
+        }
+        log(T('rm.stormCopy', { c: nameOf(card), n: copies }), who(P));
+      }
+      /* cascada: exilia hasta dar con un hechizo más barato y lo lanza gratis */
+      G._spellCount = (G._spellCount || 0) + 1;
+      if (/\bcascade\b/i.test(textOf(card))) doCascade(P, card);
+      /* evocar: el permanente entra, dispara su ETB y luego se sacrifica */
+      if (EVOKE && low(card.name) === EVOKE.name) {
+        const perm = (P.bf || []).slice().reverse().find(x => x && x.card && low(x.card.name) === low(card.name));
+        if (perm) {
+          log(T('rm.evokeSac', { c: nameOf(card) }), who(P));
+          try { if (typeof killPermanent === 'function') killPermanent(P, perm); } catch (e) {}
+        }
+      }
+      /* rebote: si se lanzó desde la mano, se exilia y se relanza en tu próximo mantenimiento */
+      if (!G._fromRebound && /\brebound\b/i.test(textOf(card)) && /instant|sorcery/i.test(String(card.type || ''))) {
+        const gi = (P.gy || []).map(n => low(n)).lastIndexOf(low(card.name));
+        if (gi >= 0) {
+          P.gy.splice(gi, 1);
+          P.exile.push(card.name);
+          G._rebound = G._rebound || [];
+          G._rebound.push({ p: P, name: card.name });
+          log(T('rm.reboundExile', { c: nameOf(card) }), who(P));
+        }
+      }
     }
     return r;
   }
@@ -958,6 +1360,37 @@
 
       /* contemplar a un Jace: si no hay, {1} extra */
       const behold = /as an additional cost to cast[^.]*behold a jace/i.test(o) && !hasJace(P) ? manaCost('{1}') : null;
+
+      /* evocar: coste alternativo y sacrificio al entrar */
+      const em = o.match(/evoke ((?:\{[^}]+\})+)/i);
+      if (em) {
+        const ec = manaCost(em[1]);
+        const normal = costOf(card);
+        if (P === G.you && G.turn === 'you' && !autoPilot()) {
+          if (G._evokeBusy) return false;
+          G._evokeBusy = true;
+          picker(T('rm.evoke'), T('rm.evokeSub', { c: nameOf(card), cost: em[1] }),
+            [{ label: T('rm.evokeYes', { cost: em[1] }) }, { label: T('rm.evokeNo') }],
+            i => {
+              G._evokeBusy = false;
+              if (G.turn !== 'you' || G.over) return;
+              if (i === 0) {
+                EVOKE = { name: low(card.name), cost: ec };
+                try { castingCall(P, idx, null, behold); } finally { EVOKE = null; }
+              } else castingCall(P, idx, null, behold);
+            },
+            () => {
+              G._evokeBusy = false;
+              if (G.turn !== 'you' || G.over) return;
+              castingCall(P, idx, null, behold);
+            }, (typeof cardImg === 'function' ? cardImg(card) : ''));
+          return true;
+        }
+        if (totalOf(ec) < totalOf(normal)) {
+          EVOKE = { name: low(card.name), cost: ec };
+          try { return castingCall(P, idx, null, behold); } finally { EVOKE = null; }
+        }
+      }
 
       /* estímulo */
       const km = o.match(/(?:^|\n)\s*kicker ((?:\{[^}]+\})+)/i);
@@ -1038,6 +1471,124 @@
     return r;
   };
 
+  /* ---------- explorar (explore) ---------- */
+  function doExplore(P, subject, srcName) {
+    if (!P || !subject || !P.lib || !P.lib.length) return false;
+    const nm = P.lib.shift();
+    const c = cardOf2(nm) || {};
+    if (c.land) {
+      P.hand.push(nm);
+      log('Explore: ' + nameOf(c) + ' to hand.', who(P));
+    } else {
+      subject.a = (subject.a || 0) + 1;
+      subject.b = (subject.b || 0) + 1;
+      P.gy.push(nm);
+      log('Explore: +1/+1 on ' + nameOf(subject) + '.', who(P));
+    }
+    try { renderBoard(); } catch (e) {}
+    return true;
+  }
+
+  /* ---------- provocar (goad) ---------- */
+  function markGoad(P, each) {
+    const foe = foeOf(P);
+    if (!foe || !foe.bf) return 0;
+    const pool = foe.bf.filter(isCrea);
+    const targets = each ? pool : pool.slice().sort((a, b) => ((b.pow || 0) + (b.a || 0)) - ((a.pow || 0) + (a.a || 0))).slice(0, 1);
+    targets.forEach(x => { x._goaded = true; x._goadedTurn = G.turnNo; });
+    if (targets.length) log('Goad: ' + targets.map(x => nameOf(x)).join(', ') + '.', who(P));
+    return targets.length;
+  }
+
+  /* ---------- reforzar, monstruosidad, confabular y apoyar ---------- */
+  function doBolster(P, n) {
+    const pool = (P.bf || []).filter(isCrea).sort((a, b) => ((a.tou || 0) + (a.b || 0)) - ((b.tou || 0) + (b.b || 0)));
+    const t = pool[0];
+    if (!t) return false;
+    t.a = (t.a || 0) + n; t.b = (t.b || 0) + n;
+    log('Bolster: +' + n + '/+' + n + ' on ' + nameOf(t) + '.', who(P));
+    return true;
+  }
+  function doMonstrosity(P, card, n) {
+    const perm = (P.bf || []).find(x => x.card && low(x.card.name) === low(card.name));
+    if (!perm || perm._monstrous) return false;
+    perm._monstrous = true;
+    perm.a = (perm.a || 0) + n; perm.b = (perm.b || 0) + n;
+    log('Monstrosity ' + n + ': ' + nameOf(perm) + '.', who(P));
+    return true;
+  }
+  function doSupport(P, n) {
+    const pool = (P.bf || []).filter(isCrea).sort((a, b) => ((b.tou || 0) + (b.b || 0)) - ((a.tou || 0) + (a.b || 0)));
+    const targets = pool.slice(0, Math.max(0, n));
+    targets.forEach(x => { x.a = (x.a || 0) + 1; x.b = (x.b || 0) + 1; });
+    if (targets.length) log('Support ' + n + ': ' + targets.map(x => nameOf(x)).join(', ') + '.', who(P));
+    return targets.length;
+  }
+  function doConnive(P, subject) {
+    if (!subject) return false;
+    try { if (typeof draw === 'function') draw(P, 1); } catch (e) {}
+    let dumped = null;
+    try { if (typeof discardOne === 'function') dumped = discardOne(P); } catch (e) {}
+    const c = dumped ? cardOf2(dumped) : null;
+    if (c && !c.land) {
+      subject.a = (subject.a || 0) + 1; subject.b = (subject.b || 0) + 1;
+      log('Connive: +1/+1 on ' + nameOf(subject) + '.', who(P));
+    }
+    return true;
+  }
+
+  /* ---------- locura (madness) ---------- */
+  const msgMad = (es, en, fr) => (LANG === 'fr' ? fr : (LANG === 'en' ? en : es));
+  function madnessInfo(card) {
+    const m = textOf(card).match(/\bmadness\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
+    return m ? m[1] : null;
+  }
+  function tryMadness(P, name) {
+    const card = cardOf2(name);
+    const costStr = card && madnessInfo(card);
+    if (!costStr) return false;
+    const cost = manaCost(costStr);
+    if (!canPay(P, cost, 0)) return false;
+    const gi = (P.gy || []).findIndex(n => low(n) === low(name));
+    if (gi < 0) return false;
+    P.gy.splice(gi, 1);
+    P.hand.push(card.name || name);
+    const idx = P.hand.length - 1;
+    MADNESS = { name: low(card.name || name), cost };
+    const cast = () => {
+      try {
+        if (MADNESS && P.hand[idx] && low(P.hand[idx]) === MADNESS.name) playFromHand(P, idx, false);
+      } finally { MADNESS = null; }
+    };
+    const decline = () => {
+      MADNESS = null;
+      const hi = (P.hand || []).findIndex(n => low(n) === low(card.name || name));
+      if (hi >= 0) { P.hand.splice(hi, 1); P.gy.push(card.name || name); }
+    };
+    if (P === G.you && !autoPilot() && typeof picker === 'function') {
+      picker(msgMad('Locura', 'Madness', 'Folie'),
+        msgMad('Puedes lanzar ' + nameOf(card) + ' pagando ' + costStr + '.',
+               'You may cast ' + nameOf(card) + ' for ' + costStr + '.',
+               'Vous pouvez lancer ' + nameOf(card) + ' pour ' + costStr + '.'),
+        [{ label: msgMad('Lanzar por ' + costStr, 'Cast for ' + costStr, 'Lancer pour ' + costStr) },
+         { label: msgMad('No lanzar', 'Do not cast', 'Ne pas lancer') }],
+        i => { if (i === 0) cast(); else decline(); },
+        decline,
+        (typeof cardImg === 'function' ? cardImg(card) : ''));
+      return true;
+    }
+    cast();
+    return true;
+  }
+  const discardMadBase = (typeof discardOne === 'function') ? discardOne : null;
+  if (discardMadBase) {
+    discardOne = function (P) {
+      const nm = discardMadBase.apply(this, arguments);
+      try { if (nm) tryMadness(P, nm); } catch (e) {}
+      return nm;
+    };
+  }
+
   /* ============================================================
      interfaz: insignias en mano y campo
      ============================================================ */
@@ -1098,6 +1649,7 @@
     const faces=perm.card.faces||[];
     if(faces.length<2)return false;
     perm._transformed=!perm._transformed;
+    perm.face=perm._transformed?1:0;
     const face=perm._transformed?faces[1]:faces[0];
     if(!face)return false;
     const old=perm.card;
@@ -1210,6 +1762,10 @@
     const card = nm ? cardOf2(nm) : null;
     if (!card) return false;
     if (isSplit(card)) { playFromHand(G.you, i, false); return true; }
+    /* sobrecargar: el clic humano pasa por aquí para poder ofrecer el coste alternativo */
+    if (overloadCostStr(card) && canPay(G.you, manaCost(overloadCostStr(card)), 0)) {
+      playFromHand(G.you, i, false); return true;
+    }
     const km = low(textOf(card)).match(/(?:^|\n)\s*kicker ((?:\{[^}]+\})+)/i);
     if (km) {
       const behold = /as an additional cost to cast[^.]*behold a jace/i.test(low(textOf(card))) && !hasJace(G.you) ? manaCost('{1}') : null;
@@ -1243,6 +1799,15 @@
           el.appendChild(b);
         }
       } else if (b) b.remove();
+      const si = card ? suspendInfo(card) : null;
+      let sb = el.querySelector('.rm-sus');
+      if (si && G.turn === 'you' && !G.over && G.phase !== 'combat') {
+        if (!sb) {
+          const idx = +el.dataset.hand;
+          sb = makeBadge('rm-sus', '\u23f3', T('rm.suspendBtn', { cost: si.mana, n: si.n }), () => suspendCard(G.you, idx, nm));
+          el.appendChild(sb);
+        }
+      } else if (sb) sb.remove();
     });
   }
 
@@ -1322,12 +1887,408 @@
     const untapBase = untapAll;
     untapAll = function (P) {
       const r = untapBase.apply(this, arguments);
+      try {
+        (P && P.bf ? P.bf : []).forEach(x => {
+          if (!x._exerted) return;
+          if (x._exertedTapped) x.tapped = true;
+          x._exerted = false;
+          x._exertedTapped = false;
+        });
+      } catch (e) {}
       try { if (G.you && G.ai) G._lifeMark = { you: G.you.life, ai: G.ai.life }; } catch (e) {}
       try { uncrewAll(); } catch (e) {}
       try {
         [G.you, G.ai].forEach(Q => { if (Q) (Q.bf || []).forEach(x => { x._regen = false; }); });
       } catch (e) {}
       return r;
+    };
+  }
+
+  /* ============================================================
+     capa 3 · palabras clave de resolución y de combate
+     ------------------------------------------------------------
+     cascada · evolucionar · fabricar · sed de sangre · poblar
+     dragar · escarbar · escapar · sobrecargar · bushido
+     aflicción · entrenamiento · exaltado · grito de guerra · melé
+     renombre · ingerir · indestructible… y día/noche.
+     ============================================================ */
+
+  /* ---------- poblar ---------- */
+  function doPopulate(P) {
+    const toks = (P.bf || []).filter(x => x && x.token && x.card && isCrea(x));
+    if (!toks.length) return false;
+    const src = toks.sort((a, b) => ((b.pow || 0) + (b.a || 0)) - ((a.pow || 0) + (a.a || 0)))[0];
+    const c = src.card;
+    spawnToken(P, {
+      name: c.tok || 'Token', creature: true, cols: (c.colors || []).slice(),
+      pt: { p: c.pow || 0, t: c.tou || 0 }, kw: (c.kw || []).slice()
+    });
+    log(T('rm.populate', { t: nameOf(src) }), who(P));
+    return true;
+  }
+
+  /* ---------- cascada ---------- */
+  function doCascade(P, card) {
+    const cap = Number(card.cmc != null ? card.cmc : 0) || totalOf(COST0(card) || {});
+    const parked = [];
+    let found = null;
+    while ((P.lib || []).length) {
+      const nm = P.lib.shift();
+      const c = cardOf2(nm);
+      if (c && !c.land && (Number(c.cmc) || 0) < cap) { found = nm; break; }
+      parked.push(nm);
+    }
+    /* las cartas no lanzadas van al fondo (el orden exacto es aleatorio) */
+    parked.forEach(nm => P.lib.push(nm));
+    if (!found) { log(T('rm.cascadeNone'), who(P)); return false; }
+    const fc = cardOf2(found);
+    P.hand.push(found);
+    const idx = P.hand.length - 1;
+    const prev = FREE;
+    FREE = low(found);
+    try { playFromHand(P, idx, false); } finally { FREE = prev; }
+    log(T('rm.cascadeCast', { c: nameOf(fc) }), who(P));
+    return true;
+  }
+
+  /* ---------- dragar y escarbar ---------- */
+  function dredgeN(card) {
+    const m = textOf(card).match(/\bdredge (\d+)/i);
+    return m ? +m[1] : 0;
+  }
+  function scavengeCost(card) {
+    const m = textOf(card).match(/\bscavenge\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
+    return m ? m[1] : null;
+  }
+  function doDredge(P, nm) {
+    const card = cardOf2(nm);
+    const n = card ? dredgeN(card) : 0;
+    if (!n) return false;
+    for (let i = 0; i < n && (P.lib || []).length; i++) P.gy.push(P.lib.shift());
+    const gi = (P.gy || []).findIndex(x => low(x) === low(nm));
+    if (gi < 0) return false;
+    P.hand.push(P.gy.splice(gi, 1)[0]);
+    log(T('rm.dredgeDone', { n, c: nameOf(card) }), who(P));
+    try { renderBoard(); } catch (e) {}
+    return true;
+  }
+  function doScavenge(P, nm, costStr) {
+    const card = cardOf2(nm);
+    if (!card) return false;
+    const cost = manaCost(costStr);
+    if (!canPay(P, cost, 0)) { if (P === G.you && typeof toast === 'function') toast(T('rm.needMana', { c: nameOf(card) })); return false; }
+    const gi = (P.gy || []).findIndex(x => low(x) === low(nm));
+    if (gi < 0) return false;
+    const tg = (P.bf || []).filter(isCrea).sort((a, b) => ((b.pow || 0) + (b.a || 0)) - ((a.pow || 0) + (a.a || 0)))[0];
+    if (!tg) return false;
+    payMana(P, cost, 0);
+    P.gy.splice(gi, 1);
+    P.exile.push(nm);
+    const n = Math.max(1, Number(card.pow) || 0);
+    tg.a = (tg.a || 0) + n; tg.b = (tg.b || 0) + n;
+    log(T('rm.scavengeDone', { c: nameOf(card), n, t: nameOf(tg) }), who(P));
+    try { renderBoard(); } catch (e) {}
+    return true;
+  }
+  function gyActions(card) {
+    const out = [];
+    const d = dredgeN(card), s = scavengeCost(card);
+    if (d) out.push({ label: T('rm.dredge', { n: d }), run: () => doDredge(G.you, card.name) });
+    if (s) out.push({ label: T('rm.scavenge', { cost: s }), run: () => doScavenge(G.you, card.name, s) });
+    return out;
+  }
+
+  /* ---------- sobrecargar ---------- */
+  function overloadCostStr(card) {
+    const m = textOf(card).match(/\boverload\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
+    return m ? m[1] : null;
+  }
+  function castOverload(P, idx, costStr) {
+    const nm = (P.hand || [])[idx];
+    const card = nm ? cardOf2(nm) : null;
+    if (!card) return false;
+    const cost = manaCost(costStr);
+    if (!canPay(P, cost, 0)) { if (P === G.you && typeof toast === 'function') toast(T('rm.needMana', { c: nameOf(card) })); return false; }
+    payMana(P, cost, 0);
+    P.hand.splice(idx, 1);
+    const oracle = textOf(card)
+      .replace(/\boverload\s*[^\n]*/i, '')
+      .replace(/\btarget creature\b/gi, 'all creatures')
+      .replace(/\btarget permanent\b/gi, 'all permanents')
+      .replace(/\btarget opponent\b/gi, 'each opponent')
+      .replace(/\btarget player\b/gi, 'each player')
+      .replace(/\btarget artifact\b/gi, 'each artifact');
+    log(T('rm.overloadDone', { c: nameOf(card) }), who(P));
+    try { applySpell(P, Object.assign({}, card, { oracle, faces: [] }), nameOf(card)); } catch (e) {}
+    P.gy.push(card.name || nm);
+    try { checkDeaths(); renderBoard(); } catch (e) {}
+    return true;
+  }
+  const playOverloadBase = playFromHand;
+  playFromHand = function (P, idx, asCommander) {
+    try {
+      if (!P || asCommander || idx < 0 || !(P.hand || [])[idx]) return playOverloadBase.apply(this, arguments);
+      const card = cardOf2(P.hand[idx]);
+      const costStr = card ? overloadCostStr(card) : null;
+      if (costStr && /instant|sorcery/i.test(String(card.type || ''))) {
+        const oc = manaCost(costStr);
+        const many = (foeOf(P).bf || []).filter(isCrea).length >= 2;
+        if (canPay(P, oc, 0) && many) {
+          if (P === G.you && G.turn === 'you' && !autoPilot()) {
+            if (G._overBusy) return false;
+            G._overBusy = true;
+            picker(T('rm.overload'), T('rm.overloadSub', { c: nameOf(card), cost: costStr }),
+              [{ label: T('rm.overloadYes', { cost: costStr }) }, { label: T('rm.overloadNo') }],
+              i => {
+                G._overBusy = false;
+                if (G.turn !== 'you' || G.over) return;
+                if (i === 0) castOverload(P, idx, costStr);
+                else playOverloadBase.apply(null, [P, idx, asCommander]);
+              },
+              () => {
+                G._overBusy = false;
+                if (G.turn !== 'you' || G.over) return;
+                playOverloadBase.apply(null, [P, idx, asCommander]);
+              }, (typeof cardImg === 'function' ? cardImg(card) : ''));
+            return true;
+          }
+          if (P !== G.you) return castOverload(P, idx, costStr);
+        }
+      }
+    } catch (e) {}
+    return playOverloadBase.apply(this, arguments);
+  };
+
+  /* ---------- entradas: evolucionar, fabricar, sed de sangre ---------- */
+  if (typeof applyTrigger === 'function') {
+    const etbMoreBase = applyTrigger;
+    applyTrigger = function (P, perm, kind) {
+      try {
+        if (P && perm && perm.card && kind === 'etb') {
+          const o = textOf(perm.card);
+          /* evolucionar: las criaturas propias con la palabra clave miran a la que entra */
+          if (isCrea(perm)) {
+            (P.bf || []).forEach(src => {
+              if (!src || src === perm || !src.card || !isCrea(src)) return;
+              if (!/\bevolve\b/i.test(textOf(src.card))) return;
+              const ip = (perm.pow || 0) + (perm.a || 0), it = (perm.tou || 0) + (perm.b || 0);
+              if (ip > (src.pow || 0) + (src.a || 0) || it > (src.tou || 0) + (src.b || 0)) {
+                src.a = (src.a || 0) + 1; src.b = (src.b || 0) + 1;
+                log(T('rm.evolve', { c: nameOf(src) }), who(P));
+              }
+            });
+          }
+          /* fabricar: contadores o servos */
+          const fa = o.match(/\bfabricate (\d+)/i);
+          if (fa) {
+            const n = Math.max(0, +fa[1]);
+            const servos = () => {
+              for (let i = 0; i < n; i++) spawnToken(P, { name: 'Servo', creature: true, cols: [], pt: { p: 1, t: 1 }, kw: [] });
+              log(T('rm.fabricate', { n, c: nameOf(perm) }), who(P));
+              try { renderBoard(); } catch (e) {}
+            };
+            const ctr = () => {
+              perm.a = (perm.a || 0) + n; perm.b = (perm.b || 0) + n;
+              log(T('rm.fabricate', { n, c: nameOf(perm) }), who(P));
+              try { renderBoard(); } catch (e) {}
+            };
+            if (P === G.you && G.turn === 'you' && !autoPilot()) {
+              picker(T('rm.fabricatePick'), T('rm.fabricateSub', { c: nameOf(perm), n }),
+                [{ label: T('rm.fabricateCtr', { n }) }, { label: T('rm.fabricateServo', { n }) }],
+                i => { if (i === 0) ctr(); else servos(); }, null,
+                (typeof cardImg === 'function' ? cardImg(perm.card) : ''));
+            } else if ((perm.pow || 0) >= 3) ctr(); else servos();
+          }
+          /* sed de sangre: si el rival perdió vida este turno, entra con contadores */
+          const bl = o.match(/\bbloodthirst (\d+)/i);
+          if (bl) {
+            const foe = foeOf(P), mark = G._lifeMark;
+            const key = foe === G.you ? 'you' : 'ai';
+            const hurt = !!(mark && foe && typeof mark[key] === 'number' && foe.life < mark[key]);
+            if (hurt) {
+              perm.a = (perm.a || 0) + +bl[1]; perm.b = (perm.b || 0) + +bl[1];
+              log(T('rm.bloodthirst', { c: nameOf(perm), n: +bl[1] }), who(P));
+            }
+          }
+        }
+      } catch (e) {}
+      return etbMoreBase.apply(this, arguments);
+    };
+  }
+
+  /* ---------- indestructible… no: undying y persist ---------- */
+  if (typeof diesTrigger === 'function') {
+    const diesMoreBase = diesTrigger;
+    diesTrigger = function (P, x) {
+      try {
+        if (P && x && x.card && x.card.creature && !x.token) {
+          const o = textOf(x.card);
+          const und = /\bundying\b/i.test(o) && !(x.a > 0);
+          const per = /\bpersist\b/i.test(o) && !(x.a > 0) && !(x._minus > 0);
+          if (und || per) {
+            const np = instantiate(x.card.name, false, P.deck);
+            if (np) {
+              np.summoning = false;
+              if (und) { np.a = (np.a || 0) + 1; np.b = (np.b || 0) + 1; }
+              else { np.pow = Math.max(0, (np.pow || 0) - 1); np.tou = Math.max(0, (np.tou || 0) - 1); np._minus = (np._minus || 0) + 1; }
+              P.bf.push(np);
+              try { applyTrigger(P, np, 'etb'); } catch (e) {}
+              log(T(und ? 'rm.undying' : 'rm.persist', { c: nameOf(x) }), who(P));
+              try { renderBoard(); } catch (e) {}
+            }
+          }
+        }
+      } catch (e) {}
+      return diesMoreBase.apply(this, arguments);
+    };
+  }
+
+  /* ---------- combate: bushido, aflicción, renombre, ingerir ---------- */
+  if (typeof resolveCombat === 'function') {
+    const combatMoreBase = resolveCombat;
+    resolveCombat = function (atkP, defP, attackers, blocks) {
+      let hits = [];
+      try {
+        const list = (attackers || []).filter(a => a && a.card);
+        list.forEach(a => {
+          const o = textOf(a.card);
+          const ids = [].concat((blocks && blocks[a.id] != null) ? blocks[a.id] : []);
+          const bs = ids.map(id => defP.bf.find(x => x.id === id)).filter(Boolean);
+          const bm = o.match(/\bbushido (\d+)/i);
+          if (bm && bs.length) {
+            a.a = (a.a || 0) + +bm[1]; a.b = (a.b || 0) + +bm[1];
+            log(T('rm.bushido', { c: nameOf(a), n: +bm[1] }), who(atkP));
+          }
+          const af = o.match(/\bafflict (\d+)/i);
+          if (af && bs.length) {
+            defP.life -= +af[1];
+            log(T('rm.afflict', { p: defP.name || '', n: +af[1] }), who(atkP));
+          }
+        });
+        hits = list.filter(a => {
+          const ids = [].concat((blocks && blocks[a.id] != null) ? blocks[a.id] : []);
+          const bs = ids.map(id => defP.bf.find(x => x.id === id)).filter(Boolean);
+          return !bs.length && ((a.pow || 0) + (a.a || 0)) > 0;
+        });
+      } catch (e) {}
+      const r = combatMoreBase.apply(this, arguments);
+      try {
+        hits.forEach(a => {
+          if (!(atkP.bf || []).includes(a)) return;
+          const o = textOf(a.card);
+          const rn = o.match(/\brenown (\d+)/i);
+          if (rn && !a._renowned) {
+            a._renowned = true;
+            a.a = (a.a || 0) + +rn[1]; a.b = (a.b || 0) + +rn[1];
+            log(T('rm.renown', { c: nameOf(a), n: +rn[1] }), who(atkP));
+          }
+          if (/\bingest\b/i.test(o) && (defP.lib || []).length) {
+            const nm = defP.lib.shift();
+            defP.exile.push(nm);
+            log(T('rm.ingest', { p: defP.name || '' }), who(atkP));
+          }
+        });
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  /* ---------- ataque: entrenamiento, exaltado, grito de guerra y melé ---------- */
+  if (typeof attackTriggers === 'function') {
+    const atkMoreBase = attackTriggers;
+    attackTriggers = function (P) {
+      const r = atkMoreBase.apply(this, arguments);
+      try {
+        if (!P) return r;
+        const atks = (P.bf || []).filter(x => isCrea(x) && x.tapped);
+        if (!atks.length) return r;
+        atks.forEach(a => {
+          if (!/\btraining\b/i.test(textOf(a.card))) return;
+          if (atks.some(b => b !== a && ((b.pow || 0) + (b.a || 0)) > ((a.pow || 0) + (a.a || 0)))) {
+            a.a = (a.a || 0) + 1; a.b = (a.b || 0) + 1;
+            log(T('rm.training', { c: nameOf(a) }), who(P));
+          }
+        });
+        atks.forEach(a => {
+          if (!/\bbattle cry\b/i.test(textOf(a.card))) return;
+          atks.filter(b => b !== a).forEach(b => { b.a = (b.a || 0) + 1; });
+          log(T('rm.battlecry'), who(P));
+        });
+        atks.forEach(a => {
+          if (!/\bmelee\b/i.test(textOf(a.card))) return;
+          a.a = (a.a || 0) + 1; a.b = (a.b || 0) + 1;
+        });
+        if (atks.length === 1) {
+          (P.bf || []).forEach(src => {
+            if (!src.card || src === atks[0] || !/\bexalted\b/i.test(textOf(src.card))) return;
+            atks[0].a = (atks[0].a || 0) + 1; atks[0].b = (atks[0].b || 0) + 1;
+            log(T('rm.exalted', { c: nameOf(atks[0]) }), who(P));
+          });
+        }
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  /* ---------- acciones del cementerio (dragar, escarbar) ---------- */
+  if (typeof showPile === 'function') {
+    const pileMoreBase = showPile;
+    showPile = function (title, names, owner) {
+      const r = pileMoreBase.apply(this, arguments);
+      try {
+        if (owner !== 'you' || typeof document === 'undefined' || !G.you) return r;
+        const box = document.getElementById('jPileView');
+        if (!box) return r;
+        box.querySelectorAll('.bcard[data-nm]').forEach(el => {
+          if (el.querySelector('.rm-gy2')) return;
+          const nm = el.dataset.nm;
+          const card = cardOf2(nm);
+          const acts = card ? gyActions(card) : [];
+          if (!acts.length) return;
+          const b = makeBadge('rm-gy2', '\u2699', T('rm.gyActs'), () => {
+            if (acts.length === 1) { box.classList.remove('on'); acts[0].run(); return; }
+            picker(T('rm.gyActs'), nameOf(card), acts.map(a => ({ label: a.label })), i => {
+              box.classList.remove('on');
+              acts[i].run();
+            }, null, (typeof cardImg === 'function' ? cardImg(card) : ''));
+          });
+          el.appendChild(b);
+        });
+      } catch (e) {}
+      return r;
+    };
+  }
+
+  /* ---------- día y noche (daybound / nightbound) ---------- */
+  function isDayNight(perm) {
+    if (!perm || !perm.card) return false;
+    const faces = perm.card.faces || [];
+    const txt = enText(perm.card) + ' ' + faces.map(f => enText(f)).join(' ');
+    return /\bdaybound\b|\bnightbound\b/i.test(txt);
+  }
+  function applyNightState() {
+    [G.you, G.ai].forEach(P => {
+      if (!P) return;
+      (P.bf || []).forEach(x => {
+        if (!isDayNight(x)) return;
+        if (!!G._night === !!x._transformed) return;
+        try { transformPermanent(P, x); } catch (e) {}
+      });
+    });
+  }
+  if (typeof untapAll === 'function') {
+    const untapMoreBase = untapAll;
+    untapAll = function (P) {
+      try {
+        if (G._spellCount != null) {
+          if (G._spellCount === 0 && G._night) { G._night = false; log(T('rm.day'), 'sys'); }
+          else if (G._spellCount >= 2 && !G._night) { G._night = true; log(T('rm.night'), 'sys'); }
+        }
+        G._spellCount = 0;
+        /* normaliza cada permanente con día/noche al estado actual */
+        applyNightState();
+      } catch (e) {}
+      return untapMoreBase.apply(this, arguments);
     };
   }
 
@@ -1338,6 +2299,8 @@
     spectacleCost, spectacleOK, hasJace, cycleCard, castPreparedCopy, withConvoke,
     moreAbilities, canUseMore, useMore, resolveRiot, undergrowth, stripKicked, keepKicked,
     isSplit, splitFaces, castSplit, castFromGrave, flashbackInfo, cleanGyText,
-    handleRegenerate, crewN, canCrew, doCrew, uncrewAll, transformPermanent
+    handleRegenerate, crewN, canCrew, doCrew, uncrewAll, transformPermanent,
+    doCascade, doPopulate, dredgeN, doDredge, scavengeCost, doScavenge, gyActions,
+    overloadCostStr, castOverload, isDayNight, applyNightState
   };
 })();

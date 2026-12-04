@@ -228,6 +228,12 @@
       var r = fight(a, blockers);
       return r.toPlayer > 0;                                  /* pasa algo de daño */
     });
+    /* provocada: debe atacar si puede, aunque el combate no le favorezca */
+    var st = g();
+    var turnNo = st && st.turnNo;
+    can.forEach(function(a){
+      if (a._goaded && (!a._goadedTurn || turnNo - a._goadedTurn <= 1) && out.indexOf(a) < 0) out.push(a);
+    });
     return out;
   }
 

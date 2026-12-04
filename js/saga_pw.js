@@ -23,6 +23,8 @@
     'sw.lore': 'Relato {n}',
     'sw.panel': 'Habilidades',
     'sw.sagaChapter': '{c}: capítulo {n}.',
+    'sw.readAhead': 'Leer por adelantado',
+    'sw.readAheadSub': 'Elige el capítulo con el que entra {c}.',
     'sw.pumpAll': '{n} criaturas obtienen {a}/{b}.',
     'sw.draw': 'Robo de {n} carta(s).',
     'sw.xPick': 'Elige X (0 a {n})',
@@ -39,6 +41,8 @@
     'sw.lore': 'Lore {n}',
     'sw.panel': 'Abilities',
     'sw.sagaChapter': '{c}: chapter {n}.',
+    'sw.readAhead': 'Read ahead',
+    'sw.readAheadSub': 'Choose the chapter {c} enters with.',
     'sw.pumpAll': '{n} creatures get {a}/{b}.',
     'sw.draw': 'Draw of {n} card(s).',
     'sw.xPick': 'Choose X (0 to {n})',
@@ -54,7 +58,9 @@
     'sw.loyalty': 'Loyauté {n}',
     'sw.lore': 'Récit {n}',
     'sw.panel': 'Capacités',
-    'sw.sagaChapter': '{c} : chapitre {n}.',
+    'sw.sagaChapter': '{c} : chapitre {n}.'
+    ,'sw.readAhead': 'Lire en avance'
+    ,'sw.readAheadSub': 'Choisissez le chapitre avec lequel {c} arrive.',
     'sw.pumpAll': '{n} créatures gagnent {a}/{b}.',
     'sw.draw': 'Pioche de {n} carte(s).',
     'sw.xPick': 'Choisissez X (0 à {n})',
@@ -86,6 +92,47 @@
     return out.sort((a, b) => a.n - b.n);
   }
   const sagaMax = card => sagaChapters(card).reduce((m, c) => Math.max(m, c.n), 0);
+
+  const loreNum = w => {
+    const s = String(w || '').toLowerCase();
+    if (/^\d+$/.test(s)) return +s;
+    return ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 }[s] || 0);
+  };
+  /* «If this saga has three or more lore counters, …»: la frase solo se aplica
+     cuando el contador de relato ya llega a esa cifra. */
+  function chapterEff(perm, eff) {
+    const m = String(eff || '').match(/if this saga has (one|two|three|four|five|six|seven|eight|\d+) or more lore counters,?\s*/i);
+    if (!m) return eff;
+    if ((perm.lore || 0) < loreNum(m[1])) return null;
+    return String(eff).replace(m[0], '');
+  }
+
+  /* Read ahead: la saga puede entrar directamente en un capítulo posterior. */
+  function chooseReadAhead(P, perm, max) {
+    if (perm._readAheadPending) return;
+    const finish = n => {
+      perm._readAheadPending = false;
+      perm.lore = Math.max(1, Math.min(max, n | 0));
+      perm._sagaTurn = G.turnNo;
+      logLine(t('sw.sagaEnter', { c: cardName(perm.card) }), side(P));
+      sagaFire(P, perm, perm.lore, true);
+      try { renderBoard(); } catch (e) {}
+    };
+    if (P !== G.you || (typeof G !== 'undefined' && G && G.auto)) { finish(max); return; }
+    perm._readAheadPending = true;
+    const old = document.getElementById('swReadAhead');
+    if (old) old.remove();
+    const box = document.createElement('div');
+    box.id = 'swReadAhead';
+    box.style.cssText = 'position:fixed;right:16px;top:16px;z-index:10050;background:#0d1420f5;border:1px solid #e8c57488;border-radius:12px;padding:12px 14px;box-shadow:0 18px 50px #000c;font:600 13px "Hanken Grotesk",system-ui,sans-serif;color:#f0e6d2;max-width:320px';
+    box.innerHTML = '<div style="font-weight:800;color:#e8c574;margin-bottom:4px">' + t('sw.readAhead') + '</div>'
+      + '<div style="font-weight:400;font-size:12px;color:#93a3b3;margin-bottom:8px">' + t('sw.readAheadSub', { c: cardName(perm.card) }) + '</div>'
+      + Array.from({ length: max }, (_, i) => '<button data-swra="' + (i + 1) + '" style="display:block;width:100%;margin:4px 0;padding:6px 8px;border:1px solid #e8c57455;border-radius:7px;background:#141c26;color:#f0e6d2;font:inherit;cursor:pointer">' + ((typeof LANG !== 'undefined' && LANG === 'en') ? 'Chapter ' : ((typeof LANG !== 'undefined' && LANG === 'fr') ? 'Chapitre ' : 'Capítulo ')) + (i + 1) + '</button>').join('');
+    document.body.appendChild(box);
+    box.querySelectorAll('[data-swra]').forEach(b => {
+      b.onclick = () => { box.remove(); finish(+b.getAttribute('data-swra')); };
+    });
+  }
 
   const isCrea = x => !!(x && x.card && /\bcreature\b/i.test(String(x.card.type || '')) && !/planeswalker/i.test(String(x.card.type || '')));
 
@@ -141,7 +188,10 @@
     const chs = sagaChapters(perm.card).filter(c => c.n === n);
     if (!chs.length) return false;
     if (!quiet) logLine(t('sw.sagaChapter', { c: cardName(perm.card), n: n }), side(P));
-    chs.forEach(ch => applyEffect(P, perm.card, ch.eff, quiet));
+    chs.forEach(ch => {
+      const eff = chapterEff(perm, ch.eff);
+      if (eff) applyEffect(P, perm.card, eff, quiet);
+    });
     return true;
   }
 
@@ -213,6 +263,11 @@
           logLine(t('sw.pwEnter', { c: cardName(c), n: loy }), side(P));
         }
         if (isSaga(c) && perm.lore == null) {
+          const max = sagaMax(c);
+          if (max > 1 && /read ahead/i.test(String(c.oracle || ''))) {
+            chooseReadAhead(P, perm, max);
+            return;
+          }
           perm.lore = 1;
           perm._sagaTurn = G.turnNo;      /* el capítulo I no cuenta como el del turno */
           logLine(t('sw.sagaEnter', { c: cardName(c) }), side(P));
@@ -242,7 +297,7 @@
       const n = perm.lore;
       logLine(t('sw.sagaTick', { c: cardName(perm.card), n: n }), side(P));
       sagaFire(P, perm, Math.min(n, max), true);
-      if (n >= max) {
+      if (n >= max && (P.bf || []).indexOf(perm) >= 0) {
         P.bf = P.bf.filter(x => x !== perm);
         if (!perm.token) P.gy.push(perm.name);
         logLine(t('sw.sagaDone', { c: cardName(perm.card) }), side(P));

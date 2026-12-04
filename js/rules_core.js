@@ -2120,6 +2120,16 @@
         let o = String((c2 && (c2.oracle || c2.text)) || '');
         if (o) {
           let touched = false;
+          /* investigate: crea una ficha de Pista (Clue). */
+          const inv = o.match(/\binvestigate\b/gi);
+          if (inv) {
+            for (let i = 0; i < inv.length; i++) {
+              try { spawnToken(P, { name: 'Clue', creature: false, cols: [], kw: [], pt: null }); } catch (e) {}
+            }
+            try { log('Clue token', who(P)); } catch (e) {}
+            o = o.replace(/\binvestigate\b/gi, '');
+            touched = true;
+          }
           const mk = o.match(/create (a|an|one|two|three|four) (food|treasure|clue) tokens?/i);
           if (mk) {
             const n = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4 }[mk[1].toLowerCase()] || 1;
