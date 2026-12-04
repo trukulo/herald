@@ -1067,15 +1067,15 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rules">
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto1T">1 · Veto simultáneo</b><span data-i18n="fmt.proto1P">La primera partida del encuentro se juega sin vetos. En la segunda y la tercera, cada jugador veta un color del rival sin que este conozca la elección; se revelan ambos vetos a la vez. El mismo color puede vetarse otra vez.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto1T">1 · Colección</b><span data-i18n="fmt.proto1P">Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto2T">2 · Elección simultánea de colores</b><span data-i18n="fmt.proto2P">Cada jugador selecciona dos colores legales y muestra una carta de tierra de cada color para identificarlos. Ambos jugadores revelan sus elecciones simultáneamente.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto2T">2 · Dos colores</b><span data-i18n="fmt.proto2P">Cada jugador elige dos de sus cinco sobres (40 cartas). De ahí aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto3T">3 · Elección del heraldo</b><span data-i18n="fmt.proto3P">Cada jugador escoge su heraldo entre las cartas de sus dos paquetes seleccionados y lo coloca boca abajo.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto3T">3 · Heraldo</b><span data-i18n="fmt.proto3P">Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto4T">4 · Revelación simultánea</b><span data-i18n="fmt.proto4P">Ambos jugadores revelan sus heraldos al mismo tiempo.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto4T">4 · Revelación</b><span data-i18n="fmt.proto4P">Los heraldos se revelan a la vez.</span></div>
 
-            <div class="rule captain-only"><b data-i18n="fmt.proto5T">5 · Comienza la partida</b><span data-i18n="fmt.proto5P">Se preparan los mazos de 40 cartas y se aplican las reglas habituales de Heraldo.</span></div>
+            <div class="rule captain-only"><b data-i18n="fmt.proto5T">5 · A jugar</b><span data-i18n="fmt.proto5P">Empieza la partida a 20 vidas. Las dos tierras de la zona de mando siguen visibles y pueden jugarse una por turno.</span></div>
 
     </div>
 
@@ -1798,7 +1798,7 @@ window.__CAPTAIN_ONLY=true;
 
       <button class="btn sec" id="jMullDo">Mulligan</button>
 
-      <button class="btn" id="jMullKeep">Mantener 7</button>
+      <button class="btn" id="jMullKeep">Mantener 5</button>
 
     </div>
 
@@ -2975,7 +2975,7 @@ Object.assign(I18N.es,{
 
   'of.noPacks':'No encuentro sobres en ese texto.','of.resolving':'Resolviendo cartas…','of.missing':'Faltan {n} cartas: {l}…','of.importedN':'Importados {n} sobres.','of.importName':'Sobre importado {n}',
 
-  'hs.p':'Robas 7 de una biblioteca de {n} cartas (sin el heraldo).','hs.lands':'{n} tierras','hs.early':'tienes jugada temprana','hs.noEarly':'sin jugada de 3 o menos',
+  'hs.p':'Robas 5 de una biblioteca de {n} cartas (sin el heraldo); tus 2 tierras básicas ya están visibles en la zona de mando.','hs.lands':'{n} tierras','hs.early':'tienes jugada temprana','hs.noEarly':'sin jugada de 3 o menos',
 
   'hs.playable':'mano jugable','hs.risky':'mano arriesgada','hs.keep':'Mano inicial','hs.again':'Otra mano','hs.keepIt':'Quedármela',
 
@@ -3097,7 +3097,7 @@ Object.assign(I18N.en,{
 
   'of.noPacks':'No packs found in that text.','of.resolving':'Resolving cards…','of.missing':'{n} cards missing: {l}…','of.importedN':'{n} packs imported.','of.importName':'Imported pack {n}',
 
-  'hs.p':'You draw 7 from a {n}-card library (herald excluded).','hs.lands':'{n} lands','hs.early':'you have an early play','hs.noEarly':'nothing at 3 or less',
+  'hs.p':'You draw 5 from a {n}-card library (herald excluded); your 2 basic lands are already in the command zone.','hs.lands':'{n} lands','hs.early':'you have an early play','hs.noEarly':'nothing at 3 or less',
 
   'hs.playable':'keepable hand','hs.risky':'risky hand','hs.keep':'Opening hand','hs.again':'Another hand','hs.keepIt':'Keep it',
 
@@ -3219,7 +3219,7 @@ Object.assign(I18N.fr,{
 
   'of.noPacks':'Aucun booster trouvé dans ce texte.','of.resolving':'Résolution des cartes…','of.missing':'{n} cartes manquantes : {l}…','of.importedN':'{n} boosters importés.','of.importName':'Booster importé {n}',
 
-  'hs.p':'Vous piochez 7 dans une bibliothèque de {n} cartes (sans le héraut).','hs.lands':'{n} terrains','hs.early':'vous avez un jeu précoce','hs.noEarly':'rien à 3 ou moins',
+  'hs.p':'Vous piochez 5 dans une bibliothèque de {n} cartes (sans le héraut) ; vos 2 terrains de base sont déjà en zone de commandement.','hs.lands':'{n} terrains','hs.early':'vous avez un jeu précoce','hs.noEarly':'rien à 3 ou moins',
 
   'hs.playable':'main gardable','hs.risky':'main risquée','hs.keep':'Main de départ','hs.again':'Une autre main','hs.keepIt':'La garder',
 
@@ -32323,10 +32323,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Preparación de la partida',
         'fmt.protocolIntro': 'Siempre en el mismo orden: colección, colores y heraldo.',
         'fmt.proto1T': '1 · Colección', 'fmt.proto1P': 'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color.',
-        'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres y mezcla sus 40 cartas.',
-        'fmt.proto3T': '3 · Heraldo', 'fmt.proto3P': 'Cada jugador escoge una criatura de sus dos sobres y la deja boca abajo en la zona de mando.',
+        'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres (40 cartas). De ahí aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar.',
+        'fmt.proto3T': '3 · Heraldo', 'fmt.proto3P': 'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes.',
         'fmt.proto4T': '4 · Revelación', 'fmt.proto4P': 'Los heraldos se revelan a la vez.',
-        'fmt.proto5T': '5 · A jugar', 'fmt.proto5P': 'Se barajan las 39 cartas restantes y empieza la partida a 20 vidas.',
+        'fmt.proto5T': '5 · A jugar', 'fmt.proto5P': 'Empieza la partida a 20 vidas. Las dos tierras de la zona de mando siguen visibles y pueden jugarse una por turno.',
 
         'gp.setupT': 'Prepara la partida',
         'gp.setupP': 'Elige colección, dos de sus colores y el heraldo en la pantalla de preparación. La IA juega con otros dos sobres de la misma colección.',
@@ -32432,10 +32432,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Setting up a game',
         'fmt.protocolIntro': 'Always in the same order: collection, colours and herald.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Each player plays their 100-card collection: five 20-card packs, one per colour.',
-        'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs and shuffles their 40 cards together.',
-        'fmt.proto3T': '3 · Herald', 'fmt.proto3P': 'Each player picks one creature from their two packs and places it face down in the command zone.',
+        'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs (40 cards). Set aside one basic land of each colour face up in the command zone: they stay visible and can be played.',
+        'fmt.proto3T': '3 · Herald', 'fmt.proto3P': 'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled.',
         'fmt.proto4T': '4 · Reveal', 'fmt.proto4P': 'Heralds are revealed at the same time.',
-        'fmt.proto5T': '5 · Play', 'fmt.proto5P': 'Shuffle the remaining 39 cards and start the game at 20 life.',
+        'fmt.proto5T': '5 · Play', 'fmt.proto5P': 'The game starts at 20 life. The two lands in the command zone stay visible and may be played, one per turn.',
 
         'gp.setupT': 'Set up the game',
         'gp.setupP': 'Pick the collection, two of its colours and the herald in the setup screen. The AI plays two other packs from the same collection.',
@@ -32541,10 +32541,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Préparation de la partie',
         'fmt.protocolIntro': 'Toujours dans le même ordre : collection, couleurs et héraut.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur.',
-        'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters et mélange leurs 40 cartes.',
-        'fmt.proto3T': '3 · Héraut', 'fmt.proto3P': 'Chaque joueur choisit une créature de ses deux boosters et la place face cachée en zone de commandement.',
+        'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Il en écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables.',
+        'fmt.proto3T': '3 · Héraut', 'fmt.proto3P': 'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes.',
         'fmt.proto4T': '4 · Révélation', 'fmt.proto4P': 'Les hérauts sont révélés en même temps.',
-        'fmt.proto5T': '5 · Jouer', 'fmt.proto5P': 'On mélange les 39 cartes restantes et la partie commence à 20 points de vie.',
+        'fmt.proto5T': '5 · Jouer', 'fmt.proto5P': 'La partie commence à 20 points de vie. Les deux terrains de la zone de commandement restent visibles et peuvent être joués, un par tour.',
 
         'gp.setupT': 'Préparez la partie',
         'gp.setupP': 'Choisissez la collection, deux de ses couleurs et le héraut dans l’écran de préparation. L’IA joue deux autres boosters de la même collection.',
@@ -33275,7 +33275,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 #cmOver #cmStatus{flex:1 1 100%;min-height:1.1em}
 </style>
 
-<script id="herald-doc" src="data/herald_doc.js?v=20261204l"></script>
+<script id="herald-doc" src="data/herald_doc.js?v=20261204m"></script>
 
 <script id="cap-setup" src="js/cap_setup.js?v=20261204k"></script>
 
