@@ -840,6 +840,16 @@ html.fmt-nocmd #jAiCmd,html.fmt-nocmd #jCmdDmg,html.fmt-nocmd .cmczdmg{display:n
 
 .cc-sets details summary:hover{color:var(--tx)}
 
+/* Tierras básicas visibles en la zona de mando */
+.jcmdlands{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff14;display:flex;flex-wrap:wrap;gap:6px}
+.jcmdlands>b{flex:0 0 100%;margin-bottom:2px}
+.jcmdland{display:flex;align-items:center;gap:6px;background:#ffffff08;border:1px solid #ffffff1a;border-radius:8px;padding:4px 7px 4px 4px;color:var(--tx);cursor:pointer;font:inherit;text-align:left}
+.jcmdland:hover:not(:disabled){background:#ffffff14;border-color:#ffffff2e}
+.jcmdland:disabled{opacity:.55;cursor:not-allowed}
+.jcmdland img{width:30px;border-radius:4px;display:block}
+.jcmdland span{font-size:11px;font-weight:700;line-height:1.1}
+.jcmdland em{display:block;font-size:9px;font-style:normal;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+
 /* Podcast: muestra solo el idioma activo */
 html[lang="es"] .pod-intl{display:none}
 html[lang="en"] .pod-es,html[lang="fr"] .pod-es{display:none}
@@ -1045,6 +1055,8 @@ window.__CAPTAIN_ONLY=true;
 
         <div class="rule captain-only"><b data-i18n="fmt.proT">Torneos PRO</b><span data-i18n="fmt.proP">Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta un color del rival y el veto puede repetirse.</span></div>
 
+        <div class="rule captain-only"><b data-i18n="fmt.podiumT">Podio por colecciones</b><span data-i18n="fmt.podiumP">El campeón es el jugador con más partidas ganadas. El segundo puesto va al jugador con más victorias cuyo set sea distinto del campeón; el tercero, al mejor con un set distinto del campeón y del segundo. Así se premia la diversidad de colecciones y no solo el set más fuerte del momento.</span></div>
+
   </div>
 
   <div class="captain-only" style="margin-top:24px">
@@ -1068,6 +1080,28 @@ window.__CAPTAIN_ONLY=true;
     </div>
 
       </div>
+
+  <div class="captain-only" style="margin-top:24px">
+
+    <h2 data-i18n="fmt.cmpT" style="margin:20px 0 8px">Heraldo frente a Estándar, Commander y Pauper</h2>
+
+    <p class="mu sm" data-i18n="fmt.cmpP" style="max-width:70ch;margin-bottom:12px">Heraldo no sustituye a los formatos establecidos: propone otra forma de jugar con las cartas que ya tienes. La diferencia principal es la regla de una sola colección.</p>
+
+    <div class="rules" style="grid-template-columns:repeat(2,1fr);gap:10px">
+
+      <div class="rule"><b data-i18n="fmt.cmp1T">Estándar</b><span data-i18n="fmt.cmp1P">Vive de sets recientes y de un metajuego que cambia con cada lanzamiento. Exige comprar cartas nuevas con frecuencia y competir contra listas optimizadas. Heraldo elimina esa carrera: no persigues la rareza del momento, juegas la colección que tienes.</span></div>
+
+      <div class="rule"><b data-i18n="fmt.cmp2T">Commander</b><span data-i18n="fmt.cmp2P">Es el gran formato de expresión, pero cuando la mesa se optimiza las listas convergen y las cartas eficientes se vuelven caras. Heraldo recoge el líder en la zona de mando y lo adapta a un mazo pequeño y cerrado: la colección entera es la identidad.</span></div>
+
+      <div class="rule"><b data-i18n="fmt.cmp3T">Pauper</b><span data-i18n="fmt.cmp3P">Demuestra que se puede jugar barato y con profundidad, aunque su metajuego también se concentra en unas pocas cartas. Heraldo no pretende ser más barato: su gasto es predecible porque se compra un set, no cartas sueltas.</span></div>
+
+      <div class="rule"><b data-i18n="fmt.cmp4T">Heraldo</b><span data-i18n="fmt.cmp4P">Un único set por colección, 40 cartas y un heraldo. El límite de set frena el netdecking, abarata completar el formato y da a cada colección una identidad real.</span></div>
+
+    </div>
+
+    <div class="warn tip" data-i18n="fmt.cmpW" style="margin-top:12px">Menos netdecking: una lista óptima de un set no sirve en otro. Más asequible: no hay que perseguir cartas sueltas de varias colecciones. Metajuego sano: el set más fuerte atrae miradas, pero no puede copiarse sin más en todas las mesas.</div>
+
+  </div>
 
   <div class="grid g2" style="margin-top:8px">
 
@@ -3925,7 +3959,7 @@ Object.assign(I18N.es,{
 
   'game.mullTitle':'Mano inicial',
 
-  'game.mullSub':'Tu mano de {n} cartas.',
+  'game.mullSub':'Tu mano de {n} cartas más 2 tierras básicas en la zona de mando.',
 
   'game.mullFree':'Mulligan gratis',
 
@@ -3933,7 +3967,11 @@ Object.assign(I18N.es,{
 
   'game.mullKeep':'Mantener {n}',
 
-  'game.mullHint':'Mulligan de Londres: robas 7 cartas nuevas y, al mantener, pones una al fondo por cada mulligan hecho, desde el primero.',
+  'game.mullHint':'Mulligan de Londres: robas 5 cartas nuevas (las 2 tierras de la zona de mando no se tocan) y, al mantener, pones una al fondo por cada mulligan hecho, desde el primero.',
+
+  'game.cmdLandsT':'Tierras en la zona de mando',
+
+  'game.cmdLandPlay':'Jugar tierra',
 
   'game.mullBottomT':'Al fondo de la biblioteca',
 
@@ -3953,7 +3991,7 @@ Object.assign(I18N.en,{
 
   'game.mullTitle':'Opening hand',
 
-  'game.mullSub':'Your {n}-card hand.',
+  'game.mullSub':'Your {n}-card hand plus 2 basic lands in the command zone.',
 
   'game.mullFree':'Free mulligan',
 
@@ -3961,7 +3999,11 @@ Object.assign(I18N.en,{
 
   'game.mullKeep':'Keep {n}',
 
-  'game.mullHint':'London mulligan: draw 7 new cards, then put one on the bottom for every mulligan taken, starting with the first.',
+  'game.mullHint':'London mulligan: draw 5 new cards (the 2 lands in the command zone stay put), then put one on the bottom for every mulligan taken, starting with the first.',
+
+  'game.cmdLandsT':'Lands in the command zone',
+
+  'game.cmdLandPlay':'Play land',
 
   'game.mullBottomT':'Put cards on the bottom',
 
@@ -3981,7 +4023,7 @@ Object.assign(I18N.fr,{
 
   'game.mullTitle':'Main de départ',
 
-  'game.mullSub':'Votre main de {n} cartes.',
+  'game.mullSub':'Votre main de {n} cartes plus 2 terrains de base en zone de commandement.',
 
   'game.mullFree':'Mulligan gratuit',
 
@@ -3989,7 +4031,11 @@ Object.assign(I18N.fr,{
 
   'game.mullKeep':'Garder {n}',
 
-  'game.mullHint':'Mulligan de Londres : vous piochez 7 nouvelles cartes puis, en gardant, vous en mettez une au fond par mulligan fait, dès le premier.',
+  'game.mullHint':'Mulligan de Londres : vous piochez 5 nouvelles cartes (les 2 terrains en zone de commandement ne bougent pas) puis, en gardant, vous en mettez une au fond par mulligan fait, dès le premier.',
+
+  'game.cmdLandsT':'Terrains en zone de commandement',
+
+  'game.cmdLandPlay':'Jouer le terrain',
 
   'game.mullBottomT':'Au fond de la bibliothèque',
 
@@ -13218,6 +13264,74 @@ function playFromHand(P,idx,asCommander){
 
 
 
+/* ---------- tierras básicas de la zona de mando ----------
+
+   Regla de apertura: se apartan dos tierras básicas, una por color del mazo,
+   y se dejan visibles en la zona de mando. Son parte de la mano inicial
+   (2 tierras + 5 cartas robadas) y se pueden jugar desde ahí. */
+
+function cmdZoneColors(P){
+  const out=[];
+  const deck=(P&&P.deck)||{};
+  ((deck.identity)||[]).forEach(k=>{
+    k=String(k).toUpperCase();
+    if(BASIC[k]&&!out.includes(k))out.push(k);
+  });
+  if(out.length<2){
+    ((deck.cards)||[]).forEach(n=>{
+      const c=cardOfSafe(n);
+      ((c&&c.ci)||[]).forEach(k=>{
+        k=String(k).toUpperCase();
+        if(BASIC[k]&&!out.includes(k))out.push(k);
+      });
+    });
+  }
+  if(!out.length)out.push('W');
+  while(out.length<2)out.push(out[0]);
+  return out.slice(0,2);
+}
+
+function dealCommandLands(P){
+  if(!P||P.cmdLands)return;
+  P.cmdLands=[];
+  cmdZoneColors(P).forEach(color=>{
+    const want=String(BASIC[color]).toLowerCase();
+    let idx=P.lib.findIndex(n=>String(n).toLowerCase()===want);
+    if(idx<0)idx=P.lib.findIndex(n=>{
+      const c=cardOfSafe(n);
+      return c&&c.land&&isBasicName(n)&&((c.ci||[]).map(k=>String(k).toUpperCase()).includes(color));
+    });
+    if(idx<0)idx=P.lib.findIndex(n=>isBasicName(n));
+    const name=idx>=0?P.lib.splice(idx,1)[0]:BASIC[color];
+    const l=instantiate(name,false,P.deck);
+    l.summoning=false;
+    P.cmdLands.push(l);
+  });
+}
+
+function cmdZoneList(P){
+  const a=[];
+  if(P&&P.cmd)a.push(P.cmd.name);
+  ((P&&P.cmdLands)||[]).forEach(l=>a.push((l.card&&l.card.name)||l.name));
+  return a;
+}
+
+function playCommandLand(P,idx){
+  if(!P||!P.cmdLands||!P.cmdLands.length)return false;
+  if(P.landPlayed){if(P===G.you)toast(t('game.landPlayed'));return false}
+  idx=Number.isInteger(idx)?idx:0;
+  const l=P.cmdLands[idx];
+  if(!l)return false;
+  P.cmdLands.splice(idx,1);
+  l.summoning=false;
+  P.bf.push(l);
+  P.landPlayed=true;
+  logLine(t('game.land',{p:P.name,c:cardName(l.card)}),P===G.you?'you':'ai');
+  l._drop=true;setTimeout(()=>{l._drop=false},640);
+  renderBoard();
+  return true;
+}
+
 /* ---------- combate ---------- */
 
 function beginCombat(){
@@ -13728,6 +13842,8 @@ async function aiTurn(){
 
   if(li>=0){playFromHand(P,li,false);renderBoard();await sleep(1000)}
 
+  else if(!P.landPlayed&&P.cmdLands&&P.cmdLands.length){playCommandLand(P,0);renderBoard();await sleep(1000)}
+
   await aiCast(P,6);
 
   await sleep(600);
@@ -13770,6 +13886,8 @@ async function aiTurnForSeat(seatIdx){
 
   if(li>=0){playFromHand(P,li,false);renderBoard();await sleep(1000)}
 
+  else if(!P.landPlayed&&P.cmdLands&&P.cmdLands.length){playCommandLand(P,0);renderBoard();await sleep(1000)}
+
   await aiCast(P,6);
 
   await sleep(600);
@@ -13797,6 +13915,8 @@ async function autoPlayYou(){
   const li=aiBestLand(P);
 
   if(li>=0){playFromHand(P,li,false);renderBoard();await sleep(1000)}
+
+  else if(!P.landPlayed&&P.cmdLands&&P.cmdLands.length){playCommandLand(P,0);renderBoard();await sleep(1000)}
 
   await aiCast(P,8);
 
@@ -13974,7 +14094,9 @@ function aiMulligan(){
 
   let k=0;
 
-  const bad=()=>{const l=G.ai.hand.filter(n=>(cardOfSafe(n)||{}).land).length;return l<2||l>5};
+  /* dos tierras ya están garantizadas en la zona de mando */
+
+  const bad=()=>{const l=G.ai.hand.filter(n=>(cardOfSafe(n)||{}).land).length;return l>4};
 
   while(bad()&&k<3){
 
@@ -13982,7 +14104,7 @@ function aiMulligan(){
 
     G.ai.lib=shuffle(G.ai.lib.concat(G.ai.hand.splice(0)));
 
-    draw(G.ai,7);
+    draw(G.ai,5);
 
   }
 
@@ -14028,7 +14150,7 @@ async function playerMulligan(){
 
     G.you.lib=shuffle(G.you.lib.concat(G.you.hand.splice(0)));
 
-    draw(G.you,7);
+    draw(G.you,5);
 
     renderBoard();
 
@@ -14136,6 +14258,10 @@ async function startGame(myDeck,oppDeck,mode){
 
   }
 
+  /* dos tierras básicas visibles en la zona de mando: parte de la mano inicial */
+
+  G.seats.forEach(dealCommandLands);
+
   G.turn='you';G.turnNo=1;G.phase='main1';G.log=[];G.over=false;G.busy=false;G.auto=false;G.selected.clear();
 
   G.diff=$('#jDiff').value;G._seenBf=new Set();G._handCount=0;
@@ -14150,7 +14276,7 @@ async function startGame(myDeck,oppDeck,mode){
 
   $('#jDiffBadge').textContent=t('dif.'+G.diff);
 
-  if(is4){G.seats.forEach(p=>draw(p,7))}else{draw(G.you,7);draw(G.ai,7)}
+  if(is4){G.seats.forEach(p=>draw(p,5))}else{draw(G.you,5);draw(G.ai,5)}
 
   _mullCancel=false;
 
@@ -14914,7 +15040,7 @@ function renderPiles(){
 
   const set=(id,n)=>{const el=$(id);if(!el)return;const c=el.querySelector('.cnt');if(c)c.textContent=n};
 
-  set('#jMyLib',G.you.lib.length);set('#jMyGy',G.you.gy.length);set('#jMyEx',(G.you.exile||[]).length);set('#jMyCmd',G.you.cmd?1:0);
+  set('#jMyLib',G.you.lib.length);set('#jMyGy',G.you.gy.length);set('#jMyEx',(G.you.exile||[]).length);set('#jMyCmd',cmdZoneList(G.you).length);
 
   set('#jAiLib',G.ai.lib.length);set('#jAiGy',G.ai.gy.length);set('#jAiEx',(G.ai.exile||[]).length);set('#jAiCmd',G.ai.cmd?1:0);
 
@@ -14928,7 +15054,7 @@ function renderPiles(){
 
   on('#jAiEx',()=>showPile(t('game.exAi'),G.ai.exile||[]));
 
-  on('#jMyCmd',()=>showPile(t('gp.cmdZone'),G.you.cmd?[G.you.cmd.name]:[]));
+  on('#jMyCmd',()=>showPile(t('gp.cmdZone'),cmdZoneList(G.you)));
 
   on('#jAiCmd',()=>showPile(t('gp.cmdZone'),G.ai.cmd?[G.ai.cmd.name]:[]));
 
@@ -15189,6 +15315,30 @@ function renderCommand(){
     <div class="mu xs" style="margin-top:6px">${t('game.castCount',{n:G.you.cmdCount})}</div>`;
 
   const b=$('#jCastCmd');if(b)b.onclick=()=>{if(playFromHand(G.you,-1,true))renderBoard()};
+
+  const lands=(G.you&&G.you.cmdLands)||[];
+
+  if(lands.length){
+
+    const can=G.turn==='you'&&!G.over&&G.phase!=='combat'&&!G.you.landPlayed;
+
+    box.insertAdjacentHTML('beforeend',`<div class="jcmdlands"><b class="sm">${t('game.cmdLandsT')}</b>`
+
+      +lands.map((l,i)=>`<button class="jcmdland" data-cmdland="${i}" ${can?'':'disabled'} title="${esc(cardName(l.card))}">`
+
+        +`${cardImg(l.card)?`<img src="${esc(cardImg(l.card))}" alt="">`:''}`
+
+        +`<span>${esc(cardName(l.card))}</span><em>${t('game.cmdLandPlay')}</em></button>`).join('')
+
+      +`</div>`);
+
+    box.querySelectorAll('[data-cmdland]').forEach(btn=>{
+
+      btn.onclick=()=>{if(playCommandLand(G.you,+btn.dataset.cmdland)){renderBoard();renderPhase();renderCommand()}};
+
+    });
+
+  }
 
 }
 
@@ -21733,7 +21883,7 @@ cmdBoot();
 
  try{const t=localStorage.getItem('cx_tab');if(t&&!location.hash.slice(1))setTab(t);
 
-  if(!location.hash.slice(1)){const s=localStorage.getItem('cx_sec');if(s&&s!=='inicio')go(s)}}catch(e){}
+  /* sin ancla se entra siempre en Inicio: no se restaura la última sección */}catch(e){}
 
  const gg=go;go=function(id){gg(id);try{localStorage.setItem('cx_sec',id)}catch(e){}};
 
@@ -22409,7 +22559,7 @@ renderPiles=function(){
 
  on('#jMyEx',()=>showPile(t('game.exYou'),G.you.exile||[]));on('#jAiEx',()=>showPile(t('game.exAi'),G.ai.exile||[]));
 
- on('#jMyCmd',()=>showPile(t('gp.cmdZone'),G.you.cmd?[G.you.cmd.name]:[]));on('#jAiCmd',()=>showPile(t('gp.cmdZone'),G.ai.cmd?[G.ai.cmd.name]:[]));
+ on('#jMyCmd',()=>showPile(t('gp.cmdZone'),cmdZoneList(G.you)));on('#jAiCmd',()=>showPile(t('gp.cmdZone'),cmdZoneList(G.ai)));
 
  on('#jMyLib',()=>toast(v('lib')+': '+G.you.lib.length));on('#jAiLib',()=>toast(v('lib')+': '+G.ai.lib.length));
 
@@ -32116,7 +32266,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'home.s4t': '4 · Analiza', 'home.s4p': 'Curva, tierras, interacción y probabilidad real de mano jugable. Los consejos proponen cambios concretos.',
         'home.s5t': '5 · Juega e imprime', 'home.s5p': 'Duelo contra la IA con piloto automático, lista para llevar y proxies a tamaño real.',
 
-        'game.startLine': 'Heraldo: {c}. 20 vidas. Mazo de 40 cartas: 39 en la biblioteca y el heraldo en la zona de mando.',
+        'game.startLine': 'Heraldo: {c}. 20 vidas. Mazo de 40 cartas: 37 en la biblioteca, 2 tierras básicas y el heraldo en la zona de mando.',
         'game.started': 'Partida iniciada. Tu heraldo: {c}',
         'print.footer': '40 cartas · singleton · 20 vidas · sin daño de comandante. Generado con Heraldo.',
         'pr.eyebrow': 'Colecciones listas para imprimir', 'pr.title': 'Imprimir colecciones', 'pr.proxyBtn': 'Imprimir colección',
@@ -32162,6 +32312,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego y un mismo color puede vetarse otra vez.',
         'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Gana el último en pie; no hay mejor de tres.',
         'fmt.proT': 'Encuentro Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida. Pensado para jugar en serio una colección.',
+        'fmt.podiumT': 'Podio por colecciones', 'fmt.podiumP': 'El campeón es el jugador con más partidas ganadas. El segundo puesto va al jugador con más victorias cuyo set sea distinto del campeón; el tercero, al mejor con un set distinto del campeón y del segundo. Así se premia la diversidad de colecciones y no solo el set más fuerte del momento.',
+        'fmt.cmpT': 'Heraldo frente a Estándar, Commander y Pauper',
+        'fmt.cmpP': 'Heraldo no sustituye a los formatos establecidos: propone otra forma de jugar con las cartas que ya tienes. La diferencia principal es la regla de una sola colección.',
+        'fmt.cmp1T': 'Estándar', 'fmt.cmp1P': 'Vive de sets recientes y de un metajuego que cambia con cada lanzamiento. Exige comprar cartas nuevas con frecuencia y competir contra listas optimizadas. Heraldo elimina esa carrera: no persigues la rareza del momento, juegas la colección que tienes.',
+        'fmt.cmp2T': 'Commander', 'fmt.cmp2P': 'Es el gran formato de expresión, pero cuando la mesa se optimiza las listas convergen y las cartas eficientes se vuelven caras. Heraldo recoge el líder en la zona de mando y lo adapta a un mazo pequeño y cerrado: la colección entera es la identidad.',
+        'fmt.cmp3T': 'Pauper', 'fmt.cmp3P': 'Demuestra que se puede jugar barato y con profundidad, aunque su metajuego también se concentra en unas pocas cartas. Heraldo no pretende ser más barato: su gasto es predecible porque se compra un set, no cartas sueltas.',
+        'fmt.cmp4T': 'Heraldo', 'fmt.cmp4P': 'Un único set por colección, 40 cartas y un heraldo. El límite de set frena el netdecking, abarata completar el formato y da a cada colección una identidad real.',
+        'fmt.cmpW': 'Menos netdecking: una lista óptima de un set no sirve en otro. Más asequible: no hay que perseguir cartas sueltas de varias colecciones. Metajuego sano: el set más fuerte atrae miradas, pero no puede copiarse sin más en todas las mesas.',
         'fmt.protocolT': 'Preparación de la partida',
         'fmt.protocolIntro': 'Siempre en el mismo orden: colección, colores y heraldo.',
         'fmt.proto1T': '1 · Colección', 'fmt.proto1P': 'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color.',
@@ -32217,7 +32375,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'home.s4t': '4 · Analyse', 'home.s4p': 'Curve, lands, interaction and the real odds of a playable hand. The advice suggests concrete changes.',
         'home.s5t': '5 · Play and print', 'home.s5p': 'A duel against the AI with autopilot, a list to bring along and real-size proxies.',
 
-        'game.startLine': 'Herald: {c}. 20 life. 40-card deck: 39 in the library and the herald in the command zone.',
+        'game.startLine': 'Herald: {c}. 20 life. 40-card deck: 37 in the library, 2 basic lands and the herald in the command zone.',
         'game.started': 'Game started. Your herald: {c}',
         'print.footer': '40 cards · singleton · 20 life · no commander damage. Generated with Herald.',
         'pr.eyebrow': 'Collections ready to print', 'pr.title': 'Print collections', 'pr.proxyBtn': 'Print collection',
@@ -32263,6 +32421,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play and the same colour may be banned again.',
         'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Everyone picks and announces their herald at once, you may attack any opponent and everyone draws on their first turn. Last one standing wins; no best of three.',
         'fmt.proT': 'Pro match', 'fmt.proP': 'Best of three with bans in the second and third game. Meant for playing a collection seriously.',
+        'fmt.podiumT': 'Podium by collections', 'fmt.podiumP': 'The champion is the player with the most games won. Second place goes to the player with the most wins whose set is different from the champion’s; third place goes to the best player whose set is different from both the champion’s and the runner-up’s. This rewards collection diversity and not just the strongest set of the moment.',
+        'fmt.cmpT': 'Herald versus Standard, Commander and Pauper',
+        'fmt.cmpP': 'Herald does not replace established formats: it offers another way to play with the cards you already own. The main difference is the single-collection rule.',
+        'fmt.cmp1T': 'Standard', 'fmt.cmp1P': 'It lives on recent sets and a metagame that changes with every release. It demands frequent purchases and competing against optimised lists. Herald removes that race: you do not chase the rare of the moment, you play the collection you own.',
+        'fmt.cmp2T': 'Commander', 'fmt.cmp2P': 'It is the great format of expression, but once the table optimises, lists converge and efficient cards become expensive. Herald takes the leader in the command zone and adapts it to a small, closed deck: the whole collection is the identity.',
+        'fmt.cmp3T': 'Pauper', 'fmt.cmp3P': 'It proves you can play cheaply and with depth, though its metagame also concentrates on a few cards. Herald does not claim to be cheaper: its spending is predictable because you buy a set, not singles.',
+        'fmt.cmp4T': 'Herald', 'fmt.cmp4P': 'One single set per collection, 40 cards and one herald. The set limit curbs netdecking, makes completing the format cheaper and gives every collection a real identity.',
+        'fmt.cmpW': 'Less netdecking: an optimal list from one set does not work in another. More affordable: no chasing singles across collections. Healthier metagame: the strongest set attracts attention, but it cannot simply be copied at every table.',
         'fmt.protocolT': 'Setting up a game',
         'fmt.protocolIntro': 'Always in the same order: collection, colours and herald.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Each player plays their 100-card collection: five 20-card packs, one per colour.',
@@ -32318,7 +32484,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'home.s4t': '4 · Analyser', 'home.s4p': 'Courbe, terrains, interaction et probabilité réelle d’une main jouable. Les conseils proposent des changements concrets.',
         'home.s5t': '5 · Jouer et imprimer', 'home.s5p': 'Duel contre l’IA avec pilote automatique, liste à emporter et proxies à taille réelle.',
 
-        'game.startLine': 'Héraut : {c}. 20 points de vie. Deck de 40 cartes : 39 en bibliothèque et le héraut en zone de commandement.',
+        'game.startLine': 'Héraut : {c}. 20 points de vie. Deck de 40 cartes : 37 en bibliothèque, 2 terrains de base et le héraut en zone de commandement.',
         'game.started': 'Partie lancée. Votre héraut : {c}',
         'print.footer': '40 cartes · singleton · 20 points de vie · sans dégâts de commandant. Généré avec Héraut.',
         'pr.eyebrow': 'Collections prêtes à imprimer', 'pr.title': 'Imprimer les collections', 'pr.proxyBtn': 'Imprimer la collection',
@@ -32364,6 +32530,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas et une même couleur peut être bannie plusieurs fois.',
         'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. Tous choisissent et annoncent leur héraut en même temps, on peut attaquer n’importe quel adversaire et tous piochent à leur premier tour. Le dernier debout gagne ; pas de meilleur des trois.',
         'fmt.proT': 'Rencontre Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties. Pour jouer une collection sérieusement.',
+        'fmt.podiumT': 'Podium par collections', 'fmt.podiumP': 'Le champion est le joueur qui a gagné le plus de parties. La deuxième place revient au joueur ayant le plus de victoires dont le set est différent de celui du champion ; la troisième, au meilleur joueur dont le set est différent à la fois de celui du champion et de celui du deuxième. Cette règle récompense la diversité des collections et pas seulement le set le plus fort du moment.',
+        'fmt.cmpT': 'Héraut face à Standard, Commander et Pauper',
+        'fmt.cmpP': 'Héraut ne remplace pas les formats établis : il propose une autre façon de jouer avec les cartes que tu possèdes déjà. La différence principale est la règle d’une seule collection.',
+        'fmt.cmp1T': 'Standard', 'fmt.cmp1P': 'Il vit avec les sets récents et un métajeu qui change à chaque sortie. Il exige d’acheter souvent et d’affronter des listes optimisées. Héraut supprime cette course : on ne court pas après la rareté du moment, on joue la collection que l’on possède.',
+        'fmt.cmp2T': 'Commander', 'fmt.cmp2P': 'C’est le grand format de l’expression, mais lorsque la table s’optimise, les listes convergent et les cartes efficaces deviennent chères. Héraut reprend le leader en zone de commandement et l’adapte à un deck petit et fermé : la collection entière est l’identité.',
+        'fmt.cmp3T': 'Pauper', 'fmt.cmp3P': 'Il montre que l’on peut jouer bon marché avec de la profondeur, même si son métajeu se concentre aussi sur quelques cartes. Héraut ne prétend pas être moins cher : la dépense est prévisible car on achète un set, pas des cartes à l’unité.',
+        'fmt.cmp4T': 'Héraut', 'fmt.cmp4P': 'Un seul set par collection, 40 cartes et un héraut. La limite de set freine le netdecking, rend le format moins cher à compléter et donne à chaque collection une vraie identité.',
+        'fmt.cmpW': 'Moins de netdecking : une liste optimale d’un set ne fonctionne pas dans un autre. Plus abordable : pas besoin de poursuivre des cartes à l’unité dans plusieurs collections. Métajeu plus sain : le set le plus fort attire les regards, mais il ne peut pas être copié tel quel à toutes les tables.',
         'fmt.protocolT': 'Préparation de la partie',
         'fmt.protocolIntro': 'Toujours dans le même ordre : collection, couleurs et héraut.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur.',
@@ -33101,7 +33275,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 #cmOver #cmStatus{flex:1 1 100%;min-height:1.1em}
 </style>
 
-<script id="herald-doc" src="data/herald_doc.js?v=20261204k"></script>
+<script id="herald-doc" src="data/herald_doc.js?v=20261204l"></script>
 
 <script id="cap-setup" src="js/cap_setup.js?v=20261204k"></script>
 
