@@ -43,6 +43,32 @@
     });
   }
   function names(cards){return (cards||[]).map(function(x){return (x&&x.name)||String(x)}).filter(Boolean)}
+  /* Las colecciones nuevas guardan la ficha completa. Al preparar la partida se
+     vuelca en `CARD` para que sagas y planeswalkers conserven texto y lealtad
+     incluso en otro navegador o tras vaciar la caché de cartas. */
+  function hydrate(cards){
+    (cards||[]).forEach(function(c){
+      if(!c||typeof c!=='object'||!c.name)return;
+      if(!Object.prototype.hasOwnProperty.call(c,'oracle_text')&&c.loyalty==null)return;
+      if(typeof window.normCard!=='function')return;
+      var have=(typeof cardOfSafe==='function')?cardOfSafe(c.name):null;
+      var raw=Object.assign({},c);
+      if(have&&!have.stub){
+        if(!raw.image_uris&&!raw.img&&have.img)raw.image_uris={normal:have.img,small:have.sm||have.img};
+        if(raw.type_line==null)raw.type_line=have.type;
+        if(raw.oracle_text==null)raw.oracle_text=have.oracle;
+        if(raw.color_identity==null)raw.color_identity=have.ci;
+        if(raw.mana_cost==null)raw.mana_cost=have.mana;
+        if(raw.power==null&&have.pow!=null)raw.power=have.pow;
+        if(raw.toughness==null&&have.tou!=null)raw.toughness=have.tou;
+        if(raw.keywords==null)raw.keywords=have.kw;
+        if(raw.loyalty==null&&have.loyalty!=null)raw.loyalty=have.loyalty;
+        if(raw.rarity==null)raw.rarity=have.rarity;
+        if(raw.set==null)raw.set=have.set;
+      }
+      try{window.normCard(raw)}catch(e){}
+    });
+  }
   /* colecciones (5 sobres) y mazos de 40, sin copiarlos al almacen de aqui */
   function loadExt(){
     if(EXT)return Promise.resolve(EXT);
@@ -53,6 +79,7 @@
         if(!c||setCode==='plst'||setCode==='sld')return; /* The List y Secret Lair no valen */
         var all=(c&&c.packs)||{},packs={},total=0,colors=[];
         COLORS.forEach(function(col){
+          hydrate(all[col]);
           var cs=names(all[col]);
           if(cs.length){packs[col]=cs;total+=cs.length;colors.push(col)}
         });
@@ -62,6 +89,7 @@
       return idbGet('decks');
     }).then(function(dk){
       (Array.isArray(dk)?dk:[]).forEach(function(d,di){
+        hydrate(d&&d.cards);
         var cs=names(d&&d.cards);
         if(cs.length===20)out.push({id:'idbdeck:'+di,kind:'deck',name:(d.name||'Mazo'),cards:cs,colors:(d.color?[d.color]:[])});
       });

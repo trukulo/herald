@@ -126,16 +126,14 @@
       ? ensureBasics().catch(function () {}) : Promise.resolve();
     var list = await searchCards(q, 3);
     await basics;
-    var sagas = true; /* el pool legal del Heraldo ya excluye sagas: sin casilla propia */
     var out = (list || []).filter(function (c) {
       if (!c || !c.name) return false;
       if (c.land) return false;                 /* las tierras del sobre son básicas */
-      if (String(c.set || '').toLowerCase() !== code) return false;  /* mismo símbodo de colección */
+      if (String(c.set || '').toLowerCase() !== code) return false;  /* mismo símbolo de colección */
       if (Array.isArray(c.promo_types) && c.promo_types.indexOf('thelist') >= 0) return false;
       var ci = c.ci || [];
       if (ci.length !== 1) return false;        /* monocolor: fuera incoloras y multicolor */
-      if (sagas && /\bsaga\b/i.test(String(c.type || ''))) return false;
-      if (/planeswalker/i.test(String(c.type || ''))) return false;   /* sin planeswalkers en Heraldo */
+      /* sagas y planeswalkers son cartas legales del formato: entran como cualquier otra */
       return true;
     });
     if (!out.length) throw new Error('Ese set no tiene cartas legales de un solo color con esos filtros.');
@@ -202,13 +200,33 @@
 
   /* ---------- guardar / exportar / importar ---------- */
   function trim(c) {
-    var o = { name: c.name };
-    if (c.img) { o.img = c.img; o.sm = c.sm || c.img; o.image_uris = { normal: c.img, small: c.sm || c.img }; }
+    /* se guarda una ficha completa: al jugar, `normCard` reconstruye la carta
+       desde aquí y las sagas/planeswalkers conservan su texto y su lealtad. */
+    var o = { name: c.name, oracle_text: c.oracle || c.oracle_text || '' };
+    if (c.img || c.image_uris) {
+      var im = c.image_uris || {};
+      o.img = c.img || im.normal || '';
+      o.sm = c.sm || im.small || o.img;
+      if (o.img) o.image_uris = { normal: o.img, small: o.sm };
+    }
     if (c.printed_name) o.printed_name = c.printed_name;
-    if (c.type) o.type_line = c.type;
-    if (c.ci) o.color_identity = c.ci.slice();
+    if (c.type || c.type_line) o.type_line = c.type || c.type_line;
+    if (c.ci || c.color_identity) o.color_identity = (c.ci || c.color_identity).slice();
     if (typeof c.cmc === 'number') o.cmc = c.cmc;
-    if (c.mana) o.mana_cost = c.mana;
+    if (c.mana || c.mana_cost) o.mana_cost = c.mana || c.mana_cost;
+    if (c.loyalty != null) o.loyalty = c.loyalty;
+    if (c.pow != null || c.power != null) o.power = String(c.pow != null ? c.pow : c.power);
+    if (c.tou != null || c.toughness != null) o.toughness = String(c.tou != null ? c.tou : c.toughness);
+    if (c.kw || c.keywords) o.keywords = (c.kw || c.keywords).slice();
+    if (c.rarity) o.rarity = c.rarity;
+    if (c.set) o.set = c.set;
+    if (Array.isArray(c.card_faces)) o.card_faces = c.card_faces;
+    else if (Array.isArray(c.faces)) {
+      o.card_faces = c.faces.map(function (f) {
+        return { name: f.name, type_line: f.type, oracle_text: f.oracle, mana_cost: f.mana,
+          power: f.pow, toughness: f.tou, loyalty: f.loyalty, image_uris: f.img ? { normal: f.img } : undefined };
+      });
+    }
     return o;
   }
   function trimCollection(col) {
@@ -389,7 +407,7 @@
         '<div class="hgen-row">' +
           '<label class="hgen-field">Código de set (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" placeholder="fdn, m21, neo…"></label>' +
           '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
-          '<label class="hgen-check"><input type="checkbox" id="hgenCommon" checked> Solo comunes</label>' +
+          '<label class="hgen-check"><input type="checkbox" id="hgenCommon"> Solo comunes (opcional)</label>' +
           '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +
         '<div class="hgen-status" id="hgenStatus">Elige un set y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +

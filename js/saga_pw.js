@@ -209,6 +209,7 @@
           perm.pw = true;
           perm.loyalty = loy;
           perm.loy = loy;
+          perm._loyAnnounced = true;
           logLine(t('sw.pwEnter', { c: cardName(c), n: loy }), side(P));
         }
         if (isSaga(c) && perm.lore == null) {
