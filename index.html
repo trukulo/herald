@@ -1059,7 +1059,7 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rule captain-only"><b data-i18n="fmt.limT">Qué no entra</b><span data-i18n="fmt.limP">Nada de cartas de otros sets ni de otros colores. Tampoco sets suplementarios: solo expansiones principales. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.</span></div>
 
     <div class="rule captain-only"><b data-i18n="fmt.mpT">Multijugador (3-4)</b><span data-i18n="fmt.mpP">Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Nadie se elimina por tener 0 o menos vidas: gana el único que siga con vidas positivas. No hay mejor de tres.</span></div>
 
@@ -2351,7 +2351,7 @@ const I18N={
 
      'fmt.limT':'Limitaciones','fmt.limP':'Depende de Scryfall: si un color tiene pocas cartas en el set elegido, el sobre se completa con básicas.',
 
-     'fmt.bo3t':'Mejor de tres','fmt.bo3p':'La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez.',
+     'fmt.bo3t':'Mejor de tres','fmt.bo3p':'La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.',
 
      'fmt.mpT':'Multijugador (3-4)','fmt.mpP':'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana quien deja a todos los demás en 0 o menos y es el único con vidas positivas. No hay mejor de tres.',
 
@@ -2574,7 +2574,7 @@ const I18N={
 
      'fmt.limT':'Limitations','fmt.limP':'Depends on Scryfall: if a colour has few cards in the chosen set, the pack is padded with basics.',
 
-     'fmt.bo3t':'Best of three','fmt.bo3p':'The first game is played with the colours you pick. In the second and third, each player secretly vetoes one of the opponent’s colours at the same time; the vetoed colour is out of that game. The same colour may be vetoed again.',
+     'fmt.bo3t':'Best of three','fmt.bo3p':'The first game is played with the colours you pick. In the second and third, each player secretly vetoes one of the opponent’s colours at the same time; the vetoed colour is out of that game. The same colour may be vetoed again, but the same pair of colours cannot be repeated in the same match.',
 
      'fmt.mpT':'Multiplayer (3-4)','fmt.mpP':'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who leaves everyone else at 0 or less and is the only one with positive life. No best of three.',
 
@@ -2795,7 +2795,7 @@ const I18N={
 
     'fmt.limT':'Limitations','fmt.limP':'Dépend de Scryfall : si une couleur a peu de cartes dans le set choisi, le booster est complété par des terrains de base.',
 
-    'fmt.bo3t':'Au meilleur des trois','fmt.bo3p':'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit en secret une couleur de l’adversaire, en même temps ; la couleur bannie est hors jeu. Une même couleur peut être bannie à nouveau.',
+    'fmt.bo3t':'Au meilleur des trois','fmt.bo3p':'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit en secret une couleur de l’adversaire, en même temps ; la couleur bannie est hors jeu. Une même couleur peut être bannie à nouveau, mais une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
 
     'fmt.mpT':'Multijoueur (3-4)','fmt.mpP':'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui laisse tous les autres à 0 ou moins et qui est le seul à avoir des points de vie positifs. Pas de meilleur des trois.',
 
@@ -33117,7 +33117,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalP': 'Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.',
         'fmt.legalLink': 'Ver las cartas del set en Scryfall',
         'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de cartas de otros sets ni de otros colores. Tampoco sets suplementarios: solo expansiones principales. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.',
-        'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego y un mismo color puede vetarse otra vez.',
+        'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego; un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.',
         'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana quien deja a todos los demás en 0 o menos y es el único con vidas positivas. No hay mejor de tres.',
         'fmt.proT': 'Encuentro Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida. Pensado para jugar en serio una colección.',
         'fmt.podiumT': 'Podio por colecciones', 'fmt.podiumP': 'El campeón es el jugador con más partidas ganadas. Para el segundo y el tercer puesto solo cuentan jugadores con balance positivo de victorias: el segundo es el de más victorias con un set distinto del campeón; el tercero, el mejor con un set distinto del campeón y del segundo. Un balance negativo o neutro no entra al podio.',
@@ -33226,7 +33226,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalP': 'Every collection is built from monocolour cards of one premier set — an expansion or a core set —, of any rarity. Nonbasic lands are out; basic lands complete the pack.',
         'fmt.legalLink': 'See the set cards on Scryfall',
         'fmt.limT': 'What does not get in', 'fmt.limP': 'No cards from other sets or other colours, and no supplemental sets: premier sets only. A pack has 20 cards; the recommended recipe is 8 basic lands, 8 creatures and 4 spells.',
-        'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play and the same colour may be banned again.',
+        'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play; the same colour may be banned again, but the same pair of colours cannot be repeated in the same match.',
         'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who leaves everyone else at 0 or less and is the only one with positive life. No best of three.',
         'fmt.proT': 'Pro match', 'fmt.proP': 'Best of three with bans in the second and third game. Meant for playing a collection seriously.',
         'fmt.podiumT': 'Podium by collections', 'fmt.podiumP': 'The champion is the player with the most games won. Only players with a positive win balance count for second and third place: second is the player with the most wins and a set different from the champion’s; third is the best player with a set different from both the champion’s and the runner-up’s. A negative or even balance does not reach the podium.',
@@ -33335,7 +33335,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalP': 'Chaque collection se monte avec des cartes monocolores d’un même set principal — une extension ou un set core —, de n’importe quelle rareté. Les terrains non-base sont exclus ; les bases complètent le paquet.',
         'fmt.legalLink': 'Voir les cartes du set sur Scryfall',
         'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Pas de cartes d’autres sets ni d’autres couleurs, ni de sets supplémentaires : uniquement des extensions principales. Un booster a 20 cartes ; la recette recommandée est 8 terrains de base, 8 créatures et 4 sorts.',
-        'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas et une même couleur peut être bannie plusieurs fois.',
+        'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas ; une même couleur peut être bannie plusieurs fois, mais une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
         'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui laisse tous les autres à 0 ou moins et qui est le seul à avoir des points de vie positifs. Pas de meilleur des trois.',
         'fmt.proT': 'Rencontre Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties. Pour jouer une collection sérieusement.',
         'fmt.podiumT': 'Podium par collections', 'fmt.podiumP': 'Le champion est le joueur qui a gagné le plus de parties. Seuls les joueurs avec un bilan positif de victoires comptent pour la deuxième et la troisième place : la deuxième revient au joueur avec le plus de victoires et un set différent de celui du champion ; la troisième, au meilleur joueur avec un set différent à la fois de celui du champion et de celui du deuxième. Un bilan négatif ou neutre n’entre pas au podium.',
