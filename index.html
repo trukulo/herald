@@ -1011,7 +1011,7 @@ window.__CAPTAIN_ONLY=true;
     <h3 class="vid-fr" style="margin-bottom:6px">Vidéo de présentation</h3>
     <p class="mu sm vid-fr" style="margin-bottom:12px">Cinq minutes pour comprendre le format : la collection, les six règles, le héraut et les variantes Pro et Économique.</p>
     <div class="vidwrap">
-      <iframe id="homeVideo" title="Heraldo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen frameborder="0"></iframe>
+      <iframe id="homeVideo" title="Heraldo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen frameborder="0"></iframe>
     </div>
   </div>
   <script>
@@ -1061,12 +1061,30 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.mpT">Multijugador (3-4)</b><span data-i18n="fmt.mpP">Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Gana el último en pie; no hay mejor de tres.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.mpT">Multijugador (3-4)</b><span data-i18n="fmt.mpP">Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Nadie se elimina por tener 0 o menos vidas: gana el único que siga con vidas positivas. No hay mejor de tres.</span></div>
 
-        <div class="rule captain-only"><b data-i18n="fmt.proT">Torneos PRO</b><span data-i18n="fmt.proP">Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta un color del rival y el veto puede repetirse.</span></div>
+        <div class="rule captain-only"><b data-i18n="fmt.negT">Puntos negativos</b><span data-i18n="fmt.negP">En multijugador nadie queda eliminado por perder vidas: se sigue jugando por debajo de 0 y gana el único que conserve vidas positivas. La regla completa, paso a paso, va justo debajo.</span></div>
+
+    <div class="rule captain-only"><b data-i18n="fmt.proT">Torneos PRO</b><span data-i18n="fmt.proP">Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta un color del rival y el veto puede repetirse.</span></div>
 
         <div class="rule captain-only"><b data-i18n="fmt.podiumT">Podio por colecciones</b><span data-i18n="fmt.podiumP">El campeón es el jugador con más partidas ganadas. El segundo puesto va al jugador con más victorias cuyo set sea distinto del campeón; el tercero, al mejor con un set distinto del campeón y del segundo. Así se premia la diversidad de colecciones y no solo el set más fuerte del momento.</span></div>
 
+  </div>
+
+  <div class="panel captain-only" id="fmt-neg" style="margin-top:22px;scroll-margin-top:84px">
+    <span class="eyebrow" data-i18n="fmt.negEyebrow">Regla especial · multijugador</span>
+    <h2 style="margin:6px 0 8px" data-i18n="fmt.negTitle">Puntos negativos</h2>
+    <p class="mu sm" style="max-width:72ch" data-i18n="fmt.negLede">En multijugador nadie deja la mesa por quedarse sin vidas: la partida continúa y solo la gana quien, cuando se detiene, es el único que sigue con vidas positivas.</p>
+
+    <div class="rules" style="grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px">
+      <div class="rule"><b data-i18n="fmt.neg1T">1 · No hay eliminación por vidas</b><span data-i18n="fmt.neg1P">Perder vidas no te saca de la partida. Con 0 o con valores negativos sigues robando, lanzando hechizos, atacando y bloqueando como cualquier otro jugador.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg2T">2 · El marcador no se detiene en cero</b><span data-i18n="fmt.neg2P">Anota las vidas negativas tal cual: −3, −7, −12. No se recortan a 0. La cifra sirve para desempates y para seguir la remontada.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg3T">3 · Se comprueba al terminar cada acción</b><span data-i18n="fmt.neg3P">Después de resolver cada hechizo, combate o habilidad se mira la mesa: si en ese momento solo un jugador tiene 1 vida o más, la partida termina ahí mismo.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg4T">4 · Quién gana</b><span data-i18n="fmt.neg4P">Gana ese jugador, aunque no haya atacado en toda la partida y aunque el resto siga sentado en la mesa. No hace falta dejar a nadie en negativo: basta con ser el único por encima de 0.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg5T">5 · Volver a positivo</b><span data-i18n="fmt.neg5P">Ganar vidas te devuelve a la zona positiva: un jugador en negativo que sube a 1 vuelve a ser candidato a la victoria y la partida continúa.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg6T">6 · Nadie queda en positivo</b><span data-i18n="fmt.neg6P">Si una misma acción deja a todos en 0 o menos, no hay ganador: la partida es tablas y se vuelve a jugar con los mismos mazos.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg7T">7 · Las demás derrotas siguen contando</b><span data-i18n="fmt.neg7P">Quedarte sin biblioteca, un efecto que diga que pierdes la partida o diez contadores de veneno sí te eliminan. Si por esa vía queda un solo jugador en la mesa, gana sea cual sea su total de vidas.</span></div>
+    </div>
   </div>
 
 <div class="captain-only" style="margin-top:22px">
@@ -34100,6 +34118,73 @@ body.playing #jTable{padding-bottom:64px!important;box-sizing:border-box!importa
 
 <script id="cap-border" src="js/cap_border.js?v=20261203a"></script>
 
+<script>
+/* Regla especial de multijugador: puntos negativos (ES / EN / FR) */
+Object.assign(I18N.es,{
+  "fmt.negT": "Puntos negativos",
+  "fmt.negP": "En multijugador nadie queda eliminado por perder vidas: se sigue jugando por debajo de 0 y gana el único que conserve vidas positivas. La regla completa, paso a paso, va justo debajo.",
+  "fmt.negEyebrow": "Regla especial · multijugador",
+  "fmt.negTitle": "Puntos negativos",
+  "fmt.negLede": "En multijugador nadie deja la mesa por quedarse sin vidas: la partida continúa y solo la gana quien, cuando se detiene, es el único que sigue con vidas positivas.",
+  "fmt.neg1T": "1 · No hay eliminación por vidas",
+  "fmt.neg1P": "Perder vidas no te saca de la partida. Con 0 o con valores negativos sigues robando, lanzando hechizos, atacando y bloqueando como cualquier otro jugador.",
+  "fmt.neg2T": "2 · El marcador no se detiene en cero",
+  "fmt.neg2P": "Anota las vidas negativas tal cual: −3, −7, −12. No se recortan a 0. La cifra sirve para desempates y para seguir la remontada.",
+  "fmt.neg3T": "3 · Se comprueba al terminar cada acción",
+  "fmt.neg3P": "Después de resolver cada hechizo, combate o habilidad se mira la mesa: si en ese momento solo un jugador tiene 1 vida o más, la partida termina ahí mismo.",
+  "fmt.neg4T": "4 · Quién gana",
+  "fmt.neg4P": "Gana ese jugador, aunque no haya atacado en toda la partida y aunque el resto siga sentado en la mesa. No hace falta dejar a nadie en negativo: basta con ser el único por encima de 0.",
+  "fmt.neg5T": "5 · Volver a positivo",
+  "fmt.neg5P": "Ganar vidas te devuelve a la zona positiva: un jugador en negativo que sube a 1 vuelve a ser candidato a la victoria y la partida continúa.",
+  "fmt.neg6T": "6 · Nadie queda en positivo",
+  "fmt.neg6P": "Si una misma acción deja a todos en 0 o menos, no hay ganador: la partida es tablas y se vuelve a jugar con los mismos mazos.",
+  "fmt.neg7T": "7 · Las demás derrotas siguen contando",
+  "fmt.neg7P": "Quedarte sin biblioteca, un efecto que diga que pierdes la partida o diez contadores de veneno sí te eliminan. Si por esa vía queda un solo jugador en la mesa, gana sea cual sea su total de vidas."
+});
+Object.assign(I18N.en,{
+  "fmt.negT": "Negative points",
+  "fmt.negP": "In multiplayer nobody is eliminated for losing life: play continues below 0 and only the player still holding positive life wins. The full step-by-step rule sits just below.",
+  "fmt.negEyebrow": "Special rule · multiplayer",
+  "fmt.negTitle": "Negative points",
+  "fmt.negLede": "In multiplayer nobody leaves the table for running out of life: the game goes on, and only the player who is the last one still above zero when it stops wins.",
+  "fmt.neg1T": "1 · No elimination by life",
+  "fmt.neg1P": "Losing life never takes you out of the game. At 0 or below you keep drawing, casting spells, attacking and blocking like everyone else.",
+  "fmt.neg2T": "2 · The counter does not stop at zero",
+  "fmt.neg2P": "Write negative life down as it is: −3, −7, −12. It is never clamped to 0. The number settles ties and tracks the comeback.",
+  "fmt.neg3T": "3 · Checked after every action",
+  "fmt.neg3P": "Once each spell, combat or ability has resolved, the table is checked: if only one player has 1 life or more at that moment, the game ends right there.",
+  "fmt.neg4T": "4 · Who wins",
+  "fmt.neg4P": "That player wins, even without attacking all game and even with every rival still seated. Nobody has to go negative: being the only one above 0 is enough.",
+  "fmt.neg5T": "5 · Back above zero",
+  "fmt.neg5P": "Gaining life returns you to positive territory: a player on negative life who climbs to 1 is a contender again and the game continues.",
+  "fmt.neg6T": "6 · Nobody left above zero",
+  "fmt.neg6P": "If one action puts every player at 0 or below, there is no winner: the game is a draw and is replayed with the same decks.",
+  "fmt.neg7T": "7 · Other losses still count",
+  "fmt.neg7P": "Emptying your library, an effect that says you lose the game or ten poison counters still eliminate you. If that leaves a single player at the table, that player wins whatever their life total."
+});
+Object.assign(I18N.fr,{
+  "fmt.negT": "Points négatifs",
+  "fmt.negP": "En multijoueur, personne n’est éliminé pour avoir perdu ses points de vie : on continue de jouer en dessous de 0 et seul gagne le joueur qui garde des points de vie positifs. La règle complète, étape par étape, se trouve juste en dessous.",
+  "fmt.negEyebrow": "Règle spéciale · multijoueur",
+  "fmt.negTitle": "Points négatifs",
+  "fmt.negLede": "En multijoueur, personne ne quitte la table faute de points de vie : la partie continue et seul la gagne le joueur qui, au moment où elle s’arrête, est le dernier au-dessus de zéro.",
+  "fmt.neg1T": "1 · Pas d’élimination par les points de vie",
+  "fmt.neg1P": "Perdre des points de vie ne vous sort jamais de la partie. À 0 ou en négatif, vous piochez, lancez des sorts, attaquez et bloquez comme les autres.",
+  "fmt.neg2T": "2 · Le compteur ne s’arrête pas à zéro",
+  "fmt.neg2P": "Notez les points de vie négatifs tels quels : −3, −7, −12. Ils ne sont pas ramenés à 0. Le chiffre départage les égalités et suit la remontée.",
+  "fmt.neg3T": "3 · Vérifié après chaque action",
+  "fmt.neg3P": "Une fois chaque sort, combat ou capacité résolu, on regarde la table : si un seul joueur a 1 point de vie ou plus à cet instant, la partie s’arrête là.",
+  "fmt.neg4T": "4 · Qui gagne",
+  "fmt.neg4P": "Ce joueur gagne, même sans avoir attaqué de la partie et même si tous ses rivaux sont encore installés. Personne n’a besoin de passer en négatif : être le seul au-dessus de 0 suffit.",
+  "fmt.neg5T": "5 · Retour au-dessus de zéro",
+  "fmt.neg5P": "Gagner des points de vie vous ramène du côté positif : un joueur en négatif qui remonte à 1 redevient candidat et la partie continue.",
+  "fmt.neg6T": "6 · Plus personne au-dessus de zéro",
+  "fmt.neg6P": "Si une même action met tout le monde à 0 ou moins, il n’y a pas de vainqueur : la partie est nulle et se rejoue avec les mêmes decks.",
+  "fmt.neg7T": "7 · Les autres défaites comptent toujours",
+  "fmt.neg7P": "Vider sa bibliothèque, un effet qui fait perdre la partie ou dix marqueurs poison vous éliminent toujours. S’il ne reste alors qu’un joueur à la table, il gagne quel que soit son total de points de vie."
+});
+document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.textContent=t(el.dataset.i18n)});
+</script>
 </body>
 
 </html>
