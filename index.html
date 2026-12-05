@@ -740,7 +740,7 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312181f'/%3E%3Cpath d='M32 11l6.4 14.6 15.6 1.9-11.6 10.6 3.1 15.5L32 46.4 18.5 53.6l3.1-15.5L10 27.5l15.6-1.9z' fill='%23e8c574'/%3E%3C/svg%3E">
 
-<meta name="description" content="Heraldo: colección de 100 cartas en cinco sobres de 20, mazo de 40 cartas, un heraldo en la zona de mando, singleton, 20 vidas (25 en multijugador) y mulligan de Londres desde el primero. Construye, analiza, juega e imprime.">
+<meta name="description" content="Heraldo: colección de 100 cartas en cinco sobres de 20, mazo de 40 cartas, un heraldo en la zona de mando, singleton, 20 vidas (25 en multijugador) y mulligan de 5 desde el primero. Construye, analiza, juega e imprime.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -929,17 +929,17 @@ window.__CAPTAIN_ONLY=true;
 
     <div>
 
-      <span class="eyebrow" data-i18n="home.eyebrow">Formato oficial · 100 cartas · singleton</span>
+      <span class="eyebrow" data-i18n="home.eyebrow">Formato de 40 cartas · una colección · un heraldo</span>
 
-      <h1><span data-i18n="home.h1a">Cien cartas.</span><br><span data-i18n="home.h1b">Un comandante.</span></h1>
+      <h1><span data-i18n="home.h1a">Cinco sobres.</span><br><span data-i18n="home.h1b">Un heraldo.</span></h1>
 
-      <p class="lede" data-i18n="home.lede">Commander es el formato construido más jugado de Magic: eliges una criatura legendaria como comandante, la llevas en la zona de mando y construyes a su alrededor un mazo singleton de 100 cartas que respeta su identidad de color.</p>
+      <p class="lede" data-i18n="home.lede">Heraldo se juega con una colección: cinco sobres de 20 cartas, uno por color. Cada partida combinas dos de esos sobres en un mazo singleton de 40 y eliges una criatura como heraldo, que manda desde la zona de mando. 20 vidas y ninguna carta repetida salvo las tierras básicas.</p>
 
       <div class="row">
 
         <button class="btn" data-go="jugar" data-i18n="home.play">Jugar una partida</button>
 
-        <button class="btn sec" data-go="sobres" data-i18n="home.create">Construir un mazo</button>
+        <button class="btn sec" data-go="sobres" data-i18n="home.create">Ver mis colecciones</button>
 
         <button class="btn ghost" data-go="formato" id="homeRules" data-i18n="home.rules">Reglas del formato</button>
 
@@ -1037,35 +1037,35 @@ window.__CAPTAIN_ONLY=true;
 
   <span class="eyebrow" data-i18n="fmt.eyebrow">Reglas del formato</span>
 
-  <h1 style="font-size:clamp(34px,5.4vw,60px)"><span data-i18n="fmt.t1">Cien cartas.</span><br><span data-i18n="fmt.t2">Un comandante.</span></h1>
+  <h1 style="font-size:clamp(34px,5.4vw,60px)"><span data-i18n="fmt.t1">Cinco sobres.</span><br><span data-i18n="fmt.t2">Un heraldo.</span></h1>
 
-  <p class="lede mu" style="max-width:62ch;margin-top:12px" data-i18n="fmt.lede">Commander (EDH) es un formato oficial de Magic: The Gathering. Estas son las reglas que aplica esta web.</p>
+  <p class="lede mu" style="max-width:62ch;margin-top:12px" data-i18n="fmt.lede">Heraldo se juega con una colección de 100 cartas: cinco sobres de 20, uno por color, de un mismo set. Cada partida usa dos de esos sobres en un mazo singleton de 40 cartas con un heraldo en la zona de mando.</p>
 
   <div class="rules">
 
-    <div class="rule"><b data-i18n="fmt.r1t">100 cartas exactas</b><span data-i18n="fmt.r1p">99 cartas en la biblioteca más el comandante, que empieza en la zona de mando y no cuenta como parte de la biblioteca.</span></div>
+    <div class="rule"><b data-i18n="fmt.r1t">Una colección · 100 cartas</b><span data-i18n="fmt.r1p">La colección son cinco sobres de 20 cartas, uno por color. Cada mazo usa dos sobres completos: 40 cartas exactas.</span></div>
 
-    <div class="rule"><b data-i18n="fmt.r2t">Singleton</b><span data-i18n="fmt.r2p">No se repite ninguna carta salvo las tierras básicas (y las cartas que digan expresamente lo contrario).</span></div>
+    <div class="rule"><b data-i18n="fmt.r2t">Singleton</b><span data-i18n="fmt.r2p">Ninguna carta repetida salvo las tierras básicas.</span></div>
 
-    <div class="rule"><b data-i18n="fmt.r3t">Identidad de color</b><span data-i18n="fmt.r3p">Toda carta del mazo debe caber en la identidad de color del comandante: los símbolos de maná de su coste y de su texto.</span></div>
+    <div class="rule"><b data-i18n="fmt.r3t">Un color por sobre</b><span data-i18n="fmt.r3p">Cada sobre es monocolor: sin cartas multicolores ni incoloras, salvo las tierras básicas de su color. No hay tierras no básicas.</span></div>
 
-    <div class="rule"><b data-i18n="fmt.r4t">25 vidas</b><span data-i18n="fmt.r4p">Se empieza a 25. No hay daño de comandante: se pierde al llegar a 0 o al intentar robar con la biblioteca vacía.</span></div>
+    <div class="rule"><b data-i18n="fmt.r4t">Cartas legales</b><span data-i18n="fmt.r4p">Cartas monocolor del set elegido, de cualquier rareza. Las básicas valen de cualquier impresión si no tienen efectos. El único baneo es el set Secret Lairs (SLD).</span></div>
 
-    <div class="rule"><b data-i18n="fmt.r5t">Impuesto de mando</b><span data-i18n="fmt.r5p">Cada vez que lanzas el comandante desde la zona de mando cuesta {2} más que la anterior. Si muere o es exiliado, vuelve a la zona.</span></div>
+    <div class="rule"><b data-i18n="fmt.r5t">Reglas de Magic</b><span data-i18n="fmt.r5p">Todo lo demás son las reglas estándar de Magic: no hay límites caseros de fichas, bucles ni prohibiciones genéricas.</span></div>
 
-    <div class="rule"><b data-i18n="fmt.r6t">Mulligan</b><span data-i18n="fmt.r6p">Mulligan de Londres: barajas de nuevo 7, robas 7 y devuelves una carta al fondo de la biblioteca por cada mulligan.</span></div>
+    <div class="rule"><b data-i18n="fmt.r6t">Apertura · 2 tierras y mano de 5</b><span data-i18n="fmt.r6p">Antes de barajar apartas una básica de cada color: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). Mulligan de 5 desde el primero: cada mano nueva roba 5 y deja una carta al fondo.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.</span> <a href="https://scryfall.com/search?q=game%3Apaper+date%3E%3D2015-01-01+%28st%3Acore+or+st%3Aexpansion%29+-t%3Aland&order=name" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las cartas del set en Scryfall</a></div>
+    <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.</span> <a href="https://scryfall.com/sets?order=released" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las cartas del set en Scryfall</a></div>
 
     <div class="rule captain-only"><b data-i18n="fmt.limT">Qué no entra</b><span data-i18n="fmt.limP">Nada de cartas de otros sets ni de otros colores. Tampoco sets suplementarios: solo expansiones principales. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta cualquier color de los cinco, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.mpT">Multijugador (3-4)</b><span data-i18n="fmt.mpP">Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Nadie se elimina por tener 0 o menos vidas: gana el único que siga con vidas positivas. No hay mejor de tres.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.mpT">Multijugador (3-4)</b><span data-i18n="fmt.mpP">Cada jugador empieza con 25 vidas. Todos eligen y anuncian su heraldo a la vez, se puede atacar a cualquier rival y todos roban en su primer turno. Nadie se elimina por tener 0 o menos vidas: gana el jugador que tiene vidas positivas cuando los demás no las tienen. No hay mejor de tres.</span></div>
 
         <div class="rule captain-only"><b data-i18n="fmt.negT">Puntos negativos</b><span data-i18n="fmt.negP">En multijugador nadie queda eliminado por perder vidas: se sigue jugando por debajo de 0 y gana el único que conserve vidas positivas. La regla completa, paso a paso, va justo debajo.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.proT">Torneos PRO</b><span data-i18n="fmt.proP">Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta un color del rival y el veto puede repetirse.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.proT">Heraldo Pro</b><span data-i18n="fmt.proP">Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta cualquier color de los cinco y el veto puede repetirse.</span></div>
 
         <div class="rule captain-only"><b data-i18n="fmt.podiumT">Podio por colecciones</b><span data-i18n="fmt.podiumP">El campeón es el jugador con más partidas ganadas. El segundo puesto va al jugador con más victorias cuyo set sea distinto del campeón; el tercero, al mejor con un set distinto del campeón y del segundo. Así se premia la diversidad de colecciones y no solo el set más fuerte del momento.</span></div>
 
@@ -1078,12 +1078,12 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rules" style="grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px">
       <div class="rule"><b data-i18n="fmt.neg1T">1 · No hay eliminación por vidas</b><span data-i18n="fmt.neg1P">Perder vidas no te saca de la partida. Con 0 o con valores negativos sigues robando, lanzando hechizos, atacando y bloqueando como cualquier otro jugador.</span></div>
-      <div class="rule"><b data-i18n="fmt.neg2T">2 · El marcador no se detiene en cero</b><span data-i18n="fmt.neg2P">Anota las vidas negativas tal cual: −3, −7, −12. No se recortan a 0. La cifra sirve para desempates y para seguir la remontada.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg2T">2 · El marcador no se detiene en cero</b><span data-i18n="fmt.neg2P">Anota las vidas negativas tal cual: −3, −7, −12. No se recortan a 0. La cifra sirve para seguir la remontada.</span></div>
       <div class="rule"><b data-i18n="fmt.neg3T">3 · Se comprueba al terminar cada acción</b><span data-i18n="fmt.neg3P">Después de resolver cada hechizo, combate o habilidad se mira la mesa: si en ese momento solo un jugador tiene 1 vida o más, la partida termina ahí mismo.</span></div>
       <div class="rule"><b data-i18n="fmt.neg4T">4 · Quién gana</b><span data-i18n="fmt.neg4P">Gana ese jugador, aunque no haya atacado en toda la partida y aunque el resto siga sentado en la mesa. No hace falta dejar a nadie en negativo: basta con ser el único por encima de 0.</span></div>
       <div class="rule"><b data-i18n="fmt.neg5T">5 · Volver a positivo</b><span data-i18n="fmt.neg5P">Ganar vidas te devuelve a la zona positiva: un jugador en negativo que sube a 1 vuelve a ser candidato a la victoria y la partida continúa.</span></div>
       <div class="rule"><b data-i18n="fmt.neg6T">6 · Nadie queda en positivo</b><span data-i18n="fmt.neg6P">Si una misma acción deja a todos en 0 o menos, no hay ganador: la partida es tablas y se vuelve a jugar con los mismos mazos.</span></div>
-      <div class="rule"><b data-i18n="fmt.neg7T">7 · Las demás derrotas siguen contando</b><span data-i18n="fmt.neg7P">Quedarte sin biblioteca, un efecto que diga que pierdes la partida o diez contadores de veneno sí te eliminan. Si por esa vía queda un solo jugador en la mesa, gana sea cual sea su total de vidas.</span></div>
+      <div class="rule"><b data-i18n="fmt.neg7T">7 · Las demás derrotas siguen contando</b><span data-i18n="fmt.neg7P">Quedarte sin biblioteca, un efecto que diga que pierdes la partida o diez contadores de veneno sí te eliminan. Si por esa vía se queda un solo jugador en la mesa, la partida termina y gana ese jugador.</span></div>
     </div>
   </div>
 
@@ -1119,15 +1119,15 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rules">
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto1T">1 · Colección</b><span data-i18n="fmt.proto1P">Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto1T">1 · Colección</b><span data-i18n="fmt.proto1P">Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto2T">2 · Dos colores</b><span data-i18n="fmt.proto2P">Cada jugador elige dos de sus cinco sobres (40 cartas). De ahí aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto2T">2 · Dos colores</b><span data-i18n="fmt.proto2P">Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto3T">3 · Heraldo</b><span data-i18n="fmt.proto3P">Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto3T">3 · Heraldo</b><span data-i18n="fmt.proto3P">Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto4T">4 · Revelación</b><span data-i18n="fmt.proto4P">Los heraldos se revelan a la vez.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto4T">4 · Mulligan y revelación</b><span data-i18n="fmt.proto4P">Cada jugador hace su mulligan de 5 y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.</span></div>
 
-            <div class="rule captain-only"><b data-i18n="fmt.proto5T">5 · A jugar</b><span data-i18n="fmt.proto5P">Empieza la partida a 20 vidas. Las dos tierras de la zona de mando siguen visibles y pueden jugarse una por turno.</span></div>
+            <div class="rule captain-only"><b data-i18n="fmt.proto5T">5 · A jugar</b><span data-i18n="fmt.proto5P">Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.</span></div>
 
     </div>
 
@@ -1161,17 +1161,17 @@ window.__CAPTAIN_ONLY=true;
 
       <h3 data-i18n="fmt.zoneT">La zona de mando</h3>
 
-      <p class="sm mu" data-i18n="fmt.zoneP">Tu comandante está siempre visible y disponible: puedes lanzarlo desde la zona de mando como si estuviera en tu mano. Cuando cambia de zona (muere, es exiliado, vuelve a la mano o a la biblioteca) regresa a la zona de mando.</p>
+      <p class="sm mu" data-i18n="fmt.zoneP">Tu heraldo no está en la biblioteca: empieza oculto durante la elección y se revela tras el mulligan. Si fuera a ir a cualquier otra zona, regresa a la zona de mando, y cada lanzamiento desde allí cuesta {2} más que el anterior.</p>
 
-      <div class="warn tip" data-i18n="fmt.zoneW">Tu comandante es un líder más del mazo: su daño no elimina por sí solo.</div>
+      <div class="warn tip" data-i18n="fmt.zoneW">El heraldo no hace daño de comandante: es un líder, no una condición de victoria alterna.</div>
 
     </div>
 
     <div class="panel">
 
-      <h3 data-i18n="fmt.goodT">Qué hace bueno a un comandante</h3>
+      <h3 data-i18n="fmt.goodT">Qué hace bueno a un heraldo</h3>
 
-      <p class="sm mu" data-i18n="fmt.goodP">Que aporte valor por sí solo y que su identidad de color te deje construir un plan coherente. Un comandante barato vuelve una y otra vez; uno caro tiene que justificar cada lanzamiento.</p>
+      <p class="sm mu" data-i18n="fmt.goodP">Es una criatura de tus dos sobres: tiene que aportar valor por sí sola y ser barata de repetir, porque vuelve pagando {2} más.</p>
 
       <div class="rules" style="grid-template-columns:1fr 1fr;margin:12px 0 0;gap:10px">
 
@@ -1444,13 +1444,13 @@ window.__CAPTAIN_ONLY=true;
 
   <div class="warn tip"><b data-i18n="why.hCallT">Conoces sus colores, no su heraldo.</b> <span data-i18n="why.hCall">Es información sin certeza, y ahí está la gracia: te adaptas a un emparejamiento, no reaccionas a una criatura revelada.</span></div>
 
-  <h2 style="margin-top:36px" data-i18n="why2.handsT">Diez millones de manos</h2>
+  <h2 style="margin-top:36px" data-i18n="why2.handsT">Casi medio millón de manos</h2>
 
-  <p class="mu sm" style="max-width:70ch" data-i18n="why2.handsP">Con una biblioteca de 37 cartas y una mano inicial de siete, el número de manos distintas que puedes recibir es:</p>
+  <p class="mu sm" style="max-width:70ch" data-i18n="why2.handsP">Con una biblioteca de 37 cartas y una mano inicial de cinco, el número de manos distintas que puedes recibir es:</p>
 
   <div class="panel" style="margin-top:12px">
-    <span class="hw-formula">C(37, 7) = 10.295.472</span>
-    <p class="mu xs" style="margin:0" data-i18n="why2.handsNote">No son diez millones de mazos: son diez millones de formas de robar siete cartas de una biblioteca concreta, contando las cartas individuales como distintas.</p>
+    <span class="hw-formula">C(37, 5) = 435.897</span>
+    <p class="mu xs" style="margin:0" data-i18n="why2.handsNote">No son medio millón de mazos: son casi medio millón de formas de robar cinco cartas de una biblioteca concreta, contando las cartas individuales como distintas.</p>
   </div>
 
   <h2 style="margin-top:36px" data-i18n="why.pT">Qué significa una biblioteca de 37</h2>
@@ -1458,11 +1458,11 @@ window.__CAPTAIN_ONLY=true;
   <p class="mu sm" style="max-width:70ch" data-i18n="why.pP">Con la receta recomendada sabes exactamente qué hay en la biblioteca, así que puedes calcular probabilidades reales en vez de intuiciones.</p>
 
   <div class="panel" style="margin-top:12px">
-    <span class="hw-formula">P(≥ 1) = 1 − C(N − K, 7) / C(N, 7)</span>
-    <div class="hw-bar"><span data-i18n="why.pb1">Al menos una tierra</span><div class="hw-track"><div class="hw-fill" style="width:97.62%"></div></div><em>97,6 %</em></div>
-    <div class="hw-bar"><span data-i18n="why.pb2">Al menos una criatura</span><div class="hw-track"><div class="hw-fill" style="width:98.34%"></div></div><em>98,3 %</em></div>
-    <div class="hw-bar"><span data-i18n="why.pb3">Al menos un hechizo</span><div class="hw-track"><div class="hw-fill" style="width:84.84%"></div></div><em>84,8 %</em></div>
-    <p class="mu xs" style="margin:12px 0 0" data-i18n="why.pNote">14 tierras, 15 criaturas y 8 hechizos en 37 cartas, mano de siete sin reemplazo. Son probabilidades por categoría, no la de una mano jugable.</p>
+    <span class="hw-formula">P(≥ 1) = 1 − C(N − K, 5) / C(N, 5)</span>
+    <div class="hw-bar"><span data-i18n="why.pb1">Al menos una tierra</span><div class="hw-track"><div class="hw-fill" style="width:92.28%"></div></div><em>92,3 %</em></div>
+    <div class="hw-bar"><span data-i18n="why.pb2">Al menos una criatura</span><div class="hw-track"><div class="hw-fill" style="width:93.96%"></div></div><em>94,0 %</em></div>
+    <div class="hw-bar"><span data-i18n="why.pb3">Al menos un hechizo</span><div class="hw-track"><div class="hw-fill" style="width:72.76%"></div></div><em>72,8 %</em></div>
+    <p class="mu xs" style="margin:12px 0 0" data-i18n="why.pNote">14 tierras, 15 criaturas y 8 hechizos en 37 cartas, mano de cinco sin reemplazo. Son probabilidades por categoría, no la de una mano jugable.</p>
   </div>
 
 <h2 style="margin-top:36px" data-i18n="why2.pairsT">Diez parejas, cien enfrentamientos</h2>
@@ -1489,11 +1489,11 @@ window.__CAPTAIN_ONLY=true;
 
   <h2 style="margin-top:36px" data-i18n="why2.vetoT">Los vetos del mejor de tres</h2>
 
-  <p class="lede mu" style="max-width:66ch" data-i18n="why2.vetoP">En la segunda y la tercera partida cada jugador veta en secreto uno de los dos colores del rival. El veto puede repetirse, así que cada partida es una decisión nueva.</p>
+  <p class="lede mu" style="max-width:66ch" data-i18n="why2.vetoP">En la segunda y la tercera partida cada jugador veta en secreto cualquier color de los cinco. El veto puede repetirse, así que cada partida es una decisión nueva.</p>
 
   <div class="hw-matrix">
-    <div class="panel"><span class="hw-num">2 × 2 = 4</span><p class="mu xs" style="margin:0" data-i18n="why2.veto1b">resultados conjuntos de veto por partida</p></div>
-    <div class="panel"><span class="hw-num">4 × 4 = 16</span><p class="mu xs" style="margin:0" data-i18n="why2.veto2b">secuencias posibles para las dos partidas siguientes</p></div>
+    <div class="panel"><span class="hw-num">5 × 5 = 25</span><p class="mu xs" style="margin:0" data-i18n="why2.veto1b">resultados conjuntos de veto por partida</p></div>
+    <div class="panel"><span class="hw-num">25 × 25 = 625</span><p class="mu xs" style="margin:0" data-i18n="why2.veto2b">secuencias posibles para las dos partidas siguientes</p></div>
   </div>
 
   <h2 style="margin-top:36px" data-i18n="why2.cmpT">Heraldo frente a otros formatos</h2>
@@ -1521,17 +1521,17 @@ window.__CAPTAIN_ONLY=true;
 
   <div class="panel" style="margin-top:10px;padding:0;overflow:hidden">
     <table class="hw-t">
-      <thead><tr><th data-i18n="why2.h2f">Formato</th><th data-i18n="why2.h2b">Biblioteca</th><th data-i18n="why2.h2m">Manos de 7</th></tr></thead>
+      <thead><tr><th data-i18n="why2.h2f">Formato</th><th data-i18n="why2.h2b">Biblioteca</th><th data-i18n="why2.h2m">Manos de 5</th></tr></thead>
       <tbody>
-        <tr><td>Heraldo</td><td>37</td><td><b>10.295.472</b></td></tr>
-        <tr><td>Standard</td><td>60</td><td>386.206.920</td></tr>
-        <tr><td>Pauper</td><td>60</td><td>386.206.920</td></tr>
-        <tr><td>Duel Commander</td><td>99</td><td>14.887.031.544</td></tr>
+        <tr><td>Heraldo</td><td>37</td><td><b>435.897</b></td></tr>
+        <tr><td>Standard</td><td>60</td><td>5.461.512</td></tr>
+        <tr><td>Pauper</td><td>60</td><td>5.461.512</td></tr>
+        <tr><td>Duel Commander</td><td>99</td><td>71.523.144</td></tr>
       </tbody>
     </table>
   </div>
 
-  <p class="mu xs" style="margin-top:8px;max-width:78ch" data-i18n="why2.ratio">Standard y Pauper tienen unas 37,5 veces más manos posibles; Duel Commander, unas 1.446. Pero eso cuenta combinaciones de cartas físicas, no estrategias distintas: en Standard y Pauper caben hasta cuatro copias por carta.</p>
+  <p class="mu xs" style="margin-top:8px;max-width:78ch" data-i18n="why2.ratio">Standard y Pauper tienen unas 12,5 veces más manos posibles; Duel Commander, unas 164. Pero eso cuenta combinaciones de cartas físicas, no estrategias distintas: en Standard y Pauper caben hasta cuatro copias por carta.</p>
 
   <div class="hw-final">
     <b>5 → 2 → 1</b>
@@ -2339,23 +2339,23 @@ const I18N={
 
     'fmt.r2t':'Singleton','fmt.r2p':'No se repite ninguna carta, salvo las tierras básicas. Si dos sobres traen la misma, una de las dos se sustituye.',
 
-    'fmt.r3t':'Un heraldo','fmt.r3p':'Eliges una criatura del mazo. Empieza en la zona de mando y no cuenta para la biblioteca: juegas con 39.',
+    'fmt.r3t':'Un heraldo','fmt.r3p':'Eliges una criatura del mazo. Empieza en la zona de mando y no cuenta para la biblioteca: juegas con 37, porque las dos tierras de mando ya están aparte.',
 
     'fmt.r4t':'Impuesto de mando','fmt.r4p':'Lanzar al heraldo desde la zona de mando cuesta {2} más por cada vez que ya lo hayas lanzado antes en la partida.',
 
     'fmt.r5t':'20 vidas','fmt.r5p':'Se empieza a 20. Pierde quien llegue a 0 o intente robar con la biblioteca vacía.',
 
-    'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Cada cambio de mano devuelve una carta al fondo de la biblioteca.',
+    'fmt.r6t':'Mulligan de 5','fmt.r6p':'Cada cambio de mano devuelve una carta al fondo de la biblioteca.',
 
          'fmt.legalT':'Pool legal del generador','fmt.legalP':'Cartas monocolor del set elegido, de cualquier rareza. Cada sobre sale de un único set principal (expansión o core): los sets suplementarios no valen.','fmt.legalLink':'Ver todas las cartas en Scryfall',
 
      'fmt.limT':'Limitaciones','fmt.limP':'Depende de Scryfall: si un color tiene pocas cartas en el set elegido, el sobre se completa con básicas.',
 
-     'fmt.bo3t':'Mejor de tres','fmt.bo3p':'La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.',
+     'fmt.bo3t':'Mejor de tres','fmt.bo3p':'La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta cualquier color de los cinco, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.',
 
-     'fmt.mpT':'Multijugador (3-4)','fmt.mpP':'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana quien deja a todos los demás en 0 o menos y es el único con vidas positivas. No hay mejor de tres.',
+     'fmt.mpT':'Multijugador (3-4)','fmt.mpP':'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana el jugador que tiene vidas positivas cuando los demás no las tienen. No hay mejor de tres.',
 
-           'fmt.proT':'Torneos PRO','fmt.proP':'Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta un color del rival y el veto puede repetirse.','fmt.modesT':'Modalidades de selección','fmt.modeProT':'Heraldo Pro','fmt.modeProP':'Colores libres en la primera partida; en la segunda y la tercera cada jugador veta un color del rival (puede repetir el mismo) y los heraldos se eligen a la vez. Pensado para competición.','fmt.modeRandomT':'Heraldo Random','fmt.modeRandomP':'Los colores se sortean para cada partida. Pensado para partidas casuales, experiencias espontáneas y demostraciones.','fmt.protocolT':'Protocolo de Heraldo','fmt.protocolIntro':'','fmt.proto1T':'1 · Veto simultáneo','fmt.proto1P':'La primera partida del encuentro se juega sin vetos. En la segunda y la tercera, cada jugador veta un color del rival sin que este conozca la elección; se revelan ambos vetos a la vez. El mismo color puede vetarse otra vez.','fmt.proto2T':'2 · Elección simultánea de colores','fmt.proto2P':'Cada jugador selecciona dos colores legales y muestra una carta de tierra de cada color para identificarlos. Ambos jugadores revelan sus elecciones simultáneamente.','fmt.proto3T':'3 · Elección del heraldo','fmt.proto3P':'Cada jugador escoge su heraldo entre las cartas de sus dos paquetes seleccionados y lo coloca boca abajo.','fmt.proto4T':'4 · Revelación simultánea','fmt.proto4P':'Ambos jugadores revelan sus heraldos al mismo tiempo.','fmt.proto5T':'5 · Comienza la partida','fmt.proto5P':'Se preparan los mazos de 40 cartas y se aplican las reglas habituales de Heraldo.',
+           'fmt.proT':'Heraldo Pro','fmt.proP':'Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta cualquier color de los cinco y el veto puede repetirse. Una misma pareja de colores no puede repetirse en el mismo encuentro.','fmt.modesT':'Modalidades de selección','fmt.modeProT':'Heraldo Pro','fmt.modeProP':'Primera partida con colores libres. En la segunda y la tercera cada jugador veta en secreto cualquier color de los cinco y puede repetir el mismo veto; después elige dos colores libres de ese veto. El heraldo va boca abajo y se revela a la vez. Pensado para competición.','fmt.modeRandomT':'Heraldo Random','fmt.modeRandomP':'Los colores se sortean para cada partida. Pensado para partidas casuales, experiencias espontáneas y demostraciones.','fmt.protocolT':'Preparación de la partida','fmt.protocolIntro':'Siempre en el mismo orden: colección, colores y heraldo.','fmt.proto1T':'1 · Colección','fmt.proto1P':'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.','fmt.proto2T':'2 · Dos colores','fmt.proto2P':'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.','fmt.proto3T':'3 · Heraldo','fmt.proto3P':'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.','fmt.proto4T':'4 · Mulligan y revelación','fmt.proto4P':'Cada jugador hace su mulligan de 5 y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.','fmt.proto5T':'5 · A jugar','fmt.proto5P':'Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.',
 
     'fmt.zoneT':'La zona de mando',
 
@@ -2562,23 +2562,23 @@ const I18N={
 
     'fmt.r2t':'Singleton','fmt.r2p':'No card repeats except basic lands. If two packs bring the same card, one of them is replaced.',
 
-    'fmt.r3t':'One herald','fmt.r3p':'You pick a creature from the deck. It starts in the command zone and does not count towards the library: you play with 39.',
+    'fmt.r3t':'One herald','fmt.r3p':'You pick a creature from the deck. It starts in the command zone and does not count towards the library: you play with 37, because the two command lands are already set aside.',
 
     'fmt.r4t':'Command tax','fmt.r4p':'Casting the herald from the command zone costs {2} more for each time you have already cast it this game.',
 
     'fmt.r5t':'20 life','fmt.r5p':'Start at 20. You lose at 0 or when you try to draw from an empty library.',
 
-    'fmt.r6t':'London mulligan','fmt.r6p':'Every new hand puts one card on the bottom of the library, starting with the first.',
+    'fmt.r6t':'5-card mulligan','fmt.r6p':'Every new hand puts one card on the bottom of the library, starting with the first.',
 
          'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Monocolour cards from the chosen set, of any rarity. Each pack comes from a single premier set (expansion or core): supplemental sets are not allowed.','fmt.legalLink':'View all cards on Scryfall',
 
      'fmt.limT':'Limitations','fmt.limP':'Depends on Scryfall: if a colour has few cards in the chosen set, the pack is padded with basics.',
 
-     'fmt.bo3t':'Best of three','fmt.bo3p':'The first game is played with the colours you pick. In the second and third, each player secretly vetoes one of the opponent’s colours at the same time; the vetoed colour is out of that game. The same colour may be vetoed again, but the same pair of colours cannot be repeated in the same match.',
+     'fmt.bo3t':'Best of three','fmt.bo3p':'The first game is played with the colours you pick. In the second and third, each player secretly vetoes any of the five colours at the same time; the vetoed colour is out of that game. The same colour may be vetoed again, but the same pair of colours cannot be repeated in the same match.',
 
-     'fmt.mpT':'Multiplayer (3-4)','fmt.mpP':'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who leaves everyone else at 0 or less and is the only one with positive life. No best of three.',
+     'fmt.mpT':'Multiplayer (3-4)','fmt.mpP':'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who has positive life when everyone else does not. No best of three.',
 
-           'fmt.proT':'PRO tournaments','fmt.proP':'Best of three. First game with free colours; in the second and third each player vetoes one of the opponent’s colours, and the veto may repeat.','fmt.modesT':'Selection modes','fmt.modeProT':'Herald Pro','fmt.modeProP':'Free colours in the first game; in the second and third each player vetoes one of the opponent’s colours (the same may be vetoed again) and heralds are chosen at the same time. Built for competition.','fmt.modeRandomT':'Herald Random','fmt.modeRandomP':'Colours are drawn for each game. Built for casual play, spontaneous experiences and demos.','fmt.protocolT':'Herald protocol','fmt.protocolIntro':'','fmt.proto1T':'1 · Simultaneous veto','fmt.proto1P':'The first game of the match has no vetoes. In the second and third, each player vetoes one of the opponent’s colours without them knowing the choice; both vetoes are revealed at the same time. The same colour may be vetoed again.','fmt.proto2T':'2 · Simultaneous colour choice','fmt.proto2P':'Each player selects two legal colours and shows a land of each colour to identify them. Both players reveal their choices simultaneously.','fmt.proto3T':'3 · Herald choice','fmt.proto3P':'Each player picks their herald from the cards of their two selected packs and places it face down.','fmt.proto4T':'4 · Simultaneous reveal','fmt.proto4P':'Both players reveal their heralds at the same time.','fmt.proto5T':'5 · Game begins','fmt.proto5P':'The 40-card decks are prepared and the usual Herald rules apply.',
+           'fmt.proT':'Herald Pro','fmt.proP':'Best of three. First game with free colours; in the second and third each player vetoes any of the five colours, and the veto may repeat. The same pair of colours cannot be repeated in the same match.','fmt.modesT':'Selection modes','fmt.modeProT':'Herald Pro','fmt.modeProP':'First game with free colours. In the second and third each player secretly vetoes any of the five colours and may repeat the same veto; then they pick two colours free of that veto. The herald stays face down and is revealed at the same time. Built for competition.','fmt.modeRandomT':'Herald Random','fmt.modeRandomP':'Colours are drawn for each game. Built for casual play, spontaneous experiences and demos.','fmt.protocolT':'Setting up a game','fmt.protocolIntro':'Always in the same order: collection, colours and herald.','fmt.proto1T':'1 · Collection','fmt.proto1P':'Each player plays their 100-card collection: five 20-card packs, one per colour. The same pair of colours cannot be repeated in the same match.','fmt.proto2T':'2 · Two colours','fmt.proto2P':'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each colour face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.','fmt.proto3T':'3 · Herald','fmt.proto3P':'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled and each player draws 5.','fmt.proto4T':'4 · Mulligan and reveal','fmt.proto4P':'Each player takes their 5-card mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.','fmt.proto5T':'5 · Play','fmt.proto5P':'Roll a die and the highest starts. In 1v1 the starting player does not draw on their first turn; in 3-4 everyone draws. Play to 20 life (25 in multiplayer) and the two command lands stay visible.',
 
     'fmt.zoneT':'The command zone','fmt.zoneP':'Your herald is not in the library: it starts aside, visible to everyone, and is cast like any spell by paying its cost. When it dies or is exiled it returns to the command zone and the next cast costs {2} more. If your herald is your only creature, think twice before attacking.',
 
@@ -2783,13 +2783,13 @@ const I18N={
 
     'fmt.r2t':'Singleton','fmt.r2p':'Aucune carte ne se répète, sauf les terrains de base. Si deux boosters amènent la même, l’une des deux est remplacée.',
 
-    'fmt.r3t':'Un héraut','fmt.r3p':'Vous choisissez une créature du deck. Elle commence en zone de commandement et ne compte pas dans la bibliothèque : vous jouez avec 39.',
+    'fmt.r3t':'Un héraut','fmt.r3p':'Vous choisissez une créature du deck. Elle commence en zone de commandement et ne compte pas dans la bibliothèque : vous jouez avec 37, car les deux terrains de commandement sont déjà écartés.',
 
     'fmt.r4t':'Taxe de commandement','fmt.r4p':'Lancer le héraut depuis la zone de commandement coûte {2} de plus pour chaque lancement précédent dans la partie.',
 
     'fmt.r5t':'20 points de vie','fmt.r5p':'On commence à 20. Vous perdez à 0 ou en piochant dans une bibliothèque vide.',
 
-    'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Chaque nouvelle main met une carte au fond de la bibliothèque.',
+    'fmt.r6t':'Mulligan de 5','fmt.r6p':'Chaque nouvelle main met une carte au fond de la bibliothèque.',
 
     'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Cartes monocolores du set choisi, de toute rareté. Chaque booster vient d’un seul set principal (extension ou core) : les sets supplémentaires sont exclus.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
 
@@ -2797,9 +2797,9 @@ const I18N={
 
     'fmt.bo3t':'Au meilleur des trois','fmt.bo3p':'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit en secret une couleur de l’adversaire, en même temps ; la couleur bannie est hors jeu. Une même couleur peut être bannie à nouveau, mais une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
 
-    'fmt.mpT':'Multijoueur (3-4)','fmt.mpP':'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui laisse tous les autres à 0 ou moins et qui est le seul à avoir des points de vie positifs. Pas de meilleur des trois.',
+    'fmt.mpT':'Multijoueur (3-4)','fmt.mpP':'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui a des points de vie positifs quand les autres n’en ont plus. Pas de meilleur des trois.',
 
-         'fmt.proT':'Tournois PRO','fmt.proP':'Meilleur des trois. Première partie en couleurs libres ; aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, et le veto peut se répéter.','fmt.modesT':'Modes de sélection','fmt.modeProT':'Héraut Pro','fmt.modeProP':'Couleurs libres à la première partie ; aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire (la même peut être bannie à nouveau) et les hérauts sont choisis en même temps. Pensé pour la compétition.','fmt.modeRandomT':'Héraut Random','fmt.modeRandomP':'Les couleurs sont tirées au sort pour chaque partie. Pensé pour le jeu décontracté, les expériences spontanées et les démonstrations.','fmt.protocolT':'Protocole de Héraut','fmt.protocolIntro':'','fmt.proto1T':'1 · Veto simultané','fmt.proto1P':'La première partie du match se joue sans veto. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire sans que celui-ci connaisse le choix ; les deux vetos sont révélés en même temps. La même couleur peut être bannie à nouveau.','fmt.proto2T':'2 · Choix simultané des couleurs','fmt.proto2P':'Chaque joueur sélectionne deux couleurs légales et montre un terrain de chaque couleur pour les identifier. Les deux joueurs révèlent leurs choix simultanément.','fmt.proto3T':'3 · Choix du héraut','fmt.proto3P':'Chaque joueur choisit son héraut parmi les cartes de ses deux boosters sélectionnés et le place face cachée.','fmt.proto4T':'4 · Révélation simultanée','fmt.proto4P':'Les deux joueurs révèlent leurs hérauts en même temps.','fmt.proto5T':'5 · La partie commence','fmt.proto5P':'Les decks de 40 cartes sont préparés et les règles habituelles de Héraut s’appliquent.',
+         'fmt.proT':'Héraut Pro','fmt.proP':'Meilleur des trois. Première partie en couleurs libres ; aux deuxième et troisième, chaque joueur bannit n’importe quelle couleur, parmi les cinq, et le veto peut se répéter. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.','fmt.modesT':'Modes de sélection','fmt.modeProT':'Héraut Pro','fmt.modeProP':'Première partie en couleurs libres. Aux deuxième et troisième, chaque joueur bannit en secret n’importe quelle couleur parmi les cinq et peut répéter le même bannissement ; il choisit ensuite deux couleurs hors de ce bannissement. Le héraut reste face cachée et est révélé en même temps. Pensé pour la compétition.','fmt.modeRandomT':'Héraut Random','fmt.modeRandomP':'Les couleurs sont tirées au sort pour chaque partie. Pensé pour le jeu décontracté, les expériences spontanées et les démonstrations.','fmt.protocolT':'Préparation de la partie','fmt.protocolIntro':'Toujours dans le même ordre : collection, couleurs et héraut.','fmt.proto1T':'1 · Collection','fmt.proto1P':'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.','fmt.proto2T':'2 · Deux couleurs','fmt.proto2P':'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.','fmt.proto3T':'3 · Héraut','fmt.proto3P':'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes et chacun pioche 5.','fmt.proto4T':'4 · Mulligan et révélation','fmt.proto4P':'Chaque joueur fait son mulligan de 5 cartes, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.','fmt.proto5T':'5 · Jouer','fmt.proto5P':'On lance un dé et le plus haut commence. En 1 contre 1, le joueur qui commence ne pioche pas à son premier tour ; à 3-4, tout le monde pioche. On joue à 20 points de vie (25 en multijoueur) et les deux terrains de commandement restent visibles.',
 
     'fmt.zoneT':'La zone de commandement','fmt.zoneP':'Votre héraut n’est pas dans la bibliothèque : il commence à part, visible de tous, et se lance comme n’importe quel sort en payant son coût. Quand il meurt ou est exilé, il retourne en zone de commandement et le prochain lancement coûte {2} de plus. Si votre héraut est votre seule créature, réfléchissez avant d’attaquer.',
 
@@ -3963,7 +3963,7 @@ Object.assign(I18N.es,{
   'why.hCallT':'Conoces sus colores, no su heraldo.','why.hCall':'Es información sin certeza, y ahí está la gracia: te adaptas a un emparejamiento, no reaccionas a una criatura revelada.',
   'why.pT':'Qué significa una biblioteca de 37','why.pP':'Con la receta recomendada sabes exactamente qué hay en la biblioteca, así que puedes calcular probabilidades reales en vez de intuiciones.',
   'why.pb1':'Al menos una tierra','why.pb2':'Al menos una criatura','why.pb3':'Al menos un hechizo',
-  'why.pNote':'14 tierras, 15 criaturas y 8 hechizos en 37 cartas, mano de siete sin reemplazo. Son probabilidades por categoría, no la de una mano jugable.',
+  'why.pNote':'14 tierras, 15 criaturas y 8 hechizos en 37 cartas, mano de cinco sin reemplazo. Son probabilidades por categoría, no la de una mano jugable.',
   'lic.eyebrow':'Aviso legal','lic.t':'Una web de fans, no oficial',
   'lic.lede':'Heraldo es un formato casero sin relación con Wizards of the Coast. Las cartas, sus nombres y sus ilustraciones son de Wizards. Lo que sigue es lo que dice su política de contenido de fans, sin adornos.',
   'lic.b1t':'Qué permite','lic.b1p':'El Fan Content Policy de Wizards (2017) deja usar su propiedad intelectual —el arte de las cartas incluido— en contenido hecho por fans y compartido gratis: webs, vídeos, podcasts o arte.',
@@ -4073,15 +4073,15 @@ Object.assign(I18N.fr,{
 
 /* ---------- Por qué · matemática ampliada (3 dic 2026) ---------- */
 Object.assign(I18N.es,{
-  'why2.handsT':'Diez millones de manos',
-  'why2.handsP':'Con una biblioteca de 37 cartas y una mano inicial de siete, el número de manos distintas que puedes recibir es:',
-  'why2.handsNote':'No son diez millones de mazos: son diez millones de formas de robar siete cartas de una biblioteca concreta, contando las cartas individuales como distintas.',
+  'why2.handsT':'Casi medio millón de manos',
+  'why2.handsP':'Con una biblioteca de 37 cartas y una mano inicial de cinco, el número de manos distintas que puedes recibir es:',
+  'why2.handsNote':'No son medio millón de mazos: son casi medio millón de formas de robar cinco cartas de una biblioteca concreta, contando las cartas individuales como distintas.',
   'why2.pairsT':'Diez parejas, cien enfrentamientos',
   'why2.pairsP':'Elegir dos colores de cinco da diez parejas. Las mismas cien cartas se juegan de diez maneras distintas, y cada pareja tiene su propio carácter.',
   'why2.matrix':'Tus diez parejas contra las diez del rival: cien emparejamientos posibles.',
   'why2.matrixNote':'Cada emparejamiento admite 256 elecciones de heraldo. Es una matriz de decisiones, no cien mazos distintos.',
   'why2.vetoT':'Los vetos del mejor de tres',
-  'why2.vetoP':'En la segunda y la tercera partida cada jugador veta en secreto uno de los dos colores del rival. El veto puede repetirse, así que cada partida es una decisión nueva.',
+  'why2.vetoP':'En la segunda y la tercera partida cada jugador veta en secreto cualquier color de los cinco. El veto puede repetirse, así que cada partida es una decisión nueva.',
   'why2.veto1b':'resultados conjuntos de veto por partida',
   'why2.veto2b':'secuencias posibles para las dos partidas siguientes',
   'why2.cmpT':'Heraldo frente a otros formatos',
@@ -4093,11 +4093,11 @@ Object.assign(I18N.es,{
   'why2.c6':'Líder adaptativo','why2.c6a':'Sí, cada partida','why2.c6b':'No','why2.c6c':'No','why2.c6d':'Entre partidas',
   'why2.c7':'Veto de colores','why2.c7a':'Sí','why2.c7b':'No','why2.c7c':'No','why2.c7d':'No',
   'why2.cmpNote':'Standard y Pauper se juegan con 60 cartas o más y banquillo de 15. Duel Commander usa 100 cartas singleton con un comandante y su propia lista de prohibidas.',
-  'why2.hands2T':'Manos iniciales posibles','why2.h2f':'Formato','why2.h2b':'Biblioteca','why2.h2m':'Manos de 7',
-  'why2.ratio':'Standard y Pauper tienen unas 37,5 veces más manos posibles; Duel Commander, unas 1.446. Pero eso cuenta combinaciones de cartas físicas, no estrategias distintas: en Standard y Pauper caben hasta cuatro copias por carta.',
+  'why2.hands2T':'Manos iniciales posibles','why2.h2f':'Formato','why2.h2b':'Biblioteca','why2.h2m':'Manos de 5',
+  'why2.ratio':'Standard y Pauper tienen unas 12,5 veces más manos posibles; Duel Commander, unas 164. Pero eso cuenta combinaciones de cartas físicas, no estrategias distintas: en Standard y Pauper caben hasta cuatro copias por carta.',
   'why2.claimT':'Qué se puede afirmar con rigor',
   'why2.k1':'10 parejas, 100 emparejamientos y 25.600 configuraciones','why2.k1v':'Exacto como espacio de decisiones',
-  'why2.k2':'10.295.472 manos iniciales posibles','why2.k2v':'Exacto',
+  'why2.k2':'435.897 manos iniciales posibles','why2.k2v':'Exacto',
   'why2.k3':'Más diversidad competitiva que Standard','why2.k3v':'No demostrado',
   'why2.k4':'Más divertido que Pauper','why2.k4v':'Subjetivo',
   'why2.k5':'Una lista no se puede copiar tal cual a otra colección','why2.k5v':'Consecuencia estructural',
@@ -4106,15 +4106,15 @@ Object.assign(I18N.es,{
   'why2.finalP':'Una colección se convierte en una decisión distinta antes de cada partida.'
 });
 Object.assign(I18N.en,{
-  'why2.handsT':'Ten million opening hands',
-  'why2.handsP':'With a 37-card library and a seven-card opening hand, the number of different hands you can be dealt is:',
-  'why2.handsNote':'That is not ten million decks: it is ten million ways to draw seven cards from one specific library, counting individual cards as distinct.',
+  'why2.handsT':'Almost half a million hands',
+  'why2.handsP':'With a 37-card library and a five-card opening hand, the number of different hands you can be dealt is:',
+  'why2.handsNote':'That is not half a million decks: it is almost half a million ways to draw five cards from one specific library, counting individual cards as distinct.',
   'why2.pairsT':'Ten pairs, one hundred matchups',
   'why2.pairsP':'Picking two of five colors gives ten pairs. The same hundred cards are played ten different ways, and every pair has its own character.',
   'why2.matrix':'Your ten pairs against your opponent ten: one hundred possible matchups.',
   'why2.matrixNote':'Each matchup allows 256 Herald choices. It is a matrix of decisions, not a hundred different decks.',
   'why2.vetoT':'Vetoes in best of three',
-  'why2.vetoP':"In games two and three each player secretly vetoes one of the opponent's two colors. A veto can be repeated, so every game is a fresh decision.",
+  'why2.vetoP':"In games two and three each player secretly vetoes any one of the five colours. A veto can be repeated, so every game is a fresh decision.",
   'why2.veto1b':'combined veto outcomes per game',
   'why2.veto2b':'possible sequences across the next two games',
   'why2.cmpT':'Herald against other formats',
@@ -4126,11 +4126,11 @@ Object.assign(I18N.en,{
   'why2.c6':'Adaptive leader','why2.c6a':'Yes, every game','why2.c6b':'No','why2.c6c':'No','why2.c6d':'Between games',
   'why2.c7':'Color veto','why2.c7a':'Yes','why2.c7b':'No','why2.c7c':'No','why2.c7d':'No',
   'why2.cmpNote':'Standard and Pauper are played with 60 or more cards and a 15-card sideboard. Duel Commander uses 100 singleton cards with a commander and its own banned list.',
-  'why2.hands2T':'Possible opening hands','why2.h2f':'Format','why2.h2b':'Library','why2.h2m':'Seven-card hands',
-  'why2.ratio':'Standard and Pauper have about 37.5 times more possible hands; Duel Commander about 1,446. But that counts physical-card combinations, not different strategies: Standard and Pauper allow up to four copies of a card.',
+  'why2.hands2T':'Possible opening hands','why2.h2f':'Format','why2.h2b':'Library','why2.h2m':'Five-card hands',
+  'why2.ratio':'Standard and Pauper have about 12.5 times more possible hands; Duel Commander about 164. But that counts physical-card combinations, not different strategies: Standard and Pauper allow up to four copies of a card.',
   'why2.claimT':'What can be claimed with rigour',
   'why2.k1':'Ten pairs, 100 matchups and 25,600 configurations','why2.k1v':'Exact, as a decision space',
-  'why2.k2':'10,295,472 possible opening hands','why2.k2v':'Exact',
+  'why2.k2':'435,897 possible opening hands','why2.k2v':'Exact',
   'why2.k3':'More competitive diversity than Standard','why2.k3v':'Not demonstrated',
   'why2.k4':'More fun than Pauper','why2.k4v':'Subjective',
   'why2.k5':'A list cannot be copied as-is into another collection','why2.k5v':'Structural consequence',
@@ -4139,15 +4139,15 @@ Object.assign(I18N.en,{
   'why2.finalP':'A collection becomes a different decision before every game.'
 });
 Object.assign(I18N.fr,{
-  'why2.handsT':'Dix millions de mains',
-  'why2.handsP':'Avec une bibliothèque de 37 cartes et une main de départ de sept, le nombre de mains différentes que vous pouvez recevoir est :',
-  'why2.handsNote':'Ce ne sont pas dix millions de decks : ce sont dix millions de façons de piocher sept cartes d’une bibliothèque précise, en comptant les cartes comme distinctes.',
+  'why2.handsT':'Presque un demi-million de mains',
+  'why2.handsP':'Avec une bibliothèque de 37 cartes et une main de départ de cinq, le nombre de mains différentes que vous pouvez recevoir est :',
+  'why2.handsNote':'Ce ne sont pas un demi-million de decks : ce sont presque un demi-million de façons de piocher cinq cartes d’une bibliothèque précise, en comptant les cartes comme distinctes.',
   'why2.pairsT':'Dix paires, cent appariements',
   'why2.pairsP':'Choisir deux couleurs sur cinq donne dix paires. Les mêmes cent cartes se jouent de dix façons différentes, et chaque paire a son caractère.',
   'why2.matrix':'Vos dix paires contre les dix de l’adversaire : cent appariements possibles.',
   'why2.matrixNote':'Chaque appariement admet 256 choix de héraut. C’est une matrice de décisions, pas cent decks différents.',
   'why2.vetoT':'Les vetos du meilleur des trois',
-  'why2.vetoP':'Lors des deuxième et troisième parties, chaque joueur vète en secret une des deux couleurs de l’adversaire. Le veto peut être répété : chaque partie est une nouvelle décision.',
+  'why2.vetoP':'Lors des deuxième et troisième parties, chaque joueur vète en secret n’importe laquelle des cinq couleurs. Le veto peut être répété : chaque partie est une nouvelle décision.',
   'why2.veto1b':'résultats combinés de veto par partie',
   'why2.veto2b':'séquences possibles pour les deux parties suivantes',
   'why2.cmpT':'Héraut face aux autres formats',
@@ -4159,11 +4159,11 @@ Object.assign(I18N.fr,{
   'why2.c6':'Chef adaptatif','why2.c6a':'Oui, chaque partie','why2.c6b':'Non','why2.c6c':'Non','why2.c6d':'Entre les parties',
   'why2.c7':'Veto de couleurs','why2.c7a':'Oui','why2.c7b':'Non','why2.c7c':'Non','why2.c7d':'Non',
   'why2.cmpNote':'Standard et Pauper se jouent avec 60 cartes ou plus et un sideboard de 15. Duel Commander utilise 100 cartes singleton avec un commandant et sa propre liste de bannies.',
-  'why2.hands2T':'Mains de départ possibles','why2.h2f':'Format','why2.h2b':'Bibliothèque','why2.h2m':'Mains de 7',
-  'why2.ratio':'Standard et Pauper ont environ 37,5 fois plus de mains possibles ; Duel Commander environ 1 446. Mais cela compte des combinaisons de cartes physiques, pas des stratégies : jusqu’à quatre copies par carte en Standard et Pauper.',
+  'why2.hands2T':'Mains de départ possibles','why2.h2f':'Format','why2.h2b':'Bibliothèque','why2.h2m':'Mains de 5',
+  'why2.ratio':'Standard et Pauper ont environ 12,5 fois plus de mains possibles ; Duel Commander environ 164. Mais cela compte des combinaisons de cartes physiques, pas des stratégies : jusqu’à quatre copies par carte en Standard et Pauper.',
   'why2.claimT':'Ce que l’on peut affirmer avec rigueur',
   'why2.k1':'Dix paires, 100 appariements et 25 600 configurations','why2.k1v':'Exact, comme espace de décisions',
-  'why2.k2':'10 295 472 mains de départ possibles','why2.k2v':'Exact',
+  'why2.k2':'435 897 mains de départ possibles','why2.k2v':'Exact',
   'why2.k3':'Plus de diversité compétitive que Standard','why2.k3v':'Non démontré',
   'why2.k4':'Plus amusant que Pauper','why2.k4v':'Subjectif',
   'why2.k5':'Une liste ne se copie pas telle quelle dans une autre collection','why2.k5v':'Conséquence structurelle',
@@ -4652,7 +4652,7 @@ Object.assign(I18N.es,{
 
   'game.mullKeep':'Mantener {n}',
 
-  'game.mullHint':'Mulligan de Londres: robas 5 cartas nuevas (las 2 tierras de la zona de mando no se tocan) y, al mantener, pones una al fondo por cada mulligan hecho, desde el primero.',
+  'game.mullHint':'Mulligan de 5: robas 5 cartas nuevas (las 2 tierras de la zona de mando no se tocan) y, al mantener, pones una al fondo por cada mulligan hecho, desde el primero.',
 
   'game.cmdLandsT':'Tierras en la zona de mando',
 
@@ -4684,7 +4684,7 @@ Object.assign(I18N.en,{
 
   'game.mullKeep':'Keep {n}',
 
-  'game.mullHint':'London mulligan: draw 5 new cards (the 2 lands in the command zone stay put), then put one on the bottom for every mulligan taken, starting with the first.',
+  'game.mullHint':'5-card mulligan: draw 5 new cards (the 2 lands in the command zone stay put), then put one on the bottom for every mulligan taken, starting with the first.',
 
   'game.cmdLandsT':'Lands in the command zone',
 
@@ -4716,7 +4716,7 @@ Object.assign(I18N.fr,{
 
   'game.mullKeep':'Garder {n}',
 
-  'game.mullHint':'Mulligan de Londres : vous piochez 5 nouvelles cartes (les 2 terrains en zone de commandement ne bougent pas) puis, en gardant, vous en mettez une au fond par mulligan fait, dès le premier.',
+  'game.mullHint':'Mulligan de 5 cartes : vous piochez 5 nouvelles cartes (les 2 terrains en zone de commandement ne bougent pas) puis, en gardant, vous en mettez une au fond par mulligan fait, dès le premier.',
 
   'game.cmdLandsT':'Terrains en zone de commandement',
 
@@ -33094,8 +33094,8 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'Ninguna carta repetida salvo las tierras básicas.',
         'fmt.r3t': 'Un color por sobre', 'fmt.r3p': 'Cada sobre es monocolor: sin cartas multicolores ni incoloras, salvo las tierras básicas de su color. No hay tierras no básicas.',
         'fmt.r4t': 'Cartas legales', 'fmt.r4p': 'Cartas monocolor del set elegido, de cualquier rareza. La legalidad depende del set: si el set es de 2015 o posterior, todas sus cartas entran, incluidas las reimpresiones antiguas. Las básicas valen de cualquier impresión si no tienen efectos. El único baneo es Secret Lairs (SLD).',
-        'fmt.r5t': 'Reglas de Magic', 'fmt.r5p': 'Todo lo demás son las reglas estándar de Magic: no hay límites caseros de fichas, bucles ni prohibiciones genéricas. El único baneo del formato es el set Secret Lairs (SLD).',
-        'fmt.r6t': 'Apertura · 2 tierras y mano de 5', 'fmt.r6p': 'Antes de barajar apartas una básica de cada color: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). London mulligan desde el primero: cada mano nueva deja una carta al fondo. Jugar una tierra de mando consume tu jugada de tierra del turno.',
+        'fmt.r5t': 'Reglas de Magic', 'fmt.r5p': 'Todo lo demás son las reglas estándar de Magic: no hay límites caseros de fichas, bucles ni prohibiciones genéricas.',
+        'fmt.r6t': 'Apertura · 2 tierras y mano de 5', 'fmt.r6p': 'Antes de barajar apartas una básica de cada color: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). Mulligan de 5 desde el primero: cada mano nueva roba 5 y deja una carta al fondo. Jugar una tierra de mando consume tu jugada de tierra del turno.',
         'fmt.zoneT': 'La zona de mando',
         'fmt.zoneP': 'Tu heraldo no está en la biblioteca: empieza oculto durante la elección y se revela tras el mulligan, en la revelación simultánea. Si fuera a ir a cualquier otra zona (cementerio, exilio, mano o biblioteca), regresa obligatoriamente a la zona de mando. Cada lanzamiento desde allí cuesta {2} más que el anterior. No impone identidad de color y no hace daño de comandante.',
         'fmt.zoneW': 'El heraldo no hace daño de comandante: es un líder, no una condición de victoria alterna.',
@@ -33117,9 +33117,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalP': 'Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.',
         'fmt.legalLink': 'Ver las cartas del set en Scryfall',
         'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de cartas de otros sets ni de otros colores. Tampoco sets suplementarios: solo expansiones principales. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.',
-        'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego; un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.',
-        'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana quien deja a todos los demás en 0 o menos y es el único con vidas positivas. No hay mejor de tres.',
-        'fmt.proT': 'Encuentro Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida. Pensado para jugar en serio una colección.',
+        'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta cualquier color de los cinco, en secreto y a la vez; el color vetado no entra en juego; un mismo color puede vetarse otra vez, pero una misma pareja de colores no puede repetirse en el mismo encuentro.',
+        'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana el jugador que tiene vidas positivas cuando los demás no las tienen. No hay mejor de tres.',
+        'fmt.proT': 'Heraldo Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida; una misma pareja de colores no puede repetirse en el mismo encuentro. Pensado para jugar en serio una colección.',
         'fmt.podiumT': 'Podio por colecciones', 'fmt.podiumP': 'El campeón es el jugador con más partidas ganadas. Para el segundo y el tercer puesto solo cuentan jugadores con balance positivo de victorias: el segundo es el de más victorias con un set distinto del campeón; el tercero, el mejor con un set distinto del campeón y del segundo. Un balance negativo o neutro no entra al podio.',
         'fmt.cmpT': 'Heraldo frente a Estándar, Commander y Pauper',
         'fmt.cmpP': 'Heraldo no sustituye a los formatos establecidos: propone otra forma de jugar con las cartas que ya tienes. La diferencia principal es la regla de una sola colección.',
@@ -33130,10 +33130,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.cmpW': 'Menos netdecking: una lista óptima de un set no sirve en otro. Más asequible: no hay que perseguir cartas sueltas de varias colecciones. Metajuego sano: el set más fuerte atrae miradas, pero no puede copiarse sin más en todas las mesas.',
         'fmt.protocolT': 'Preparación de la partida',
         'fmt.protocolIntro': 'Siempre en el mismo orden: colección, colores y heraldo.',
-        'fmt.proto1T': '1 · Colección', 'fmt.proto1P': 'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color.',
+        'fmt.proto1T': '1 · Colección', 'fmt.proto1P': 'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.',
         'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.',
         'fmt.proto3T': '3 · Heraldo', 'fmt.proto3P': 'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.',
-        'fmt.proto4T': '4 · Mulligan y revelación', 'fmt.proto4P': 'Cada jugador hace su mulligan de Londres y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.',
+        'fmt.proto4T': '4 · Mulligan y revelación', 'fmt.proto4P': 'Cada jugador hace su mulligan de 5 y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.',
         'fmt.proto5T': '5 · A jugar', 'fmt.proto5P': 'Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.',
 
         'gp.setupT': 'Prepara la partida',
@@ -33203,8 +33203,8 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'No card repeats except basic lands.',
         'fmt.r3t': 'One colour per pack', 'fmt.r3p': 'Every pack is monocolour: no multicolour or colourless cards, except the basic lands of its colour. No nonbasic lands.',
         'fmt.r4t': 'Legal cards', 'fmt.r4p': 'Monocolour cards from the chosen set, of any rarity. Legality depends on the set: if the set is from 2015 or later, all its cards are allowed, including old reprints. Basic lands may be any printing if they have no effects. The only ban is Secret Lairs (SLD).',
-        'fmt.r5t': 'Magic rules', 'fmt.r5p': 'Everything else follows the standard Magic rules: no house limits on tokens or loops and no generic bans. The only ban in the format is the Secret Lairs set (SLD).',
-        'fmt.r6t': 'Opening · 2 lands and a 5-card hand', 'fmt.r6p': 'Before shuffling, set aside one basic land of each colour: they stay face up in the command zone and are playable. Shuffle 37, draw 5 and start at 20 life (25 in multiplayer). London mulligan from the first one: every new hand puts one card on the bottom. Playing a command land uses up your land play for the turn.',
+        'fmt.r5t': 'Magic rules', 'fmt.r5p': 'Everything else follows the standard Magic rules: no house limits on tokens or loops and no generic bans.',
+        'fmt.r6t': 'Opening · 2 lands and a 5-card hand', 'fmt.r6p': 'Before shuffling, set aside one basic land of each colour: they stay face up in the command zone and are playable. Shuffle 37, draw 5 and start at 20 life (25 in multiplayer). 5-card mulligan from the first one: every new hand draws 5 and puts one card on the bottom. Playing a command land uses up your land play for the turn.',
         'fmt.zoneT': 'The command zone',
         'fmt.zoneP': 'Your herald is not in the library: it stays hidden during selection and is revealed after the mulligan, in the simultaneous reveal. If it would go to any other zone (graveyard, exile, hand or library), it must return to the command zone. Each cast from there costs {2} more than the previous one. It does not impose a colour identity and it does not deal commander damage.',
         'fmt.zoneW': 'The herald deals no commander damage: it is a leader, not an alternative win condition.',
@@ -33226,9 +33226,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalP': 'Every collection is built from monocolour cards of one premier set — an expansion or a core set —, of any rarity. Nonbasic lands are out; basic lands complete the pack.',
         'fmt.legalLink': 'See the set cards on Scryfall',
         'fmt.limT': 'What does not get in', 'fmt.limP': 'No cards from other sets or other colours, and no supplemental sets: premier sets only. A pack has 20 cards; the recommended recipe is 8 basic lands, 8 creatures and 4 spells.',
-        'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play; the same colour may be banned again, but the same pair of colours cannot be repeated in the same match.',
-        'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who leaves everyone else at 0 or less and is the only one with positive life. No best of three.',
-        'fmt.proT': 'Pro match', 'fmt.proP': 'Best of three with bans in the second and third game. Meant for playing a collection seriously.',
+        'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans any of the five colours, secretly and at the same time; the banned colour does not play; the same colour may be banned again, but the same pair of colours cannot be repeated in the same match.',
+        'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who has positive life when everyone else does not. No best of three.',
+        'fmt.proT': 'Herald Pro', 'fmt.proP': 'Best of three with bans in the second and third game; the same pair of colours cannot be repeated in the same match. Meant for playing a collection seriously.',
         'fmt.podiumT': 'Podium by collections', 'fmt.podiumP': 'The champion is the player with the most games won. Only players with a positive win balance count for second and third place: second is the player with the most wins and a set different from the champion’s; third is the best player with a set different from both the champion’s and the runner-up’s. A negative or even balance does not reach the podium.',
         'fmt.cmpT': 'Herald versus Standard, Commander and Pauper',
         'fmt.cmpP': 'Herald does not replace established formats: it offers another way to play with the cards you already own. The main difference is the single-collection rule.',
@@ -33239,10 +33239,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.cmpW': 'Less netdecking: an optimal list from one set does not work in another. More affordable: no chasing singles across collections. Healthier metagame: the strongest set attracts attention, but it cannot simply be copied at every table.',
         'fmt.protocolT': 'Setting up a game',
         'fmt.protocolIntro': 'Always in the same order: collection, colours and herald.',
-        'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Each player plays their 100-card collection: five 20-card packs, one per colour.',
+        'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Each player plays their 100-card collection: five 20-card packs, one per colour. The same pair of colours cannot be repeated in the same match.',
         'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each colour face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.',
         'fmt.proto3T': '3 · Herald', 'fmt.proto3P': 'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled and each player draws 5.',
-        'fmt.proto4T': '4 · Mulligan and reveal', 'fmt.proto4P': 'Each player takes their London mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.',
+        'fmt.proto4T': '4 · Mulligan and reveal', 'fmt.proto4P': 'Each player takes their 5-card mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.',
         'fmt.proto5T': '5 · Play', 'fmt.proto5P': 'Roll a die and the highest starts. In 1v1 the starting player does not draw on their first turn; in 3-4 everyone draws. Play to 20 life (25 in multiplayer) and the two command lands stay visible.',
 
         'gp.setupT': 'Set up the game',
@@ -33312,8 +33312,8 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r2t': 'Singleton', 'fmt.r2p': 'Aucune carte répétée sauf les terrains de base.',
         'fmt.r3t': 'Une couleur par booster', 'fmt.r3p': 'Chaque booster est monocolore : pas de cartes multicolores ni incolores, sauf les terrains de base de sa couleur. Pas de terrains non-base.',
         'fmt.r4t': 'Cartes légales', 'fmt.r4p': 'Cartes monocolores du set choisi, de n’importe quelle rareté. La légalité dépend du set : si le set date de 2015 ou après, toutes ses cartes entrent, y compris les anciennes réimpressions. Les terrains de base peuvent être de n’importe quelle impression sans effet. Le seul bannissement est Secret Lairs (SLD).',
-        'fmt.r5t': 'Règles de Magic', 'fmt.r5p': 'Tout le reste suit les règles standard de Magic : pas de limite maison de jetons ni de boucles et pas d’interdiction générique. Le seul bannissement du format est le set Secret Lairs (SLD).',
-        'fmt.r6t': 'Ouverture · 2 terrains et main de 5', 'fmt.r6p': 'Avant de mélanger, tu écartes un terrain de base de chaque couleur : ils restent face visible en zone de commandement et sont jouables. Tu mélanges 37, tu pioches 5 et tu commences à 20 points de vie (25 en multijoueur). Mulligan de Londres dès le premier : chaque nouvelle main met une carte au fond. Jouer un terrain de commandement consomme ta pose de terrain du tour.',
+        'fmt.r5t': 'Règles de Magic', 'fmt.r5p': 'Tout le reste suit les règles standard de Magic : pas de limite maison de jetons ni de boucles et pas d’interdiction générique.',
+        'fmt.r6t': 'Ouverture · 2 terrains et main de 5', 'fmt.r6p': 'Avant de mélanger, tu écartes un terrain de base de chaque couleur : ils restent face visible en zone de commandement et sont jouables. Tu mélanges 37, tu pioches 5 et tu commences à 20 points de vie (25 en multijoueur). Mulligan de 5 cartes dès le premier : chaque nouvelle main pioche 5 et met une carte au fond. Jouer un terrain de commandement consomme ta pose de terrain du tour.',
         'fmt.zoneT': 'La zone de commandement',
         'fmt.zoneP': 'Votre héraut n’est pas dans la bibliothèque : il reste caché pendant le choix et est révélé après le mulligan, lors de la révélation simultanée. S’il devait aller dans une autre zone (cimetière, exil, main ou bibliothèque), il retourne obligatoirement en zone de commandement. Chaque lancement depuis là coûte {2} de plus que le précédent. Il n’impose pas d’identité de couleur et n’inflige pas de dégâts de commandant.',
         'fmt.zoneW': 'Le héraut n’inflige pas de dégâts de commandant : c’est un chef, pas une condition de victoire alternative.',
@@ -33335,9 +33335,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.legalP': 'Chaque collection se monte avec des cartes monocolores d’un même set principal — une extension ou un set core —, de n’importe quelle rareté. Les terrains non-base sont exclus ; les bases complètent le paquet.',
         'fmt.legalLink': 'Voir les cartes du set sur Scryfall',
         'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Pas de cartes d’autres sets ni d’autres couleurs, ni de sets supplémentaires : uniquement des extensions principales. Un booster a 20 cartes ; la recette recommandée est 8 terrains de base, 8 créatures et 4 sorts.',
-        'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas ; une même couleur peut être bannie plusieurs fois, mais une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
-        'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui laisse tous les autres à 0 ou moins et qui est le seul à avoir des points de vie positifs. Pas de meilleur des trois.',
-        'fmt.proT': 'Rencontre Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties. Pour jouer une collection sérieusement.',
+        'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit n’importe quelle couleur, parmi les cinq, en secret et en même temps ; la couleur bannie ne joue pas ; une même couleur peut être bannie plusieurs fois, mais une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
+        'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui a des points de vie positifs quand les autres n’en ont plus. Pas de meilleur des trois.',
+        'fmt.proT': 'Héraut Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties ; une même paire de couleurs ne peut pas se répéter dans la même rencontre. Pour jouer une collection sérieusement.',
         'fmt.podiumT': 'Podium par collections', 'fmt.podiumP': 'Le champion est le joueur qui a gagné le plus de parties. Seuls les joueurs avec un bilan positif de victoires comptent pour la deuxième et la troisième place : la deuxième revient au joueur avec le plus de victoires et un set différent de celui du champion ; la troisième, au meilleur joueur avec un set différent à la fois de celui du champion et de celui du deuxième. Un bilan négatif ou neutre n’entre pas au podium.',
         'fmt.cmpT': 'Héraut face à Standard, Commander et Pauper',
         'fmt.cmpP': 'Héraut ne remplace pas les formats établis : il propose une autre façon de jouer avec les cartes que tu possèdes déjà. La différence principale est la règle d’une seule collection.',
@@ -33348,10 +33348,10 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.cmpW': 'Moins de netdecking : une liste optimale d’un set ne fonctionne pas dans un autre. Plus abordable : pas besoin de poursuivre des cartes à l’unité dans plusieurs collections. Métajeu plus sain : le set le plus fort attire les regards, mais il ne peut pas être copié tel quel à toutes les tables.',
         'fmt.protocolT': 'Préparation de la partie',
         'fmt.protocolIntro': 'Toujours dans le même ordre : collection, couleurs et héraut.',
-        'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur.',
+        'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
         'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.',
         'fmt.proto3T': '3 · Héraut', 'fmt.proto3P': 'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes et chacun pioche 5.',
-        'fmt.proto4T': '4 · Mulligan et révélation', 'fmt.proto4P': 'Chaque joueur fait son mulligan de Londres, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.',
+        'fmt.proto4T': '4 · Mulligan et révélation', 'fmt.proto4P': 'Chaque joueur fait son mulligan de 5 cartes, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.',
         'fmt.proto5T': '5 · Jouer', 'fmt.proto5P': 'On lance un dé et le plus haut commence. En 1 contre 1, le joueur qui commence ne pioche pas à son premier tour ; à 3-4, tout le monde pioche. On joue à 20 points de vie (25 en multijoueur) et les deux terrains de commandement restent visibles.',
 
         'gp.setupT': 'Préparez la partie',
@@ -34129,7 +34129,7 @@ Object.assign(I18N.es,{
   "fmt.neg1T": "1 · No hay eliminación por vidas",
   "fmt.neg1P": "Perder vidas no te saca de la partida. Con 0 o con valores negativos sigues robando, lanzando hechizos, atacando y bloqueando como cualquier otro jugador.",
   "fmt.neg2T": "2 · El marcador no se detiene en cero",
-  "fmt.neg2P": "Anota las vidas negativas tal cual: −3, −7, −12. No se recortan a 0. La cifra sirve para desempates y para seguir la remontada.",
+  "fmt.neg2P": "Anota las vidas negativas tal cual: −3, −7, −12. No se recortan a 0. La cifra sirve para seguir la remontada.",
   "fmt.neg3T": "3 · Se comprueba al terminar cada acción",
   "fmt.neg3P": "Después de resolver cada hechizo, combate o habilidad se mira la mesa: si en ese momento solo un jugador tiene 1 vida o más, la partida termina ahí mismo.",
   "fmt.neg4T": "4 · Quién gana",
@@ -34139,7 +34139,7 @@ Object.assign(I18N.es,{
   "fmt.neg6T": "6 · Nadie queda en positivo",
   "fmt.neg6P": "Si una misma acción deja a todos en 0 o menos, no hay ganador: la partida es tablas y se vuelve a jugar con los mismos mazos.",
   "fmt.neg7T": "7 · Las demás derrotas siguen contando",
-  "fmt.neg7P": "Quedarte sin biblioteca, un efecto que diga que pierdes la partida o diez contadores de veneno sí te eliminan. Si por esa vía queda un solo jugador en la mesa, gana sea cual sea su total de vidas."
+  "fmt.neg7P": "Quedarte sin biblioteca, un efecto que diga que pierdes la partida o diez contadores de veneno sí te eliminan. Si por esa vía se queda un solo jugador en la mesa, la partida termina y gana ese jugador."
 });
 Object.assign(I18N.en,{
   "fmt.negT": "Negative points",
@@ -34150,7 +34150,7 @@ Object.assign(I18N.en,{
   "fmt.neg1T": "1 · No elimination by life",
   "fmt.neg1P": "Losing life never takes you out of the game. At 0 or below you keep drawing, casting spells, attacking and blocking like everyone else.",
   "fmt.neg2T": "2 · The counter does not stop at zero",
-  "fmt.neg2P": "Write negative life down as it is: −3, −7, −12. It is never clamped to 0. The number settles ties and tracks the comeback.",
+  "fmt.neg2P": "Write negative life down as it is: −3, −7, −12. It is never clamped to 0. The number tracks the comeback.",
   "fmt.neg3T": "3 · Checked after every action",
   "fmt.neg3P": "Once each spell, combat or ability has resolved, the table is checked: if only one player has 1 life or more at that moment, the game ends right there.",
   "fmt.neg4T": "4 · Who wins",
@@ -34160,7 +34160,7 @@ Object.assign(I18N.en,{
   "fmt.neg6T": "6 · Nobody left above zero",
   "fmt.neg6P": "If one action puts every player at 0 or below, there is no winner: the game is a draw and is replayed with the same decks.",
   "fmt.neg7T": "7 · Other losses still count",
-  "fmt.neg7P": "Emptying your library, an effect that says you lose the game or ten poison counters still eliminate you. If that leaves a single player at the table, that player wins whatever their life total."
+  "fmt.neg7P": "Emptying your library, an effect that says you lose the game or ten poison counters still eliminate you. If that leaves a single player at the table, the game ends and that player wins."
 });
 Object.assign(I18N.fr,{
   "fmt.negT": "Points négatifs",
@@ -34171,7 +34171,7 @@ Object.assign(I18N.fr,{
   "fmt.neg1T": "1 · Pas d’élimination par les points de vie",
   "fmt.neg1P": "Perdre des points de vie ne vous sort jamais de la partie. À 0 ou en négatif, vous piochez, lancez des sorts, attaquez et bloquez comme les autres.",
   "fmt.neg2T": "2 · Le compteur ne s’arrête pas à zéro",
-  "fmt.neg2P": "Notez les points de vie négatifs tels quels : −3, −7, −12. Ils ne sont pas ramenés à 0. Le chiffre départage les égalités et suit la remontée.",
+  "fmt.neg2P": "Notez les points de vie négatifs tels quels : −3, −7, −12. Ils ne sont pas ramenés à 0. Le chiffre suit la remontée.",
   "fmt.neg3T": "3 · Vérifié après chaque action",
   "fmt.neg3P": "Une fois chaque sort, combat ou capacité résolu, on regarde la table : si un seul joueur a 1 point de vie ou plus à cet instant, la partie s’arrête là.",
   "fmt.neg4T": "4 · Qui gagne",
@@ -34181,7 +34181,7 @@ Object.assign(I18N.fr,{
   "fmt.neg6T": "6 · Plus personne au-dessus de zéro",
   "fmt.neg6P": "Si une même action met tout le monde à 0 ou moins, il n’y a pas de vainqueur : la partie est nulle et se rejoue avec les mêmes decks.",
   "fmt.neg7T": "7 · Les autres défaites comptent toujours",
-  "fmt.neg7P": "Vider sa bibliothèque, un effet qui fait perdre la partie ou dix marqueurs poison vous éliminent toujours. S’il ne reste alors qu’un joueur à la table, il gagne quel que soit son total de points de vie."
+  "fmt.neg7P": "Vider sa bibliothèque, un effet qui fait perdre la partie ou dix marqueurs poison vous éliminent toujours. S’il ne reste alors qu’un joueur à la table, la partie s’arrête et il gagne."
 });
 document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.textContent=t(el.dataset.i18n)});
 </script>

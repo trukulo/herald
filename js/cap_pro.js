@@ -1,8 +1,8 @@
 /* ===== Encuentro Pro del Heraldo: mejor de tres con vetos · capa cap-pro (3 dic 2026) =====
  *
  * El formato (documento, §7.5 y protocolo): la primera partida del encuentro se juega con
- * colores libres; en la segunda y la tercera cada jugador veta **un color del rival** (no el
- * suyo), en simultáneo, y el color vetado sale del pool de esa partida. Gana quien llegue a dos.
+ * colores libres; en la segunda y la tercera cada jugador veta **cualquiera de los cinco
+ * colores**, en simultáneo, y el color vetado sale del pool de esa partida. Gana quien llegue a dos.
  *
  * Cómo se engancha sin tocar el motor:
  *   - Añade «Encuentro Pro (mejor de 3)» a la pantalla de preparación (`cap-setup`).
@@ -20,16 +20,16 @@
   var COLORS = ['W', 'U', 'B', 'R', 'G'];
   var TX = {
     es: {
-      mode: 'Encuentro Pro (mejor de 3)',
-      title: 'Encuentro Pro · partida {n}',
-      titleEnd: 'Encuentro terminado',
+      mode: 'Heraldo Pro (mejor de 3)',
+      title: 'Heraldo Pro · partida {n}',
+      titleEnd: 'Serie terminada',
       score: 'Tú {a} · IA {b}',
       firstGame: 'Primera partida: colores libres, sin vetos.',
-      vetoL: 'Tu veto (un color del rival)',
+      vetoL: 'Tu veto (cualquier color)',
       vetoInfoL: 'El rival veta',
       colorsL: 'Tus colores para la siguiente',
       c1L: 'Color 1', c2L: 'Color 2',
-      vetoNote: 'El color vetado no se puede usar en esta partida. El veto puede repetirse.',
+      vetoNote: 'El color vetado no se puede usar en esta partida. Puedes vetar cualquiera de los cinco y repetir el mismo.',
       usedPair: 'Esa pareja ya se jugó en este encuentro: elige otra.',
       sameColors: 'Los dos colores deben ser distintos.',
       prep: 'Preparando la siguiente partida…',
@@ -48,16 +48,16 @@
       lang: 'Idioma'
     },
     en: {
-      mode: 'Pro match (best of three)',
-      title: 'Pro match · game {n}',
-      titleEnd: 'Match finished',
+      mode: 'Herald Pro (best of three)',
+      title: 'Herald Pro · game {n}',
+      titleEnd: 'Series finished',
       score: 'You {a} · AI {b}',
       firstGame: 'First game: free colours, no vetoes.',
-      vetoL: 'Your veto (one of the opponent colours)',
+      vetoL: 'Your veto (any colour)',
       vetoInfoL: 'The opponent vetoes',
       colorsL: 'Your colours for the next game',
       c1L: 'Colour 1', c2L: 'Colour 2',
-      vetoNote: 'The vetoed colour cannot be used in this game. The veto can be repeated.',
+      vetoNote: 'The vetoed colour cannot be used in this game. You may veto any of the five and repeat the same one.',
       usedPair: 'That pair was already played in this match: pick another.',
       sameColors: 'The two colours must be different.',
       prep: 'Preparing the next game…',
@@ -76,16 +76,16 @@
       lang: 'Language'
     },
     fr: {
-      mode: 'Rencontre Pro (au meilleur des trois)',
-      title: 'Rencontre Pro · partie {n}',
-      titleEnd: 'Rencontre terminée',
+      mode: 'Héraut Pro (au meilleur des trois)',
+      title: 'Héraut Pro · partie {n}',
+      titleEnd: 'Série terminée',
       score: 'Toi {a} · IA {b}',
       firstGame: 'Première partie : couleurs libres, sans vetos.',
-      vetoL: 'Ton veto (une couleur de l’adversaire)',
+      vetoL: 'Ton veto (n’importe quelle couleur)',
       vetoInfoL: 'L’adversaire vète',
       colorsL: 'Tes couleurs pour la partie suivante',
       c1L: 'Couleur 1', c2L: 'Couleur 2',
-      vetoNote: 'La couleur vetée ne peut pas être utilisée dans cette partie. Le veto peut se répéter.',
+      vetoNote: 'La couleur vetée ne peut pas être utilisée dans cette partie. Tu peux véter n’importe laquelle des cinq et répéter la même.',
       usedPair: 'Cette paire a déjà été jouée dans la rencontre : choisis-en une autre.',
       sameColors: 'Les deux couleurs doivent être différentes.',
       prep: 'Préparation de la partie suivante…',
@@ -257,9 +257,8 @@
     PRO.vetoMe = PRO.mine.length ? pickAiVeto() : null;
     el('cprVetoInfo').textContent = PRO.vetoMe ? colorName(PRO.vetoMe) : '—';
 
-    /* yo veteo uno de los suyos */
-    var rival = PRO.ai.slice();
-    el('cprVeto').innerHTML = rival.map(function (c) { return '<option value="' + c + '">' + esc(colorName(c)) + '</option>'; }).join('');
+    /* yo veteo cualquiera de los cinco colores */
+    el('cprVeto').innerHTML = COLORS.map(function (c) { return '<option value="' + c + '">' + esc(colorName(c)) + '</option>'; }).join('');
     var libres = COLORS.filter(function (c) { return PRO.vetoMe ? c !== PRO.vetoMe : true; });
     var opts = libres.map(function (c) { return '<option value="' + c + '">' + esc(colorName(c)) + '</option>'; }).join('');
     el('cprC1').innerHTML = opts; el('cprC2').innerHTML = opts;
