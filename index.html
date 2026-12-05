@@ -840,6 +840,24 @@ html.fmt-nocmd #jAiCmd,html.fmt-nocmd #jCmdDmg,html.fmt-nocmd .cmczdmg{display:n
 
 .cc-sets details summary:hover{color:var(--tx)}
 
+/* estudio teórico de sets */
+.study-warn{display:flex;gap:10px;align-items:flex-start;border-left:3px solid var(--au);background:rgba(210,171,94,.10);padding:10px 12px;border-radius:0 8px 8px 0;margin:12px 0 8px;font-size:13px;line-height:1.5;color:var(--tx)}
+.study-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 10px}
+.study-tabs .btn.on{background:var(--au);border-color:var(--au);color:#151007;font-weight:700}
+.study-top td.why{text-align:left;max-width:560px;line-height:1.45}
+.study-tier{border:1px solid #ffffff12;border-left:3px solid var(--ln);border-radius:10px;padding:10px 12px;margin:10px 0 0;background:#ffffff05}
+.study-tier.tone-a{border-left-color:#5bbd7a}
+.study-tier.tone-b{border-left-color:var(--au)}
+.study-tier.tone-c{border-left-color:var(--rd)}
+.study-tier .th{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.study-tier .th b{font-size:15px}
+.study-tier .rank{font:700 11px/1 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.12em;color:var(--au)}
+.study-tier .cost{margin-left:auto;color:var(--tx);font-weight:600;font-size:12px;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;gap:6px;align-items:baseline;border:1px solid #ffffff18;border-radius:999px;padding:3px 10px;font-size:12px;color:var(--tx);background:#ffffff08}
+.chip b{color:var(--au);font-size:11px;letter-spacing:.06em}
+.chip em{color:var(--mu);font-style:normal;font-size:11px}
+
 /* Tierras básicas visibles en la zona de mando */
 .jcmdlands{margin-top:10px;padding-top:8px;border-top:1px solid #ffffff14;display:flex;flex-wrap:wrap;gap:6px}
 .jcmdlands>b{flex:0 0 100%;margin-bottom:2px}
@@ -874,6 +892,8 @@ window.__CAPTAIN_ONLY=true;
     <button data-go="inicio" class="on" data-i18n="nav.home">Inicio</button>
 
     <button data-go="formato" data-i18n="nav.format">El formato</button>
+
+    <button data-go="porque" data-i18n="nav.why">Por qué</button>
 
     <button data-go="sobres" data-i18n="nav.packs">Mazos</button>
 
@@ -1045,9 +1065,9 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rule"><b data-i18n="fmt.r6t">Mulligan</b><span data-i18n="fmt.r6p">Mulligan de Londres: barajas de nuevo 7, robas 7 y devuelves una carta al fondo de la biblioteca por cada mulligan.</span></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas monocolor de un mismo set, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.</span> <a href="https://scryfall.com/search?q=game%3Apaper+date%3E%3D2015-01-01+-t%3Aland&order=name" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las cartas del set en Scryfall</a></div>
+    <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.</span> <a href="https://scryfall.com/search?q=game%3Apaper+date%3E%3D2015-01-01+%28st%3Acore+or+st%3Aexpansion%29+-t%3Aland&order=name" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las cartas del set en Scryfall</a></div>
 
-    <div class="rule captain-only"><b data-i18n="fmt.limT">Qué no entra</b><span data-i18n="fmt.limP">Nada de cartas de otros sets ni de otros colores. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.</span></div>
+    <div class="rule captain-only"><b data-i18n="fmt.limT">Qué no entra</b><span data-i18n="fmt.limP">Nada de cartas de otros sets ni de otros colores. Tampoco sets suplementarios: solo expansiones principales. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.</span></div>
 
     <div class="rule captain-only"><b data-i18n="fmt.bo3t">Mejor de tres</b><span data-i18n="fmt.bo3p">La primera partida se juega con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego. Un mismo color puede vetarse otra vez.</span></div>
 
@@ -1058,6 +1078,30 @@ window.__CAPTAIN_ONLY=true;
         <div class="rule captain-only"><b data-i18n="fmt.podiumT">Podio por colecciones</b><span data-i18n="fmt.podiumP">El campeón es el jugador con más partidas ganadas. El segundo puesto va al jugador con más victorias cuyo set sea distinto del campeón; el tercero, al mejor con un set distinto del campeón y del segundo. Así se premia la diversidad de colecciones y no solo el set más fuerte del momento.</span></div>
 
   </div>
+
+<div class="captain-only" style="margin-top:22px">
+  <h2 style="margin:0 0 6px" data-i18n="rec.t">Recomendaciones por color</h2>
+  <p class="mu sm" style="max-width:72ch;margin:0" data-i18n="rec.p">Cada sobre son 20 cartas. Estas bandas mantienen el mazo jugable y dejan sitio a las variantes.</p>
+  <div style="overflow:auto;margin-top:12px">
+    <table class="rec-t">
+      <thead><tr><th data-i18n="rec.c1">Categoría</th><th data-i18n="rec.c2">Recomendación</th><th data-i18n="rec.c3">Función</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="rec.r1a">Tierras básicas</td><td>6-9</td><td data-i18n="rec.r1c">Consistencia de maná</td></tr>
+        <tr><td data-i18n="rec.r2a">Criaturas</td><td>7-11</td><td data-i18n="rec.r2c">Amenazas y posibles heraldos</td></tr>
+        <tr><td data-i18n="rec.r3a">Otros hechizos</td><td>2-7</td><td data-i18n="rec.r3c">Interacción, robo y sinergias</td></tr>
+        <tr><td><b data-i18n="rec.r4a">Total</b></td><td><b>20</b></td><td data-i18n="rec.r4c">Veinte cartas, sin repetir salvo las básicas</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 style="margin:22px 0 0" data-i18n="rec.minT">Condiciones mínimas en cada color</h3>
+  <div class="rules" style="grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px">
+    <div class="rule"><b data-i18n="rec.m1t">Maná</b><span data-i18n="rec.m1">Entre 6 y 9 tierras básicas. Con menos de 6 el sobre se atasca; con más de 9 no queda sitio para jugar.</span></div>
+    <div class="rule"><b data-i18n="rec.m2t">Curva</b><span data-i18n="rec.m2">Al menos 6 cartas de coste 3 o menos y ninguna de coste 7 o más.</span></div>
+    <div class="rule"><b data-i18n="rec.m3t">Amenazas</b><span data-i18n="rec.m3">Al menos 7 criaturas, con una de coste 4 o más que haga de remate y de heraldo.</span></div>
+    <div class="rule"><b data-i18n="rec.m4t">Respuestas</b><span data-i18n="rec.m4">Al menos 2 hechizos que quiten, frenen o roben. Un sobre sin interacción pierde contra cualquier curva.</span></div>
+    <div class="rule"><b data-i18n="rec.m5t">Identidad</b><span data-i18n="rec.m5">Todas monocolor, del mismo color y del mismo set. Una carta que pida dos colores no entra.</span></div>
+  </div>
+</div>
 
   <div class="captain-only" style="margin-top:24px">
 
@@ -1179,6 +1223,340 @@ window.__CAPTAIN_ONLY=true;
 
     </div>
 
+  </div>
+
+</section>
+
+<section id="porque">
+
+<style>
+#porque .hw-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+#porque .hw-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 6px;border:1px solid var(--ln);background:#0b0b0e}
+#porque .hw-stats>div{padding:16px 10px;text-align:center;border-right:1px solid var(--ln)}
+#porque .hw-stats>div:last-child{border-right:0}
+#porque .hw-stats b{display:block;font:600 30px/1 Fraunces,Georgia,serif;color:var(--au)}
+#porque .hw-stats span{display:block;margin-top:7px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+#porque .hw-worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0 0}
+#porque .hw-world{position:relative;overflow:hidden;border:1px solid var(--ln);background:#0b0b0e;border-radius:2px;aspect-ratio:16/10}
+#porque .hw-art{position:absolute;inset:0;background-size:cover;background-position:center 40%;opacity:.8;transform:scale(1.01);transition:transform .5s ease,opacity .3s}
+#porque .hw-world:hover .hw-art{transform:scale(1.06);opacity:.92}
+#porque .hw-world::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0000 22%,#000000e0 100%);pointer-events:none}
+#porque .hw-card{position:absolute;right:10px;bottom:52px;width:29%;height:auto;border:1px solid #00000080;border-radius:6px;box-shadow:0 10px 26px #000b;z-index:2}
+#porque .hw-meta{position:absolute;left:0;right:0;bottom:0;padding:9px 11px 10px;z-index:3}
+#porque .hw-mname{display:flex;align-items:center;gap:6px}
+#porque .hw-sym{width:13px;height:13px;filter:invert(1) sepia(.6) saturate(2.4) hue-rotate(3deg) brightness(1.05);opacity:.9}
+#porque .hw-meta b{font:600 12.5px/1.2 Fraunces,Georgia,serif;color:#f5f0e5}
+#porque .hw-meta span{display:block;margin-top:3px;font-size:11px;color:#c9c0ae}
+#porque .hw-num{display:block;font:600 34px/1.05 Fraunces,Georgia,serif;color:var(--au);margin-bottom:8px}
+#porque .hw-cols .panel>b{display:block;margin-bottom:6px;font:600 15px/1.3 Fraunces,Georgia,serif}
+#porque .hw-formula{display:block;font:12px/1.5 ui-monospace,monospace;color:var(--au2,#efd9a6);background:#00000055;border:1px solid var(--ln);padding:9px 11px;margin:10px 0 12px;overflow-wrap:anywhere}
+#porque table.hw-t{width:100%;border-collapse:collapse;font-size:13.5px}
+#porque table.hw-t th{text-align:left;padding:11px 12px;background:#141419;color:var(--au);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+#porque table.hw-t td{padding:11px 12px;border-top:1px solid var(--ln);color:#cfc9bd;vertical-align:top}
+#porque table.hw-t td:first-child{color:var(--tx);font-weight:600}
+#porque .hw-stepline{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+#porque .hw-pl{border:1px solid var(--ln);background:#0d0d11;padding:18px 15px;text-align:center;border-radius:2px}
+#porque .hw-pl b{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 12px;border:1px solid var(--au);border-radius:50%;color:var(--au);font-size:13px}
+#porque .hw-pl strong{display:block;font:600 15px/1.3 Fraunces,Georgia,serif;margin-bottom:6px}
+#porque .hw-pl span{font-size:12.5px;color:var(--mu);line-height:1.5}
+#porque .hw-bar{display:grid;grid-template-columns:210px 1fr 58px;gap:12px;align-items:center;margin:11px 0;font-size:13px;color:#cfc9bd}
+#porque .hw-track{height:9px;background:#26262c;border-radius:9px;overflow:hidden}
+#porque .hw-fill{height:100%;background:linear-gradient(90deg,#8f6f34,var(--au));border-radius:9px}
+#porque .hw-bar em{font-style:normal;color:var(--au);text-align:right;font-weight:600}
+#porque .hw-pairs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0 0}
+#porque .hw-pairbox{border:1px solid var(--ln);background:#0d0d11;padding:11px 10px;border-radius:2px}
+#porque .hw-dots{display:flex;gap:4px;margin-bottom:8px}
+#porque .hw-dots i{display:block;width:11px;height:11px;border-radius:50%;border:1px solid #00000066}
+#porque .hw-pairbox b{display:block;font:600 14px/1 Fraunces,Georgia,serif;color:var(--au);letter-spacing:.06em}
+#porque .hw-pairbox span{display:block;margin-top:4px;font-size:11.5px;color:var(--mu)}
+#porque .hw-matrix{display:flex;gap:10px;align-items:stretch;margin-top:12px;flex-wrap:wrap}
+#porque .hw-matrix .panel{flex:1 1 200px;text-align:center;padding:16px 12px}
+#porque .hw-matrix .hw-num{font-size:26px;margin-bottom:6px}
+#porque .hw-claims td:last-child{white-space:nowrap;font-weight:600}
+#porque .hw-claims td.ok:last-child{color:#8fc9a2}
+#porque .hw-claims td.no:last-child{color:#d79a86}
+#porque .hw-claims td.mid:last-child{color:var(--au)}
+#porque .hw-final{margin-top:34px;border:1px solid var(--ln);background:radial-gradient(520px 220px at 50% 0%,#d2ab5e14,#0b0b0e 70%);padding:32px 20px;text-align:center;border-radius:2px}
+#porque .hw-final b{display:block;font:600 clamp(38px,7vw,64px)/1 Fraunces,Georgia,serif;color:var(--au);letter-spacing:.02em}
+#porque .hw-final .hw-lbls{display:flex;justify-content:center;gap:34px;margin-top:16px;flex-wrap:wrap;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+#licencia .hw-notice{background:#0b0b0e;border:1px solid var(--ln);border-left:3px solid var(--au);padding:16px 18px;margin:14px 0;font:12.5px/1.75 ui-monospace,monospace;color:#ded7c6;overflow-wrap:anywhere}
+.rec-t{width:100%;border-collapse:collapse;font-size:13.5px}
+.rec-t th{text-align:left;padding:10px 12px;background:#141419;color:var(--au);font-weight:600;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.rec-t td{padding:10px 12px;border-top:1px solid var(--ln);color:#cfc9bd;vertical-align:top}
+.rec-t td:first-child{color:var(--tx);font-weight:600}
+.rec-t td:nth-child(2){color:var(--tx);font-weight:600;white-space:nowrap}
+#licencia .hw-dos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(max-width:900px){
+  #porque .hw-worlds,#porque .hw-cols{grid-template-columns:repeat(2,1fr)}
+  #porque .hw-stepline,#porque .hw-stats{grid-template-columns:repeat(2,1fr)}
+  #porque .hw-stats>div:nth-child(2){border-right:0}
+  #licencia .hw-dos{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  #porque .hw-worlds,#porque .hw-cols,#porque .hw-stepline{grid-template-columns:1fr}
+  #porque .hw-bar{grid-template-columns:120px 1fr 48px;gap:7px;font-size:11.5px}
+}
+</style>
+
+  <span class="eyebrow" data-i18n="why.eyebrow">Por qué jugar Heraldo</span>
+
+  <h1 style="font-size:clamp(32px,5.2vw,58px)"><span data-i18n="why.t1">No copies el mazo.</span><br><span data-i18n="why.t2">Descubre el tuyo.</span></h1>
+
+  <p class="lede mu" style="max-width:64ch;margin-top:12px" data-i18n="why.lede">Heraldo no te pide la lista ganadora de internet: te da un mundo cerrado, cuarenta cartas y una decisión que nadie puede tomar por ti.</p>
+
+  <div class="row" style="margin-top:16px">
+    <button class="btn" data-go="sobres" data-i18n="why.cta1">Construir mi colección</button>
+    <button class="btn ghost" data-go="licencia" data-i18n="why.cta2">Licencia y contenido de fans</button>
+  </div>
+
+  <div class="hw-stats">
+    <div><b>5</b><span data-i18n="why.s1">Sobres por colección</span></div>
+    <div><b>100</b><span data-i18n="why.s2">Cartas en una colección</span></div>
+    <div><b>10</b><span data-i18n="why.s3">Parejas de color</span></div>
+    <div><b>40</b><span data-i18n="why.s4">Cartas en la partida</span></div>
+  </div>
+
+  <h2 style="margin-top:34px"><span data-i18n="why.wT1">No juegas con cartas.</span><br><span data-i18n="why.wT2">Juegas con mundos.</span></h2>
+
+  <p class="lede mu" style="max-width:66ch" data-i18n="why.wP">Magic lleva casi treinta años construyendo planos con su propia historia, sus criaturas y sus reglas. Una colección de Heraldo se monta con uno solo de ellos: el mundo entero entra en la mesa.</p>
+
+  <div class="hw-worlds">
+
+    <article class="hw-world">
+      <div class="hw-art" style="background-image:url('https://cards.scryfall.io/art_crop/front/a/7/a7c5b57c-f6da-4de0-9645-42e30c25ca32.jpg?1783904353')"></div>
+      <img class="hw-card" src="https://cards.scryfall.io/normal/front/a/7/a7c5b57c-f6da-4de0-9645-42e30c25ca32.jpg?1783904353" alt="Glen Elendra Guardian, de Lorwyn Eclipsed" width="180" height="251">
+      <div class="hw-meta"><div class="hw-mname"><img class="hw-sym" src="https://svgs.scryfall.io/sets/ecl.svg" alt="" width="13" height="13"><b data-i18n="world.n1">Lorwyn Eclipsed</b></div><span data-i18n="why.w1s">El bosque que nunca duerme</span></div>
+    </article>
+
+    <article class="hw-world">
+      <div class="hw-art" style="background-image:url('https://cards.scryfall.io/art_crop/front/9/3/93be6799-7b9d-44d4-84dc-2961692b5a85.jpg?1783934963')"></div>
+      <img class="hw-card" src="https://cards.scryfall.io/normal/front/9/3/93be6799-7b9d-44d4-84dc-2961692b5a85.jpg?1783934963" alt="Lyra Dawnbringer, de Dominaria" width="180" height="251">
+      <div class="hw-meta"><div class="hw-mname"><img class="hw-sym" src="https://svgs.scryfall.io/sets/dom.svg" alt="" width="13" height="13"><b data-i18n="world.n2">Dominaria</b></div><span data-i18n="why.w2s">El plano donde empezó todo</span></div>
+    </article>
+
+    <article class="hw-world">
+      <div class="hw-art" style="background-image:url('https://cards.scryfall.io/art_crop/front/0/a/0a11ee0d-ff8d-4648-8b4e-29440c135c30.jpg?1783934125')"></div>
+      <img class="hw-card" src="https://cards.scryfall.io/normal/front/0/a/0a11ee0d-ff8d-4648-8b4e-29440c135c30.jpg?1783934125" alt="Doom Whisperer, de Guilds of Ravnica" width="180" height="251">
+      <div class="hw-meta"><div class="hw-mname"><img class="hw-sym" src="https://svgs.scryfall.io/sets/grn.svg" alt="" width="13" height="13"><b data-i18n="world.n3">Guilds of Ravnica</b></div><span data-i18n="why.w3s">Diez gremios, una ciudad</span></div>
+    </article>
+
+    <article class="hw-world">
+      <div class="hw-art" style="background-image:url('https://cards.scryfall.io/art_crop/front/9/e/9e5b279e-4670-4a1e-87d0-3cab7e4f9e58.jpg?1783940907')"></div>
+      <img class="hw-card" src="https://cards.scryfall.io/normal/front/9/e/9e5b279e-4670-4a1e-87d0-3cab7e4f9e58.jpg?1783940907" alt="Snapcaster Mage, de Innistrad" width="180" height="251">
+      <div class="hw-meta"><div class="hw-mname"><img class="hw-sym" src="https://svgs.scryfall.io/sets/isd.svg" alt="" width="13" height="13"><b data-i18n="world.n4">Innistrad</b></div><span data-i18n="why.w4s">Noche eterna, fe prestada</span></div>
+    </article>
+
+    <article class="hw-world">
+      <div class="hw-art" style="background-image:url('https://cards.scryfall.io/art_crop/front/1/9/19adde22-e5eb-4815-beb6-c520b3274cc9.jpg?1783942134')"></div>
+      <img class="hw-card" src="https://cards.scryfall.io/normal/front/1/9/19adde22-e5eb-4815-beb6-c520b3274cc9.jpg?1783942134" alt="Lotus Cobra, de Zendikar" width="180" height="251">
+      <div class="hw-meta"><div class="hw-mname"><img class="hw-sym" src="https://svgs.scryfall.io/sets/zen.svg" alt="" width="13" height="13"><b data-i18n="world.n5">Zendikar</b></div><span data-i18n="why.w5s">Un mundo que se defiende solo</span></div>
+    </article>
+
+    <article class="hw-world">
+      <div class="hw-art" style="background-image:url('https://cards.scryfall.io/art_crop/front/3/b/3bd78731-949c-464a-826a-92f86d784911.jpg?1783935731')"></div>
+      <img class="hw-card" src="https://cards.scryfall.io/normal/front/3/b/3bd78731-949c-464a-826a-92f86d784911.jpg?1783935731" alt="Carnage Tyrant, de Ixalan" width="180" height="251">
+      <div class="hw-meta"><div class="hw-mname"><img class="hw-sym" src="https://svgs.scryfall.io/sets/xln.svg" alt="" width="13" height="13"><b data-i18n="world.n6">Ixalan</b></div><span data-i18n="why.w6s">Oro, plumas y dinosaurios</span></div>
+    </article>
+
+  </div>
+
+  <h2 style="margin-top:36px" data-i18n="why.rT">Seis razones para jugarlo</h2>
+
+  <div class="grid g3" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+    <div class="feature"><span class="ico">♜</span><b data-i18n="why.r1t">Menos dependencia del netdecking</b><p data-i18n="why.r1p">Una lista óptima de un set no sirve en otro. Cada colección tiene su pool, sus respuestas y sus cartas feas.</p></div>
+    <div class="feature"><span class="ico">✦</span><b data-i18n="why.r2t">Cartas olvidadas que vuelven</b><p data-i18n="why.r2p">Una común que nunca entró en un mazo grande puede ser clave cuando el entorno que la rodea está pensado para ella.</p></div>
+    <div class="feature"><span class="ico">⚔</span><b data-i18n="why.r3t">Adaptarte antes de empezar</b><p data-i18n="why.r3p">Eliges heraldo con los colores del rival ya conocidos: es una decisión de partida, no de lista.</p></div>
+    <div class="feature"><span class="ico">∞</span><b data-i18n="why.r4t">Diez formas de mirar un set</b><p data-i18n="why.r4p">Las mismas cien cartas dan diez parejas de color y diez planes distintos de juego.</p></div>
+    <div class="feature"><span class="ico">◈</span><b data-i18n="why.r5t">Estrategia antes que acumulación</b><p data-i18n="why.r5p">No necesitas cartas de treinta expansiones: necesitas entender las cuarenta que llevas.</p></div>
+    <div class="feature"><span class="ico">✧</span><b data-i18n="why.r6t">Un metajuego que invita a explorar</b><p data-i18n="why.r6p">Saber cuáles son las mejores cartas no basta si no sabes contra qué pareja juegas.</p></div>
+  </div>
+
+  <h2 style="margin-top:36px" data-i18n="why.nT">Los números detrás del formato</h2>
+
+  <div class="hw-cols" style="margin-top:16px">
+    <div class="panel"><span class="hw-num">5 × 20 = 100</span><b data-i18n="why.n1t">Una colección completa</b><span class="hw-formula">5 × 20</span><p class="mu xs" data-i18n="why.n1p">Cinco sobres del mismo set principal, uno por color, y ni una carta de fuera.</p></div>
+    <div class="panel"><span class="hw-num">C(5,2) = 10</span><b data-i18n="why.n2t">Diez parejas posibles</b><span class="hw-formula">5! / (2! × 3!) = 10</span><p class="mu xs" data-i18n="why.n2p">Elegir dos colores de cinco da diez combinaciones, cada una con su carácter.</p></div>
+    <div class="panel"><span class="hw-num">16 × 16</span><b data-i18n="why.n3t">Heraldos posibles</b><span class="hw-formula">16 × 16 = 256</span><p class="mu xs" data-i18n="why.n3p">Con ocho criaturas por color, cada jugador elige entre dieciséis; los dos a la vez.</p></div>
+  </div>
+
+  <div class="warn tip" style="margin-top:14px"><b data-i18n="why.nCallT">25.600 configuraciones teóricas.</b> <span data-i18n="why.nCall">Cien emparejamientos de parejas por 256 elecciones de heraldo. Es el tamaño del espacio de decisiones, no una medida de fuerza ni un winrate.</span></div>
+
+  <h2 style="margin-top:36px" data-i18n="why.pkgT">Dentro de una colección</h2>
+
+  <p class="mu sm" style="max-width:70ch" data-i18n="why.pkgP">La receta recomendada da a cada color la misma estructura, así que cualquier colección empieza desde un punto claro.</p>
+
+  <div class="panel" style="margin-top:12px;padding:0;overflow:hidden">
+    <table class="hw-t">
+      <thead><tr><th data-i18n="why.tc1">Paquete</th><th data-i18n="why.tc2">Un color</th><th data-i18n="why.tc3">Dos colores</th><th data-i18n="why.tc4">Tras preparar</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="why.tr1a">Tierras básicas</td><td>8</td><td>16</td><td data-i18n="why.tr1b">2 en la zona de mando, 14 en la biblioteca</td></tr>
+        <tr><td data-i18n="why.tr2a">Criaturas</td><td>8</td><td>16</td><td data-i18n="why.tr2b">1 heraldo, 15 en la biblioteca</td></tr>
+        <tr><td data-i18n="why.tr3a">Otros hechizos</td><td>4</td><td>8</td><td data-i18n="why.tr3b">8 en la biblioteca</td></tr>
+        <tr><td data-i18n="why.tr4a">Total</td><td><b>20</b></td><td><b>40</b></td><td data-i18n="why.tr4b">37 en la biblioteca + 3 en la zona de mando</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mu xs" style="margin-top:8px" data-i18n="why.pkgNote">Otra receta de sobres cambiaría estas cifras. Esta es la que usa la web.</p>
+
+<div class="panel" style="margin-top:14px">
+  <h3 style="margin:0 0 6px" data-i18n="rec.t">Recomendaciones por color</h3>
+  <p class="mu sm" style="max-width:72ch;margin:0" data-i18n="rec.p">Cada sobre son 20 cartas. Estas bandas mantienen el mazo jugable y dejan sitio a las variantes.</p>
+  <div style="overflow:auto;margin-top:12px">
+    <table class="rec-t">
+      <thead><tr><th data-i18n="rec.c1">Categoría</th><th data-i18n="rec.c2">Recomendación</th><th data-i18n="rec.c3">Función</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="rec.r1a">Tierras básicas</td><td>6-9</td><td data-i18n="rec.r1c">Consistencia de maná</td></tr>
+        <tr><td data-i18n="rec.r2a">Criaturas</td><td>7-11</td><td data-i18n="rec.r2c">Amenazas y posibles heraldos</td></tr>
+        <tr><td data-i18n="rec.r3a">Otros hechizos</td><td>2-7</td><td data-i18n="rec.r3c">Interacción, robo y sinergias</td></tr>
+        <tr><td><b data-i18n="rec.r4a">Total</b></td><td><b>20</b></td><td data-i18n="rec.r4c">Veinte cartas, sin repetir salvo las básicas</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 style="margin:22px 0 0" data-i18n="rec.minT">Condiciones mínimas en cada color</h3>
+  <div class="rules" style="grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px">
+    <div class="rule"><b data-i18n="rec.m1t">Maná</b><span data-i18n="rec.m1">Entre 6 y 9 tierras básicas. Con menos de 6 el sobre se atasca; con más de 9 no queda sitio para jugar.</span></div>
+    <div class="rule"><b data-i18n="rec.m2t">Curva</b><span data-i18n="rec.m2">Al menos 6 cartas de coste 3 o menos y ninguna de coste 7 o más.</span></div>
+    <div class="rule"><b data-i18n="rec.m3t">Amenazas</b><span data-i18n="rec.m3">Al menos 7 criaturas, con una de coste 4 o más que haga de remate y de heraldo.</span></div>
+    <div class="rule"><b data-i18n="rec.m4t">Respuestas</b><span data-i18n="rec.m4">Al menos 2 hechizos que quiten, frenen o roben. Un sobre sin interacción pierde contra cualquier curva.</span></div>
+    <div class="rule"><b data-i18n="rec.m5t">Identidad</b><span data-i18n="rec.m5">Todas monocolor, del mismo color y del mismo set. Una carta que pida dos colores no entra.</span></div>
+  </div>
+</div>
+
+  <h2 style="margin-top:36px" data-i18n="why.hT">Tu heraldo es una decisión, no un líder</h2>
+
+  <p class="lede mu" style="max-width:66ch" data-i18n="why.hP">En otros formatos el comandante se elige al construir el mazo. Aquí se elige con la pareja del rival ya sobre la mesa.</p>
+
+  <div class="hw-stepline">
+    <div class="hw-pl"><b>1</b><strong data-i18n="why.h1t">Elige dos colores</strong><span data-i18n="why.h1p">Dos de tus cinco sobres.</span></div>
+    <div class="hw-pl"><b>2</b><strong data-i18n="why.h2t">Mira al rival</strong><span data-i18n="why.h2p">Ya sabes qué pareja juega.</span></div>
+    <div class="hw-pl"><b>3</b><strong data-i18n="why.h3t">Elige heraldo</strong><span data-i18n="why.h3p">Una de tus dieciséis criaturas.</span></div>
+    <div class="hw-pl"><b>4</b><strong data-i18n="why.h4t">Revelad a la vez</strong><span data-i18n="why.h4p">Nadie reacciona a lo que ve.</span></div>
+  </div>
+
+  <div class="warn tip"><b data-i18n="why.hCallT">Conoces sus colores, no su heraldo.</b> <span data-i18n="why.hCall">Es información sin certeza, y ahí está la gracia: te adaptas a un emparejamiento, no reaccionas a una criatura revelada.</span></div>
+
+  <h2 style="margin-top:36px" data-i18n="why2.handsT">Diez millones de manos</h2>
+
+  <p class="mu sm" style="max-width:70ch" data-i18n="why2.handsP">Con una biblioteca de 37 cartas y una mano inicial de siete, el número de manos distintas que puedes recibir es:</p>
+
+  <div class="panel" style="margin-top:12px">
+    <span class="hw-formula">C(37, 7) = 10.295.472</span>
+    <p class="mu xs" style="margin:0" data-i18n="why2.handsNote">No son diez millones de mazos: son diez millones de formas de robar siete cartas de una biblioteca concreta, contando las cartas individuales como distintas.</p>
+  </div>
+
+  <h2 style="margin-top:36px" data-i18n="why.pT">Qué significa una biblioteca de 37</h2>
+
+  <p class="mu sm" style="max-width:70ch" data-i18n="why.pP">Con la receta recomendada sabes exactamente qué hay en la biblioteca, así que puedes calcular probabilidades reales en vez de intuiciones.</p>
+
+  <div class="panel" style="margin-top:12px">
+    <span class="hw-formula">P(≥ 1) = 1 − C(N − K, 7) / C(N, 7)</span>
+    <div class="hw-bar"><span data-i18n="why.pb1">Al menos una tierra</span><div class="hw-track"><div class="hw-fill" style="width:97.62%"></div></div><em>97,6 %</em></div>
+    <div class="hw-bar"><span data-i18n="why.pb2">Al menos una criatura</span><div class="hw-track"><div class="hw-fill" style="width:98.34%"></div></div><em>98,3 %</em></div>
+    <div class="hw-bar"><span data-i18n="why.pb3">Al menos un hechizo</span><div class="hw-track"><div class="hw-fill" style="width:84.84%"></div></div><em>84,8 %</em></div>
+    <p class="mu xs" style="margin:12px 0 0" data-i18n="why.pNote">14 tierras, 15 criaturas y 8 hechizos en 37 cartas, mano de siete sin reemplazo. Son probabilidades por categoría, no la de una mano jugable.</p>
+  </div>
+
+<h2 style="margin-top:36px" data-i18n="why2.pairsT">Diez parejas, cien enfrentamientos</h2>
+
+  <p class="lede mu" style="max-width:66ch" data-i18n="why2.pairsP">Elegir dos colores de cinco da diez parejas. Las mismas cien cartas se juegan de diez maneras distintas, y cada pareja tiene su propio carácter.</p>
+
+  <div class="hw-pairs">
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#e6dcc0"></i><i style="background:#6f9fd0"></i></div><b>WU</b><span>Azorius</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#e6dcc0"></i><i style="background:#6a5b78"></i></div><b>WB</b><span>Orzhov</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#e6dcc0"></i><i style="background:#cf6b58"></i></div><b>WR</b><span>Boros</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#e6dcc0"></i><i style="background:#6fa87c"></i></div><b>WG</b><span>Selesnya</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#6f9fd0"></i><i style="background:#6a5b78"></i></div><b>UB</b><span>Dimir</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#6f9fd0"></i><i style="background:#cf6b58"></i></div><b>UR</b><span>Izzet</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#6f9fd0"></i><i style="background:#6fa87c"></i></div><b>UG</b><span>Simic</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#6a5b78"></i><i style="background:#cf6b58"></i></div><b>BR</b><span>Rakdos</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#6a5b78"></i><i style="background:#6fa87c"></i></div><b>BG</b><span>Golgari</span></div>
+    <div class="hw-pairbox"><div class="hw-dots"><i style="background:#cf6b58"></i><i style="background:#6fa87c"></i></div><b>RG</b><span>Gruul</span></div>
+  </div>
+
+  <div class="hw-matrix">
+    <div class="panel"><span class="hw-num">10 × 10 = 100</span><p class="mu xs" style="margin:0" data-i18n="why2.matrix">Tus diez parejas contra las diez del rival: cien emparejamientos posibles.</p></div>
+    <div class="panel"><span class="hw-num">100 × 256</span><p class="mu xs" style="margin:0" data-i18n="why2.matrixNote">Cada emparejamiento admite 256 elecciones de heraldo. Es una matriz de decisiones, no cien mazos distintos.</p></div>
+  </div>
+
+  <h2 style="margin-top:36px" data-i18n="why2.vetoT">Los vetos del mejor de tres</h2>
+
+  <p class="lede mu" style="max-width:66ch" data-i18n="why2.vetoP">En la segunda y la tercera partida cada jugador veta en secreto uno de los dos colores del rival. El veto puede repetirse, así que cada partida es una decisión nueva.</p>
+
+  <div class="hw-matrix">
+    <div class="panel"><span class="hw-num">2 × 2 = 4</span><p class="mu xs" style="margin:0" data-i18n="why2.veto1b">resultados conjuntos de veto por partida</p></div>
+    <div class="panel"><span class="hw-num">4 × 4 = 16</span><p class="mu xs" style="margin:0" data-i18n="why2.veto2b">secuencias posibles para las dos partidas siguientes</p></div>
+  </div>
+
+  <h2 style="margin-top:36px" data-i18n="why2.cmpT">Heraldo frente a otros formatos</h2>
+
+  <p class="lede mu" style="max-width:70ch" data-i18n="why2.cmpP">Tamaño de la biblioteca, espacio de construcción y espacio estratégico son tres cosas distintas. Una biblioteca más grande no significa automáticamente más variedad real.</p>
+
+  <div class="panel" style="margin-top:12px;padding:0;overflow:hidden">
+    <table class="hw-t">
+      <thead><tr><th data-i18n="why2.cmpH1">Regla</th><th>Heraldo</th><th>Standard</th><th>Pauper</th><th>Duel Commander</th></tr></thead>
+      <tbody>
+        <tr><td data-i18n="why2.c1">Cartas en la biblioteca</td><td>37</td><td>60+</td><td>60+</td><td>99</td></tr>
+        <tr><td data-i18n="why2.c2">Zona de mando</td><td>3</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td data-i18n="why2.c3">Copias máximas</td><td data-i18n="why2.c3a">Las del paquete</td><td>4</td><td>4</td><td>1</td></tr>
+        <tr><td data-i18n="why2.c4">Pool de cartas</td><td data-i18n="why2.c4a">Un solo set</td><td data-i18n="why2.c4b">Sets recientes</td><td data-i18n="why2.c4c">Comunes históricas</td><td data-i18n="why2.c4d">Toda la historia</td></tr>
+        <tr><td data-i18n="why2.c5">Identidad de color</td><td data-i18n="why2.c5a">Dos colores elegidos</td><td data-i18n="why2.c5b">Libre</td><td data-i18n="why2.c5c">Libre</td><td data-i18n="why2.c5d">La del comandante</td></tr>
+        <tr><td data-i18n="why2.c6">Líder adaptativo</td><td data-i18n="why2.c6a">Sí, cada partida</td><td data-i18n="why2.c6b">No</td><td data-i18n="why2.c6c">No</td><td data-i18n="why2.c6d">Entre partidas</td></tr>
+        <tr><td data-i18n="why2.c7">Veto de colores</td><td data-i18n="why2.c7a">Sí</td><td data-i18n="why2.c7b">No</td><td data-i18n="why2.c7c">No</td><td data-i18n="why2.c7d">No</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mu xs" style="margin-top:8px;max-width:78ch" data-i18n="why2.cmpNote">Standard y Pauper se juegan con 60 cartas o más y banquillo de 15. Duel Commander usa 100 cartas singleton con un comandante y su propia lista de prohibidas.</p>
+
+  <h3 style="margin-top:26px" data-i18n="why2.hands2T">Manos iniciales posibles</h3>
+
+  <div class="panel" style="margin-top:10px;padding:0;overflow:hidden">
+    <table class="hw-t">
+      <thead><tr><th data-i18n="why2.h2f">Formato</th><th data-i18n="why2.h2b">Biblioteca</th><th data-i18n="why2.h2m">Manos de 7</th></tr></thead>
+      <tbody>
+        <tr><td>Heraldo</td><td>37</td><td><b>10.295.472</b></td></tr>
+        <tr><td>Standard</td><td>60</td><td>386.206.920</td></tr>
+        <tr><td>Pauper</td><td>60</td><td>386.206.920</td></tr>
+        <tr><td>Duel Commander</td><td>99</td><td>14.887.031.544</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="mu xs" style="margin-top:8px;max-width:78ch" data-i18n="why2.ratio">Standard y Pauper tienen unas 37,5 veces más manos posibles; Duel Commander, unas 1.446. Pero eso cuenta combinaciones de cartas físicas, no estrategias distintas: en Standard y Pauper caben hasta cuatro copias por carta.</p>
+
+  <div class="hw-final">
+    <b>5 → 2 → 1</b>
+    <div class="hw-lbls"><span data-i18n="why2.final1">Cinco colores</span><span data-i18n="why2.final2">Dos colores</span><span data-i18n="why2.final3">Un heraldo</span></div>
+    <p class="mu sm" style="max-width:56ch;margin:16px auto 0" data-i18n="why2.finalP">Una colección se convierte en una decisión distinta antes de cada partida.</p>
+  </div>
+
+  </section>
+
+<section id="licencia">
+
+  <span class="eyebrow" data-i18n="lic.eyebrow">Aviso legal</span>
+
+  <h1 style="font-size:clamp(28px,4.4vw,46px)" data-i18n="lic.t">Una web de fans, no oficial</h1>
+
+  <p class="lede mu" style="max-width:66ch" data-i18n="lic.lede">Heraldo es un formato casero sin relación con Wizards of the Coast. Las cartas, sus nombres y sus ilustraciones son de Wizards. Lo que sigue es lo que dice su política de contenido de fans, sin adornos.</p>
+
+  <div class="hw-dos" style="margin-top:18px">
+    <div class="panel"><h3 data-i18n="lic.b1t">Qué permite</h3><p class="mu sm" data-i18n="lic.b1p">El Fan Content Policy de Wizards (2017) deja usar su propiedad intelectual —el arte de las cartas incluido— en contenido hecho por fans y compartido gratis: webs, vídeos, podcasts o arte.</p></div>
+    <div class="panel"><h3 data-i18n="lic.b2t">Sus condiciones</h3><p class="mu sm" data-i18n="lic.b2p">Que sea gratis y accesible sin pago, registro ni suscripción; que se diga claramente que es no oficial; y que no se usen sus logotipos ni sus mecánicas registradas. Wizards puede pedir que se retire en cualquier momento.</p></div>
+    <div class="panel"><h3 data-i18n="lic.b3t">Qué queda fuera</h3><p class="mu sm" data-i18n="lic.b3p">La política excluye expresamente las copias falsas y las cartas proxy. La impresión de cartas para jugar en casa es una zona que no cubre: úsala solo en tu mesa y no vendas ni distribuyas esas copias.</p></div>
+    <div class="panel"><h3 data-i18n="lic.b4t">Qué hace esta web</h3><p class="mu sm" data-i18n="lic.b4p">No cobra por el acceso, no se presenta como producto oficial y no vende nada. Las cartas y sus imágenes llegan de la API pública de Scryfall, que a su vez las sirve desde Wizards.</p></div>
+  </div>
+
+  <h2 style="margin-top:30px" data-i18n="lic.noticeT">El aviso que debe acompañar al contenido</h2>
+
+  <div class="hw-notice">Heraldo is unofficial Fan Content permitted under the Fan Content Policy. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</div>
+
+  <p class="mu sm" style="max-width:70ch" data-i18n="lic.advice">Esto es una explicación, no asesoramiento jurídico: la política es un permiso limitado y revocable, no una licencia negociada. Si el proyecto crece, se monetiza o se distribuye en tiendas, conviene revisarlo con un abogado.</p>
+
+  <div class="row" style="margin-top:14px">
+    <a class="btn ghost" href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener" data-i18n="lic.link">Leer el Fan Content Policy</a>
+    <button class="btn sec" data-go="porque" data-i18n="lic.back">Volver a por qué Heraldo</button>
   </div>
 
 </section>
@@ -1597,6 +1975,8 @@ window.__CAPTAIN_ONLY=true;
 
   <div id="ccSets" class="panel flat" style="margin-top:12px"></div>
 
+  <div id="ccStudy" class="panel flat" style="margin-top:12px"></div>
+
 </section>
 
 <section id="documento"></section>
@@ -1959,7 +2339,7 @@ const I18N={
 
     'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Cada cambio de mano devuelve una carta al fondo de la biblioteca.',
 
-         'fmt.legalT':'Pool legal del generador','fmt.legalP':'Cartas monocolor del set elegido, de cualquier rareza. Cada sobre sale de un único set y se filtra por identidad de color.','fmt.legalLink':'Ver todas las cartas en Scryfall',
+         'fmt.legalT':'Pool legal del generador','fmt.legalP':'Cartas monocolor del set elegido, de cualquier rareza. Cada sobre sale de un único set principal (expansión o core): los sets suplementarios no valen.','fmt.legalLink':'Ver todas las cartas en Scryfall',
 
      'fmt.limT':'Limitaciones','fmt.limP':'Depende de Scryfall: si un color tiene pocas cartas en el set elegido, el sobre se completa con básicas.',
 
@@ -2182,7 +2562,7 @@ const I18N={
 
     'fmt.r6t':'London mulligan','fmt.r6p':'Every new hand puts one card on the bottom of the library, starting with the first.',
 
-         'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Monocolour cards from the chosen set, of any rarity. Each pack comes from a single set and is filtered by colour identity.','fmt.legalLink':'View all cards on Scryfall',
+         'fmt.legalT':'Legal pool for the generator','fmt.legalP':'Monocolour cards from the chosen set, of any rarity. Each pack comes from a single premier set (expansion or core): supplemental sets are not allowed.','fmt.legalLink':'View all cards on Scryfall',
 
      'fmt.limT':'Limitations','fmt.limP':'Depends on Scryfall: if a colour has few cards in the chosen set, the pack is padded with basics.',
 
@@ -2403,7 +2783,7 @@ const I18N={
 
     'fmt.r6t':'Mulligan de Londres','fmt.r6p':'Chaque nouvelle main met une carte au fond de la bibliothèque.',
 
-    'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Cartes monocolores du set choisi, de toute rareté. Chaque booster vient d’un seul set et est filtré par identité de couleur.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
+    'fmt.legalT':'Pool légal du générateur','fmt.legalP':'Cartes monocolores du set choisi, de toute rareté. Chaque booster vient d’un seul set principal (extension ou core) : les sets supplémentaires sont exclus.','fmt.legalLink':'Voir toutes les cartes sur Scryfall',
 
     'fmt.limT':'Limitations','fmt.limP':'Dépend de Scryfall : si une couleur a peu de cartes dans le set choisi, le booster est complété par des terrains de base.',
 
@@ -3536,6 +3916,253 @@ Object.assign(I18N.fr,{
 });
 
 
+
+/* ---------- Por qué Heraldo · licencia (3 dic 2026) ---------- */
+Object.assign(I18N.es,{
+  'nav.why':'Por qué',
+  'why.eyebrow':'Por qué jugar Heraldo',
+  'why.t1':'No copies el mazo.','why.t2':'Descubre el tuyo.',
+  'why.lede':'Heraldo no te pide la lista ganadora de internet: te da un mundo cerrado, cuarenta cartas y una decisión que nadie puede tomar por ti.',
+  'why.cta1':'Construir mi colección','why.cta2':'Licencia y contenido de fans',
+  'why.s1':'Sobres por colección','why.s2':'Cartas en una colección','why.s3':'Parejas de color','why.s4':'Cartas en la partida',
+  'why.wT1':'No juegas con cartas.','why.wT2':'Juegas con mundos.',
+  'why.wP':'Magic lleva casi treinta años construyendo planos con su propia historia, sus criaturas y sus reglas. Una colección de Heraldo se monta con uno solo de ellos: el mundo entero entra en la mesa.',
+  'why.w1s':'El bosque que nunca duerme','why.w2s':'El plano donde empezó todo','why.w3s':'Diez gremios, una ciudad','why.w4s':'Noche eterna, fe prestada','why.w5s':'Un mundo que se defiende solo','why.w6s':'Oro, plumas y dinosaurios',
+  'why.rT':'Seis razones para jugarlo',
+  'why.r1t':'Menos dependencia del netdecking','why.r1p':'Una lista óptima de un set no sirve en otro. Cada colección tiene su pool, sus respuestas y sus cartas feas.',
+  'why.r2t':'Cartas olvidadas que vuelven','why.r2p':'Una común que nunca entró en un mazo grande puede ser clave cuando el entorno que la rodea está pensado para ella.',
+  'why.r3t':'Adaptarte antes de empezar','why.r3p':'Eliges heraldo con los colores del rival ya conocidos: es una decisión de partida, no de lista.',
+  'why.r4t':'Diez formas de mirar un set','why.r4p':'Las mismas cien cartas dan diez parejas de color y diez planes distintos de juego.',
+  'why.r5t':'Estrategia antes que acumulación','why.r5p':'No necesitas cartas de treinta expansiones: necesitas entender las cuarenta que llevas.',
+  'why.r6t':'Un metajuego que invita a explorar','why.r6p':'Saber cuáles son las mejores cartas no basta si no sabes contra qué pareja juegas.',
+  'why.nT':'Los números detrás del formato',
+  'why.n1t':'Una colección completa','why.n1p':'Cinco sobres del mismo set principal, uno por color, y ni una carta de fuera.',
+  'why.n2t':'Diez parejas posibles','why.n2p':'Elegir dos colores de cinco da diez combinaciones, cada una con su carácter.',
+  'why.n3t':'Heraldos posibles','why.n3p':'Con ocho criaturas por color, cada jugador elige entre dieciséis; los dos a la vez.',
+  'why.nCallT':'25.600 configuraciones teóricas.','why.nCall':'Cien emparejamientos de parejas por 256 elecciones de heraldo. Es el tamaño del espacio de decisiones, no una medida de fuerza ni un winrate.',
+  'why.pkgT':'Dentro de una colección','why.pkgP':'La receta recomendada da a cada color la misma estructura, así que cualquier colección empieza desde un punto claro.',
+  'why.tc1':'Paquete','why.tc2':'Un color','why.tc3':'Dos colores','why.tc4':'Tras preparar',
+  'why.tr1a':'Tierras básicas','why.tr1b':'2 en la zona de mando, 14 en la biblioteca',
+  'why.tr2a':'Criaturas','why.tr2b':'1 heraldo, 15 en la biblioteca',
+  'why.tr3a':'Otros hechizos','why.tr3b':'8 en la biblioteca',
+  'why.tr4a':'Total','why.tr4b':'37 en la biblioteca + 3 en la zona de mando',
+  'why.pkgNote':'Otra receta de sobres cambiaría estas cifras. Esta es la que usa la web.',
+  'why.hT':'Tu heraldo es una decisión, no un líder','why.hP':'En otros formatos el comandante se elige al construir el mazo. Aquí se elige con la pareja del rival ya sobre la mesa.',
+  'why.h1t':'Elige dos colores','why.h1p':'Dos de tus cinco sobres.',
+  'why.h2t':'Mira al rival','why.h2p':'Ya sabes qué pareja juega.',
+  'why.h3t':'Elige heraldo','why.h3p':'Una de tus dieciséis criaturas.',
+  'why.h4t':'Revelad a la vez','why.h4p':'Nadie reacciona a lo que ve.',
+  'why.hCallT':'Conoces sus colores, no su heraldo.','why.hCall':'Es información sin certeza, y ahí está la gracia: te adaptas a un emparejamiento, no reaccionas a una criatura revelada.',
+  'why.pT':'Qué significa una biblioteca de 37','why.pP':'Con la receta recomendada sabes exactamente qué hay en la biblioteca, así que puedes calcular probabilidades reales en vez de intuiciones.',
+  'why.pb1':'Al menos una tierra','why.pb2':'Al menos una criatura','why.pb3':'Al menos un hechizo',
+  'why.pNote':'14 tierras, 15 criaturas y 8 hechizos en 37 cartas, mano de siete sin reemplazo. Son probabilidades por categoría, no la de una mano jugable.',
+  'lic.eyebrow':'Aviso legal','lic.t':'Una web de fans, no oficial',
+  'lic.lede':'Heraldo es un formato casero sin relación con Wizards of the Coast. Las cartas, sus nombres y sus ilustraciones son de Wizards. Lo que sigue es lo que dice su política de contenido de fans, sin adornos.',
+  'lic.b1t':'Qué permite','lic.b1p':'El Fan Content Policy de Wizards (2017) deja usar su propiedad intelectual —el arte de las cartas incluido— en contenido hecho por fans y compartido gratis: webs, vídeos, podcasts o arte.',
+  'lic.b2t':'Sus condiciones','lic.b2p':'Que sea gratis y accesible sin pago, registro ni suscripción; que se diga claramente que es no oficial; y que no se usen sus logotipos ni sus mecánicas registradas. Wizards puede pedir que se retire en cualquier momento.',
+  'lic.b3t':'Qué queda fuera','lic.b3p':'La política excluye expresamente las copias falsas y las cartas proxy. La impresión de cartas para jugar en casa es una zona que no cubre: úsala solo en tu mesa y no vendas ni distribuyas esas copias.',
+  'lic.b4t':'Qué hace esta web','lic.b4p':'No cobra por el acceso, no se presenta como producto oficial y no vende nada. Las cartas y sus imágenes llegan de la API pública de Scryfall, que a su vez las sirve desde Wizards.',
+  'lic.noticeT':'El aviso que debe acompañar al contenido',
+  'lic.advice':'Esto es una explicación, no asesoramiento jurídico: la política es un permiso limitado y revocable, no una licencia negociada. Si el proyecto crece, se monetiza o se distribuye en tiendas, conviene revisarlo con un abogado.',
+  'lic.link':'Leer el Fan Content Policy','lic.back':'Volver a por qué Heraldo'
+});
+Object.assign(I18N.en,{
+  'nav.why':'Why',
+  'why.eyebrow':'Why play Herald',
+  'why.t1':"Don't copy the deck.",'why.t2':'Discover your own.',
+  'why.lede':"Herald doesn't ask for the winning list from the internet: it gives you a closed world, forty cards and a decision nobody can make for you.",
+  'why.cta1':'Build my collection','why.cta2':'Fan content & licence',
+  'why.s1':'Packs per collection','why.s2':'Cards in a collection','why.s3':'Color pairs','why.s4':'Cards in a game',
+  'why.wT1':"You don't play with cards.",'why.wT2':'You play with worlds.',
+  'why.wP':'Magic has spent almost thirty years building planes with their own history, creatures and rules. A Herald collection is built from just one of them: the whole world comes to the table.',
+  'why.w1s':'The forest that never sleeps','why.w2s':'The plane where it all began','why.w3s':'Ten guilds, one city','why.w4s':'Eternal night, borrowed faith','why.w5s':'A world that defends itself','why.w6s':'Gold, feathers and dinosaurs',
+  'why.rT':'Six reasons to play it',
+  'why.r1t':'Less netdeck dependence','why.r1p':'An optimal list for one set is useless in another. Every collection has its own pool, its answers and its bad cards.',
+  'why.r2t':'Forgotten cards come back','why.r2p':'A common that never made a big deck can be key when the environment around it was built for it.',
+  'why.r3t':'Adapt before the game starts','why.r3p':"You pick your Herald knowing your opponent's colors: it's a game-time decision, not a decklist one.",
+  'why.r4t':'Ten ways to look at a set','why.r4p':'The same hundred cards give ten color pairs and ten different plans.',
+  'why.r5t':'Strategy over accumulation','why.r5p':"You don't need cards from thirty expansions: you need to understand the forty you brought.",
+  'why.r6t':'A metagame that invites exploration','why.r6p':"Knowing the best cards isn't enough if you don't know which pair you're facing.",
+  'why.nT':'The numbers behind the format',
+  'why.n1t':'One complete collection','why.n1p':'Five packs from the same premier set, one per color, and not a single card from outside.',
+  'why.n2t':'Ten possible pairs','why.n2p':'Choosing two colors out of five gives ten combinations, each with its own character.',
+  'why.n3t':'Possible Heralds','why.n3p':'With eight creatures per color, each player picks from sixteen; both at once.',
+  'why.nCallT':'25,600 theoretical configurations.','why.nCall':'One hundred color-pair matchups times 256 Herald choices. It is the size of the decision space, not a measure of strength or a win rate.',
+  'why.pkgT':'Inside a collection','why.pkgP':'The recommended recipe gives every color the same structure, so any collection starts from a clear point.',
+  'why.tc1':'Package','why.tc2':'One color','why.tc3':'Two colors','why.tc4':'After setup',
+  'why.tr1a':'Basic lands','why.tr1b':'2 in the command zone, 14 in the library',
+  'why.tr2a':'Creatures','why.tr2b':'1 Herald, 15 in the library',
+  'why.tr3a':'Other spells','why.tr3b':'8 in the library',
+  'why.tr4a':'Total','why.tr4b':'37 in the library + 3 in the command zone',
+  'why.pkgNote':'A different pack recipe would change these figures. This is the one this site uses.',
+  'why.hT':'Your Herald is a decision, not a leader','why.hP':"In other formats the commander is chosen while building. Here it is chosen with the opponent's pair already on the table.",
+  'why.h1t':'Choose two colors','why.h1p':'Two of your five packs.',
+  'why.h2t':'Look at your opponent','why.h2p':'You already know their pair.',
+  'why.h3t':'Pick your Herald','why.h3p':'One of your sixteen creatures.',
+  'why.h4t':'Reveal at once','why.h4p':'Nobody reacts to what they see.',
+  'why.hCallT':'You know their colors, not their Herald.','why.hCall':"It's information without certainty, and that's the point: you adapt to a matchup, you don't react to a revealed creature.",
+  'why.pT':'What a 37-card library means','why.pP':'With the recommended recipe you know exactly what is in the library, so you can calculate real probabilities instead of guessing.',
+  'why.pb1':'At least one land','why.pb2':'At least one creature','why.pb3':'At least one spell',
+  'why.pNote':'14 lands, 15 creatures and 8 spells in 37 cards, a seven-card hand without replacement. These are per-category probabilities, not the chance of a playable hand.',
+  'lic.eyebrow':'Legal notice','lic.t':'A fan site, not an official one',
+  'lic.lede':'Herald is a homebrew format with no connection to Wizards of the Coast. The cards, their names and their art belong to Wizards. What follows is what their fan content policy actually says, without decoration.',
+  'lic.b1t':'What it allows','lic.b1p':"Wizards' Fan Content Policy (2017) lets you use their IP — card art included — in fan-made content shared for free: sites, videos, podcasts or art.",
+  'lic.b2t':'Its conditions','lic.b2p':'It must be free and accessible without payment, sign-up or subscription; it must clearly say it is unofficial; and it must not use their logos or registered game mechanics. Wizards can ask for takedown at any time.',
+  'lic.b3t':'What it leaves out','lic.b3p':'The policy explicitly excludes counterfeit and proxy cards. Printing cards to play at home is an area it does not cover: keep it at your own table and never sell or distribute those copies.',
+  'lic.b4t':'What this site does','lic.b4p':"It charges nothing for access, does not present itself as an official product and sells nothing. Cards and their images come from Scryfall's public API, which in turn serves them from Wizards.",
+  'lic.noticeT':'The notice that must accompany the content',
+  'lic.advice':'This is an explanation, not legal advice: the policy is a limited, revocable permission, not a negotiated license. If the project grows, monetises or is distributed in stores, have a lawyer review it.',
+  'lic.link':'Read the Fan Content Policy','lic.back':'Back to why Herald'
+});
+Object.assign(I18N.fr,{
+  'nav.why':'Pourquoi',
+  'why.eyebrow':'Pourquoi jouer Héraut',
+  'why.t1':'Ne copiez pas le deck.','why.t2':'Découvrez le vôtre.',
+  'why.lede':"Héraut ne vous demande pas la liste gagnante d'internet : il vous donne un monde fermé, quarante cartes et une décision que personne ne peut prendre à votre place.",
+  'why.cta1':'Construire ma collection','why.cta2':'Licence et contenu de fans',
+  'why.s1':'Boosters par collection','why.s2':'Cartes d’une collection','why.s3':'Paires de couleurs','why.s4':'Cartes en partie',
+  'why.wT1':'Vous ne jouez pas avec des cartes.','why.wT2':'Vous jouez avec des mondes.',
+  'why.wP':'Magic construit depuis presque trente ans des plans avec leur histoire, leurs créatures et leurs règles. Une collection Héraut se monte avec un seul d’entre eux : le monde entier arrive sur la table.',
+  'why.w1s':'La forêt qui ne dort jamais','why.w2s':'Le plan où tout a commencé','why.w3s':'Dix guildes, une ville','why.w4s':'Nuit éternelle, foi empruntée','why.w5s':'Un monde qui se défend seul','why.w6s':'Or, plumes et dinosaures',
+  'why.rT':'Six raisons d’y jouer',
+  'why.r1t':'Moins de dépendance au netdeck','why.r1p':'Une liste optimale d’un set ne sert pas dans un autre. Chaque collection a son pool, ses réponses et ses cartes faibles.',
+  'why.r2t':'Des cartes oubliées qui reviennent','why.r2p':'Une commune jamais entrée dans un grand deck peut devenir clé quand l’environnement autour d’elle est pensé pour elle.',
+  'why.r3t':'S’adapter avant de commencer','why.r3p':'Vous choisissez votre héraut en connaissant les couleurs de l’adversaire : une décision de partie, pas de liste.',
+  'why.r4t':'Dix façons de voir un set','why.r4p':'Les mêmes cent cartes donnent dix paires de couleurs et dix plans différents.',
+  'why.r5t':'La stratégie avant l’accumulation','why.r5p':'Pas besoin de cartes de trente extensions : il faut comprendre les quarante que vous apportez.',
+  'why.r6t':'Un métajeu qui invite à explorer','why.r6p':'Connaître les meilleures cartes ne suffit pas si vous ignorez quelle paire vous affrontez.',
+  'why.nT':'Les chiffres derrière le format',
+  'why.n1t':'Une collection complète','why.n1p':'Cinq boosters du même set principal, un par couleur, et aucune carte de l’extérieur.',
+  'why.n2t':'Dix paires possibles','why.n2p':'Choisir deux couleurs sur cinq donne dix combinaisons, chacune avec son caractère.',
+  'why.n3t':'Hérauts possibles','why.n3p':'Avec huit créatures par couleur, chaque joueur choisit parmi seize ; les deux en même temps.',
+  'why.nCallT':'25 600 configurations théoriques.','why.nCall':'Cent appariements de paires fois 256 choix de héraut. C’est la taille de l’espace de décision, pas une mesure de force ni un taux de victoire.',
+  'why.pkgT':'Dans une collection','why.pkgP':'La recette recommandée donne à chaque couleur la même structure : toute collection part d’un point clair.',
+  'why.tc1':'Paquet','why.tc2':'Une couleur','why.tc3':'Deux couleurs','why.tc4':'Après préparation',
+  'why.tr1a':'Terrains de base','why.tr1b':'2 en zone de commandement, 14 dans la bibliothèque',
+  'why.tr2a':'Créatures','why.tr2b':'1 héraut, 15 dans la bibliothèque',
+  'why.tr3a':'Autres sorts','why.tr3b':'8 dans la bibliothèque',
+  'why.tr4a':'Total','why.tr4b':'37 dans la bibliothèque + 3 en zone de commandement',
+  'why.pkgNote':'Une autre recette de boosters changerait ces chiffres. C’est celle qu’utilise ce site.',
+  'why.hT':'Votre héraut est une décision, pas un chef','why.hP':'Dans d’autres formats, le commandant se choisit à la construction. Ici, il se choisit avec la paire de l’adversaire déjà sur la table.',
+  'why.h1t':'Choisissez deux couleurs','why.h1p':'Deux de vos cinq boosters.',
+  'why.h2t':'Regardez l’adversaire','why.h2p':'Vous connaissez déjà sa paire.',
+  'why.h3t':'Choisissez le héraut','why.h3p':'Une de vos seize créatures.',
+  'why.h4t':'Révélez ensemble','why.h4p':'Personne ne réagit à ce qu’il voit.',
+  'why.hCallT':'Vous connaissez ses couleurs, pas son héraut.','why.hCall':'C’est de l’information sans certitude, et c’est là tout l’intérêt : vous vous adaptez à un appariement, vous ne réagissez pas à une créature révélée.',
+  'why.pT':'Ce que signifie une bibliothèque de 37','why.pP':'Avec la recette recommandée, vous savez exactement ce que contient la bibliothèque : vous pouvez calculer de vraies probabilités.',
+  'why.pb1':'Au moins un terrain','why.pb2':'Au moins une créature','why.pb3':'Au moins un sort',
+  'why.pNote':'14 terrains, 15 créatures et 8 sorts dans 37 cartes, main de sept sans remise. Ce sont des probabilités par catégorie, pas celle d’une main jouable.',
+  'lic.eyebrow':'Mentions légales','lic.t':'Un site de fans, non officiel',
+  'lic.lede':'Héraut est un format maison sans lien avec Wizards of the Coast. Les cartes, leurs noms et leurs illustrations appartiennent à Wizards. Ce qui suit reprend ce que dit réellement leur politique de contenu de fans.',
+  'lic.b1t':'Ce qu’elle permet','lic.b1p':'La Fan Content Policy de Wizards (2017) autorise l’usage de sa propriété intellectuelle — l’illustration des cartes comprise — dans du contenu de fans partagé gratuitement : sites, vidéos, podcasts ou créations.',
+  'lic.b2t':'Ses conditions','lic.b2p':'Il doit être gratuit et accessible sans paiement, inscription ni abonnement ; il doit indiquer clairement qu’il n’est pas officiel ; il ne doit pas utiliser leurs logos ni leurs mécaniques déposées. Wizards peut demander son retrait à tout moment.',
+  'lic.b3t':'Ce qui reste exclu','lic.b3p':'La politique exclut explicitement les contrefaçons et les cartes proxy. L’impression de cartes pour jouer chez soi n’est pas couverte : gardez-la pour votre table et ne vendez ni ne distribuez ces copies.',
+  'lic.b4t':'Ce que fait ce site','lic.b4p':'Il ne facture pas l’accès, ne se présente pas comme un produit officiel et ne vend rien. Les cartes et leurs images viennent de l’API publique de Scryfall, qui les sert depuis Wizards.',
+  'lic.noticeT':'La mention qui doit accompagner le contenu',
+  'lic.advice':'Ceci est une explication, pas un conseil juridique : la politique est une autorisation limitée et révocable, pas une licence négociée. Si le projet grandit, se monétise ou est distribué en boutique, faites-la relire par un avocat.',
+  'lic.link':'Lire la Fan Content Policy','lic.back':'Retour à pourquoi Héraut'
+});
+
+/* ---------- Por qué · matemática ampliada (3 dic 2026) ---------- */
+Object.assign(I18N.es,{
+  'why2.handsT':'Diez millones de manos',
+  'why2.handsP':'Con una biblioteca de 37 cartas y una mano inicial de siete, el número de manos distintas que puedes recibir es:',
+  'why2.handsNote':'No son diez millones de mazos: son diez millones de formas de robar siete cartas de una biblioteca concreta, contando las cartas individuales como distintas.',
+  'why2.pairsT':'Diez parejas, cien enfrentamientos',
+  'why2.pairsP':'Elegir dos colores de cinco da diez parejas. Las mismas cien cartas se juegan de diez maneras distintas, y cada pareja tiene su propio carácter.',
+  'why2.matrix':'Tus diez parejas contra las diez del rival: cien emparejamientos posibles.',
+  'why2.matrixNote':'Cada emparejamiento admite 256 elecciones de heraldo. Es una matriz de decisiones, no cien mazos distintos.',
+  'why2.vetoT':'Los vetos del mejor de tres',
+  'why2.vetoP':'En la segunda y la tercera partida cada jugador veta en secreto uno de los dos colores del rival. El veto puede repetirse, así que cada partida es una decisión nueva.',
+  'why2.veto1b':'resultados conjuntos de veto por partida',
+  'why2.veto2b':'secuencias posibles para las dos partidas siguientes',
+  'why2.cmpT':'Heraldo frente a otros formatos',
+  'why2.cmpP':'Tamaño de la biblioteca, espacio de construcción y espacio estratégico son tres cosas distintas. Una biblioteca más grande no significa automáticamente más variedad real.',
+  'why2.cmpH1':'Regla',
+  'why2.c1':'Cartas en la biblioteca','why2.c2':'Zona de mando','why2.c3':'Copias máximas','why2.c3a':'Las del paquete',
+  'why2.c4':'Pool de cartas','why2.c4a':'Un solo set','why2.c4b':'Sets recientes','why2.c4c':'Comunes históricas','why2.c4d':'Toda la historia',
+  'why2.c5':'Identidad de color','why2.c5a':'Dos colores elegidos','why2.c5b':'Libre','why2.c5c':'Libre','why2.c5d':'La del comandante',
+  'why2.c6':'Líder adaptativo','why2.c6a':'Sí, cada partida','why2.c6b':'No','why2.c6c':'No','why2.c6d':'Entre partidas',
+  'why2.c7':'Veto de colores','why2.c7a':'Sí','why2.c7b':'No','why2.c7c':'No','why2.c7d':'No',
+  'why2.cmpNote':'Standard y Pauper se juegan con 60 cartas o más y banquillo de 15. Duel Commander usa 100 cartas singleton con un comandante y su propia lista de prohibidas.',
+  'why2.hands2T':'Manos iniciales posibles','why2.h2f':'Formato','why2.h2b':'Biblioteca','why2.h2m':'Manos de 7',
+  'why2.ratio':'Standard y Pauper tienen unas 37,5 veces más manos posibles; Duel Commander, unas 1.446. Pero eso cuenta combinaciones de cartas físicas, no estrategias distintas: en Standard y Pauper caben hasta cuatro copias por carta.',
+  'why2.claimT':'Qué se puede afirmar con rigor',
+  'why2.k1':'10 parejas, 100 emparejamientos y 25.600 configuraciones','why2.k1v':'Exacto como espacio de decisiones',
+  'why2.k2':'10.295.472 manos iniciales posibles','why2.k2v':'Exacto',
+  'why2.k3':'Más diversidad competitiva que Standard','why2.k3v':'No demostrado',
+  'why2.k4':'Más divertido que Pauper','why2.k4v':'Subjetivo',
+  'why2.k5':'Una lista no se puede copiar tal cual a otra colección','why2.k5v':'Consecuencia estructural',
+  'why2.claimNote':'Contar combinaciones no es contar estrategias: los formatos históricos tienen espacios de construcción mucho mayores. La ventaja de Heraldo está en dónde se toman las decisiones, no en el tamaño del pool.',
+  'why2.final1':'Cinco colores','why2.final2':'Dos colores','why2.final3':'Un heraldo',
+  'why2.finalP':'Una colección se convierte en una decisión distinta antes de cada partida.'
+});
+Object.assign(I18N.en,{
+  'why2.handsT':'Ten million opening hands',
+  'why2.handsP':'With a 37-card library and a seven-card opening hand, the number of different hands you can be dealt is:',
+  'why2.handsNote':'That is not ten million decks: it is ten million ways to draw seven cards from one specific library, counting individual cards as distinct.',
+  'why2.pairsT':'Ten pairs, one hundred matchups',
+  'why2.pairsP':'Picking two of five colors gives ten pairs. The same hundred cards are played ten different ways, and every pair has its own character.',
+  'why2.matrix':'Your ten pairs against your opponent ten: one hundred possible matchups.',
+  'why2.matrixNote':'Each matchup allows 256 Herald choices. It is a matrix of decisions, not a hundred different decks.',
+  'why2.vetoT':'Vetoes in best of three',
+  'why2.vetoP':"In games two and three each player secretly vetoes one of the opponent's two colors. A veto can be repeated, so every game is a fresh decision.",
+  'why2.veto1b':'combined veto outcomes per game',
+  'why2.veto2b':'possible sequences across the next two games',
+  'why2.cmpT':'Herald against other formats',
+  'why2.cmpP':'Library size, construction space and strategic space are three different things. A bigger library does not automatically mean more real variety.',
+  'why2.cmpH1':'Rule',
+  'why2.c1':'Cards in the library','why2.c2':'Command zone','why2.c3':'Maximum copies','why2.c3a':'Whatever the pack holds',
+  'why2.c4':'Card pool','why2.c4a':'A single set','why2.c4b':'Recent sets','why2.c4c':'Historic commons','why2.c4d':'All of Magic history',
+  'why2.c5':'Color identity','why2.c5a':'Two chosen colors','why2.c5b':'Free','why2.c5c':'Free','why2.c5d':"The commander's",
+  'why2.c6':'Adaptive leader','why2.c6a':'Yes, every game','why2.c6b':'No','why2.c6c':'No','why2.c6d':'Between games',
+  'why2.c7':'Color veto','why2.c7a':'Yes','why2.c7b':'No','why2.c7c':'No','why2.c7d':'No',
+  'why2.cmpNote':'Standard and Pauper are played with 60 or more cards and a 15-card sideboard. Duel Commander uses 100 singleton cards with a commander and its own banned list.',
+  'why2.hands2T':'Possible opening hands','why2.h2f':'Format','why2.h2b':'Library','why2.h2m':'Seven-card hands',
+  'why2.ratio':'Standard and Pauper have about 37.5 times more possible hands; Duel Commander about 1,446. But that counts physical-card combinations, not different strategies: Standard and Pauper allow up to four copies of a card.',
+  'why2.claimT':'What can be claimed with rigour',
+  'why2.k1':'Ten pairs, 100 matchups and 25,600 configurations','why2.k1v':'Exact, as a decision space',
+  'why2.k2':'10,295,472 possible opening hands','why2.k2v':'Exact',
+  'why2.k3':'More competitive diversity than Standard','why2.k3v':'Not demonstrated',
+  'why2.k4':'More fun than Pauper','why2.k4v':'Subjective',
+  'why2.k5':'A list cannot be copied as-is into another collection','why2.k5v':'Structural consequence',
+  'why2.claimNote':"Counting combinations is not counting strategies: historic formats have far larger construction spaces. Herald's edge is where decisions happen, not the size of the pool.",
+  'why2.final1':'Five colors','why2.final2':'Two colors','why2.final3':'One Herald',
+  'why2.finalP':'A collection becomes a different decision before every game.'
+});
+Object.assign(I18N.fr,{
+  'why2.handsT':'Dix millions de mains',
+  'why2.handsP':'Avec une bibliothèque de 37 cartes et une main de départ de sept, le nombre de mains différentes que vous pouvez recevoir est :',
+  'why2.handsNote':'Ce ne sont pas dix millions de decks : ce sont dix millions de façons de piocher sept cartes d’une bibliothèque précise, en comptant les cartes comme distinctes.',
+  'why2.pairsT':'Dix paires, cent appariements',
+  'why2.pairsP':'Choisir deux couleurs sur cinq donne dix paires. Les mêmes cent cartes se jouent de dix façons différentes, et chaque paire a son caractère.',
+  'why2.matrix':'Vos dix paires contre les dix de l’adversaire : cent appariements possibles.',
+  'why2.matrixNote':'Chaque appariement admet 256 choix de héraut. C’est une matrice de décisions, pas cent decks différents.',
+  'why2.vetoT':'Les vetos du meilleur des trois',
+  'why2.vetoP':'Lors des deuxième et troisième parties, chaque joueur vète en secret une des deux couleurs de l’adversaire. Le veto peut être répété : chaque partie est une nouvelle décision.',
+  'why2.veto1b':'résultats combinés de veto par partie',
+  'why2.veto2b':'séquences possibles pour les deux parties suivantes',
+  'why2.cmpT':'Héraut face aux autres formats',
+  'why2.cmpP':'Taille de la bibliothèque, espace de construction et espace stratégique sont trois choses différentes. Une bibliothèque plus grande ne signifie pas automatiquement plus de variété réelle.',
+  'why2.cmpH1':'Règle',
+  'why2.c1':'Cartes dans la bibliothèque','why2.c2':'Zone de commandement','why2.c3':'Copies maximales','why2.c3a':'Celles du paquet',
+  'why2.c4':'Pool de cartes','why2.c4a':'Un seul set','why2.c4b':'Sets récents','why2.c4c':'Communes historiques','why2.c4d':'Toute l’histoire',
+  'why2.c5':'Identité de couleur','why2.c5a':'Deux couleurs choisies','why2.c5b':'Libre','why2.c5c':'Libre','why2.c5d':'Celle du commandant',
+  'why2.c6':'Chef adaptatif','why2.c6a':'Oui, chaque partie','why2.c6b':'Non','why2.c6c':'Non','why2.c6d':'Entre les parties',
+  'why2.c7':'Veto de couleurs','why2.c7a':'Oui','why2.c7b':'Non','why2.c7c':'Non','why2.c7d':'Non',
+  'why2.cmpNote':'Standard et Pauper se jouent avec 60 cartes ou plus et un sideboard de 15. Duel Commander utilise 100 cartes singleton avec un commandant et sa propre liste de bannies.',
+  'why2.hands2T':'Mains de départ possibles','why2.h2f':'Format','why2.h2b':'Bibliothèque','why2.h2m':'Mains de 7',
+  'why2.ratio':'Standard et Pauper ont environ 37,5 fois plus de mains possibles ; Duel Commander environ 1 446. Mais cela compte des combinaisons de cartes physiques, pas des stratégies : jusqu’à quatre copies par carte en Standard et Pauper.',
+  'why2.claimT':'Ce que l’on peut affirmer avec rigueur',
+  'why2.k1':'Dix paires, 100 appariements et 25 600 configurations','why2.k1v':'Exact, comme espace de décisions',
+  'why2.k2':'10 295 472 mains de départ possibles','why2.k2v':'Exact',
+  'why2.k3':'Plus de diversité compétitive que Standard','why2.k3v':'Non démontré',
+  'why2.k4':'Plus amusant que Pauper','why2.k4v':'Subjectif',
+  'why2.k5':'Une liste ne se copie pas telle quelle dans une autre collection','why2.k5v':'Conséquence structurelle',
+  'why2.claimNote':'Compter des combinaisons n’est pas compter des stratégies : les formats historiques ont des espaces de construction bien plus vastes. L’avantage de Héraut est l’endroit où se prennent les décisions, pas la taille du pool.',
+  'why2.final1':'Cinq couleurs','why2.final2':'Deux couleurs','why2.final3':'Un héraut',
+  'why2.finalP':'Une collection devient une décision différente avant chaque partie.'
+});
 
 /* alias: el código de impresión usa claves print.* para estos textos */
 
@@ -23037,6 +23664,108 @@ paintAudit();
 
 
 
+  /* ---------- recomendaciones de construcción de sobres ---------- */
+  try{
+    if(typeof I18N!=='undefined'){
+      Object.assign(I18N.es,{
+      'rec.t': 'Recomendaciones por color',
+      'rec.p': 'Cada sobre son 20 cartas. Estas bandas mantienen el mazo jugable y dejan sitio a las variantes.',
+      'rec.c1': 'Categoría',
+      'rec.c2': 'Recomendación',
+      'rec.c3': 'Función',
+      'rec.r1a': 'Tierras básicas',
+      'rec.r1c': 'Consistencia de maná',
+      'rec.r2a': 'Criaturas',
+      'rec.r2c': 'Amenazas y posibles heraldos',
+      'rec.r3a': 'Otros hechizos',
+      'rec.r3c': 'Interacción, robo y sinergias',
+      'rec.r4a': 'Total',
+      'rec.r4c': 'Veinte cartas, sin repetir salvo las básicas',
+      'rec.minT': 'Condiciones mínimas en cada color',
+      'rec.m1t': 'Maná',
+      'rec.m1': 'Entre 6 y 9 tierras básicas. Con menos de 6 el sobre se atasca; con más de 9 no queda sitio para jugar.',
+      'rec.m2t': 'Curva',
+      'rec.m2': 'Al menos 6 cartas de coste 3 o menos y ninguna de coste 7 o más.',
+      'rec.m3t': 'Amenazas',
+      'rec.m3': 'Al menos 7 criaturas, con una de coste 4 o más que haga de remate y de heraldo.',
+      'rec.m4t': 'Respuestas',
+      'rec.m4': 'Al menos 2 hechizos que quiten, frenen o roben. Un sobre sin interacción pierde contra cualquier curva.',
+      'rec.m5t': 'Identidad',
+      'rec.m5': 'Todas monocolor, del mismo color y del mismo set. Una carta que pida dos colores no entra.',
+      'world.n1': 'Lorwyn Eclipsado',
+      'world.n2': 'Dominária',
+      'world.n3': 'Gremios de Rávnica',
+      'world.n4': 'Innistrad',
+      'world.n5': 'Zendikar',
+      'world.n6': 'Ixalan',
+      });
+      Object.assign(I18N.en,{
+      'rec.t': 'Recommendations per colour',
+      'rec.p': 'A pack is 20 cards. These bands keep the deck playable and still leave room for variants.',
+      'rec.c1': 'Category',
+      'rec.c2': 'Recommendation',
+      'rec.c3': 'Function',
+      'rec.r1a': 'Basic lands',
+      'rec.r1c': 'Mana consistency',
+      'rec.r2a': 'Creatures',
+      'rec.r2c': 'Threats and potential heralds',
+      'rec.r3a': 'Other spells',
+      'rec.r3c': 'Interaction, draw and synergies',
+      'rec.r4a': 'Total',
+      'rec.r4c': 'Twenty cards, no duplicates except basics',
+      'rec.minT': 'Minimum quality conditions per colour',
+      'rec.m1t': 'Mana',
+      'rec.m1': '6-9 basic lands. Under 6 the pack stalls; over 9 there is no room left to play.',
+      'rec.m2t': 'Curve',
+      'rec.m2': 'At least 6 cards at cost 3 or less and none at cost 7 or more.',
+      'rec.m3t': 'Threats',
+      'rec.m3': 'At least 7 creatures, one of them at cost 4 or more to close games and serve as a clear herald.',
+      'rec.m4t': 'Answers',
+      'rec.m4': 'At least 2 spells that remove, slow or draw. A pack with no interaction loses to any curve.',
+      'rec.m5t': 'Identity',
+      'rec.m5': 'All monocolour, same colour and same set. A card that asks for two colours does not go in.',
+      'world.n1': 'Lorwyn Eclipsed',
+      'world.n2': 'Dominaria',
+      'world.n3': 'Guilds of Ravnica',
+      'world.n4': 'Innistrad',
+      'world.n5': 'Zendikar',
+      'world.n6': 'Ixalan',
+      });
+      Object.assign(I18N.fr,{
+      'rec.t': 'Recommandations par couleur',
+      'rec.p': 'Un booster, c’est 20 cartes. Ces fourchettes gardent le deck jouable et laissent de la place aux variantes.',
+      'rec.c1': 'Catégorie',
+      'rec.c2': 'Recommandation',
+      'rec.c3': 'Fonction',
+      'rec.r1a': 'Terrains de base',
+      'rec.r1c': 'Régularité de mana',
+      'rec.r2a': 'Créatures',
+      'rec.r2c': 'Menaces et hérauts possibles',
+      'rec.r3a': 'Autres sorts',
+      'rec.r3c': 'Interaction, pioche et synergies',
+      'rec.r4a': 'Total',
+      'rec.r4c': 'Vingt cartes, sans doublon sauf les terrains de base',
+      'rec.minT': 'Conditions minimales de qualité par couleur',
+      'rec.m1t': 'Mana',
+      'rec.m1': 'Entre 6 et 9 terrains de base. En dessous de 6 le booster s’enlise ; au-delà de 9 il ne reste plus de place pour jouer.',
+      'rec.m2t': 'Courbe',
+      'rec.m2': 'Au moins 6 cartes de coût 3 ou moins et aucune de coût 7 ou plus.',
+      'rec.m3t': 'Menaces',
+      'rec.m3': 'Au moins 7 créatures, dont une de coût 4 ou plus pour finir les parties et servir de héraut évident.',
+      'rec.m4t': 'Réponses',
+      'rec.m4': 'Au moins 2 sorts qui retirent, ralentissent ou piochent. Un booster sans interaction perd contre n’importe quelle courbe.',
+      'rec.m5t': 'Identité',
+      'rec.m5': 'Tout monocolore, même couleur et même set. Une carte qui demande deux couleurs n’entre pas.',
+      'world.n1': 'Lorwyn Éclipsé',
+      'world.n2': 'Dominaria',
+      'world.n3': 'Guildes de Ravnica',
+      'world.n4': 'Innistrad',
+      'world.n5': 'Zendikar',
+      'world.n6': 'Ixalan',
+      });
+    }
+  }catch(e){}
+
   /* ---------- la mesa ocupa la ventana sin padding extra ---------- */
 
   function cmdTightMain(){
@@ -32372,14 +33101,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': '¿Y si mi heraldo muere?', 'fmt.a1': 'Vuelve a la zona de mando. Puedes lanzarlo otra vez pagando su coste más {2} por cada lanzamiento anterior.',
         'fmt.q2': '¿Puedo cambiar de heraldo entre partidas?', 'fmt.a2': 'Sí. Se elige al preparar el mazo entre las criaturas de los dos sobres; la app te deja cambiarlo y recalcula el análisis.',
         'fmt.q3': '¿Las tierras básicas rompen el singleton?', 'fmt.a3': 'No. Son la única excepción: todo lo demás debe ser único.',
-        'fmt.q4': '¿Hay lista de cartas prohibidas?', 'fmt.a4': 'Solo hay un baneo: el set Secret Lairs (SLD). El resto de la legalidad sale del set elegido, que debe ser de 2015 o posterior.',
+        'fmt.q4': '¿Hay lista de cartas prohibidas?', 'fmt.a4': 'Solo hay un baneo: el set Secret Lairs (SLD). El resto de la legalidad sale del set elegido, que debe ser de 2015 o posterior y una expansión principal (premier set).',
         'fmt.brT': 'El heraldo', 'fmt.brP': 'Cualquier criatura de tus dos sobres puede ser heraldo.',
         'fmt.cta1': 'Preparar mi colección', 'fmt.cta2': 'Ver un mazo analizado',
 
         'fmt.legalT': 'El pool de la colección',
-        'fmt.legalP': 'Cada colección se monta con cartas monocolor de un mismo set, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.',
+        'fmt.legalP': 'Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.',
         'fmt.legalLink': 'Ver las cartas del set en Scryfall',
-        'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de cartas de otros sets ni de otros colores. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.',
+        'fmt.limT': 'Qué no entra', 'fmt.limP': 'Nada de cartas de otros sets ni de otros colores. Tampoco sets suplementarios: solo expansiones principales. Cada sobre tiene 20 cartas; la receta recomendada es 8 tierras básicas, 8 criaturas y 4 hechizos.',
         'fmt.bo3t': 'Mejor de tres', 'fmt.bo3p': 'La primera partida va con los colores que elijáis. En la segunda y la tercera cada jugador veta un color del rival, en secreto y a la vez; el color vetado no entra en juego y un mismo color puede vetarse otra vez.',
         'fmt.mpT': 'Multijugador (3-4)', 'fmt.mpP': 'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana quien deja a todos los demás en 0 o menos y es el único con vidas positivas. No hay mejor de tres.',
         'fmt.proT': 'Encuentro Pro', 'fmt.proP': 'Mejor de tres con vetos en la segunda y la tercera partida. Pensado para jugar en serio una colección.',
@@ -32481,14 +33210,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': 'What if my herald dies?', 'fmt.a1': 'It returns to the command zone. You can cast it again for its cost plus {2} for each previous cast.',
         'fmt.q2': 'Can I change herald between games?', 'fmt.a2': 'Yes. It is chosen when preparing the deck, from the creatures in both packs; the app lets you change it and recalculates the analysis.',
         'fmt.q3': 'Do basic lands break singleton?', 'fmt.a3': 'No. They are the only exception: everything else must be unique.',
-        'fmt.q4': 'Is there a banned list?', 'fmt.a4': 'There is only one ban: the Secret Lairs set (SLD). All other legality comes from the chosen set, which must be from 2015 or later.',
+        'fmt.q4': 'Is there a banned list?', 'fmt.a4': 'There is only one ban: the Secret Lairs set (SLD). All other legality comes from the chosen set, which must be from 2015 or later and a premier set.',
         'fmt.brT': 'The herald', 'fmt.brP': 'Any creature from your two packs can be the herald.',
         'fmt.cta1': 'Prepare my collection', 'fmt.cta2': 'See an analysed deck',
 
         'fmt.legalT': 'The collection pool',
-        'fmt.legalP': 'Every collection is built from monocolour cards of one set, of any rarity. Nonbasic lands are out; basic lands complete the pack.',
+        'fmt.legalP': 'Every collection is built from monocolour cards of one premier set — an expansion or a core set —, of any rarity. Nonbasic lands are out; basic lands complete the pack.',
         'fmt.legalLink': 'See the set cards on Scryfall',
-        'fmt.limT': 'What does not get in', 'fmt.limP': 'No cards from other sets or other colours. A pack has 20 cards; the recommended recipe is 8 basic lands, 8 creatures and 4 spells.',
+        'fmt.limT': 'What does not get in', 'fmt.limP': 'No cards from other sets or other colours, and no supplemental sets: premier sets only. A pack has 20 cards; the recommended recipe is 8 basic lands, 8 creatures and 4 spells.',
         'fmt.bo3t': 'Best of three', 'fmt.bo3p': 'The first game uses the colours you pick. In the second and third each player bans one of the opponent’s colours, secretly and at the same time; the banned colour does not play and the same colour may be banned again.',
         'fmt.mpT': 'Multiplayer (3-4)', 'fmt.mpP': 'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who leaves everyone else at 0 or less and is the only one with positive life. No best of three.',
         'fmt.proT': 'Pro match', 'fmt.proP': 'Best of three with bans in the second and third game. Meant for playing a collection seriously.',
@@ -32590,14 +33319,14 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.q1': 'Et si mon héraut meurt ?', 'fmt.a1': 'Il retourne en zone de commandement. Vous pouvez le relancer pour son coût plus {2} par lancement précédent.',
         'fmt.q2': 'Puis-je changer de héraut entre deux parties ?', 'fmt.a2': 'Oui. Il se choisit à la préparation, parmi les créatures des deux boosters ; l’appli permet de le changer et recalcule l’analyse.',
         'fmt.q3': 'Les terrains de base cassent-ils le singleton ?', 'fmt.a3': 'Non. C’est la seule exception : tout le reste doit être unique.',
-        'fmt.q4': 'Y a-t-il une liste de cartes interdites ?', 'fmt.a4': 'Il n’y a qu’un seul bannissement : le set Secret Lairs (SLD). Le reste de la légalité vient du set choisi, qui doit dater de 2015 ou après.',
+        'fmt.q4': 'Y a-t-il une liste de cartes interdites ?', 'fmt.a4': 'Il n’y a qu’un seul bannissement : le set Secret Lairs (SLD). Le reste de la légalité vient du set choisi, qui doit dater de 2015 ou après et être une extension principale.',
         'fmt.brT': 'Le héraut', 'fmt.brP': 'N’importe quelle créature de vos deux boosters peut être le héraut.',
         'fmt.cta1': 'Préparer ma collection', 'fmt.cta2': 'Voir un deck analysé',
 
         'fmt.legalT': 'Le pool de la collection',
-        'fmt.legalP': 'Chaque collection se monte avec des cartes monocolores d’un même set, de n’importe quelle rareté. Les terrains non-base sont exclus ; les bases complètent le paquet.',
+        'fmt.legalP': 'Chaque collection se monte avec des cartes monocolores d’un même set principal — une extension ou un set core —, de n’importe quelle rareté. Les terrains non-base sont exclus ; les bases complètent le paquet.',
         'fmt.legalLink': 'Voir les cartes du set sur Scryfall',
-        'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Pas de cartes d’autres sets ni d’autres couleurs. Un booster a 20 cartes ; la recette recommandée est 8 terrains de base, 8 créatures et 4 sorts.',
+        'fmt.limT': 'Ce qui n’entre pas', 'fmt.limP': 'Pas de cartes d’autres sets ni d’autres couleurs, ni de sets supplémentaires : uniquement des extensions principales. Un booster a 20 cartes ; la recette recommandée est 8 terrains de base, 8 créatures et 4 sorts.',
         'fmt.bo3t': 'Meilleur des trois', 'fmt.bo3p': 'La première partie se joue avec les couleurs choisies. Aux deuxième et troisième, chaque joueur bannit une couleur de l’adversaire, en secret et en même temps ; la couleur bannie ne joue pas et une même couleur peut être bannie plusieurs fois.',
         'fmt.mpT': 'Multijoueur (3-4)', 'fmt.mpP': 'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui laisse tous les autres à 0 ou moins et qui est le seul à avoir des points de vie positifs. Pas de meilleur des trois.',
         'fmt.proT': 'Rencontre Pro', 'fmt.proP': 'Meilleur des trois avec bannissements aux deuxième et troisième parties. Pour jouer une collection sérieusement.',
@@ -33346,9 +34075,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 #cmOver #cmStatus{flex:1 1 100%;min-height:1.1em}
 </style>
 
-<script id="herald-doc" src="data/herald_doc.js?v=20261204q"></script>
+<script id="herald-doc" src="data/herald_doc.js?v=20261205a"></script>
 
-<script id="cap-setup" src="js/cap_setup.js?v=20261204l"></script>
+<script id="cap-setup" src="js/cap_setup.js?v=20261205a"></script>
 
 <style id="cap-setup-css">@import url("css/cap_setup.css?v=20261203b");</style>
 <style id="bar-clear-css">
@@ -33395,9 +34124,10 @@ body.playing #jTable{padding-bottom:64px!important;box-sizing:border-box!importa
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261204m"></script>
-<script id="herald-sets" src="data/herald_sets.js?v=20261204b"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261205a"></script>
+<script id="herald-sets" src="data/herald_sets.js?v=20261205a"></script>
+<script id="herald-study" src="data/herald_study.js?v=20261205a"></script>
 <script id="herald-prices" src="data/herald_prices.js?v=20261204b"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261204z2"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261205e"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>

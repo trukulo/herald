@@ -41,6 +41,10 @@
   /* Sets que no sirven como colección de Heraldo aunque tengan cartas por color:
      The List mezcla sets y Secret Lair es una colección de variantes. */
   var EXCLUDED_SETS = { PLST: 1, SLD: 1 };
+  /* Expansión principal (premier set): lo dice `data/herald_sets.js`. */
+  function isPremier(code) {
+    return (typeof window.__heraldIsPremier === 'function') ? window.__heraldIsPremier(code) : true;
+  }
 
   var TX = {
     es: {
@@ -79,14 +83,19 @@
       typeOther: 'Otro',
       grpCreature: 'Criaturas', grpInstant: 'Instantáneos', grpSorcery: 'Conjuros', grpEnchantment: 'Encantamientos',
       grpArtifact: 'Artefactos', grpPlaneswalker: 'Planeswalkers', grpLand: 'Tierras', grpOther: 'Otras',
-      setsTitle: 'Colecciones jugables desde 2015', setsHint: 'Solo aparecen las colecciones con al menos 12 cartas legales por color: 8 básicas completan el paquete. «C+U» indica si además se puede jugar con la versión económica: solo comunes e infrecuentes (12 por color).', setsCommon: 'C+U', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores y rarezas', setsFilter: 'Filtrar set…',
+      setsTitle: 'Colecciones jugables: expansiones principales desde 2015', setsHint: 'Solo expansiones principales (premier sets) desde 2015 y con al menos 12 cartas legales por color: 8 básicas completan el paquete. «C+U» indica si además se puede jugar con la versión económica: solo comunes e infrecuentes (12 por color).', setsCommon: 'C+U', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores y rarezas', setsFilter: 'Filtrar set…', notPremier: '«{s}» no es una expansión principal (premier set). Vale cualquier set de tipo expansión o core; no valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.', notPremierBadge: 'Set no principal',
       setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceCommon: 'Precio C+U',
       diffTitle: 'Dificultad estimada para montar la colección según el mínimo de cartas legales por color.',
       diff1: 'Muy fácil', diff2: 'Fácil', diff3: 'Media', diff4: 'Difícil', diff5: 'Muy difícil',
       setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» incluye todas las rarezas; «Precio C+U» solo comunes e infrecuentes, el pool del Heraldo Económico.',
       priceTitle: 'Precio de una copia de cada carta única en USD según Scryfall ({d}).', priceNoData: 'Sin datos de precio', setsPriceUpdated: 'Precios actualizados: {d}.',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
-      avgMv: 'VMC media', creatures: 'Criaturas', spells: 'Hechizos', lands: 'Tierras', basicTarget: 'Básicas'
+      avgMv: 'VMC media', creatures: 'Criaturas', spells: 'Hechizos', lands: 'Tierras', basicTarget: 'Básicas',
+      tplTitle: 'Plantilla del sobre', tplCat: 'Categoría', tplRec: 'Recomendación', tplFn: 'Función',
+      tplLands: 'Tierras básicas', tplCreatures: 'Criaturas', tplSpells: 'Otros hechizos',
+      tplFn1: 'Consistencia de maná', tplFn2: 'Amenazas y posibles heraldos', tplFn3: 'Interacción, robo y sinergias',
+      tplMinTitle: 'Mínimos en cada color',
+      tplMin: 'al menos 6 cartas de coste 3 o menos, una criatura de coste 4 o más que haga de remate y de heraldo, 2 hechizos que quiten, frenen o roben, y todo monocolor del mismo set.'
     },
     en: {
       tab: 'Collection editor', eyebrow: 'Five packs, one set', title: 'Collections',
@@ -124,14 +133,19 @@
       typeOther: 'Other',
       grpCreature: 'Creatures', grpInstant: 'Instants', grpSorcery: 'Sorceries', grpEnchantment: 'Enchantments',
       grpArtifact: 'Artifacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Lands', grpOther: 'Other',
-      setsTitle: 'Playable collections since 2015', setsHint: 'Only collections with at least 12 legal cards per colour: 8 basics complete the pack. “C+U” shows whether it can also be played with the budget pool: commons and uncommons only (12 per colour).', setsCommon: 'C+U', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours and rarities', setsFilter: 'Filter set…',
+      setsTitle: 'Playable collections: premier sets since 2015', setsHint: 'Only premier sets from 2015 on, with at least 12 legal cards per colour: 8 basics complete the pack. “C+U” shows whether it can also be played with the budget pool: commons and uncommons only (12 per colour).', setsCommon: 'C+U', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours and rarities', setsFilter: 'Filter set…', notPremier: '“{s}” is not a premier set. Any expansion or core set works; Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath do not.', notPremierBadge: 'Not a premier set',
       setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceCommon: 'C+U price',
       diffTitle: 'Estimated difficulty for building the collection, based on the minimum legal cards per colour.',
       diff1: 'Very easy', diff2: 'Easy', diff3: 'Medium', diff4: 'Hard', diff5: 'Very hard',
       setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” includes every rarity; “C+U price” only commons and uncommons, the Herald Economy pool.',
       priceTitle: 'Price of one copy of each unique card in USD, from Scryfall ({d}).', priceNoData: 'No price data', setsPriceUpdated: 'Prices updated: {d}.',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
-      avgMv: 'Avg. MV', creatures: 'Creatures', spells: 'Spells', lands: 'Lands', basicTarget: 'Basics'
+      avgMv: 'Avg. MV', creatures: 'Creatures', spells: 'Spells', lands: 'Lands', basicTarget: 'Basics',
+      tplTitle: 'Pack template', tplCat: 'Category', tplRec: 'Recommendation', tplFn: 'Function',
+      tplLands: 'Basic lands', tplCreatures: 'Creatures', tplSpells: 'Other spells',
+      tplFn1: 'Mana consistency', tplFn2: 'Threats and potential heralds', tplFn3: 'Interaction, draw and synergies',
+      tplMinTitle: 'Minimum per colour',
+      tplMin: 'at least 6 cards at cost 3 or less, one creature at cost 4 or more to close games and serve as herald, 2 spells that remove, slow or draw, and everything monocolour from the same set.'
     },
     fr: {
       filterPlaceholder: 'Filtrer la liste…',
@@ -152,14 +166,19 @@
       typeOther: 'Autre',
       grpCreature: 'Créatures', grpInstant: 'Éphémères', grpSorcery: 'Rituels', grpEnchantment: 'Enchantements',
       grpArtifact: 'Artefacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Terrains', grpOther: 'Autres',
-      setsTitle: 'Collections jouables depuis 2015', setsHint: 'Seules les collections avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet. « C+U » indique si elle peut aussi se jouer avec la version économique : uniquement des communes et des peu communes (12 par couleur).', setsCommon: 'C+U', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs et raretés', setsFilter: 'Filtrer le set…',
+      setsTitle: 'Collections jouables : extensions principales depuis 2015', setsHint: 'Uniquement les extensions principales depuis 2015, avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet. « C+U » indique si elle peut aussi se jouer avec la version économique : uniquement des communes et des peu communes (12 par couleur).', setsCommon: 'C+U', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs et raretés', setsFilter: 'Filtrer le set…', notPremier: '« {s} » n’est pas une extension principale. Tout set de type extension ou core convient ; Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.', notPremierBadge: 'Set non principal',
       setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceCommon: 'Prix C+U',
       diffTitle: 'Difficulté estimée pour monter la collection selon le minimum de cartes légales par couleur.',
       diff1: 'Très facile', diff2: 'Facile', diff3: 'Moyenne', diff4: 'Difficile', diff5: 'Très difficile',
       setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » inclut toutes les raretés ; « Prix C+U » seulement les communes et les peu communes, le pool du Héraut Économique.',
       priceTitle: 'Prix d’une copie de chaque carte unique en USD selon Scryfall ({d}).', priceNoData: 'Pas de données de prix', setsPriceUpdated: 'Prix actualisés : {d}.',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
-      avgMv: 'VMC moy.', creatures: 'Créatures', spells: 'Sorts', lands: 'Terrains', basicTarget: 'Basiques'
+      avgMv: 'VMC moy.', creatures: 'Créatures', spells: 'Sorts', lands: 'Terrains', basicTarget: 'Basiques',
+      tplTitle: 'Modèle du booster', tplCat: 'Catégorie', tplRec: 'Recommandation', tplFn: 'Fonction',
+      tplLands: 'Terrains de base', tplCreatures: 'Créatures', tplSpells: 'Autres sorts',
+      tplFn1: 'Régularité de mana', tplFn2: 'Menaces et hérauts possibles', tplFn3: 'Interaction, pioche et synergies',
+      tplMinTitle: 'Minimum par couleur',
+      tplMin: 'au moins 6 cartes de coût 3 ou moins, une créature de coût 4 ou plus qui finit les parties et sert de héraut, 2 sorts qui retirent, ralentissent ou piochent, et tout monocolore du même set.'
     }
   };
   var lang = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
@@ -399,6 +418,7 @@
       say('Ese set no es legal: la colección debe ser de 2015 o posterior.', true);
       return Promise.resolve(null);
     }
+    if (!isPremier(code)) { say(t('notPremier', { s: code.toUpperCase() }), true); return Promise.resolve(null); }
     if (S.poolCache[code]) { S.pool = S.poolCache[code]; S.poolSet = code; afterPool(); return Promise.resolve(S.pool); }
     if (typeof searchCards !== 'function') { say(t('errLoad'), true); return Promise.resolve(null); }
     say(t('loading', { set: code.toUpperCase() }), false);
@@ -699,6 +719,32 @@
         addBtn(c.name) + '</div>';
     }).join('');
   }
+  /* Plantilla del sobre: banda recomendada por categoría y mínimos de calidad.
+     Los números se pintan con lo que hay ahora mismo en el sobre abierto. */
+  function tplHtml(basics, creatures, spells) {
+    function row(label, val, a, b, fn) {
+      var ok = val >= a && val <= b;
+      return '<tr>' +
+        '<td style="padding:5px 6px 5px 0;border-top:1px solid #ffffff14">' + esc(label) + '</td>' +
+        '<td style="padding:5px 6px;border-top:1px solid #ffffff14;white-space:nowrap;font-weight:700;color:' + (ok ? 'var(--tx,#e9e4d8)' : '#de6658') + '">' +
+          val + ' <span class="mu xs" style="font-weight:400">(' + a + '-' + b + ')</span></td>' +
+        '<td class="mu xs" style="padding:5px 0;border-top:1px solid #ffffff14">' + esc(fn) + '</td>' +
+        '</tr>';
+    }
+    return '<div class="panel flat" style="margin-top:10px">' +
+      '<h3 style="margin:0 0 6px">' + esc(t('tplTitle')) + '</h3>' +
+      '<table style="width:100%;border-collapse:collapse;font-size:12px">' +
+      '<thead><tr class="mu xs" style="text-align:left">' +
+      '<th style="text-align:left;padding-bottom:4px">' + esc(t('tplCat')) + '</th>' +
+      '<th style="text-align:left;padding-bottom:4px">' + esc(t('tplRec')) + '</th>' +
+      '<th style="text-align:left;padding-bottom:4px">' + esc(t('tplFn')) + '</th></tr></thead><tbody>' +
+      row(t('tplLands'), basics, 6, 9, t('tplFn1')) +
+      row(t('tplCreatures'), creatures, 7, 11, t('tplFn2')) +
+      row(t('tplSpells'), spells, 2, 7, t('tplFn3')) +
+      '</tbody></table>' +
+      '<p class="mu xs" style="margin:8px 0 0;line-height:1.45"><b>' + esc(t('tplMinTitle')) + ':</b> ' +
+      esc(t('tplMin')) + '</p></div>';
+  }
   function renderAnalysis() {
     var wrap = el('ccAnalysis');
     if (!wrap) return;
@@ -752,7 +798,8 @@
       '<div class="row tight" style="flex-wrap:wrap;gap:4px;margin-bottom:4px">' + typeRows + '</div>' +
       '<div class="row tight" style="flex-wrap:wrap;gap:4px;margin-bottom:8px">' + heur + '</div>' +
       '<div class="mu xs" style="margin-bottom:4px;font-weight:600">' + esc(t('priceTotal')) + ': $' + priceTotal.toFixed(2) + '</div>' +
-      '</div>';
+      '</div>' +
+      tplHtml(basics, creatures, spells);
   }
   /* Dificultad estimada: menos cartas legales por color = menos opciones para montar
      el sobre y, por tanto, más difícil. No mide complejidad de mecánicas. */
@@ -776,6 +823,73 @@
     var title = updated ? t('priceTitle', { d: updated }) : t('priceNoData');
     return '<span style="white-space:nowrap" title="' + esc(title) + '">$' + Number(v).toFixed(2) + '</span>';
   }
+
+  /* ---------- Estudio teórico de sets (2015-2026) ---------- */
+  function renderStudy() {
+    var box = el('ccStudy');
+    if (!box) return;
+    var D = window.__HERALD_STUDY;
+    if (!D) { box.innerHTML = ''; return; }
+    function listHtml(list, idx) {
+      var h = '<div class="study-list" id="st-' + list.id + '"' + (idx ? ' hidden' : '') + '>' +
+        '<p class="mu xs" style="margin:0 0 10px">' + esc(list.note) + '</p>' +
+        '<div style="overflow:auto;border:1px solid #ffffff12;border-radius:8px">' +
+        '<table class="cc-sets study-top" style="width:100%;border-collapse:collapse;font-size:12px">' +
+        '<thead><tr><th style="width:34px">#</th><th style="text-align:left">Expansión</th><th style="width:56px">Año</th>' +
+        '<th style="width:82px">Coste</th><th style="text-align:left">Por qué destaca con estas restricciones</th></tr></thead><tbody>';
+      list.top.forEach(function (r) {
+        h += '<tr>' +
+          '<td style="color:var(--au);font-weight:700">' + r.n + '</td>' +
+          '<td style="text-align:left"><b>' + esc(r.code) + '</b> ' + esc(r.name) + '</td>' +
+          '<td>' + esc(String(r.year)) + '</td>' +
+          '<td style="white-space:nowrap">' + esc(r.cost) + '</td>' +
+          '<td class="why">' + esc(r.why) + '</td>' +
+          '</tr>';
+      });
+      h += '</tbody></table></div>';
+      list.tiers.forEach(function (tier) {
+        h += '<div class="study-tier tone-' + esc(tier.tone) + '">' +
+          '<div class="th"><span class="rank">' + esc(tier.rank) + '</span><b>' + esc(tier.label) + '</b>' +
+          '<span class="mu xs">' + esc(tier.note) + '</span><span class="cost">' + esc(tier.cost) + '</span></div>' +
+          '<p class="mu xs" style="margin:6px 0 0">' + esc(tier.why) + '</p>' +
+          '<div class="chips">';
+        tier.sets.forEach(function (s) {
+          h += '<span class="chip"><b>' + esc(s.code) + '</b>' + esc(s.name) + '<em>' + esc(String(s.year)) + '</em></span>';
+        });
+        h += '</div></div>';
+      });
+      h += '</div>';
+      return h;
+    }
+    var html = '<div class="study">' +
+      '<span class="eyebrow">Estudio de sets · 2015–2026</span>' +
+      '<h3 style="margin:6px 0 4px;font-size:clamp(22px,3vw,30px)">¿Qué set juega mejor?</h3>' +
+      '<p class="mu sm" style="margin:0 0 4px">' + esc(D.scope) + ' Dos rankings con las mismas restricciones del formato, del mejor al peor set para jugar a Heraldo.</p>' +
+      '<div class="study-warn"><span style="color:var(--au);font-weight:700;white-space:nowrap">Teoría</span>' +
+      '<span>' + esc(D.warning) + '</span></div>' +
+      '<p class="mu xs" style="margin:0 0 4px">' + esc(D.method) + '</p>' +
+      '<div class="study-tabs">';
+    D.lists.forEach(function (l, i) {
+      html += '<button class="btn sm' + (i ? '' : ' on') + '" type="button" data-st="' + esc(l.id) + '">' +
+        esc(l.tag) + ' · ' + esc(l.title) + '</button>';
+    });
+    html += '</div>';
+    D.lists.forEach(function (l, i) { html += listHtml(l, i); });
+    html += '<p class="mu xs" style="margin:12px 0 0">' + esc(D.gap) + '</p>' +
+      '<p class="mu xs" style="margin:6px 0 0">Actualizado el ' + esc(D.updated) + ' · estudio preliminar, sujeto a cambios tras las primeras pruebas en mesa.</p>' +
+      '</div>';
+    box.innerHTML = html;
+    var tabs = box.querySelectorAll('.study-tabs [data-st]');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function () {
+        var id = this.getAttribute('data-st');
+        for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle('on', tabs[j] === this);
+        var lists = box.querySelectorAll('.study-list');
+        for (var k = 0; k < lists.length; k++) lists[k].hidden = (lists[k].id !== 'st-' + id);
+      });
+    }
+  }
+
   function renderSets() {
     var wrap = el('ccSets');
     if (!wrap) return;
@@ -783,6 +897,7 @@
        (las 8 tierras básicas completan el paquete de 20). */
     var list = SET_STATS.filter(function (s) {
       if (EXCLUDED_SETS[String(s.code || '').toUpperCase()]) return false;
+      if (s.premier === false) return false;
       if (String(s.released || '').slice(0, 4) < '2015') return false;
       return ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
     }).sort(function (a, b) {
@@ -851,7 +966,8 @@
       var packs = col.packs || {};
       var total = Object.keys(packs).reduce(function (s, k) { return s + (packs[k] || []).length; }, 0);
       return '<div class="hgen-savedrow"><div class="hgen-savedinfo"><b>' + esc(col.name || 'Colección') +
-        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' cartas</span></div>' +
+        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' cartas' +
+        (isPremier(col.set) ? '' : ' · <b style="color:#e0613f">' + esc(t('notPremierBadge')) + '</b>') + '</span></div>' +
         '<div class="hgen-savedacts"><button type="button" class="btn sec sm" data-ccact="load" data-i="' + i + '">Cargar</button>' +
         '<button type="button" class="btn sec sm" data-ccact="export" data-i="' + i + '">Exportar</button>' +
         '<button type="button" class="btn sec sm" data-ccact="del" data-i="' + i + '">Borrar</button></div></div>';
@@ -1089,6 +1205,7 @@
       '</div>';
     sec.appendChild(panel);
     renderSets();
+    renderStudy();
 
     /* cableado */
     el('ccPick').addEventListener('change', function () {
@@ -1101,7 +1218,8 @@
       S.name = this.value; el('ccTitle').textContent = S.name || t('newTitle');
     });
     el('ccSet').addEventListener('input', function () {
-      S.set = this.value.trim().toLowerCase(); el('ccSetShow').textContent = S.set ? S.set.toUpperCase() : '—';
+      S.set = this.value.trim().toLowerCase();
+      var ss = el('ccSetShow'); if (ss) ss.textContent = S.set ? S.set.toUpperCase() : '—';
     });
     el('ccLang').addEventListener('change', function () { S.lang = this.value; });
     el('ccLoad').addEventListener('click', loadPool);
@@ -1294,7 +1412,8 @@
       return out;
     }
     function reloadAll() { return readAll().then(function () { renderPick(); if (typeof renderPrintInfo === 'function') renderPrintInfo(); }); }
-    window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks };
+    try { if (el('ccStudy')) renderStudy(); } catch (e) {}
+  window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks };
     window.__captainPrintPacks = collectionPrintPacks;
   }
 

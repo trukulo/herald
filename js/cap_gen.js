@@ -22,11 +22,14 @@
 
   var TX = {
     es: { nav: 'Generador', title: 'Generador de colecciones',
-      lede: 'Carga una expansión, monta los cinco sobres de 20 cartas (uno por color) y guárdalos: la colección sale luego en «Preparar partida», como las de siempre.' },
+      lede: 'Carga una expansión principal (premier set), monta los cinco sobres de 20 cartas (uno por color) y guárdalos: la colección sale luego en «Preparar partida», como las de siempre.',
+      notPremier: '«{s}» no es una expansión principal. Heraldo solo admite premier sets: expansiones y sets core. No valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.' },
     en: { nav: 'Pack generator', title: 'Collection generator',
-      lede: 'Load a set, build the five 20-card packs (one per colour) and save the collection: it then shows up in “Set up game”, like the old ones.' },
+      lede: 'Load a premier set, build the five 20-card packs (one per colour) and save the collection: it then shows up in “Set up game”, like the old ones.',
+      notPremier: '“{s}” is not a premier set. Herald only allows premier sets: expansions and core sets. Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath are not allowed.' },
     fr: { nav: 'Générateur', title: 'Générateur de collections',
-      lede: 'Chargez une extension, composez les cinq paquets de 20 cartes (un par couleur) et enregistrez la collection : elle apparaît ensuite dans « Préparer la partie ».' }
+      lede: 'Chargez une extension principale, composez les cinq paquets de 20 cartes (un par couleur) et enregistrez la collection : elle apparaît ensuite dans « Préparer la partie ».',
+      notPremier: '« {s} » n’est pas une extension principale. Héraut n’admet que les premier sets : extensions et sets core. Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.' }
   };
   var lang = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
   if (!TX[lang]) lang = 'es';
@@ -119,6 +122,14 @@
     var code = String((el('hgenSet') && el('hgenSet').value) || 'fdn').trim().toLowerCase();
     if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error('Código de set no válido.');
     if (code === 'plst') throw new Error('«The List» (PLST) mezcla sets y no es una colección válida.');
+    /* Heraldo solo juega expansiones principales (premier sets). */
+    if (window.__heraldIsPremier && !window.__heraldIsPremier(code)) {
+      throw new Error((TX[lang] || TX.es).notPremier.replace('{s}', code.toUpperCase()));
+    }
+    /* Heraldo solo juega expansiones principales (premier sets). */
+    if (window.__heraldIsPremier && !window.__heraldIsPremier(code)) {
+      throw new Error((TX[lang] || TX.es).notPremier.replace('{s}', code.toUpperCase()));
+    }
     var q = 'game:paper set:' + code;
     if (el('hgenCommon').checked) q += ' (r:common or r:uncommon)';
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
@@ -405,12 +416,12 @@
       '<div class="hgen-hero"><span class="eyebrow">Heraldo</span><h1 id="hgenTitle"></h1><p id="hgenLede"></p></div>' +
       '<div class="hgen-panel">' +
         '<div class="hgen-row">' +
-          '<label class="hgen-field">Código de set (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" placeholder="fdn, m21, neo…"></label>' +
+          '<label class="hgen-field">Set principal (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" list="hgenSetList" autocomplete="off" placeholder="fdn, m21, eld…"><datalist id="hgenSetList"></datalist></label>' +
           '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
           '<label class="hgen-check"><input type="checkbox" id="hgenCommon"> Comunes e infrecuentes (económico)</label>' +
           '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +
-        '<div class="hgen-status" id="hgenStatus">Elige un set y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +
+        '<div class="hgen-status" id="hgenStatus">Elige una expansión principal y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +
         '<div class="hgen-row">' +
           '<button type="button" class="btn" id="hgenFive" disabled>Generar 5 sobres (100 cartas)</button>' +
           '<button type="button" class="btn sec" id="hgenOne" disabled>Un sobre al azar (20)</button>' +
@@ -434,7 +445,28 @@
     el('hgenFile').onchange = function () { importFile(this.files && this.files[0]); this.value = ''; };
     el('hgenSet').onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); load(); } };
     labels();
+    fillSetList();
     renderSaved();
+  }
+  function fillSetList() {
+    var dl = el('hgenSetList');
+    if (!dl || !window.__HERALD_SETS) return;
+    var list = (window.__heraldPremierSets ? window.__heraldPremierSets() : []).slice()
+      .sort(function (a, b) { return String(b.released || '').localeCompare(String(a.released || '')); });
+    dl.innerHTML = list.map(function (s) {
+      return '<option value="' + esc(String(s.code).toLowerCase()) + '">' +
+        esc(s.name + ' · ' + String(s.released || '').slice(0, 4)) + '</option>';
+    }).join('');
+  }
+  function fillSetList() {
+    var dl = el('hgenSetList');
+    if (!dl || !window.__HERALD_SETS) return;
+    var list = (window.__heraldPremierSets ? window.__heraldPremierSets() : []).slice()
+      .sort(function (a, b) { return String(b.released || '').localeCompare(String(a.released || '')); });
+    dl.innerHTML = list.map(function (s) {
+      return '<option value="' + esc(String(s.code).toLowerCase()) + '">' +
+        esc(s.name + ' · ' + String(s.released || '').slice(0, 4)) + '</option>';
+    }).join('');
   }
   function labels() {
     var t2 = TX[lang] || TX.es;

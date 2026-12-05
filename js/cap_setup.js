@@ -77,6 +77,8 @@
       (Array.isArray(arr)?arr:[]).forEach(function(c,ci){
         var setCode=String(c.set||'').toLowerCase();
         if(!c||setCode==='plst'||setCode==='sld')return; /* The List y Secret Lair no valen */
+        /* Heraldo solo juega expansiones principales (premier sets). */
+        if(typeof window.__heraldIsPremier==='function'&&!window.__heraldIsPremier(setCode))return;
         var all=(c&&c.packs)||{},packs={},total=0,colors=[];
         COLORS.forEach(function(col){
           hydrate(all[col]);
