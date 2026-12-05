@@ -868,9 +868,12 @@ html.fmt-nocmd #jAiCmd,html.fmt-nocmd #jCmdDmg,html.fmt-nocmd .cmczdmg{display:n
 .jcmdland span{font-size:11px;font-weight:700;line-height:1.1}
 .jcmdland em{display:block;font-size:9px;font-style:normal;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
 
-/* Podcast: muestra solo el idioma activo */
-html[lang="es"] .pod-intl{display:none}
-html[lang="en"] .pod-es,html[lang="fr"] .pod-es{display:none}
+/* Vídeo de presentación: un solo reproductor, texto y vídeo según el idioma */
+.vidwrap{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid #ffffff1a;background:#000}
+.vidwrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+html[lang="es"] .vid-en,html[lang="es"] .vid-fr{display:none}
+html[lang="en"] .vid-es,html[lang="en"] .vid-fr{display:none}
+html[lang="fr"] .vid-es,html[lang="fr"] .vid-en{display:none}
 
 </style>
 
@@ -1000,44 +1003,31 @@ window.__CAPTAIN_ONLY=true;
 
   </div>
 
-  <div class="panel captain-only" style="margin-top:18px">
-    <h3 style="margin-bottom:6px">Episodio (audio) · Mockumentary · What If</h3>
-    <p class="mu sm" style="margin-bottom:10px"><strong>No es real:</strong> este audio es una ficción, un documental falso ("mockumentary") en clave "What If". No describe hechos reales del formato Heraldo.</p>
-
-    <div class="pod-es">
-      <h4 style="margin:14px 0 6px">Español · Episodio 1</h4>
-      <div style="max-width:100%;overflow:hidden;border-radius:8px">
-        <iframe src="https://www.ivoox.com/player_ej_184792793_6_1.html?c1=2c1404" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
-      </div>
-
-      <h4 style="margin:14px 0 6px">Español · Episodio 2</h4>
-      <div style="max-width:100%;overflow:hidden;border-radius:8px">
-        <iframe src="https://www.ivoox.com/player_ej_184802717_6_1.html?c1=d0ac84" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
-      </div>
-
-      <h4 style="margin:14px 0 6px">Español · Episodio 3</h4>
-      <div style="max-width:100%;overflow:hidden;border-radius:8px">
-        <iframe src="https://www.ivoox.com/player_ej_184810719_6_1.html?c1=d0ac84" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
-      </div>
-    </div>
-
-    <div class="pod-intl">
-      <h4 style="margin:20px 0 6px">English / Français · Episode 1</h4>
-      <div style="max-width:100%;overflow:hidden;border-radius:8px">
-        <iframe src="https://www.ivoox.com/player_ej_184810607_6_1.html?c1=ceae8b" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
-      </div>
-
-      <h4 style="margin:14px 0 6px">English / Français · Episode 2</h4>
-      <div style="max-width:100%;overflow:hidden;border-radius:8px">
-        <iframe src="https://www.ivoox.com/player_ej_184810658_6_1.html?c1=ceae8b" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
-      </div>
-
-      <h4 style="margin:14px 0 6px">English / Français · Episode 3</h4>
-      <div style="max-width:100%;overflow:hidden;border-radius:8px">
-        <iframe src="https://www.ivoox.com/player_ej_184810681_6_1.html?c1=ceae8b" width="100%" height="200" frameborder="0" allowfullscreen="" scrolling="no" loading="lazy" style="border:0;display:block;max-width:100%"></iframe>
-      </div>
+    <div class="panel home-video" style="margin-top:18px">
+    <h3 class="vid-es" style="margin-bottom:6px">Vídeo de presentación</h3>
+    <p class="mu sm vid-es" style="margin-bottom:12px">Cinco minutos para entender el formato: la colección, las seis reglas, el heraldo y las variantes Pro y Económico.</p>
+    <h3 class="vid-en" style="margin-bottom:6px">Format video</h3>
+    <p class="mu sm vid-en" style="margin-bottom:12px">Five minutes to understand the format: the collection, the six rules, the herald, and the Pro and Budget variants.</p>
+    <h3 class="vid-fr" style="margin-bottom:6px">Vidéo de présentation</h3>
+    <p class="mu sm vid-fr" style="margin-bottom:12px">Cinq minutes pour comprendre le format : la collection, les six règles, le héraut et les variantes Pro et Économique.</p>
+    <div class="vidwrap">
+      <iframe id="homeVideo" title="Heraldo" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen frameborder="0"></iframe>
     </div>
   </div>
+  <script>
+  (function(){
+    var IDS={es:"7XiNLxcEe1M",en:"qemddm-NDn0",fr:"bC88IGV4ALM"};
+    function apply(){
+      var l=(document.documentElement.lang||"es").toLowerCase().slice(0,2);
+      var f=document.getElementById("homeVideo"); if(!f) return;
+      var src="https://www.youtube-nocookie.com/embed/"+(IDS[l]||IDS.es)+"?rel=0";
+      if(f.getAttribute("src")!==src) f.setAttribute("src",src);
+    }
+    apply();
+    if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",apply);
+    new MutationObserver(apply).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+  })();
+  </script>
 
 </section>
 
