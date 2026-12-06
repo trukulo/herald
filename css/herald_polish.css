@@ -1,0 +1,61 @@
+/* Herald · pulido rápido (quick wins). Solo capa extra: no cambia disposiciones. */
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+::selection{background:#d2ab5e55;color:#fff}
+
+/* scrollbars finas y doradas */
+*{scrollbar-width:thin;scrollbar-color:#d2ab5e55 transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#d2ab5e44;border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:#d2ab5e88}
+
+/* foco visible para teclado y mando */
+:is(button,a,select,input,textarea,[tabindex]):focus-visible{outline:2px solid var(--au,#d2ab5e);outline-offset:2px}
+
+/* cabecera: vidrio esmerilado */
+html.fmt-captain header{backdrop-filter:blur(10px) saturate(1.2);-webkit-backdrop-filter:blur(10px) saturate(1.2)}
+html.fmt-captain nav button{transition:color .15s,box-shadow .15s,background .15s}
+html.fmt-captain nav button:not(.on):hover{color:var(--au2);box-shadow:inset 0 -2px #d2ab5e66}
+
+/* botones: respuesta al toque */
+.btn{transition:background .15s,border-color .15s,color .15s,transform .08s,box-shadow .15s}
+.btn:active{transform:translateY(1px)!important}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
+html.fmt-captain #jugar .btn:not(.sec):not(.ghost){box-shadow:0 0 0 0 #d2ab5e00}
+html.fmt-captain #jugar #jNext{box-shadow:0 0 0 1px #d2ab5e66,0 6px 22px #d2ab5e33;animation:hpNext 2.2s ease-in-out infinite}
+@keyframes hpNext{50%{box-shadow:0 0 0 1px #d2ab5e,0 6px 28px #d2ab5e66}}
+
+/* mesa: fase activa, vida, cartas */
+.jphase .ph{transition:background .2s,color .2s,box-shadow .2s}
+.jphase .ph.on{box-shadow:0 0 0 1px #efd9a688,0 4px 18px #d2ab5e55}
+.jdice{transition:color .25s,border-color .25s,box-shadow .25s}
+.jhand.me>*{transition:transform .14s ease,box-shadow .14s ease,filter .14s}
+.jhand.me>*:hover{transform:translateY(-10px) scale(1.04);z-index:20;box-shadow:0 14px 30px #000a;filter:brightness(1.06)}
+.jzone :is(img,.card):hover{filter:brightness(1.08)}
+.pmini{cursor:help;transition:transform .12s,border-color .12s}
+.pmini:hover{transform:translateY(-2px);border-color:#d2ab5e88}
+.jlogbox .log{scroll-behavior:smooth}
+.jempty{opacity:.55;font-style:italic;letter-spacing:.04em}
+
+/* menús y diálogos */
+.overlay .dialog{animation:hpPop .18s ease-out}
+@keyframes hpPop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+
+/* botón volver arriba */
+#hpTop{position:fixed;right:16px;bottom:16px;z-index:60;width:42px;height:42px;border-radius:2px;
+  border:1px solid #d2ab5e66;background:#0a0a0cd9;color:#d2ab5e;font:700 18px/1 system-ui;cursor:pointer;
+  opacity:0;pointer-events:none;transform:translateY(8px);transition:opacity .2s,transform .2s,background .15s}
+#hpTop.show{opacity:1;pointer-events:auto;transform:none}
+#hpTop:hover{background:#d2ab5e22}
+body.playing #hpTop{display:none}
+
+/* pista de atajo bajo el botón siguiente */
+#hpKeyHint{font:600 10.5px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mu,#a49d90);margin-left:8px}
+#hpKeyHint kbd{border:1px solid #ffffff2e;border-bottom-width:2px;border-radius:3px;padding:1px 6px;color:var(--au2,#efd9a6);font:inherit}
+
+/* móvil: objetivos táctiles más grandes */
+@media (max-width:720px){
+  html.fmt-captain nav button{padding:12px 10px}
+  .btn.sm{min-height:40px}
+  #hpKeyHint{display:none}
+}
