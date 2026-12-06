@@ -16717,21 +16717,28 @@ async function printProxies(){
 
   /* doble cara «long edge»: cada hoja de reversos va justo detrás de su anverso */
 
-  /* Marcas de corte vectoriales: una sola línea por borde compartido,
-     centrada en el corte y a sangre (0,3 mm por fuera de la cuadrícula). */
+  /* Marcas de corte: pequeñas muescas FUERA de la cuadrícula (nada se pinta sobre las cartas).
+     Las cartas van pegadas, así que cada marca señala una línea de corte completa: 2 verticales
+     y 2 horizontales por dentro, más las 4 del borde para recortar el margen blanco. */
+  const PW=paper==='letter'?215.9:210, PH=paper==='letter'?279.4:297;
+  const GW=190.5, GH=266.7, GAP=.8;
+  const Lx=Math.max(1,Math.min(4,(PW-8-GW)/2-GAP-.5)), Ly=Math.max(1,Math.min(4,(PH-8-GH)/2-GAP-.5));
   const cutSvg=marks?(()=>{
     const xs=[0,63.5,127,190.5],ys=[0,88.9,177.8,266.7];
-    let s='<svg class="cutmarks-svg" viewBox="-0.3 -0.3 191.1 267.3" fill="none" stroke="#e53935" stroke-width="0.6" aria-hidden="true">';
-    xs.forEach(x=>{s+=`<line x1="${x}" y1="-0.3" x2="${x}" y2="267"></line>`});
-    ys.forEach(y=>{s+=`<line x1="-0.3" y1="${y}" x2="190.8" y2="${y}"></line>`});
+    const vb=`${-Lx-GAP} ${-Ly-GAP} ${GW+2*(Lx+GAP)} ${GH+2*(Ly+GAP)}`;
+    let s=`<svg class="cutmarks-svg" style="left:${-Lx-GAP}mm;top:${-Ly-GAP}mm;width:${GW+2*(Lx+GAP)}mm;height:${GH+2*(Ly+GAP)}mm" viewBox="${vb}" fill="none" stroke="#000" stroke-width="0.25" stroke-linecap="butt" aria-hidden="true">`;
+    xs.forEach(x=>{s+=`<line x1="${x}" y1="${-GAP}" x2="${x}" y2="${-GAP-Ly}"></line><line x1="${x}" y1="${GH+GAP}" x2="${x}" y2="${GH+GAP+Ly}"></line>`});
+    ys.forEach(y=>{s+=`<line x1="${-GAP}" y1="${y}" x2="${-GAP-Lx}" y2="${y}"></line><line x1="${GW+GAP}" y1="${y}" x2="${GW+GAP+Lx}" y2="${y}"></line>`});
     return s+'</svg>';
   })():'';
-
+  /* ajuste fino del reverso (mm): corrige el desfase propio de cada impresora en doble cara */
+  const bdx=parseFloat(($('#pBackDx')||{}).value)||0, bdy=parseFloat(($('#pBackDy')||{}).value)||0;
+  const backShift=(bdx||bdy)?` style="transform:translate(${bdx}mm,${bdy}mm)"`:'';
   const sheets=pages.map(pg=>
 
     `<section class="sheet">${pg.map(cellHtml).join('')}${cutSvg}</section>`+
 
-    (duplex?`<section class="sheet backsheet">${pg.map(()=>backHtml()).join('')}${cutSvg}</section>`:'')
+    (duplex?`<section class="sheet backsheet"${backShift}>${pg.map(()=>backHtml()).join('')}</section>`:'')
 
   ).join('');
 
@@ -16739,7 +16746,13 @@ async function printProxies(){
 
   const backCss=bu?`.back{background-image:url('${bu}');background-size:cover;background-position:center}`:'';
 
-  const html=`<!DOCTYPE html><html lang="${LANG}"><head><style>
+  const BT=({
+    es:{h:'Antes de imprimir',o:['Escala <b>100 %</b> («Tamaño real»), nunca «Ajustar a la página».','Papel '+(paper==='letter'?'Letter':'A4')+', orientación vertical. Márgenes: los del navegador (la hoja ya suma 4 mm).',duplex?'Doble cara: <b>volteando por el borde largo</b>. Si el reverso queda descentrado, corrígelo en «Ajuste del reverso».':'Sin doble cara: se imprimen solo los anversos.','Cortes: <b>2 verticales + 2 horizontales</b> por dentro y 4 para recortar el borde (las marcas están en el margen).'],b:'Imprimir',s:n=>n+' hojas · 9 cartas por hoja · 63,5 × 88,9 mm'},
+    en:{h:'Before you print',o:['Scale <b>100%</b> (“Actual size”), never “Fit to page”.','Paper '+(paper==='letter'?'Letter':'A4')+', portrait. Margins: browser default (the sheet already adds 4 mm).',duplex?'Two-sided: <b>flip on the long edge</b>. If the back looks off-centre, fix it under “Back offset”.':'Not two-sided: fronts only.','Cuts: <b>2 vertical + 2 horizontal</b> inside, plus 4 to trim the edge (marks sit in the margin).'],b:'Print',s:n=>n+' sheets · 9 cards per sheet · 63.5 × 88.9 mm'},
+    fr:{h:'Avant d’imprimer',o:['Échelle <b>100 %</b> (« Taille réelle »), jamais « Ajuster à la page ».','Papier '+(paper==='letter'?'Letter':'A4')+', portrait. Marges : celles du navigateur (la feuille ajoute déjà 4 mm).',duplex?'Recto-verso : <b>retournement bord long</b>. Si le dos est décentré, corrigez dans « Réglage du dos ».':'Sans recto-verso : faces seulement.','Découpe : <b>2 verticales + 2 horizontales</b> à l’intérieur, plus 4 pour rogner le bord (repères dans la marge).'],b:'Imprimer',s:n=>n+' feuilles · 9 cartes par feuille · 63,5 × 88,9 mm'}
+  })[LANG]||null;
+  const banner=BT?`<div class="noprint hp-banner"><h1>${BT.h}</h1><div>${BT.s(pages.length)}</div><ol>${BT.o.map(x=>`<li>${x}</li>`).join('')}</ol><button onclick="window.print()">${BT.b}</button></div>`:'';
+  const html=`<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><title>Heraldo · ${pages.length}</title><style>
 
     @page{size:${size};margin:4mm}
 
@@ -16751,7 +16764,12 @@ async function printProxies(){
 
     .sheet:last-child{page-break-after:auto}
 
-    .cutmarks-svg{position:absolute;left:-.3mm;top:-.3mm;width:191.1mm;height:267.3mm;pointer-events:none;z-index:5;overflow:visible}
+    .cutmarks-svg{position:absolute;pointer-events:none;z-index:5;overflow:visible}
+    @media print{.noprint{display:none!important}}
+    @media screen{body{background:#3a4250;padding:14px}.sheet{background:#fff;margin:0 auto 22px!important;box-shadow:0 6px 24px #0009;outline:1px dashed #0002}
+      .hp-banner{max-width:190.5mm;margin:0 auto 18px;padding:14px 18px;border-radius:6px;background:#10151c;color:#e8dcc0;font:14px/1.5 'Segoe UI',Arial,sans-serif;border:1px solid #c9a860}
+      .hp-banner h1{margin:0 0 6px;font:700 18px Georgia,serif;color:#f6ecd2}.hp-banner ol{margin:6px 0 10px 18px;padding:0}.hp-banner li{margin:3px 0}
+      .hp-banner button{font:600 14px Arial;padding:9px 18px;border:0;border-radius:4px;background:#c9a860;color:#10151c;cursor:pointer}}
 
     .px{width:63.5mm;height:88.9mm;overflow:hidden;position:relative;background:#0b1117;border:0}
 
@@ -16797,192 +16815,7 @@ async function printProxies(){
 
     ${backCss}
 
-  </style></head><body>${sheets}
-
-
-
-<style>
-
-/* Cada mitad pertenece a un único jugador: IA arriba, jugador abajo. */
-
-body.playing #jTable{height:calc(100dvh - 12px)!important;min-height:0!important}
-
-body.playing .jgrid.jgrid-split{
-
-  display:grid!important;grid-template-columns:142px minmax(0,1fr)!important;
-
-  gap:8px!important;height:100%;min-height:0;margin:0!important;align-items:stretch!important
-
-}
-
-body.playing .jgrid-split>.jrail-left{
-
-  grid-column:1;grid-row:1;min-width:0;min-height:0;padding:8px!important;
-
-  display:flex;flex-direction:column;gap:8px;overflow:hidden
-
-}
-
-body.playing .jgrid-split>.jmain{
-
-  grid-column:2;grid-row:1;min-width:0;height:100%;min-height:0;padding:7px!important
-
-}
-
-body.playing .jgrid-split .jlogbox{flex:1;min-height:80px;max-height:none;overflow:auto}
-
-body.playing .jgrid-split .jtools{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-
-body.playing .jgrid-split .jtools .btn{min-width:0;padding:5px 4px;font-size:10px;white-space:normal}
-
-body.playing .jgrid-split .jtools #jDiffBadge{grid-column:1/-1;text-align:center}
-
-body.playing .jbody-split{
-
-  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
-
-  grid-template-rows:minmax(0,1fr) 28px minmax(0,1fr)!important;
-
-  gap:5px!important;height:calc(100% - 34px)!important;min-height:0!important
-
-}
-
-body.playing .jbody-split>.jplayer-zone{
-
-  min-width:0;min-height:0;display:grid;grid-template-columns:104px minmax(0,1fr);
-
-  gap:7px;padding:6px;border:1px solid #ffffff20;border-radius:10px;overflow:hidden
-
-}
-
-body.playing .jplayer-ai{background:linear-gradient(110deg,#101c2a,#0a121b 75%);border-color:#78a9d533!important}
-
-body.playing .jplayer-you{background:linear-gradient(110deg,#1b1a12,#11140f 75%);border-color:#d8bd7544!important}
-
-body.playing .jplayer-utility{min-width:0;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:flex-start}
-
-body.playing .jplayer-heading{width:100%;text-align:center;font:900 9px/1.2 'Hanken Grotesk',sans-serif;letter-spacing:.2em;color:#b9cbe0;border-bottom:1px solid #ffffff1c;padding:2px 0 5px}
-
-body.playing .jplayer-you .jplayer-heading{color:#f0dba8}
-
-body.playing .jplayer-utility .jinfo{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:0;padding:0}
-
-body.playing .jplayer-utility .jinfo.me{flex-direction:column}
-
-body.playing .jplayer-utility .jdice{width:43px;height:43px;min-width:43px;font-size:18px}
-
-body.playing .jplayer-utility .jmeta{font-size:8px;text-align:center;line-height:1.15}
-
-body.playing .jplayer-piles{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;align-content:start}
-
-body.playing .jplayer-piles .pile-unit{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
-
-body.playing .jplayer-piles .pile-caption{font:800 6px/1.1 'Hanken Grotesk',sans-serif;letter-spacing:.05em;color:#aebda9;text-align:center;white-space:nowrap}
-
-body.playing .jplayer-piles .pmini{width:39px;min-height:48px;padding:3px 2px 10px!important}
-
-body.playing .jplayer-cards{display:grid;grid-template-rows:minmax(0,1fr) 43px 28px;gap:3px;min-width:0;min-height:0}
-
-body.playing .jplayer-cards>.jzone{min-width:0;min-height:0;height:100%;padding:4px 6px;justify-content:flex-start;align-content:center;overflow:hidden}
-
-body.playing .jplayer-cards>.jzone.jlands{height:43px;min-height:43px;max-height:43px;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap}
-
-body.playing .jplayer-cards>.jzone.jhand{height:28px;min-height:28px;max-height:28px;overflow:hidden;padding:0 6px}
-
-body.playing .jplayer-ai .jplayer-cards{grid-template-rows:28px 43px minmax(0,1fr)}
-
-body.playing .jplayer-ai #jAiHand{height:28px;min-height:28px;max-height:28px}
-
-body.playing .jplayer-ai #jAiLand{height:43px;min-height:43px;max-height:43px}
-
-body.playing .jplayer-you .jplayer-cards{grid-template-rows:minmax(0,1fr) 43px 28px}
-
-body.playing .jplayer-cards .bcard{width:clamp(54px,6.8vh,82px)!important;flex:0 0 auto}
-
-body.playing .jplayer-cards .jlands .bcard{width:clamp(34px,4.3vh,52px)!important}
-
-body.playing .jplayer-cards .hcard{width:clamp(46px,6vh,70px)!important;margin:0 -4px!important}
-
-body.playing .jbody-split>.jmid{min-height:0;padding:0 4px}
-
-body.playing .jbody-split .jmid #jCoach{max-height:26px;max-width:55%;overflow:hidden}
-
-@media(max-width:1050px) and (min-width:761px){
-
- body.playing .jgrid.jgrid-split{grid-template-columns:112px minmax(0,1fr)!important;gap:5px!important}
-
- body.playing .jbody-split>.jplayer-zone{grid-template-columns:82px minmax(0,1fr);gap:4px;padding:4px}
-
- body.playing .jplayer-piles .pmini{width:34px;min-height:42px}
-
- body.playing .jplayer-cards .bcard{width:clamp(46px,6vh,66px)!important}
-
-}
-
-@media(max-width:760px){
-
- body.playing{overflow:auto}
-
- body.playing #jTable{height:auto;min-height:calc(100dvh - 12px)}
-
- body.playing .jgrid.jgrid-split{display:flex!important;flex-direction:column;height:auto;gap:6px!important}
-
- body.playing .jgrid-split>.jrail-left{order:2;display:grid;grid-template-columns:1fr 1fr;max-height:220px}
-
- body.playing .jgrid-split>.jmain{order:1;height:auto;min-height:0}
-
- body.playing .jbody-split{height:auto!important;grid-template-rows:minmax(310px,1fr) 28px minmax(310px,1fr)!important}
-
- body.playing .jbody-split>.jplayer-zone{grid-template-columns:72px minmax(0,1fr);min-height:310px}
-
- body.playing .jplayer-cards{grid-template-rows:minmax(0,1fr) 40px 26px}
-
- body.playing .jplayer-cards>.jzone.jlands{height:40px;min-height:40px;max-height:40px}
-
- body.playing .jplayer-cards>.jzone.jhand{height:26px;min-height:26px;max-height:26px}
-
- body.playing .jplayer-ai .jplayer-cards{grid-template-rows:26px 40px minmax(0,1fr)}
-
- body.playing .jplayer-ai #jAiHand{height:26px;min-height:26px}
-
- body.playing .jplayer-ai #jAiLand{height:40px;min-height:40px}
-
- body.playing .jplayer-piles{grid-template-columns:1fr 1fr;gap:3px}
-
- body.playing .jplayer-piles .pile-caption{font-size:5px}
-
- body.playing .jplayer-piles .pmini{width:30px;min-height:40px}
-
- body.playing .jplayer-utility .jdice{width:38px;height:38px;min-width:38px;font-size:16px}
-
-}
-
-@media(max-height:700px) and (min-width:761px){
-
- body.playing .jbody-split{grid-template-rows:minmax(0,1fr) 23px minmax(0,1fr)!important}
-
- body.playing .jplayer-cards{grid-template-rows:minmax(0,1fr) 32px 22px}
-
- body.playing .jplayer-cards>.jzone.jlands{height:32px;min-height:32px;max-height:32px}
-
- body.playing .jplayer-cards>.jzone.jhand{height:22px;min-height:22px;max-height:22px}
-
- body.playing .jplayer-ai .jplayer-cards{grid-template-rows:22px 32px minmax(0,1fr)}
-
- body.playing .jplayer-ai #jAiHand{height:22px;min-height:22px}
-
- body.playing .jplayer-ai #jAiLand{height:32px;min-height:32px}
-
-}
-
-</style>
-
-
-
-
-
-
-
+  </style></head><body>${banner}${sheets}
 </body></html>`;
 
   printWindow(html,printTab);
@@ -34206,7 +34039,8 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script id="cap-coll" src="js/cap_coll.js?v=20261205e"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
-<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206g");</style>
+<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206h");</style>
 <script src="js/herald_polish.js?v=20261206d"></script>
 <script src="js/herald_rules_fix.js?v=20261206a"></script>
 <script src="js/herald_editor.js?v=20261206a"></script>
+<script src="js/herald_print.js?v=20261206b"></script>

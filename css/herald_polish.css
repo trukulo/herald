@@ -237,3 +237,15 @@ html #homeFan:hover .fc:nth-child(3){transform:rotate(11deg) translateX(120px) t
 @media (max-width:980px){
   #t-coll.hp-ed .hp-act #ccHint{display:none}
 }
+
+/* ================= imprimir ================= */
+#hpGuide{margin:14px 0 4px;padding:12px 14px;border-left:3px solid var(--au,#d2ab5e);background:#d2ab5e0b}
+#hpGuide h4,#hpBackOff h4{margin:0 0 6px;font:700 12px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--au2,#efd9a6)}
+#hpGuide ul{margin:0 0 6px;padding-left:18px;font-size:13px;line-height:1.55;color:var(--tx,#f3efe6)}
+#hpGuide li{margin:4px 0}#hpGuide li::marker{color:var(--au,#d2ab5e)}
+#hpGuide p{margin:4px 0 0}
+#hpBackOff{margin:12px 0 0;padding:12px 14px;border:1px solid #ffffff14;border-radius:3px;background:#ffffff04}
+#hpBackOff p{margin:0 0 10px}
+#hpBackOff .hp-offrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+#hpBackOff label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#a49d90)}
+#hpBackOff input{width:110px}
