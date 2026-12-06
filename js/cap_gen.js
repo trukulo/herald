@@ -126,10 +126,6 @@
     if (window.__heraldIsPremier && !window.__heraldIsPremier(code)) {
       throw new Error((TX[lang] || TX.es).notPremier.replace('{s}', code.toUpperCase()));
     }
-    /* Heraldo solo juega expansiones principales (premier sets). */
-    if (window.__heraldIsPremier && !window.__heraldIsPremier(code)) {
-      throw new Error((TX[lang] || TX.es).notPremier.replace('{s}', code.toUpperCase()));
-    }
     var q = 'game:paper set:' + code;
     if (el('hgenCommon').checked) q += ' (r:common or r:uncommon)';
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
@@ -146,6 +142,13 @@
       if (ci.length !== 1) return false;        /* monocolor: fuera incoloras y multicolor */
       /* sagas y planeswalkers son cartas legales del formato: entran como cualquier otra */
       return true;
+    });
+    /* una sola versión de cada carta: las variantes (arte alternativo, showcase) no cuentan dos veces */
+    var seenNames = {};
+    out = out.filter(function (c) {
+      var k = String(c.name).toLowerCase();
+      if (seenNames[k]) return false;
+      seenNames[k] = 1; return true;
     });
     if (!out.length) throw new Error('Ese set no tiene cartas legales de un solo color con esos filtros.');
     pool = out; poolSet = code;
@@ -175,16 +178,126 @@
     }
     return out;
   }
+  /* >>> criterio de sobres
+     Un sobre de 20 = 8 básicas + 12 hechizos (8 criaturas + 4 no criatura). En vez de sortear a ciegas:
+       · curva: criaturas repartidas por coste (2 de ≤2, 2 de 3, 2 de 4, 1 de 5+ y una libre ≤4);
+       · rareza: se sortea con peso (común > infrecuente > rara > mítica), con tope de 2 raras/míticas
+         y 1 mítica por sobre;
+       · calidad: las criaturas con buen cuerpo/habilidades para su coste pesan más que las vainilla caras;
+       · interacción: al menos 1 hechizo de quitar/contrarrestar y 1 de valor (robar, fichas, contadores);
+       · heraldo: al menos 2 criaturas de coste ≥3 con habilidad, candidatas a heraldo;
+       · sin repetidas y con topes de auras, equipo y defensores. */
+  var RW = { common: 1, uncommon: 0.8, rare: 0.5, mythic: 0.3 };
+  var RE_REMOVAL = /destroy target|exile target|damage to (?:any target|target|each)|gets? -\d+\/-\d+|fights? target|counter target|return target (?:creature|nonland permanent|permanent)[^.]{0,60}(?:owner'?s hand|top of)/;
+  var RE_VALUE = /draw (?:a|two|three|\d+) cards?|create (?:a|an|one|two|three|\d+)[^.]{0,60}token|\+1\/\+1 counter|search your library for (?:a|up to)[^.]{0,30}land|scry \d|you gain \d+ life/;
+  var TOP = { rm: 2, mythic: 1, aura: 1, equip: 1, defender: 1 };
+  function txt(c) { return String(c.en || c.oracle || '').toLowerCase(); }
+  function nKw(c) { return (c.kw || []).length; }
+  function hasKw(c, k) { return (c.kw || []).indexOf(k) >= 0; }
+  function isRM(c) { return c.rarity === 'rare' || c.rarity === 'mythic'; }
+  function isAura(c) { return /\baura\b/i.test(c.type || ''); }
+  function isEquip(c) { return /equipment/i.test(c.type || ''); }
+  function isRemoval(c) { return !c.creature && RE_REMOVAL.test(txt(c)); }
+  function isValue(c) { return !c.creature && RE_VALUE.test(txt(c)); }
+  function isStar(c) { return !!c.creature && (c.cmc || 0) >= 3 && (nKw(c) > 0 || txt(c).length > 20); }
+  function quality(c) {
+    var t = txt(c), cmc = c.cmc || 0, q;
+    if (c.creature) {
+      q = ((c.pow || 0) + (c.tou || 0)) * 0.6 + nKw(c) * 1.2 + (t.length > 20 ? 0.8 : 0) - cmc * 1.1;
+      if (hasKw(c, 'defender')) q -= 2;
+    } else {
+      q = (RE_REMOVAL.test(t) ? 2.5 : 0) + (RE_VALUE.test(t) ? 1.5 : 0) - Math.max(0, cmc - 4)
+        - (isAura(c) ? 1.5 : 0) - (/\{x\}/i.test(c.mana || '') ? 1 : 0);
+    }
+    return q;
+  }
+  function weightOf(c) {
+    return (RW[c.rarity] || 1) * Math.exp(Math.max(-6, Math.min(6, quality(c))) / 3);
+  }
+  function pickWeighted(list) {
+    if (!list.length) return null;
+    var tot = list.reduce(function (s, c) { return s + weightOf(c); }, 0), r = Math.random() * tot;
+    for (var i = 0; i < list.length; i++) { r -= weightOf(list[i]); if (r <= 0) return list[i]; }
+    return list[list.length - 1];
+  }
+  function smartSpells(cards) {
+    var picked = [];
+    function capsOk(c) {
+      var rm = picked.filter(isRM).length;
+      if (isRM(c) && rm >= TOP.rm) return false;
+      if (c.rarity === 'mythic' && picked.some(function (x) { return x.rarity === 'mythic'; }) && TOP.mythic <= 1) return false;
+      if (isAura(c) && picked.filter(isAura).length >= TOP.aura) return false;
+      if (isEquip(c) && picked.filter(isEquip).length >= TOP.equip) return false;
+      if (c.creature && hasKw(c, 'defender') && picked.filter(function (x) { return x.creature && hasKw(x, 'defender'); }).length >= TOP.defender) return false;
+      return true;
+    }
+    function take(n, extra) {
+      var got = 0;
+      for (var i = 0; i < n; i++) {
+        var avail = cards.filter(function (c) { return picked.indexOf(c) < 0 && capsOk(c) && (!extra || extra(c)); });
+        var c = pickWeighted(avail);
+        if (!c) break;
+        picked.push(c); got++;
+      }
+      return got;
+    }
+    var nCre = function () { return picked.filter(function (c) { return c.creature; }).length; };
+    /* curva de criaturas */
+    [[0, 2, 2], [3, 3, 2], [4, 4, 2], [5, 7, 1]].forEach(function (b) {
+      take(b[2], function (c) { return c.creature && (c.cmc || 0) >= b[0] && (c.cmc || 0) <= b[1]; });
+    });
+    take(PACK_CREATURES - nCre(), function (c) { return c.creature && (c.cmc || 0) <= 4; });
+    take(PACK_CREATURES - nCre(), function (c) { return c.creature; });
+    /* hechizos: interacción, valor y el resto */
+    take(1, isRemoval);
+    take(1, isValue);
+    take(PACK_SPELLS - picked.filter(function (c) { return !c.creature; }).length, function (c) { return !c.creature; });
+    /* si el set no tiene bastantes criaturas o hechizos, se completa con lo que haya */
+    take(PACK_CREATURES + PACK_SPELLS - picked.length);
+    /* candidatas a heraldo: al menos dos criaturas de coste ≥3 con habilidad */
+    var guard = 3;
+    while (picked.filter(isStar).length < 2 && guard-- > 0) {
+      var extra = cards.filter(function (c) { return picked.indexOf(c) < 0 && isStar(c) && capsOk(c); });
+      var weak = picked.filter(function (c) { return c.creature && !isStar(c); })
+        .sort(function (a, b) { return quality(a) - quality(b); })[0];
+      var cand = pickWeighted(extra);
+      if (!cand || !weak) break;
+      picked.splice(picked.indexOf(weak), 1, cand);
+    }
+    return picked;
+  }
+  function packStats(list) {
+    var sp = list.filter(function (c) { return !c.land; });
+    var cur = [0, 0, 0, 0];
+    sp.filter(function (c) { return c.creature; }).forEach(function (c) {
+      var m = c.cmc || 0; cur[m <= 2 ? 0 : m === 3 ? 1 : m === 4 ? 2 : 3]++;
+    });
+    var r = { common: 0, uncommon: 0, rare: 0, mythic: 0 };
+    sp.forEach(function (c) { r[c.rarity] = (r[c.rarity] || 0) + 1; });
+    var avg = sp.length ? sp.reduce(function (s, c) { return s + (c.cmc || 0); }, 0) / sp.length : 0;
+    return { creatures: sp.filter(function (c) { return c.creature; }).length, spells: sp.filter(function (c) { return !c.creature; }).length,
+      curve: cur, rar: r, interaction: sp.filter(isRemoval).length, stars: sp.filter(isStar).length, avg: avg };
+  }
+  /* <<< criterio de sobres */
+
+  function smartOn() { var b = el('hgenSmart'); return !b || b.checked; }
   function packFor(color) {
     var cards = (pool || []).filter(function (c) { return (c.ci || [])[0] === color; });
     if (!cards.length) throw new Error('El set no tiene cartas legales de ' + colorName(color) + '.');
-    var creatures = cards.filter(function (c) { return !!c.creature; });
-    var others = cards.filter(function (c) { return !c.creature; });
-    var spells = pickDistinct(creatures, PACK_CREATURES).concat(pickDistinct(others, PACK_SPELLS));
-    while (spells.length < PACK_CREATURES + PACK_SPELLS) {
-      spells.push(cards[Math.floor(Math.random() * cards.length)]);
+    var spells;
+    if (smartOn()) {
+      spells = smartSpells(cards);
+      spells.sort(function (a, b) { return (a.cmc || 0) - (b.cmc || 0) || String(a.name).localeCompare(String(b.name)); });
+    } else {
+      var creatures = cards.filter(function (c) { return !!c.creature; });
+      var others = cards.filter(function (c) { return !c.creature; });
+      spells = pickDistinct(creatures, PACK_CREATURES).concat(pickDistinct(others, PACK_SPELLS));
+      while (spells.length < PACK_CREATURES + PACK_SPELLS) {
+        var extra = cards.filter(function (c) { return spells.indexOf(c) < 0; });
+        spells.push(extra.length ? extra[Math.floor(Math.random() * extra.length)] : cards[Math.floor(Math.random() * cards.length)]);
+      }
+      spells = shuffle(spells);
     }
-    spells = shuffle(spells);
     var lands = [];
     for (var i = 0; i < PACK_LANDS; i++) lands.push(basicCard(color));
     return lands.concat(spells.slice(0, PACK_CREATURES + PACK_SPELLS));
@@ -198,15 +311,38 @@
       (img ? '<img src="' + esc(img) + '" loading="lazy" alt="' + esc(nm) + '">' : '<span class="hgen-noart">' + esc(nm) + '</span>') +
       '<span class="nm">' + esc(nm) + '</span></div>';
   }
+  var ST = {
+    es: { reroll: 'Repetir este sobre', cre: 'criaturas', spl: 'hechizos', curve: 'Curva de criaturas', inter: 'interacción', avg: 'coste medio', heralds: 'candidatas a heraldo' },
+    en: { reroll: 'Reroll this pack', cre: 'creatures', spl: 'spells', curve: 'Creature curve', inter: 'interaction', avg: 'avg cost', heralds: 'herald candidates' },
+    fr: { reroll: 'Refaire ce paquet', cre: 'créatures', spl: 'sorts', curve: 'Courbe des créatures', inter: 'interaction', avg: 'coût moyen', heralds: 'candidats héraut' }
+  };
+  function statLine(list) {
+    var T = ST[lang] || ST.es, s = packStats(list);
+    return '<div class="hgen-stat"><span>' + s.creatures + ' ' + T.cre + ' · ' + s.spells + ' ' + T.spl + '</span>' +
+      '<span>' + T.curve + ': ≤2 ×' + s.curve[0] + ' · 3 ×' + s.curve[1] + ' · 4 ×' + s.curve[2] + ' · 5+ ×' + s.curve[3] + '</span>' +
+      '<span>C ' + (s.rar.common || 0) + ' · U ' + (s.rar.uncommon || 0) + ' · R ' + (s.rar.rare || 0) + ' · M ' + (s.rar.mythic || 0) + '</span>' +
+      '<span>' + T.inter + ' ' + s.interaction + '</span><span>' + T.heralds + ' ' + s.stars + '</span>' +
+      '<span>' + T.avg + ' ' + s.avg.toFixed(1) + '</span></div>';
+  }
   function render(packs) {
     var wrap = el('hgenPacks');
     if (!wrap) return;
+    var T = ST[lang] || ST.es;
     wrap.innerHTML = COLORS.filter(function (c) { return (packs[c] || []).length; }).map(function (col) {
       var list = packs[col] || [];
       return '<div class="hgen-pack"><h3><span class="hgen-dot ' + col + '"></span>Sobre ' +
-        esc(colorName(col)) + ' <span class="mu">(' + list.length + ')</span></h3>' +
+        esc(colorName(col)) + ' <span class="mu">(' + list.length + ')</span>' +
+        '<button type="button" class="hgen-reroll" data-reroll="' + col + '" title="' + esc(T.reroll) + '" aria-label="' + esc(T.reroll) + '">🎲</button></h3>' +
+        statLine(list) +
         '<div class="hgen-grid">' + list.map(tile).join('') + '</div></div>';
     }).join('');
+    Array.prototype.forEach.call(wrap.querySelectorAll('button[data-reroll]'), function (b) {
+      b.onclick = function () {
+        var col = b.getAttribute('data-reroll');
+        try { lastPacks[col] = packFor(col); } catch (e) { status((e && e.message) || String(e), true); return; }
+        render(lastPacks);
+      };
+    });
   }
 
   /* ---------- guardar / exportar / importar ---------- */
@@ -419,6 +555,7 @@
           '<label class="hgen-field">Set principal (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" list="hgenSetList" autocomplete="off" placeholder="fdn, m21, eld…"><datalist id="hgenSetList"></datalist></label>' +
           '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
           '<label class="hgen-check"><input type="checkbox" id="hgenCommon"> Comunes e infrecuentes (económico)</label>' +
+          '<label class="hgen-check" title="Reparte la curva de coste, limita raras, asegura interacción y candidatas a heraldo"><input type="checkbox" id="hgenSmart" checked> Sobres equilibrados</label>' +
           '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +
         '<div class="hgen-status" id="hgenStatus">Elige una expansión principal y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +

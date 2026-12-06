@@ -65,6 +65,7 @@
     if (g.pending) return true;                 /* elección de bloqueos */
     if (document.getElementById('rulesPick')) return true;
     if (document.getElementById('stackBar')) return true;
+    if (document.getElementById('hpDisc')) return true;   /* elige qué descartar a 7 */
     var bw = document.getElementById('jBlockWrap');
     if (bw && bw.style.display && bw.style.display !== 'none') return true;
     var ov = document.getElementById('jOver');
@@ -104,6 +105,11 @@
     /* comandante lanzable (el botón ya viene deshabilitado cuando no lo es) */
     var cc = document.getElementById('jCastCmd');
     if (cc && !cc.disabled) return true;
+
+    /* tierras básicas apartadas en la zona de mando (cmdLands): se pueden jugar
+       desde allí mientras no se haya jugado ya una tierra este turno */
+    if (g.you.cmdLands && g.you.cmdLands.length && !g.you.landPlayed) return true;
+    if (document.querySelector('#jCmd .jcmdland:not([disabled])')) return true;
 
     /* habilidades activadas de las cartas propias (insignia ◈) */
     if (document.querySelector('#jYouBf .rules-act')) return true;

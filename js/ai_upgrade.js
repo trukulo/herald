@@ -153,7 +153,27 @@
     return s;
   }
 
-  /* Reparto de bloqueos: primero lo gordo, dobles cuando uno solo no basta. */
+  /* Quién puede bloquear legalmente a `a` de entre `open` (vuelo, alcance, amenaza, no se puede bloquear). */
+  function legalFor(a, open){
+    if (hid(a, 'unblockable') || hid(a, 'fear') || hid(a, 'intimidate')) return [];
+    var fly = hid(a, 'flying');
+    var l = (open || []).filter(function(b){
+      if (hid(b, "can't block")) return false;
+      if (fly && !(hid(b, 'flying') || hid(b, 'reach'))) return false;
+      return true;
+    });
+    if (hid(a, 'menace') && l.length < 2) return [];
+    return l;
+  }
+  /* Valor aproximado de una criatura: coste y tamaño. Sirve para decidir si un cambio compensa. */
+  function worthOf(x){ return (((x && x.card && x.card.cmc) || 0) * 2) + pow(x) + tou(x); }
+  function sumPow(list){ return (list || []).reduce(function(s, x){ return s + pow(x); }, 0); }
+
+  /* Reparto de bloqueos con reglas sencillas:
+       1. bloquea si mata al atacante o no pierde nada (como antes);
+       2. NO regala un bloqueador que muere sin matar, salvo que la vida corra peligro;
+       3. red de supervivencia: si lo que queda sin bloquear mata (o casi), se bloquea a los
+          más gordos con la criatura menos valiosa, aunque sea un chump-block. */
   function planBlocks(attackers, defP, diff){
     var blocks = {};
     var free = (defP.bf || []).filter(awake);
@@ -161,19 +181,12 @@
     var life = num(defP.life) || 1;
     var hard = diff === 'hard';
     var list = (attackers || []).slice().sort(function(x, y){ return pow(y) - pow(x); });
+    var lifeAfter = life - sumPow(list);        /* vida si no se bloquea nada */
 
     list.forEach(function(a){
       var open = free.filter(function(b){ return !taken[b.id]; });
-      var fly = hid(a, 'flying');
-      var menace = hid(a, 'menace');
-      var cannot = hid(a, 'unblockable') || hid(a, 'fear') || hid(a, 'intimidate');
-      var legal = open.filter(function(b){
-        if (hid(b, "can't block")) return false;
-        if (fly && !(hid(b, 'flying') || hid(b, 'reach'))) return false;
-        return true;
-      });
-      if (cannot || !legal.length) return;
-      if (menace && legal.length < 2) return;
+      var legal = legalFor(a, open);
+      if (!legal.length) return;
 
       /* una sola criatura */
       var best = null;
@@ -198,15 +211,80 @@
       }
       if (!best) return;
 
+      var r = fight(a, best.bs);
+      var losing = !r.attackerDied && r.killed.length > 0;   /* mi bloqueador muere y el atacante no */
       var lethal = pow(a) >= life;
-      var worth = best.dbl || (best.s >= 14) || lethal;
+      var worth = best.dbl || lethal || (best.s >= 14 && (!losing || lifeAfter <= 6));
       /* chump-block: solo si la vida está muy justa (difícil) */
       if (!worth && hard && life <= 5 && legal.length) worth = true;
       if (!worth) return;
       blocks[a.id] = best.bs.length > 1 ? best.bs.map(function(b){ return b.id; }) : best.bs[0].id;
       best.bs.forEach(function(b){ taken[b.id] = true; });
     });
+
+    /* red de supervivencia */
+    var unblocked = list.filter(function(a){ return !blocks[a.id]; });
+    var dmg = sumPow(unblocked);
+    var guard = 12;
+    while (dmg >= life && guard-- > 0){
+      var open2 = free.filter(function(b){ return !taken[b.id]; });
+      if (!open2.length) break;
+      var cand = null;
+      unblocked.slice().sort(function(x, y){ return pow(y) - pow(x); }).some(function(a){
+        var legal2 = legalFor(a, open2).slice().sort(function(x, y){ return worthOf(x) - worthOf(y); });
+        if (!legal2.length) return false;
+        cand = { a: a, bs: hid(a, 'menace') ? legal2.slice(0, 2) : [legal2[0]] };
+        return true;
+      });
+      if (!cand) break;
+      blocks[cand.a.id] = cand.bs.length > 1 ? cand.bs.map(function(b){ return b.id; }) : cand.bs[0].id;
+      cand.bs.forEach(function(b){ taken[b.id] = true; });
+      unblocked = unblocked.filter(function(x){ return x !== cand.a; });
+      dmg -= pow(cand.a);
+    }
     return blocks;
+  }
+
+  /* ¿Merece la pena atacar con `a` sabiendo lo que pueden poner delante? */
+  function attackOk(a, blockers){
+    var legal = legalFor(a, blockers);
+    if (!legal.length) return true;                            /* nadie puede bloquearlo */
+    var wa = worthOf(a);
+    for (var i = 0; i < legal.length; i++){
+      var r = fight(a, [legal[i]]);
+      /* muere: solo vale un cambio en el que también cae lo suyo y no vale más que lo mío */
+      if (r.attackerDied && !(r.blockersDied && wa <= worthOf(legal[i]))) return false;
+    }
+    if (legal.length >= 2){                                    /* bloqueo doble de los dos más fuertes */
+      var two = legal.slice().sort(function(x, y){ return pow(y) - pow(x); }).slice(0, 2);
+      var r2 = fight(a, two);
+      var got = r2.killed.reduce(function(s, x){ return s + worthOf(x); }, 0);
+      if (r2.attackerDied && got < wa) return false;
+    }
+    return true;
+  }
+
+  /* Contraataque: si lo que tiene el rival me mataría aunque bloquee con lo que se queda en casa,
+     se dejan en casa los atacantes más flojos hasta estar a salvo. */
+  function keepHome(P, defP, out){
+    if (typeof P.life !== 'number') return out;
+    var myLife = P.life;
+    var threats = (defP.bf || []).filter(function(x){ return isCrea(x) && !hid(x, 'defender'); })
+      .map(pow).sort(function(x, y){ return y - x; });
+    if (!threats.length || !out.length) return out;
+    var total = threats.reduce(function(s, n){ return s + n; }, 0);
+    var chosen = out.slice().sort(function(x, y){ return pow(y) - pow(x); });   /* fuertes primero */
+    var staying = function(){
+      var sel = {};
+      chosen.forEach(function(c){ if (!hid(c, 'vigilance')) sel[c.id] = true; });
+      return (P.bf || []).filter(function(x){ return awake(x) && !sel[x.id]; }).length;
+    };
+    var exposed = function(){
+      var absorbed = threats.slice(0, staying()).reduce(function(s, n){ return s + n; }, 0);
+      return total - absorbed;
+    };
+    while (chosen.length && exposed() >= myLife - 2) chosen.pop();               /* el más flojo se queda */
+    return chosen;
   }
 
   /* Un único criterio de ataque para la IA y para el piloto automático. */
@@ -216,18 +294,26 @@
     var diff = diffFor(P);
     if (diff === 'easy') return can.filter(function(){ return Math.random() < 0.6; });
     var blockers = (defP.bf || []).filter(awake);
-    if (!blockers.length) return can;
-    var wall = blockers.reduce(function(m, b){ return Math.max(m, tou(b)); }, 0);
-    var bestPow = blockers.reduce(function(m, b){ return Math.max(m, pow(b)); }, 0);
-    /* el comandante que pega a 21 acumula daño de comandante: siempre entra */
-    var cmdName = P.cmd && P.cmd.name;
-    var out = can.filter(function(a){
-      if (cmdName && a.name === cmdName && (P.cmdDmg || 0) >= 18) return true;
-      if (hid(a, 'flying') || hid(a, 'menace') || hid(a, 'unblockable') || hid(a, 'trample')) return true;
-      if (pow(a) >= wall) return true;                       /* mata lo que le pongan */
-      var r = fight(a, blockers);
-      return r.toPlayer > 0;                                  /* pasa algo de daño */
-    });
+    var life = num(defP.life) || 1;
+    var out;
+    if (!blockers.length){
+      out = can.slice();
+    } else {
+      /* golpe final: aunque bloqueen lo mejor posible, ¿pasa daño letal? */
+      var evasive = [], rest = [];
+      can.forEach(function(a){ (legalFor(a, blockers).length ? rest : evasive).push(a); });
+      rest.sort(function(x, y){ return pow(y) - pow(x); });
+      var through = sumPow(evasive) + sumPow(rest.slice(blockers.length));
+      if (through >= life) return can;
+
+      /* el comandante que pega a 21 acumula daño de comandante: siempre entra */
+      var cmdName = P.cmd && P.cmd.name;
+      out = can.filter(function(a){
+        if (cmdName && a.name === cmdName && (P.cmdDmg || 0) >= 18) return true;
+        return attackOk(a, blockers);
+      });
+    }
+    out = keepHome(P, defP, out);
     /* provocada: debe atacar si puede, aunque el combate no le favorezca */
     var st = g();
     var turnNo = st && st.turnNo;
@@ -308,9 +394,11 @@
       if ((c.cmc || 0) <= 3) cheap++;
       String(c.mana || '').replace(/\{([WUBRG])\}/g, function(m, k){ colors[k] = (colors[k] || 0) + 1; });
     });
+    /* en este formato dos básicas empiezan en la zona de mando: cuentan como tierras de la mano */
+    var total = lands + (P.cmdLands ? P.cmdLands.length : 2);
     var s = 0;
-    if (lands >= 2 && lands <= 4) s += 40;
-    else if (lands === 1 || lands === 5) s += 14;
+    if (total >= 3 && total <= 5) s += 40;
+    else if (total === 2) s += 22;
     else s -= 35;
     if (cheap >= 2) s += 25; else if (cheap === 1) s += 10; else s -= 12;
     if (spells >= 4) s += 8;
@@ -367,6 +455,15 @@
           var own = P === G.you ? G.you : G.ai;
           var foe = own === G.you ? G.ai : G.you;
           try {
+            /* el heraldo primero si se puede lanzar: es la mejor jugada del turno */
+            if (diff !== 'easy' && P.cmd && !P.bf.some(function(x){ return x.name === P.cmd.name; })){
+              var cc0 = cardOfSafe(P.cmd.name);
+              if (cc0 && canPay(P, costOf(cc0), P.cmdCount * 2) && playFromHand(P, -1, true)){
+                casts++;
+                if (typeof renderBoard === 'function') renderBoard();
+                await wait(700);
+              }
+            }
             for (var k = 0; k < (max || 8); k++){
               var opts = (P.hand || []).map(function(n, i){ return { n: n, i: i, c: cardOfSafe(n) }; })
                 .filter(function(x){ return x.c && !x.c.land && canPay(P, costOf(x.c), 0); });
@@ -376,13 +473,16 @@
                 if (Math.random() < 0.4) break;
                 pick = opts[Math.floor(Math.random() * opts.length)];
               } else {
-                if (diff === 'hard'){
-                  var big = foe.bf.some(function(x){ return isCrea(x) && pow(x) >= 3; });
-                  if (!big){
-                    var keep = opts.filter(function(o){ return !REMOVAL.test(oracleOf(o.c)); });
-                    if (!keep.length) break;
-                    opts = keep;
-                  }
+                /* el removal se guarda para una amenaza real (difícil: tamaño 3; normal: tamaño 2);
+                   las criaturas con texto de daño al entrar se lanzan siempre */
+                var minThreat = diff === 'hard' ? 3 : 2;
+                var big = foe.bf.some(function(x){ return isCrea(x) && pow(x) >= minThreat; });
+                if (!big && num(foe.life) > 5){
+                  var keep = opts.filter(function(o){
+                    return /creature/.test(o.c.type || '') || !REMOVAL.test(oracleOf(o.c));
+                  });
+                  if (!keep.length) break;
+                  opts = keep;
                 }
                 var rank = function(c){
                   var o = oracleOf(c);
@@ -394,6 +494,7 @@
                   if (/\+1\/\+1 counter|gets \+/.test(o)) s += 12;
                   if (/board wipe|destroy all|each creature/.test(o)) s += 10;
                   s -= Math.max(0, (c.cmc || 0) - 4) * 2;
+                  s += Math.min(5, c.cmc || 0);            /* gastar maná: a igualdad, la más cara */
                   return s;
                 };
                 opts.sort(function(a, b){
@@ -456,25 +557,27 @@
           if (!s || !s.ai) return;
           var P = s.ai, k = 0;
           var easy = diffFor(P) === 'easy';
-          while ((easy ? (P.hand.filter(function(n){ return (cardOfSafe(n) || {}).land; }).length < 2 ||
-                           P.hand.filter(function(n){ return (cardOfSafe(n) || {}).land; }).length > 5)
-                       : handScore(P) < 40) && k < 3){
+          var handLands = function(){ return P.hand.filter(function(n){ return (cardOfSafe(n) || {}).land; }).length; };
+          /* la mano del formato es de 5 cartas (las dos básicas ya están en la zona de mando) */
+          while ((easy ? handLands() > 4 : handScore(P) < 40) && k < 3){
             k++;
             P.lib = shuffle(P.lib.concat(P.hand.splice(0)));
-            draw(P, 7);
+            draw(P, 5);
           }
-          var nb = Math.max(0, k);
+          var free = (typeof FC !== 'undefined' && FC && FC.freeMulligan);
+          var nb = free ? Math.max(0, k - 1) : Math.max(0, k);
           for (var i = 0; i < nb; i++){
             var hand = P.hand;
             var lands = hand.filter(function(n){ return (cardOfSafe(n) || {}).land; });
             var worst;
-            if (lands.length > 4) worst = lands[0];
+            if (lands.length > 3) worst = lands[0];
             else worst = hand.slice().sort(function(a, b){ return ((cardOfSafe(b) || {}).cmc || 0) - ((cardOfSafe(a) || {}).cmc || 0); })[0];
             var at = hand.indexOf(worst);
             if (at < 0) break;
             P.lib.push(hand.splice(at, 1)[0]);
           }
-          if (typeof logLine === 'function' && nb) logLine(t('game.mullCount', { n: nb }) || ('IA mulligan ' + nb), 'ai');
+          P.mulligans = k;
+          if (typeof logLine === 'function' && k) logLine(t('game.mulliganLog', { p: P.name, n: k }), 'sys');
         };
         aiMulligan.__ai2 = true;
       }
@@ -553,10 +656,41 @@
     var def9 = { life: 20, bf: [mkPerm(922, 'Muro 4/4', 4, 4)] };
     add('un 2/2 no ataca a un 4/4', planAttackers(P9, def9).length === 0, planAttackers(P9, def9).length);
 
-    /* 10 · calidad de mano: 3 tierras y dos baratas puntúa más que 0 tierras */
-    var good = { hand: ['Forest', 'Forest', 'Island', 'Llanowar Elves', 'Opt', 'Divination', 'Hill Giant'], bf: [] };
-    var bad = { hand: ['Llanowar Elves', 'Opt', 'Divination', 'Hill Giant', 'Opt', 'Divination', 'Hill Giant'], bf: [] };
-    add('mano con 3 tierras puntúa más', handScore(good) > handScore(bad), handScore(good) + ' vs ' + handScore(bad));
+    /* 10 · calidad de mano (5 cartas + 2 básicas en la zona de mando): muchas tierras puntúa menos */
+    var good = { hand: ['Forest', 'Llanowar Elves', 'Opt', 'Divination', 'Hill Giant'], bf: [] };
+    var bad = { hand: ['Forest', 'Island', 'Forest', 'Island', 'Hill Giant'], bf: [] };
+    add('mano equilibrada puntúa más que una llena de tierras', handScore(good) > handScore(bad), handScore(good) + ' vs ' + handScore(bad));
+
+    /* 11 · supervivencia: tres atacantes que juntos matan → se bloquea aunque se pierda la criatura */
+    var atk11 = [mkPerm(930, 'A 3/3', 3, 3), mkPerm(931, 'B 3/3', 3, 3), mkPerm(932, 'C 3/3', 3, 3)];
+    var def11 = { life: 8, bf: [mkPerm(933, 'Escudo 1/1', 1, 1), mkPerm(934, 'Escudo 1/1 b', 1, 1)] };
+    var b11 = planBlocks(atk11, def11, 'normal');
+    add('con 8 de vida ante 9 de daño se bloquea lo necesario', Object.keys(b11).length >= 1, JSON.stringify(b11));
+
+    /* 12 · con vida de sobra no se regala un 3/3 contra un 5/5 */
+    var a12 = mkPerm(935, 'Grande 5/5', 5, 5);
+    var d12 = { life: 20, bf: [mkPerm(936, 'Mediano 3/3', 3, 3)] };
+    add('con 20 de vida no se sacrifica un 3/3 contra un 5/5', !planBlocks([a12], d12, 'normal')[a12.id], 'ok');
+
+    /* 13 · ataque: un 1/1 no entra contra un 2/2 (muere sin compensar) */
+    var P13 = { life: 20, bf: [mkPerm(937, 'Frágil 1/1', 1, 1)], cmd: null };
+    var def13 = { life: 20, bf: [mkPerm(938, 'Muro 2/2', 2, 2)] };
+    add('un 1/1 no ataca a un 2/2', planAttackers(P13, def13).length === 0, planAttackers(P13, def13).length);
+
+    /* 14 · golpe final: si pasa daño letal, ataca con todo */
+    var P14 = { life: 20, bf: [mkPerm(939, 'Volador 4/4', 4, 4, ['flying']), mkPerm(940, 'Volador 3/3', 3, 3, ['flying'])], cmd: null };
+    var def14 = { life: 6, bf: [mkPerm(941, 'Muro 9/9', 9, 9)] };
+    add('con daño letal evasivo ataca con todo', planAttackers(P14, def14).length === 2, planAttackers(P14, def14).length);
+
+    /* 15 · contraataque: con poca vida y un rival grande, se queda en casa quien pueda frenarlo */
+    var P15 = { life: 6, bf: [mkPerm(942, 'Pequeño 2/2', 2, 2), mkPerm(943, 'Defensor 2/2', 2, 2)], cmd: null };
+    var def15 = { life: 20, bf: [mkPerm(944, 'Bestia 6/6', 6, 6), mkPerm(945, 'Bestia 6/6 b', 6, 6)] };
+    add('con 6 de vida no se ataca con todo', planAttackers(P15, def15).length < 2, planAttackers(P15, def15).length);
+
+    /* 16 · el cambio parejo se acepta: mi 2/2 puede chocar con su 2/2 */
+    var P16 = { life: 20, bf: [mkPerm(946, 'Mío 2/2', 2, 2)], cmd: null };
+    var def16 = { life: 20, bf: [mkPerm(947, 'Suyo 2/2', 2, 2)] };
+    add('un cambio parejo 2/2 por 2/2 sí se hace', planAttackers(P16, def16).length === 1, planAttackers(P16, def16).length);
 
     return out;
   };

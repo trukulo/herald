@@ -754,7 +754,7 @@
 
 <script id="gamepad-support" src="js/gamepad_support.js?v=20261128f"></script>
 
-<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261129h"></script>
+<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261206a"></script>
 
 <script id="bracket-rules" src="js/bracket_rules.js?v=20261129a"></script>
 
@@ -14210,7 +14210,7 @@ function resolveCombat(atkP,defP,attackers,blocks){
 
   }
 
-  const pwRaw=(pwTarget===undefined?G.pwTarget:pwTarget);
+  const pwRaw=G.pwTarget;
 
   let pw=(pwRaw&&typeof pwRaw==='object')?pwRaw:(defP.bf.find(x=>x.id===pwRaw)||null);
 
@@ -31139,7 +31139,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 </script>
 
-<script id="auto-phase" src="js/auto_phase.js?v=20261129e"></script>
+<script id="auto-phase" src="js/auto_phase.js?v=20261206a"></script>
 
 <style id="deck-preview-css">@import url("css/deck_preview.css?v=20261130b");</style>
 
@@ -34199,12 +34199,14 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261205a"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261206a"></script>
 <script id="herald-sets" src="data/herald_sets.js?v=20261205a"></script>
 <script id="herald-study" src="data/herald_study.js?v=20261205a"></script>
 <script id="herald-prices" src="data/herald_prices.js?v=20261204b"></script>
 <script id="cap-coll" src="js/cap_coll.js?v=20261205e"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
-<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206a");</style>
-<script src="js/herald_polish.js?v=20261206a"></script>
+<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206g");</style>
+<script src="js/herald_polish.js?v=20261206d"></script>
+<script src="js/herald_rules_fix.js?v=20261206a"></script>
+<script src="js/herald_editor.js?v=20261206a"></script>
