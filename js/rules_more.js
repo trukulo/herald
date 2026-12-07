@@ -1017,7 +1017,7 @@
         unblocked.forEach(a => {
           const o = low(textOf(a.card));
           const tm = o.match(/\btoxic (\d+)/) || (/\btoxic\b/.test(o) ? [0, 1] : null);
-          const infect = /\binfect\b/.test(o);
+          const infect = /\binfect\b/.test(o) && !a._infectDone;   /* el combate ya lo contó */
           if (!tm && !infect) return;
           const n = infect ? Math.max(0, (a.pow || 0) + (a.a || 0)) : +tm[1];
           if (!n) return;

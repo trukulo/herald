@@ -89,6 +89,25 @@
     var head = document.createElement('h4');
     head.className = 'hp-colhead';
     left.appendChild(head);
+    /* acciones del sobre: completar con el criterio del generador y deshacer */
+    var C = function () { return window.__capColl; };
+    var tt = function (k, fb) { try { return C().t(k); } catch (e) { return fb; } };
+    var tools = div('hp-tools');
+    var bAuto = document.createElement('button');
+    bAuto.type = 'button'; bAuto.className = 'btn sm'; bAuto.id = 'ccAutoFill';
+    bAuto.textContent = '✨ ' + tt('autoFill', ES ? 'Completar con criterio' : 'Complete with criteria');
+    bAuto.title = tt('autoFillTip', '');
+    bAuto.addEventListener('click', function () { if (C() && C().autoFill) C().autoFill(); setTimeout(syncUndo, 0); });
+    var bUndo = document.createElement('button');
+    bUndo.type = 'button'; bUndo.className = 'btn sec sm'; bUndo.id = 'ccUndo'; bUndo.disabled = true;
+    bUndo.textContent = '↶ ' + tt('undo', ES ? 'Deshacer' : 'Undo');
+    bUndo.title = (ES ? 'Deshacer (Ctrl+Z)' : 'Undo (Ctrl+Z)');
+    bUndo.addEventListener('click', function () { if (C() && C().undo) C().undo(); setTimeout(syncUndo, 0); });
+    tools.appendChild(bAuto); tools.appendChild(bUndo);
+    left.appendChild(tools);
+    function syncUndo() { try { bUndo.disabled = !(C() && C().canUndo && C().canUndo()); } catch (e) {} }
+    root.addEventListener('click', function () { setTimeout(syncUndo, 30); });
+    root.addEventListener('change', function () { setTimeout(syncUndo, 30); });
     left.appendChild(rowSearch);
     left.appendChild(rowView);
     left.appendChild(cards);
@@ -124,6 +143,13 @@
     if (t && t.id === 'ccFilter' && e.key === 'Enter') {
       var first = $('ccAvail') && ($('ccAvail').querySelector('[data-addavail]') || $('ccAvail').querySelector('[data-avail]'));
       if (first) { e.preventDefault(); first.click(); }
+      return;
+    }
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && String(e.key).toLowerCase() === 'z' && sec.classList.contains('on') &&
+        !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) && window.__capColl && window.__capColl.undo) {
+      e.preventDefault();
+      window.__capColl.undo();
+      var u = $('ccUndo'); if (u) u.disabled = !(window.__capColl.canUndo && window.__capColl.canUndo());
       return;
     }
     if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 's' && sec.classList.contains('on') && $('ccSave')) {

@@ -49,27 +49,66 @@
     (P.bf||[]).forEach(function(y){if(y&&y.equipTo===x.id)s+=3});
     return s;
   }
-  function legendPass(){
-    if(!ok())return;
-    seats().forEach(function(P){
-      if(!P||!P.bf)return;
-      var groups={};
-      P.bf.forEach(function(x){
-        if(x&&x.card&&/legendary/i.test(x.card.type||'')){
-          var k=String(x.card.name||'').toLowerCase();
-          (groups[k]=groups[k]||[]).push(x);
+  var legendAsk = false;
+  function removeLegendCopies(P, keep, list) {
+    list.forEach(function (x) {
+      if (x === keep) return;
+      try { say(t('game.legendRule', { c: cardName(x.card) }), P); } catch (e) {}
+      P.bf = P.bf.filter(function (y) { return y !== x; });
+      P.bf.forEach(function (y) { if (y.equipTo === x.id) y.equipTo = null; });
+      if (!x.token) P.gy.push(x.name);
+      try { if (isCreature(x) && !G.over && typeof diesTrigger === 'function') diesTrigger(P, x); } catch (e) {}
+    });
+  }
+  /* regla de las leyendas: tú eliges qué copia conservar (con una ventana); la IA y el piloto automático
+     se quedan con la mejor. Mientras eliges no se retira nada. */
+  function askLegend(P, list) {
+    legendAsk = true;
+    var ov = document.createElement('div'); ov.id = 'hpLegend'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    var card = document.createElement('div'); card.className = 'card';
+    var h = document.createElement('h3'); h.textContent = ES ? 'Regla de las leyendas' : 'Legend rule';
+    var p = document.createElement('p');
+    p.textContent = (ES ? 'Tienes dos copias de «' : 'You control two copies of “') + cardName(list[0].card) + (ES ? '». Elige cuál conservas; la otra va al cementerio.' : '”. Choose which to keep; the other goes to the graveyard.');
+    var grid = document.createElement('div'); grid.className = 'grid';
+    list.forEach(function (x, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'dc';
+      var src = ''; try { src = cardImg(x.card) || ''; } catch (e) {}
+      if (src) { var im = document.createElement('img'); im.src = src; im.alt = cardName(x.card); im.draggable = false; b.appendChild(im); }
+      var info = document.createElement('span'); info.className = 'lg-i';
+      var pt = ''; try { if (isCreature(x)) pt = pwOf(x) + '/' + thOf(x); } catch (e) {}
+      var eq = (P.bf || []).filter(function (y) { return y && y.equipTo === x.id; }).length;
+      info.textContent = (pt ? pt : '') + (x.a || x.b ? ' (' + (x.a >= 0 ? '+' : '') + (x.a || 0) + '/' + (x.b >= 0 ? '+' : '') + (x.b || 0) + ')' : '') + (eq ? ' · ' + (ES ? 'equipo ' : 'equip ') + eq : '') + (i === 0 ? '' : '') ;
+      b.appendChild(info);
+      b.addEventListener('click', function () {
+        removeLegendCopies(P, x, list);
+        ov.remove(); legendAsk = false;
+        try { renderBoard(); } catch (e) {}
+        try { checkDeaths(); } catch (e) {}
+      });
+      grid.appendChild(b);
+    });
+    card.appendChild(h); card.appendChild(p); card.appendChild(grid); ov.appendChild(card); document.body.appendChild(ov);
+  }
+  function legendPass() {
+    if (!ok()) return;
+    seats().forEach(function (P) {
+      if (!P || !P.bf) return;
+      var groups = {};
+      P.bf.forEach(function (x) {
+        if (x && x.card && /legendary/i.test(x.card.type || '')) {
+          var k = String(x.card.name || '').toLowerCase();
+          (groups[k] = groups[k] || []).push(x);
         }
       });
-      Object.keys(groups).forEach(function(k){
-        var list=groups[k];if(list.length<2)return;
-        list.sort(function(a,b){return legendScore(P,b)-legendScore(P,a)});   /* estable: empate = la más antigua */
-        list.slice(1).forEach(function(x){
-          try{say(t('game.legendRule',{c:cardName(x.card)}),P)}catch(e){}
-          P.bf=P.bf.filter(function(y){return y!==x});
-          P.bf.forEach(function(y){if(y.equipTo===x.id)y.equipTo=null});
-          if(!x.token)P.gy.push(x.name);
-          try{if(isCreature(x)&&!G.over&&typeof diesTrigger==='function')diesTrigger(P,x)}catch(e){}
-        });
+      Object.keys(groups).forEach(function (k) {
+        var list = groups[k]; if (list.length < 2) return;
+        var live = typeof MP !== 'undefined' && MP && MP.live;
+        if (P === G.you && !G.auto && !live && !G.over) {
+          if (!legendAsk) askLegend(P, list);
+          return;
+        }
+        list.sort(function (a, b) { return legendScore(P, b) - legendScore(P, a); });   /* estable: empate = la más antigua */
+        removeLegendCopies(P, list[0], list);
       });
     });
   }

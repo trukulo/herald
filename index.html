@@ -739,6 +739,9 @@
 <title>Heraldo · Magic TruTools</title>
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2312181f'/%3E%3Cpath d='M32 11l6.4 14.6 15.6 1.9-11.6 10.6 3.1 15.5L32 46.4 18.5 53.6l3.1-15.5L10 27.5l15.6-1.9z' fill='%23e8c574'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#08080a">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
 <meta name="description" content="Heraldo: colección de 100 cartas en cinco sobres de 20, mazo de 40 cartas, un heraldo en la zona de mando, singleton, 20 vidas (25 en multijugador) y mulligan de 5 desde el primero. Construye, analiza, juega e imprime.">
 
@@ -16734,24 +16737,26 @@ async function printProxies(){
   /* ajuste fino del reverso (mm): corrige el desfase propio de cada impresora en doble cara */
   const bdx=parseFloat(($('#pBackDx')||{}).value)||0, bdy=parseFloat(($('#pBackDy')||{}).value)||0;
   const backShift=(bdx||bdy)?` style="transform:translate(${bdx}mm,${bdy}mm)"`:'';
-  const sheets=pages.map(pg=>
-
-    `<section class="sheet">${pg.map(cellHtml).join('')}${cutSvg}</section>`+
-
-    (duplex?`<section class="sheet backsheet"${backShift}>${pg.map(()=>backHtml()).join('')}</section>`:'')
-
-  ).join('');
-
+  /* «Reversos aparte»: para impresoras sin doble cara. Primero todos los anversos y después todos los
+     reversos, con la misma cuadrícula: se imprimen los anversos, se da la vuelta al montón por el borde
+     largo, se vuelve a meter y se imprimen los reversos (todos son iguales, así que el orden de las
+     hojas da igual; lo que importa es el giro por el borde largo). */
+  const apart=!!(duplex&&($('#pBacksApart')||{}).checked);
+  const frontSheet=pg=>`<section class="sheet">${pg.map(cellHtml).join('')}${cutSvg}</section>`;
+  const backSheet=pg=>`<section class="sheet backsheet"${backShift}>${pg.map(()=>backHtml()).join('')}</section>`;
+  const sheets=apart
+    ?pages.map(frontSheet).join('')+pages.map(backSheet).join('')
+    :pages.map(pg=>frontSheet(pg)+(duplex?backSheet(pg):'')).join('');
   const bu=backUrl(PRINT.back);
 
   const backCss=bu?`.back{background-image:url('${bu}');background-size:cover;background-position:center}`:'';
 
   const BT=({
-    es:{h:'Antes de imprimir',o:['Escala <b>100 %</b> («Tamaño real»), nunca «Ajustar a la página».','Papel '+(paper==='letter'?'Letter':'A4')+', orientación vertical. Márgenes: los del navegador (la hoja ya suma 4 mm).',duplex?'Doble cara: <b>volteando por el borde largo</b>. Si el reverso queda descentrado, corrígelo en «Ajuste del reverso».':'Sin doble cara: se imprimen solo los anversos.','Cortes: <b>2 verticales + 2 horizontales</b> por dentro y 4 para recortar el borde (las marcas están en el margen).'],b:'Imprimir',s:n=>n+' hojas · 9 cartas por hoja · 63,5 × 88,9 mm'},
-    en:{h:'Before you print',o:['Scale <b>100%</b> (“Actual size”), never “Fit to page”.','Paper '+(paper==='letter'?'Letter':'A4')+', portrait. Margins: browser default (the sheet already adds 4 mm).',duplex?'Two-sided: <b>flip on the long edge</b>. If the back looks off-centre, fix it under “Back offset”.':'Not two-sided: fronts only.','Cuts: <b>2 vertical + 2 horizontal</b> inside, plus 4 to trim the edge (marks sit in the margin).'],b:'Print',s:n=>n+' sheets · 9 cards per sheet · 63.5 × 88.9 mm'},
-    fr:{h:'Avant d’imprimer',o:['Échelle <b>100 %</b> (« Taille réelle »), jamais « Ajuster à la page ».','Papier '+(paper==='letter'?'Letter':'A4')+', portrait. Marges : celles du navigateur (la feuille ajoute déjà 4 mm).',duplex?'Recto-verso : <b>retournement bord long</b>. Si le dos est décentré, corrigez dans « Réglage du dos ».':'Sans recto-verso : faces seulement.','Découpe : <b>2 verticales + 2 horizontales</b> à l’intérieur, plus 4 pour rogner le bord (repères dans la marge).'],b:'Imprimer',s:n=>n+' feuilles · 9 cartes par feuille · 63,5 × 88,9 mm'}
+    es:{h:'Antes de imprimir',o:['Escala <b>100 %</b> («Tamaño real»), nunca «Ajustar a la página».','Papel '+(paper==='letter'?'Letter':'A4')+', orientación vertical. Márgenes: los del navegador (la hoja ya suma 4 mm).',apart?'Sin doble cara: primero salen los <b>'+pages.length+' anversos</b>; vuelve a meter el montón <b>dándole la vuelta por el borde largo</b> y se imprimen los <b>'+pages.length+' reversos</b>.':(duplex?'Doble cara: <b>volteando por el borde largo</b>. Si el reverso queda descentrado, corrígelo en «Ajuste del reverso».':'Sin doble cara: se imprimen solo los anversos.'),'Cortes: <b>2 verticales + 2 horizontales</b> por dentro y 4 para recortar el borde (las marcas están en el margen).'],pdf:'Para un PDF: en el diálogo de impresión elige «Guardar como PDF» como destino, con escala 100 %.',b:'Imprimir / Guardar como PDF',s:n=>n+' hojas · 9 cartas por hoja · 63,5 × 88,9 mm'},
+    en:{h:'Before you print',o:['Scale <b>100%</b> (“Actual size”), never “Fit to page”.','Paper '+(paper==='letter'?'Letter':'A4')+', portrait. Margins: browser default (the sheet already adds 4 mm).',apart?'No duplex: the <b>'+pages.length+' fronts</b> print first; put the stack back in <b>flipped on the long edge</b> and the <b>'+pages.length+' backs</b> print.':(duplex?'Two-sided: <b>flip on the long edge</b>. If the back looks off-centre, fix it under “Back offset”.':'Not two-sided: fronts only.'),'Cuts: <b>2 vertical + 2 horizontal</b> inside, plus 4 to trim the edge (marks sit in the margin).'],pdf:'For a PDF: in the print dialog choose “Save as PDF” as the destination, at 100% scale.',b:'Print / Save as PDF',s:n=>n+' sheets · 9 cards per sheet · 63.5 × 88.9 mm'},
+    fr:{h:'Avant d’imprimer',o:['Échelle <b>100 %</b> (« Taille réelle »), jamais « Ajuster à la page ».','Papier '+(paper==='letter'?'Letter':'A4')+', portrait. Marges : celles du navigateur (la feuille ajoute déjà 4 mm).',apart?'Sans recto-verso : les <b>'+pages.length+' faces</b> sortent d’abord ; remettez la pile <b>retournée sur le bord long</b> et les <b>'+pages.length+' dos</b> s’impriment.':(duplex?'Recto-verso : <b>retournement bord long</b>. Si le dos est décentré, corrigez dans « Réglage du dos ».':'Sans recto-verso : faces seulement.'),'Découpe : <b>2 verticales + 2 horizontales</b> à l’intérieur, plus 4 pour rogner le bord (repères dans la marge).'],pdf:'Pour un PDF : dans la boîte d’impression, choisissez « Enregistrer en PDF », à l’échelle 100 %.',b:'Imprimer / Enregistrer en PDF',s:n=>n+' feuilles · 9 cartes par feuille · 63,5 × 88,9 mm'}
   })[LANG]||null;
-  const banner=BT?`<div class="noprint hp-banner"><h1>${BT.h}</h1><div>${BT.s(pages.length)}</div><ol>${BT.o.map(x=>`<li>${x}</li>`).join('')}</ol><button onclick="window.print()">${BT.b}</button></div>`:'';
+  const banner=BT?`<div class="noprint hp-banner"><h1>${BT.h}</h1><div>${BT.s(pages.length)}</div><ol>${BT.o.map(x=>`<li>${x}</li>`).join('')}</ol><button onclick="window.print()">${BT.b}</button><small>${BT.pdf}</small></div>`:'';
   const html=`<!DOCTYPE html><html lang="${LANG}"><head><meta charset="utf-8"><title>Heraldo · ${pages.length}</title><style>
 
     @page{size:${size};margin:4mm}
@@ -16769,7 +16774,7 @@ async function printProxies(){
     @media screen{body{background:#3a4250;padding:14px}.sheet{background:#fff;margin:0 auto 22px!important;box-shadow:0 6px 24px #0009;outline:1px dashed #0002}
       .hp-banner{max-width:190.5mm;margin:0 auto 18px;padding:14px 18px;border-radius:6px;background:#10151c;color:#e8dcc0;font:14px/1.5 'Segoe UI',Arial,sans-serif;border:1px solid #c9a860}
       .hp-banner h1{margin:0 0 6px;font:700 18px Georgia,serif;color:#f6ecd2}.hp-banner ol{margin:6px 0 10px 18px;padding:0}.hp-banner li{margin:3px 0}
-      .hp-banner button{font:600 14px Arial;padding:9px 18px;border:0;border-radius:4px;background:#c9a860;color:#10151c;cursor:pointer}}
+      .hp-banner button{font:600 14px Arial;padding:9px 18px;border:0;border-radius:4px;background:#c9a860;color:#10151c;cursor:pointer}.hp-banner small{display:block;margin-top:8px;color:#9fb0c0}}
 
     .px{width:63.5mm;height:88.9mm;overflow:hidden;position:relative;background:#0b1117;border:0}
 
@@ -21358,7 +21363,7 @@ mkPlayer=function(name,deck){
 
 resolveCombat=function(atkP,defP,attackers,blocks){
 
-  attackers.forEach(a=>{if(!hasKw(a,'vigilance'))a.tapped=true});
+  attackers.forEach(a=>{if(!hasKw(a,'vigilance'))a.tapped=true;a._infectDone=false});
 
   let toPlayer=0;
 
@@ -21386,12 +21391,21 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
   const firstOf=x=>!!x&&(hasKw(x,'first strike')||hasKw(x,'double strike'));
 
+  /* infectar / marchitar: el daño a criaturas son contadores -1/-1 y el de infectar a un jugador, veneno */
+  const _orc=x=>String((x&&x.card&&x.card.oracle)||'');
+  const infectKw=x=>!!x&&(hasKw(x,'infect')||/\binfect\b/i.test(_orc(x)));
+  const ctrKw=x=>infectKw(x)||(!!x&&(hasKw(x,'wither')||/\bwither\b/i.test(_orc(x))));
+  const dmgTo=(src,tgt,n)=>{if(ctrKw(src)){tgt.a=(tgt.a||0)-n;tgt.b=(tgt.b||0)-n}else tgt.dmg+=n};
+  let poisonAdd=0;
+  /* ¿el daño va a un planeswalker? (pw se declara más abajo, así que se mira el objetivo guardado) */
+  const hitsPw=()=>{const id=G.pwTarget;return !!id&&(defP.bf||[]).some(x=>x.id===id&&/planeswalker/i.test(String(x.card&&x.card.type||'')))};
   let link=0;
 
   const toPlayerHit=(a,n)=>{
 
     if(!n)return;
 
+    if(infectKw(a)&&!hitsPw()){poisonAdd+=n;a._infectDone=true;connected.add(a.id);if(hasKw(a,'lifelink'))link+=n;return}
     toPlayer+=n;connected.add(a.id);
 
     if(hasKw(a,'lifelink'))link+=n;
@@ -21406,7 +21420,7 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
     if(!d||!alive(src)||!alive(tgt))return;
 
-    tgt.dmg+=d;
+    dmgTo(src,tgt,d);
 
     if(hasKw(src,'deathtouch'))tgt.dmg=Math.max(tgt.dmg,thOf(tgt));
 
@@ -21450,7 +21464,7 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
         const give=Math.min(left,need);
 
-        if(give>0){left-=give;b.dmg+=give;if(hasKw(a,'deathtouch'))b.dmg=Math.max(b.dmg,thOf(b));}
+        if(give>0){left-=give;dmgTo(a,b,give);if(hasKw(a,'deathtouch'))b.dmg=Math.max(b.dmg,thOf(b));}
 
       });
 
@@ -21506,6 +21520,11 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
   }
 
+  if(poisonAdd>0){
+    defP.poison=(defP.poison||0)+poisonAdd;
+    logLine(t('rm.poison',{p:defP.name||'',n:poisonAdd}),atkP===G.you?'you':'ai');
+    if(defP.poison>=10)defP.life=0;
+  }
   G.pwTarget=null;
 
   combatDamageTriggers(atkP,attackers,connected);
@@ -28783,7 +28802,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <style id="rules-more-css">@import url("css/rules_more.css?v=20261127a");</style>
 
-<script id="rules-more" src="js/rules_more.js?v=20261130f"></script>
+<script id="rules-more" src="js/rules_more.js?v=20261207a"></script>
 
 <script id="fdn-deck">
 
@@ -30972,7 +30991,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 </script>
 
-<script id="auto-phase" src="js/auto_phase.js?v=20261206a"></script>
+<script id="auto-phase" src="js/auto_phase.js?v=20261207a"></script>
 
 <style id="deck-preview-css">@import url("css/deck_preview.css?v=20261130b");</style>
 
@@ -34032,15 +34051,20 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261206a"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261206b"></script>
 <script id="herald-sets" src="data/herald_sets.js?v=20261205a"></script>
 <script id="herald-study" src="data/herald_study.js?v=20261205a"></script>
 <script id="herald-prices" src="data/herald_prices.js?v=20261204b"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261205e"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261206a"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
-<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206h");</style>
+<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206m");</style>
 <script src="js/herald_polish.js?v=20261206d"></script>
-<script src="js/herald_rules_fix.js?v=20261206a"></script>
-<script src="js/herald_editor.js?v=20261206a"></script>
+<script src="js/herald_rules_fix.js?v=20261206b"></script>
+<script src="js/herald_editor.js?v=20261206b"></script>
 <script src="js/herald_print.js?v=20261206b"></script>
+<script src="js/herald_backup.js?v=20261206a"></script>
+<script src="js/herald_game.js?v=20261206a"></script>
+<script src="js/herald_tutorial.js?v=20261207a"></script>
+<script src="js/herald_a11y.js?v=20261206a"></script>
+<script src="js/herald_pwa.js?v=20261206a"></script>

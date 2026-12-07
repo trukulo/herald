@@ -66,6 +66,8 @@
     if (document.getElementById('rulesPick')) return true;
     if (document.getElementById('stackBar')) return true;
     if (document.getElementById('hpDisc')) return true;   /* elige qué descartar a 7 */
+    if (document.getElementById('hpLegend')) return true; /* elige qué leyenda conservar */
+    if (document.getElementById('hpTutCard')) return true; /* tutorial en curso */
     var bw = document.getElementById('jBlockWrap');
     if (bw && bw.style.display && bw.style.display !== 'none') return true;
     var ov = document.getElementById('jOver');

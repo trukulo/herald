@@ -186,6 +186,24 @@
     var s = (TX[lang] && TX[lang][k]) || (TX.en && TX.en[k]) || TX.es[k] || k;
     return v ? s.replace(/\{(\w+)\}/g, function (m, n) { return v[n] == null ? m : v[n]; }) : s;
   }
+  Object.assign(TX.es, { autoFill: 'Completar con criterio', autoFillTip: 'Rellena lo que falta con el criterio del generador: curva, rareza, interacción y heraldos; respeta lo que ya elegiste.',
+    undo: 'Deshacer', dupBtn: 'Duplicar', copySuffix: 'copia', autoDone: 'Sobre completado: {n} cartas añadidas.', autoNothing: 'No hay nada que completar: el sobre ya está lleno.',
+    undoDone: 'Cambio deshecho.', undoNone: 'No hay nada que deshacer.', dupDone: 'Duplicada como «{name}».',
+    coachT: 'Avisos del sobre', coachInter: 'Falta interacción: ningún hechizo para quitar o frenar criaturas.', coachCurve: 'Curva alta: demasiadas criaturas de coste 4 o más.',
+    coachLow: 'Pocas criaturas baratas: hacen falta al menos 3 de coste 2 o menos.', coachStar: 'Sin candidatas a heraldo: añade una criatura de coste 3 o más con habilidad.',
+    coachRare: 'Muchas raras o míticas: sube el precio y se parece poco a un sobre real.', coachOk: 'Curva, interacción y heraldos en orden.' });
+  Object.assign(TX.en, { autoFill: 'Complete with criteria', autoFillTip: 'Fills what is missing using the generator’s criteria: curve, rarity, interaction and heralds; keeps what you already chose.',
+    undo: 'Undo', dupBtn: 'Duplicate', copySuffix: 'copy', autoDone: 'Pack completed: {n} cards added.', autoNothing: 'Nothing to complete: the pack is already full.',
+    undoDone: 'Change undone.', undoNone: 'Nothing to undo.', dupDone: 'Duplicated as “{name}”.',
+    coachT: 'Pack warnings', coachInter: 'No interaction: no spell to remove or slow creatures.', coachCurve: 'High curve: too many creatures costing 4 or more.',
+    coachLow: 'Few cheap creatures: you need at least 3 costing 2 or less.', coachStar: 'No herald candidates: add a creature costing 3+ with an ability.',
+    coachRare: 'Many rares or mythics: it gets expensive and looks little like a real pack.', coachOk: 'Curve, interaction and heralds look fine.' });
+  Object.assign(TX.fr, { autoFill: 'Compléter avec critères', autoFillTip: 'Remplit ce qui manque avec les critères du générateur : courbe, rareté, interaction et hérauts ; garde vos choix.',
+    undo: 'Annuler', dupBtn: 'Dupliquer', copySuffix: 'copie', autoDone: 'Booster complété : {n} cartes ajoutées.', autoNothing: 'Rien à compléter : le booster est déjà plein.',
+    undoDone: 'Modification annulée.', undoNone: 'Rien à annuler.', dupDone: 'Dupliquée sous « {name} ».',
+    coachT: 'Alertes du booster', coachInter: 'Pas d’interaction : aucun sort pour retirer ou ralentir des créatures.', coachCurve: 'Courbe haute : trop de créatures à coût 4 ou plus.',
+    coachLow: 'Peu de créatures bon marché : il en faut au moins 3 à coût 2 ou moins.', coachStar: 'Aucun héraut possible : ajoutez une créature de coût 3+ avec une capacité.',
+    coachRare: 'Beaucoup de rares ou mythiques : le prix monte et ça ressemble peu à un vrai booster.', coachOk: 'Courbe, interaction et hérauts en ordre.' });
   function el(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -293,7 +311,26 @@
     }
     return true;
   }
-  function renderPack() { renderList(); renderAvail(); renderAnalysis(); }
+  /* deshacer: cada vez que cambia el contenido de los sobres se guarda el estado anterior */
+  var UNDO = { stack: [], last: null, lock: false };
+  function trackChange() {
+    var cur = JSON.stringify(S.packs);
+    if (UNDO.last === null) { UNDO.last = cur; return; }
+    if (cur !== UNDO.last) {
+      if (!UNDO.lock) { UNDO.stack.push(UNDO.last); if (UNDO.stack.length > 60) UNDO.stack.shift(); }
+      UNDO.last = cur;
+    }
+  }
+  function undoReset() { UNDO.stack = []; UNDO.last = null; }
+  function undo() {
+    if (!UNDO.stack.length) { say(t('undoNone'), true); return false; }
+    var prev = UNDO.stack.pop();
+    UNDO.lock = true;
+    try { S.packs = JSON.parse(prev); UNDO.last = prev; renderAll(); } finally { UNDO.lock = false; }
+    say(t('undoDone'), false);
+    return true;
+  }
+  function renderPack() { renderList(); renderAvail(); renderAnalysis(); trackChange(); }
   function renderAll() { renderHead(); renderColors(); renderPack(); }
 
   /* ---------- IndexedDB ---------- */
@@ -745,6 +782,25 @@
       '<p class="mu xs" style="margin:8px 0 0;line-height:1.45"><b>' + esc(t('tplMinTitle')) + ':</b> ' +
       esc(t('tplMin')) + '</p></div>';
   }
+  /* avisos del sobre: interacción, curva, heraldos y rareza (solo cuando hay cartas de verdad) */
+  function coachHtml(list) {
+    var G = window.__heraldCriteria;
+    var real = list.map(function (c) { return poolNamed(c.name); }).filter(Boolean);
+    if (!G || real.length < 6) return '';
+    var spells = real.filter(function (c) { return !c.land; });
+    var msgs = [];
+    if (!spells.some(G.isRemoval)) msgs.push(t('coachInter'));
+    var cre = spells.filter(function (c) { return c.creature; });
+    var high = cre.filter(function (c) { return (c.cmc || 0) >= 4; }).length;
+    var low = cre.filter(function (c) { return (c.cmc || 0) <= 2; }).length;
+    if (cre.length >= 4 && high > 3) msgs.push(t('coachCurve'));
+    if (cre.length >= 4 && low < 3) msgs.push(t('coachLow'));
+    if (!spells.some(G.isStar)) msgs.push(t('coachStar'));
+    if (spells.filter(function (c) { return c.rarity === 'rare' || c.rarity === 'mythic'; }).length > 3) msgs.push(t('coachRare'));
+    var ok = !msgs.length;
+    return '<div class="hp-coach' + (ok ? ' ok' : '') + '"><b>' + esc(t('coachT')) + '</b><ul>' +
+      (ok ? '<li>' + esc(t('coachOk')) + '</li>' : msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('')) + '</ul></div>';
+  }
   function renderAnalysis() {
     var wrap = el('ccAnalysis');
     if (!wrap) return;
@@ -798,6 +854,7 @@
       '<div class="row tight" style="flex-wrap:wrap;gap:4px;margin-bottom:4px">' + typeRows + '</div>' +
       '<div class="row tight" style="flex-wrap:wrap;gap:4px;margin-bottom:8px">' + heur + '</div>' +
       '<div class="mu xs" style="margin-bottom:4px;font-weight:600">' + esc(t('priceTotal')) + ': $' + priceTotal.toFixed(2) + '</div>' +
+      coachHtml(list) +
       '</div>' +
       tplHtml(basics, creatures, spells);
   }
@@ -969,6 +1026,7 @@
         '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' cartas' +
         (isPremier(col.set) ? '' : ' · <b style="color:#e0613f">' + esc(t('notPremierBadge')) + '</b>') + '</span></div>' +
         '<div class="hgen-savedacts"><button type="button" class="btn sec sm" data-ccact="load" data-i="' + i + '">Cargar</button>' +
+        '<button type="button" class="btn sec sm" data-ccact="dup" data-i="' + i + '">' + esc(t('dupBtn')) + '</button>' +
         '<button type="button" class="btn sec sm" data-ccact="export" data-i="' + i + '">Exportar</button>' +
         '<button type="button" class="btn sec sm" data-ccact="del" data-i="' + i + '">Borrar</button></div></div>';
     }).join('');
@@ -978,6 +1036,8 @@
         var act = b.getAttribute('data-ccact');
         if (act === 'del') {
           removeCollectionByIndex(i);
+        } else if (act === 'dup') {
+          duplicateCollection(i);
         } else if (act === 'export') {
           exportCollection(i);
         } else {
@@ -998,6 +1058,7 @@
     var code = String(S.set).toLowerCase();
     S.pool = S.poolCache[code] || [];
     S.poolSet = S.poolCache[code] ? code : '';
+    undoReset();
     render();
     if (S.poolSet) afterPool(); else loadPool();
   }
@@ -1010,6 +1071,7 @@
     var code = String(S.set).toLowerCase();
     S.pool = S.poolCache[code] || [];
     S.poolSet = S.poolCache[code] ? code : '';
+    undoReset();
     render();
     if (S.poolSet) afterPool(); else loadPool();
   }
@@ -1057,6 +1119,55 @@
     while (list.length < PER) list.push({ name: BASIC[S.color], img: '', sm: '' });
     say(t('full', { c: colorName(S.color) }));
     renderAll();
+  }
+  /* Completa el sobre actual con el criterio del generador (curva, rareza, interacción, heraldos),
+     respetando lo que ya hay; al final rellena con básicas hasta 20. */
+  function autoFill() {
+    var list = S.packs[S.color];
+    if (!S.poolSet) { say(t('errLoad'), true); return 0; }
+    if (list.length >= PER) { say(t('autoNothing'), true); return 0; }
+    var G = window.__heraldCriteria;
+    var before = list.length;
+    var basicLow = String(BASIC[S.color] || '').toLowerCase();
+    var inPack = {};
+    list.forEach(function (x) { inPack[String(x.name).toLowerCase()] = 1; });
+    var cards = S.pool.filter(function (c) { return (c.ci || [])[0] === S.color && !c.land; });
+    var seed = [];
+    list.forEach(function (x) {
+      if (String(x.name).toLowerCase() === basicLow) return;
+      var p = poolNamed(x.name);
+      if (p) seed.push(p);
+    });
+    var basics = list.filter(function (x) { return String(x.name).toLowerCase() === basicLow; }).length;
+    var slots = PER - list.length;
+    if (G && G.smartSpells) {
+      var want = Math.min(slots, Math.max(0, (G.PACK_CREATURES + G.PACK_SPELLS) - seed.length));
+      want = Math.min(want, Math.max(0, slots - Math.max(0, 8 - basics)));   /* se reservan huecos para las 8 básicas */
+      var all = G.smartSpells(cards, seed);
+      var fresh = all.filter(function (c) { return seed.indexOf(c) < 0 && !inPack[String(c.name).toLowerCase()]; }).slice(0, want);
+      fresh.forEach(function (c) {
+        list.push({ name: c.name, img: c.img || '', sm: c.sm || c.img || '' });
+        rememberMana(c.name, c.mana);
+      });
+    }
+    while (list.length < PER) list.push({ name: BASIC[S.color], img: '', sm: '' });
+    renderAll();
+    say(t('autoDone', { n: list.length - before }), false);
+    return list.length - before;
+  }
+  function duplicateCollection(i) {
+    var col = (S.list || [])[i];
+    if (!col) return;
+    var copy = JSON.parse(JSON.stringify(col));
+    copy.name = (col.name || 'Colección') + ' (' + t('copySuffix') + ')';
+    idbGet('collections').then(function (arr) {
+      var all = Array.isArray(arr) ? arr.slice() : [];
+      all.splice(i + 1, 0, copy);
+      return idbSet('collections', all);
+    }).then(function () {
+      try { if (window.__capSetup && window.__capSetup.resetExt) window.__capSetup.resetExt(); } catch (e) {}
+      return readAll().then(function () { pick(i + 1); say(t('dupDone', { name: copy.name }), false); });
+    }).catch(function (e) { say('No se pudo duplicar: ' + ((e && e.message) || e), true); });
   }
   function save() {
     var nm = String(S.name || '').trim();
@@ -1413,7 +1524,8 @@
     }
     function reloadAll() { return readAll().then(function () { renderPick(); if (typeof renderPrintInfo === 'function') renderPrintInfo(); }); }
     try { if (el('ccStudy')) renderStudy(); } catch (e) {}
-  window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks };
+  window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks, autoFill: autoFill, undo: undo,
+      canUndo: function () { return UNDO.stack.length > 0; }, duplicate: duplicateCollection, t: t };
     window.__captainPrintPacks = collectionPrintPacks;
   }
 

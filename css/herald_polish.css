@@ -249,3 +249,103 @@ html #homeFan:hover .fc:nth-child(3){transform:rotate(11deg) translateX(120px) t
 #hpBackOff .hp-offrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 #hpBackOff label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu,#a49d90)}
 #hpBackOff input{width:110px}
+
+/* editor: acciones y avisos del sobre */
+#t-coll.hp-ed .hp-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.hp-coach{margin:10px 0 0;padding:9px 12px;border-left:3px solid #e0a13f;background:#e0a13f12;font-size:12.5px;line-height:1.45}
+.hp-coach.ok{border-left-color:#6fcb7c;background:#6fcb7c10}
+.hp-coach b{display:block;margin-bottom:3px;font:700 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--au2,#efd9a6)}
+.hp-coach ul{margin:0;padding-left:18px}
+
+/* copia de seguridad en el pie */
+html.fmt-captain footer{flex-wrap:wrap;gap:8px 18px}
+.hp-bk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;justify-content:center;margin-top:4px}
+.hp-bkbtn{border:1px solid #ffffff24;background:#0e1218;color:var(--tx,#f3efe6);border-radius:3px;padding:6px 12px;font:600 12px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;transition:border-color .15s,color .15s}
+.hp-bkbtn:hover{border-color:#d2ab5e88;color:var(--au2,#efd9a6)}
+.hp-bk small{color:var(--mu,#a49d90);font-size:11.5px}
+
+/* ================= juego: resumen de la IA, registro, fin de partida, compacto ================= */
+#hpAiSum{position:fixed;top:calc(var(--hp-hdr,56px) + 10px);left:50%;transform:translateX(-50%);z-index:900;width:min(520px,92vw);
+  background:#0d1118f2;border:1px solid #d2ab5e66;border-radius:4px;padding:10px 14px;box-shadow:0 16px 40px #000c;animation:hpPop .22s ease-out;color:var(--tx,#f3efe6)}
+#hpAiSum .hs-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+#hpAiSum .hs-h b{font:700 12px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--au2,#efd9a6)}
+#hpAiSum .hs-h button{border:0;background:transparent;color:var(--mu,#a49d90);font-size:15px;cursor:pointer;padding:2px 6px}
+#hpAiSum .hs-h button:hover{color:var(--tx,#f3efe6)}
+#hpAiSum ul{margin:0;padding:0;list-style:none;font-size:13px;line-height:1.5}
+#hpAiSum li{padding:3px 0 3px 22px;position:relative;border-bottom:1px solid #ffffff0a}
+#hpAiSum li:last-child{border-bottom:0}
+#hpAiSum li.more{color:var(--mu,#a49d90);font-style:italic}
+#hpAiSum li::before,#jLog div[data-k]::before{position:absolute;left:0;width:20px;text-align:center}
+#jLog div[data-k]{position:relative;padding-left:22px}
+#jLog div[data-k=""]{padding-left:0}
+#jLog div[data-k=""]::before{content:none}
+#hpAiSum li[data-k=""]::before{content:"•";color:#ffffff55}
+[data-k="atk"]::before{content:"⚔"}[data-k="blk"]::before{content:"🛡"}[data-k="dmg"]::before{content:"💥"}
+[data-k="heal"]::before{content:"❤"}[data-k="draw"]::before{content:"🃏"}[data-k="cast"]::before{content:"✦"}
+[data-k="die"]::before{content:"☠"}[data-k="land"]::before{content:"⛰"}[data-k="turn"]::before{content:"⟳"}
+#jLog div[data-k="dmg"],#jLog div[data-k="die"]{color:#ff9b9b}
+#jLog div[data-k="heal"]{color:#8ff0ad}
+#jLog div[data-k="cast"]{color:#f0d890}
+#jLog div[data-k="atk"]{color:#ffb27a}
+#jLog div[data-k="blk"]{color:#8fc7ff}
+#jLog div[data-k="draw"]{color:#c9b8ff}
+#jLog div[data-k="turn"]{color:var(--au2,#efd9a6);font-weight:700}
+#hpAiSum li[data-k="die"],#hpAiSum li[data-k="dmg"]{color:#ff9b9b}
+#hpAiSum li[data-k="heal"]{color:#8ff0ad}
+#hpAiSum li[data-k="cast"]{color:#f0d890}
+#hpAiSum li[data-k="atk"]{color:#ffb27a}
+/* fin de partida */
+#jOverT.win{color:var(--au2,#efd9a6);text-shadow:0 0 28px #d2ab5eaa}
+#jOverT.lose{color:#ff9b9b;text-shadow:0 0 28px #f5555566}
+#jOver.on .dialog{animation:hpPop .3s ease-out}
+.hp-stats{margin:14px 0;padding:12px 14px;border:1px solid #ffffff14;border-radius:3px;background:#ffffff05;text-align:left}
+.hp-stats h4{margin:0 0 8px;font:700 11.5px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--au2,#efd9a6)}
+.hp-stats table{width:100%;border-collapse:collapse;font-size:13px}
+.hp-stats th,.hp-stats td{padding:4px 8px;border-bottom:1px solid #ffffff0f;text-align:center}
+.hp-stats thead th{color:var(--mu,#a49d90);font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.hp-stats tbody th{text-align:left;font-weight:600;color:var(--tx,#f3efe6)}
+.hp-stats p{margin:8px 0 0;color:var(--mu,#a49d90);font-size:12.5px}
+/* modo compacto */
+#hpCompactBtn{position:fixed;left:60px;bottom:16px;z-index:60;border:1px solid #d2ab5e66;background:#0a0a0cd9;color:var(--au,#d2ab5e);border-radius:3px;padding:7px 11px;font:600 11.5px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;display:none}
+body.playing #hpCompactBtn{display:block}
+#hpCompactBtn:hover{background:#d2ab5e22}
+html.hp-compact body.playing #jTable .jzone.jhand .hcard{width:clamp(58px,5.2vw,84px)!important}
+html.hp-compact body.playing #jTable .bcard{width:clamp(68px,6.2vw,90px)!important}
+html.hp-compact body.playing #jTable .jlogbox{max-height:90px;overflow:auto}
+html.hp-compact body.playing #jTable .jzone{gap:4px}
+@media (max-width:720px){#hpCompactBtn{left:12px;bottom:60px}}
+
+/* elegir leyenda */
+#hpLegend{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;background:rgba(3,3,4,.86);animation:hpPop .18s ease-out}
+#hpLegend .card{background:#0d0d10;border:1px solid #d2ab5e55;border-radius:3px;padding:20px 22px;max-width:min(680px,96vw);color:var(--tx,#f3efe6);text-align:center;box-shadow:0 24px 60px #000c}
+#hpLegend h3{margin:0 0 6px;font-family:Fraunces,Georgia,serif;color:var(--au2,#efd9a6)}
+#hpLegend p{margin:0 0 14px;color:var(--mu,#a49d90);font-size:13.5px}
+#hpLegend .grid{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+#hpLegend .dc{width:150px;padding:0;border:2px solid #ffffff1f;border-radius:10px;background:#0b1118;color:var(--tx,#f3efe6);cursor:pointer;overflow:hidden;transition:transform .12s,border-color .12s}
+#hpLegend .dc:hover,#hpLegend .dc:focus-visible{transform:translateY(-4px);border-color:var(--au,#d2ab5e)}
+#hpLegend .dc img{display:block;width:100%;height:auto}
+#hpLegend .lg-i{display:block;padding:6px 8px;font:700 12px 'Hanken Grotesk',system-ui,sans-serif;color:var(--au2,#efd9a6)}
+
+/* tutorial guiado */
+#hpTutShade{position:fixed;inset:0;z-index:3200;background:transparent}
+#hpTutHole{position:fixed;z-index:3201;pointer-events:none;border:2px solid var(--au,#d2ab5e);border-radius:8px;box-shadow:0 0 0 9999px rgba(3,3,5,.74),0 0 22px #d2ab5eaa;transition:left .25s,top .25s,width .25s,height .25s}
+#hpTutCard{position:fixed;z-index:3202;background:#0d1118;border:1px solid #d2ab5e88;border-radius:4px;padding:16px 18px;box-shadow:0 20px 50px #000d;color:var(--tx,#f3efe6);animation:hpPop .2s ease-out}
+#hpTutCard .tt-n{font:700 10.5px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu,#a49d90);margin-bottom:4px}
+#hpTutCard h3{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:1.15rem;color:var(--au2,#efd9a6)}
+#hpTutCard p{margin:0 0 14px;font-size:13.5px;line-height:1.55}
+#hpTutCard .tt-b{display:flex;align-items:center;gap:8px}
+#hpTutCard .tt-sp{flex:1}
+#hpTutCard .tt-link{border:0;background:transparent;color:var(--mu,#a49d90);cursor:pointer;font:600 12px 'Hanken Grotesk',system-ui,sans-serif;text-decoration:underline;padding:4px 0}
+#hpTutCard .tt-link:hover{color:var(--tx,#f3efe6)}
+#hpTutCard .tt-never{display:block;margin-top:10px;font-size:12px;color:var(--mu,#a49d90)}
+
+/* accesibilidad */
+.hp-skip{position:fixed;left:10px;top:-80px;z-index:5000;background:var(--au,#d2ab5e);color:#10151c;padding:10px 16px;border-radius:3px;font:700 13px 'Hanken Grotesk',system-ui,sans-serif;text-decoration:none;transition:top .15s}
+.hp-skip:focus{top:10px;outline:2px solid #fff;outline-offset:2px}
+.hp-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.hcard:focus-visible,.bcard:focus-visible{outline:3px solid var(--au,#d2ab5e);outline-offset:3px;z-index:30}
+
+/* sin conexión */
+#hpNet{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:4000;max-width:min(560px,92vw);padding:9px 16px;border-radius:4px;font:600 12.5px/1.4 'Hanken Grotesk',system-ui,sans-serif;box-shadow:0 12px 30px #000c;animation:hpPop .2s ease-out}
+#hpNet.off{background:#3a2a0e;color:#ffe2a8;border:1px solid #d2ab5e}
+#hpNet.on{background:#12301c;color:#b8f0c8;border:1px solid #6fcb7c}

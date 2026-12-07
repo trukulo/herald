@@ -220,8 +220,10 @@
     for (var i = 0; i < list.length; i++) { r -= weightOf(list[i]); if (r <= 0) return list[i]; }
     return list[list.length - 1];
   }
-  function smartSpells(cards) {
-    var picked = [];
+  function smartSpells(cards, seed) {
+    /* `seed`: cartas que ya están en el sobre (el editor completa lo que falta respetando lo elegido) */
+    var picked = (seed || []).slice();
+    function cnt(fn) { return picked.filter(fn).length; }
     function capsOk(c) {
       var rm = picked.filter(isRM).length;
       if (isRM(c) && rm >= TOP.rm) return false;
@@ -231,7 +233,10 @@
       if (c.creature && hasKw(c, 'defender') && picked.filter(function (x) { return x.creature && hasKw(x, 'defender'); }).length >= TOP.defender) return false;
       return true;
     }
+    var seeded = picked.slice();
+    var LIMIT = PACK_CREATURES + PACK_SPELLS;
     function take(n, extra) {
+      n = Math.min(n, LIMIT - picked.length);      /* nunca pasa de 12 hechizos, ni con semilla */
       var got = 0;
       for (var i = 0; i < n; i++) {
         var avail = cards.filter(function (c) { return picked.indexOf(c) < 0 && capsOk(c) && (!extra || extra(c)); });
@@ -244,21 +249,22 @@
     var nCre = function () { return picked.filter(function (c) { return c.creature; }).length; };
     /* curva de criaturas */
     [[0, 2, 2], [3, 3, 2], [4, 4, 2], [5, 7, 1]].forEach(function (b) {
-      take(b[2], function (c) { return c.creature && (c.cmc || 0) >= b[0] && (c.cmc || 0) <= b[1]; });
+      var inB = function (c) { return c.creature && (c.cmc || 0) >= b[0] && (c.cmc || 0) <= b[1]; };
+      take(Math.max(0, b[2] - cnt(inB)), inB);
     });
     take(PACK_CREATURES - nCre(), function (c) { return c.creature && (c.cmc || 0) <= 4; });
     take(PACK_CREATURES - nCre(), function (c) { return c.creature; });
     /* hechizos: interacción, valor y el resto */
-    take(1, isRemoval);
-    take(1, isValue);
-    take(PACK_SPELLS - picked.filter(function (c) { return !c.creature; }).length, function (c) { return !c.creature; });
+    if (!cnt(isRemoval)) take(1, isRemoval);
+    if (!cnt(isValue)) take(1, isValue);
+    take(PACK_SPELLS - cnt(function (c) { return !c.creature; }), function (c) { return !c.creature; });
     /* si el set no tiene bastantes criaturas o hechizos, se completa con lo que haya */
     take(PACK_CREATURES + PACK_SPELLS - picked.length);
     /* candidatas a heraldo: al menos dos criaturas de coste ≥3 con habilidad */
     var guard = 3;
     while (picked.filter(isStar).length < 2 && guard-- > 0) {
       var extra = cards.filter(function (c) { return picked.indexOf(c) < 0 && isStar(c) && capsOk(c); });
-      var weak = picked.filter(function (c) { return c.creature && !isStar(c); })
+      var weak = picked.filter(function (c) { return c.creature && !isStar(c) && seeded.indexOf(c) < 0; })
         .sort(function (a, b) { return quality(a) - quality(b); })[0];
       var cand = pickWeighted(extra);
       if (!cand || !weak) break;
@@ -278,6 +284,9 @@
     return { creatures: sp.filter(function (c) { return c.creature; }).length, spells: sp.filter(function (c) { return !c.creature; }).length,
       curve: cur, rar: r, interaction: sp.filter(isRemoval).length, stars: sp.filter(isStar).length, avg: avg };
   }
+  /* el editor de colecciones usa este mismo criterio para completar un sobre */
+  window.__heraldCriteria = { smartSpells: smartSpells, packStats: packStats, isRemoval: isRemoval, isValue: isValue, isStar: isStar,
+    PACK_CREATURES: PACK_CREATURES, PACK_SPELLS: PACK_SPELLS };
   /* <<< criterio de sobres */
 
   function smartOn() { var b = el('hgenSmart'); return !b || b.checked; }

@@ -20,6 +20,7 @@
       calib: 'Hoja de calibración', calibTip: 'Una hoja de prueba para comprobar la escala (100 %) y el centrado del doble cara antes de gastar papel.',
       offT: 'Ajuste del reverso', offP: 'Si al imprimir a doble cara el dorso no coincide con el anverso, desplázalo (mm). Positivo: derecha / abajo.',
       offX: 'Horizontal (mm)', offY: 'Vertical (mm)', offReset: 'Poner a 0',
+      apart: 'Reversos aparte (impresora sin doble cara)', apartTip: 'Imprime primero todos los anversos y después todos los reversos: da la vuelta al montón por el borde largo y vuelve a meterlo.',
       guideT: 'Antes de imprimir',
       g1: 'Escala <b>100 %</b> («Tamaño real»): nunca «Ajustar a la página». Cada carta sale de <b>63,5 × 88,9 mm</b> (2,5 × 3,5 in), el tamaño estándar de Magic.',
       g2: 'Las 9 cartas van <b>pegadas</b>, sin huecos: no hay que recortar carta a carta. Cortes por hoja: <b>2 verticales + 2 horizontales</b> por dentro y <b>4</b> para quitar el borde blanco (8 pasadas de guillotina).',
@@ -34,6 +35,7 @@
       calib: 'Calibration sheet', calibTip: 'A test page to check scale (100%) and two-sided alignment before wasting paper.',
       offT: 'Back offset', offP: 'If the back does not line up with the front when printed two-sided, shift it (mm). Positive: right / down.',
       offX: 'Horizontal (mm)', offY: 'Vertical (mm)', offReset: 'Reset to 0',
+      apart: 'Backs separately (no duplex printer)', apartTip: 'Prints all fronts first and then all backs: flip the stack on the long edge and feed it back in.',
       guideT: 'Before you print',
       g1: 'Scale <b>100%</b> (“Actual size”): never “Fit to page”. Each card comes out at <b>63.5 × 88.9 mm</b> (2.5 × 3.5 in), the standard Magic size.',
       g2: 'The 9 cards sit <b>edge to edge</b>, no gaps: no cutting card by card. Cuts per sheet: <b>2 vertical + 2 horizontal</b> inside and <b>4</b> to trim the white edge (8 guillotine passes).',
@@ -48,6 +50,7 @@
       calib: 'Feuille de calibrage', calibTip: 'Une page d’essai pour vérifier l’échelle (100 %) et l’alignement recto-verso avant de gaspiller du papier.',
       offT: 'Réglage du dos', offP: 'Si le dos ne tombe pas sur le recto en recto-verso, décalez-le (mm). Positif : droite / bas.',
       offX: 'Horizontal (mm)', offY: 'Vertical (mm)', offReset: 'Remettre à 0',
+      apart: 'Dos séparés (imprimante sans recto-verso)', apartTip: 'Imprime d’abord toutes les faces puis tous les dos : retournez la pile sur le bord long et remettez-la.',
       guideT: 'Avant d’imprimer',
       g1: 'Échelle <b>100 %</b> (« Taille réelle ») : jamais « Ajuster à la page ». Chaque carte mesure <b>63,5 × 88,9 mm</b> (2,5 × 3,5 in), le format standard de Magic.',
       g2: 'Les 9 cartes sont <b>jointives</b>, sans espace : pas de découpe carte par carte. Coupes par feuille : <b>2 verticales + 2 horizontales</b> à l’intérieur et <b>4</b> pour retirer le bord blanc (8 passes de massicot).',
@@ -94,6 +97,18 @@
       $('pBackDx').addEventListener('input', saveOff);
       $('pBackDy').addEventListener('input', saveOff);
       $('pBackOffReset').addEventListener('click', function () { $('pBackDx').value = 0; $('pBackDy').value = 0; saveOff(); });
+    }
+    var duplexBox = $('pDuplex');
+    if (duplexBox && !$('pBacksApart')) {
+      var lab = duplexBox.closest('label');
+      if (lab) {
+        var l2 = document.createElement('label');
+        l2.className = lab.className; l2.setAttribute('style', lab.getAttribute('style') || ''); l2.title = tx.apartTip;
+        l2.innerHTML = '<input type="checkbox" id="pBacksApart" style="width:auto"> <span>' + tx.apart + '</span>';
+        lab.parentNode.insertBefore(l2, lab.nextSibling);
+        var sync = function () { var on = duplexBox.checked; $('pBacksApart').disabled = !on; l2.style.opacity = on ? '' : '.5'; };
+        duplexBox.addEventListener('change', sync); sync();
+      }
     }
     var proxy = $('pProxy');
     if (proxy && !$('pCalib')) {
@@ -176,6 +191,7 @@
     var old = $('hpBackOff'); if (old) old.remove();
     var g = $('hpGuide'); if (g) g.remove();
     var cb = $('pCalib'); if (cb) cb.remove();
+    var ab = $('pBacksApart'); if (ab && ab.closest('label')) ab.closest('label').remove();
     inject(); fixBackTip();
   });
   window.__heraldPrint = { printCalibration: printCalibration };
