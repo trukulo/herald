@@ -72,6 +72,15 @@
     act.appendChild(saveBtn);
     bar.appendChild(act);
     saveBtn.title = ES ? 'Guardar (Ctrl+S)' : 'Save (Ctrl+S)';
+    /* banco de partidas: prueba el mazo que se está editando */
+    var bTest = document.createElement('button');
+    bTest.type = 'button'; bTest.className = 'btn sec sm'; bTest.id = 'ccTest';
+    bTest.textContent = ES ? '▶ Probar mazo' : '▶ Test deck';
+    bTest.title = ES ? 'Juega partidas de prueba con este mazo, sin mover la mesa' : 'Play test games with this deck';
+    bTest.addEventListener('click', function () {
+      if (typeof window.openDeckTest === 'function') window.openDeckTest();
+    });
+    act.appendChild(bTest);
 
     /* ajustes de la colección */
     var det = document.createElement('details');
@@ -127,6 +136,8 @@
     panel.appendChild(colors);
     panel.appendChild(cols);
     if (ana) panel.appendChild(ana);
+    var testHost = $('ccTestHost');
+    if (testHost) panel.appendChild(testHost);
     if (saved) panel.appendChild(saved);
     if (rowSave && rowSave.parentNode) rowSave.parentNode.removeChild(rowSave);
     /* la barra va la primera */

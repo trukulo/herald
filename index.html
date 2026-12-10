@@ -758,6 +758,7 @@
 <script id="gamepad-support" src="js/gamepad_support.js?v=20261128f"></script>
 
 <script id="ai-upgrade" src="js/ai_upgrade.js?v=20261206a"></script>
+<script id="battle-test" src="js/battle_test.js?v=20261209t"></script>
 
 <script id="bracket-rules" src="js/bracket_rules.js?v=20261129a"></script>
 
@@ -880,7 +881,7 @@ html[lang="fr"] .vid-es,html[lang="fr"] .vid-en{display:none}
 
 </style>
 
-</head><script id="board-motion" src="js/board_motion.js?v=20261128e"></script><style id="board-motion-css">@import url("css/board_motion.css?v=20261202a");</style>
+</head><script id="board-motion" src="js/board_motion.js?v=20261209u"></script><style id="board-motion-css">@import url("css/board_motion.css?v=20261209u");</style>
 
 <body>
 
@@ -1056,7 +1057,7 @@ window.__CAPTAIN_ONLY=true;
 
     <div class="rule"><b data-i18n="fmt.r5t">Reglas de Magic</b><span data-i18n="fmt.r5p">Todo lo demás son las reglas estándar de Magic: no hay límites caseros de fichas, bucles ni prohibiciones genéricas.</span></div>
 
-    <div class="rule"><b data-i18n="fmt.r6t">Apertura · 2 tierras y mano de 5</b><span data-i18n="fmt.r6p">Antes de barajar apartas una básica de cada color: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). Mulligan de 5 desde el primero: cada mano nueva roba 5 y deja una carta al fondo.</span></div>
+    <div class="rule"><b data-i18n="fmt.r6t">Apertura · 2 tierras y mano de 5</b><span data-i18n="fmt.r6p">Antes de barajar apartas una básica de cada uno de tus dos colores: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). Mulligan de 5 desde el primero: cada mano nueva roba 5 y deja una carta al fondo.</span></div>
 
     <div class="rule captain-only"><b data-i18n="fmt.legalT">El pool de la colección</b><span data-i18n="fmt.legalP">Cada colección se monta con cartas monocolor de un mismo set principal —una expansión o un set core (premier set)—, de cualquier rareza. Las tierras no básicas no entran; las básicas completan el paquete.</span> <a href="https://scryfall.com/sets?order=released" target="_blank" rel="noopener" data-i18n="fmt.legalLink">Ver las cartas del set en Scryfall</a></div>
 
@@ -1124,7 +1125,7 @@ window.__CAPTAIN_ONLY=true;
 
       <div class="rule captain-only"><b data-i18n="fmt.proto1T">1 · Colección</b><span data-i18n="fmt.proto1P">Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.</span></div>
 
-      <div class="rule captain-only"><b data-i18n="fmt.proto2T">2 · Dos colores</b><span data-i18n="fmt.proto2P">Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.</span></div>
+      <div class="rule captain-only"><b data-i18n="fmt.proto2T">2 · Dos colores</b><span data-i18n="fmt.proto2P">Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada uno de tus dos colores y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.</span></div>
 
       <div class="rule captain-only"><b data-i18n="fmt.proto3T">3 · Heraldo</b><span data-i18n="fmt.proto3P">Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.</span></div>
 
@@ -2287,7 +2288,7 @@ window.__CAPTAIN_ONLY=true;
 
 <footer><span data-i18n="footer.left">Commander · formato oficial de Magic: The Gathering, hecho por jugadores. Cartas y arte: Scryfall / Wizards of the Coast.</span><span data-i18n="footer.right">Datos en tu navegador · sin cuentas</span></footer>
 
-<img id="cardZoom" alt="" aria-hidden="true" data-f="1"><div class="toast" id="toast"></div>
+<img id="cardZoom" alt="" aria-hidden="true" data-f="1"><div id="cardZoomInfo" aria-hidden="true"></div><div class="toast" id="toast"></div>
 
 
 
@@ -2356,7 +2357,7 @@ const I18N={
 
      'fmt.mpT':'Multijugador (3-4)','fmt.mpP':'Cada jugador empieza con 25 vidas. Se tira un dado y empieza el más alto; los empates se repiten. Todos roban en su primer turno y se puede atacar a cualquier rival. Nadie se elimina por tener 0 o menos vidas: gana el jugador que tiene vidas positivas cuando los demás no las tienen. No hay mejor de tres.',
 
-           'fmt.proT':'Heraldo Pro','fmt.proP':'Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta cualquier color de los cinco y el veto puede repetirse. Una misma pareja de colores no puede repetirse en el mismo encuentro.','fmt.modesT':'Modalidades de selección','fmt.modeProT':'Heraldo Pro','fmt.modeProP':'Primera partida con colores libres. En la segunda y la tercera cada jugador veta en secreto cualquier color de los cinco y puede repetir el mismo veto; después elige dos colores libres de ese veto. El heraldo va boca abajo y se revela a la vez. Pensado para competición.','fmt.modeRandomT':'Heraldo Random','fmt.modeRandomP':'Los colores se sortean para cada partida. Pensado para partidas casuales, experiencias espontáneas y demostraciones.','fmt.protocolT':'Preparación de la partida','fmt.protocolIntro':'Siempre en el mismo orden: colección, colores y heraldo.','fmt.proto1T':'1 · Colección','fmt.proto1P':'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.','fmt.proto2T':'2 · Dos colores','fmt.proto2P':'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.','fmt.proto3T':'3 · Heraldo','fmt.proto3P':'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.','fmt.proto4T':'4 · Mulligan y revelación','fmt.proto4P':'Cada jugador hace su mulligan de 5 y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.','fmt.proto5T':'5 · A jugar','fmt.proto5P':'Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.',
+           'fmt.proT':'Heraldo Pro','fmt.proP':'Mejor de tres. Primera partida con colores libres; en la segunda y la tercera cada jugador veta cualquier color de los cinco y el veto puede repetirse. Una misma pareja de colores no puede repetirse en el mismo encuentro.','fmt.modesT':'Modalidades de selección','fmt.modeProT':'Heraldo Pro','fmt.modeProP':'Primera partida con colores libres. En la segunda y la tercera cada jugador veta en secreto cualquier color de los cinco y puede repetir el mismo veto; después elige dos colores libres de ese veto. El heraldo va boca abajo y se revela a la vez. Pensado para competición.','fmt.modeRandomT':'Heraldo Random','fmt.modeRandomP':'Los colores se sortean para cada partida. Pensado para partidas casuales, experiencias espontáneas y demostraciones.','fmt.protocolT':'Preparación de la partida','fmt.protocolIntro':'Siempre en el mismo orden: colección, colores y heraldo.','fmt.proto1T':'1 · Colección','fmt.proto1P':'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.','fmt.proto2T':'2 · Dos colores','fmt.proto2P':'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada uno de tus dos colores y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.','fmt.proto3T':'3 · Heraldo','fmt.proto3P':'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.','fmt.proto4T':'4 · Mulligan y revelación','fmt.proto4P':'Cada jugador hace su mulligan de 5 y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.','fmt.proto5T':'5 · A jugar','fmt.proto5P':'Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.',
 
     'fmt.zoneT':'La zona de mando',
 
@@ -2579,7 +2580,7 @@ const I18N={
 
      'fmt.mpT':'Multiplayer (3-4)','fmt.mpP':'Each player starts at 25 life. Roll a die and the highest starts; ties are re-rolled. Everyone draws on their first turn and you may attack any opponent. Nobody is eliminated at 0 or less life: the winner is the player who has positive life when everyone else does not. No best of three.',
 
-           'fmt.proT':'Herald Pro','fmt.proP':'Best of three. First game with free colours; in the second and third each player vetoes any of the five colours, and the veto may repeat. The same pair of colours cannot be repeated in the same match.','fmt.modesT':'Selection modes','fmt.modeProT':'Herald Pro','fmt.modeProP':'First game with free colours. In the second and third each player secretly vetoes any of the five colours and may repeat the same veto; then they pick two colours free of that veto. The herald stays face down and is revealed at the same time. Built for competition.','fmt.modeRandomT':'Herald Random','fmt.modeRandomP':'Colours are drawn for each game. Built for casual play, spontaneous experiences and demos.','fmt.protocolT':'Setting up a game','fmt.protocolIntro':'Always in the same order: collection, colours and herald.','fmt.proto1T':'1 · Collection','fmt.proto1P':'Each player plays their 100-card collection: five 20-card packs, one per colour. The same pair of colours cannot be repeated in the same match.','fmt.proto2T':'2 · Two colours','fmt.proto2P':'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each colour face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.','fmt.proto3T':'3 · Herald','fmt.proto3P':'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled and each player draws 5.','fmt.proto4T':'4 · Mulligan and reveal','fmt.proto4P':'Each player takes their 5-card mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.','fmt.proto5T':'5 · Play','fmt.proto5P':'Roll a die and the highest starts. In 1v1 the starting player does not draw on their first turn; in 3-4 everyone draws. Play to 20 life (25 in multiplayer) and the two command lands stay visible.',
+           'fmt.proT':'Herald Pro','fmt.proP':'Best of three. First game with free colours; in the second and third each player vetoes any of the five colours, and the veto may repeat. The same pair of colours cannot be repeated in the same match.','fmt.modesT':'Selection modes','fmt.modeProT':'Herald Pro','fmt.modeProP':'First game with free colours. In the second and third each player secretly vetoes any of the five colours and may repeat the same veto; then they pick two colours free of that veto. The herald stays face down and is revealed at the same time. Built for competition.','fmt.modeRandomT':'Herald Random','fmt.modeRandomP':'Colours are drawn for each game. Built for casual play, spontaneous experiences and demos.','fmt.protocolT':'Setting up a game','fmt.protocolIntro':'Always in the same order: collection, colours and herald.','fmt.proto1T':'1 · Collection','fmt.proto1P':'Each player plays their 100-card collection: five 20-card packs, one per colour. The same pair of colours cannot be repeated in the same match.','fmt.proto2T':'2 · Two colours','fmt.proto2P':'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each of your two colours face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.','fmt.proto3T':'3 · Herald','fmt.proto3P':'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled and each player draws 5.','fmt.proto4T':'4 · Mulligan and reveal','fmt.proto4P':'Each player takes their 5-card mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.','fmt.proto5T':'5 · Play','fmt.proto5P':'Roll a die and the highest starts. In 1v1 the starting player does not draw on their first turn; in 3-4 everyone draws. Play to 20 life (25 in multiplayer) and the two command lands stay visible.',
 
     'fmt.zoneT':'The command zone','fmt.zoneP':'Your herald is not in the library: it starts aside, visible to everyone, and is cast like any spell by paying its cost. When it dies or is exiled it returns to the command zone and the next cast costs {2} more. If your herald is your only creature, think twice before attacking.',
 
@@ -2800,7 +2801,7 @@ const I18N={
 
     'fmt.mpT':'Multijoueur (3-4)','fmt.mpP':'Chaque joueur commence à 25 points de vie. On lance un dé et le plus haut commence ; les égalités sont relancées. Tout le monde pioche à son premier tour et on peut attaquer n’importe quel adversaire. Personne n’est éliminé à 0 point de vie ou moins : gagne le joueur qui a des points de vie positifs quand les autres n’en ont plus. Pas de meilleur des trois.',
 
-         'fmt.proT':'Héraut Pro','fmt.proP':'Meilleur des trois. Première partie en couleurs libres ; aux deuxième et troisième, chaque joueur bannit n’importe quelle couleur, parmi les cinq, et le veto peut se répéter. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.','fmt.modesT':'Modes de sélection','fmt.modeProT':'Héraut Pro','fmt.modeProP':'Première partie en couleurs libres. Aux deuxième et troisième, chaque joueur bannit en secret n’importe quelle couleur parmi les cinq et peut répéter le même bannissement ; il choisit ensuite deux couleurs hors de ce bannissement. Le héraut reste face cachée et est révélé en même temps. Pensé pour la compétition.','fmt.modeRandomT':'Héraut Random','fmt.modeRandomP':'Les couleurs sont tirées au sort pour chaque partie. Pensé pour le jeu décontracté, les expériences spontanées et les démonstrations.','fmt.protocolT':'Préparation de la partie','fmt.protocolIntro':'Toujours dans le même ordre : collection, couleurs et héraut.','fmt.proto1T':'1 · Collection','fmt.proto1P':'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.','fmt.proto2T':'2 · Deux couleurs','fmt.proto2P':'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.','fmt.proto3T':'3 · Héraut','fmt.proto3P':'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes et chacun pioche 5.','fmt.proto4T':'4 · Mulligan et révélation','fmt.proto4P':'Chaque joueur fait son mulligan de 5 cartes, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.','fmt.proto5T':'5 · Jouer','fmt.proto5P':'On lance un dé et le plus haut commence. En 1 contre 1, le joueur qui commence ne pioche pas à son premier tour ; à 3-4, tout le monde pioche. On joue à 20 points de vie (25 en multijoueur) et les deux terrains de commandement restent visibles.',
+         'fmt.proT':'Héraut Pro','fmt.proP':'Meilleur des trois. Première partie en couleurs libres ; aux deuxième et troisième, chaque joueur bannit n’importe quelle couleur, parmi les cinq, et le veto peut se répéter. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.','fmt.modesT':'Modes de sélection','fmt.modeProT':'Héraut Pro','fmt.modeProP':'Première partie en couleurs libres. Aux deuxième et troisième, chaque joueur bannit en secret n’importe quelle couleur parmi les cinq et peut répéter le même bannissement ; il choisit ensuite deux couleurs hors de ce bannissement. Le héraut reste face cachée et est révélé en même temps. Pensé pour la compétition.','fmt.modeRandomT':'Héraut Random','fmt.modeRandomP':'Les couleurs sont tirées au sort pour chaque partie. Pensé pour le jeu décontracté, les expériences spontanées et les démonstrations.','fmt.protocolT':'Préparation de la partie','fmt.protocolIntro':'Toujours dans le même ordre : collection, couleurs et héraut.','fmt.proto1T':'1 · Collection','fmt.proto1P':'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.','fmt.proto2T':'2 · Deux couleurs','fmt.proto2P':'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chacune de ses deux couleurs, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.','fmt.proto3T':'3 · Héraut','fmt.proto3P':'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes et chacun pioche 5.','fmt.proto4T':'4 · Mulligan et révélation','fmt.proto4P':'Chaque joueur fait son mulligan de 5 cartes, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.','fmt.proto5T':'5 · Jouer','fmt.proto5P':'On lance un dé et le plus haut commence. En 1 contre 1, le joueur qui commence ne pioche pas à son premier tour ; à 3-4, tout le monde pioche. On joue à 20 points de vie (25 en multijoueur) et les deux terrains de commandement restent visibles.',
 
     'fmt.zoneT':'La zone de commandement','fmt.zoneP':'Votre héraut n’est pas dans la bibliothèque : il commence à part, visible de tous, et se lance comme n’importe quel sort en payant son coût. Quand il meurt ou est exilé, il retourne en zone de commandement et le prochain lancement coûte {2} de plus. Si votre héraut est votre seule créature, réfléchissez avant d’attaquer.',
 
@@ -6330,6 +6331,8 @@ function hideZoom(){
 
   const z=$('#cardZoom');if(z)z.classList.remove('on');
 
+  const i=$('#cardZoomInfo');if(i)i.classList.remove('on');
+
 }
 
 function placeZoom(el){
@@ -6368,6 +6371,81 @@ function placeZoom(el){
 
 }
 
+/* fichas y cartas sin imagen: la vista grande es un <img>, así que no puede
+   pintarlas. Se enseña un panel de texto con nombre, tipo, texto y tamaño. */
+function zoomText(el,c){
+
+  const info=$('#cardZoomInfo');if(!info)return;
+
+  const z=$('#cardZoom');if(z)z.classList.remove('on');
+
+  let perm=null;
+
+  try{
+
+    const id=+el.dataset.perm;
+
+    if(id&&typeof G!=='undefined'&&G&&G.you){
+
+      perm=[...((G.you&&G.you.bf)||[]),...((G.ai&&G.ai.bf)||[])].find(x=>x.id===id)||null;
+
+    }
+
+  }catch(e){}
+
+  /* `cardOf` devuelve un hueco («Basic Land») si el nombre no está en la base:
+     para una ficha eso sería un tipo falso, así que solo se usa si coincide. */
+
+  const stub=!c||!c.name||String(c.name).toLowerCase()!==String(el.dataset.nm||'').toLowerCase()||/^basic land$/i.test(String(c.type||''));
+
+  const card=(perm&&perm.card)||(stub?{name:el.dataset.nm}:c);
+
+  const nm=typeof cardName==='function'?cardName(card):String(card.name||el.dataset.nm||'');
+
+  const ty=String(card.type||'');
+
+  const tx=String(card.oracle||'');
+
+  const pt=perm&&typeof pwOf==='function'&&isCreature(perm)?pwOf(perm)+'/'+thOf(perm):(card.pow!=null?card.pow+'/'+card.tou:'');
+
+  info.innerHTML='<div class="czi-hd">'+esc(nm)+'</div>'+(ty?'<div class="czi-ty">'+esc(ty)+'</div>':'')+(tx?'<div class="czi-tx">'+esc(tx)+'</div>':'')+(pt?'<div class="czi-pt">'+esc(pt)+'</div>':'');
+
+  clearTimeout(_zT);_zT=null;_zEl=el;
+
+  info.classList.add('on');
+
+  placeZoomInfo(el);
+
+}
+
+function placeZoomInfo(el){
+
+  const p=$('#cardZoomInfo');if(!p||!el||!el.isConnected)return;
+
+  const r=el.getBoundingClientRect();
+
+  const vh=Math.min(innerHeight,document.documentElement.clientHeight||innerHeight);
+
+  const w=Math.round(Math.max(190,Math.min(320,innerWidth*0.32)));
+
+  p.style.width=w+'px';
+
+  const h=p.offsetHeight||240;
+
+  let left=r.right+16;
+
+  if(left+w>innerWidth-8)left=r.left-w-16;
+
+  if(left<8)left=r.left+r.width/2-w/2;
+
+  left=Math.max(8,Math.min(left,innerWidth-w-8));
+
+  const top=Math.max(8,Math.min(vh-h-8,r.top+r.height/2-h/2));
+
+  p.style.left=Math.round(left)+'px';p.style.top=Math.round(top)+'px';
+
+}
+
 function showZoom(el){
 
   const z=$('#cardZoom');if(!z||!el)return;
@@ -6376,7 +6454,9 @@ function showZoom(el){
 
   const src=c?(cardImg(c)||c.img):'';
 
-  if(!src){hideZoom();return}
+  if(!src){zoomText(el,c);return}
+
+  const info=$('#cardZoomInfo');if(info)info.classList.remove('on');
 
   clearTimeout(_zT);_zT=null;
 
@@ -6392,7 +6472,7 @@ function scheduleHideZoom(){
 
   clearTimeout(_zT);
 
-  _zT=setTimeout(()=>{_zT=null;_zEl=null;const z=$('#cardZoom');if(z)z.classList.remove('on')},ZOOM_HIDE_MS);
+  _zT=setTimeout(()=>{_zT=null;_zEl=null;const z=$('#cardZoom');if(z)z.classList.remove('on');const i=$('#cardZoomInfo');if(i)i.classList.remove('on')},ZOOM_HIDE_MS);
 
 }
 
@@ -6416,9 +6496,11 @@ document.addEventListener('click',()=>hideZoom(),true);
 
 const _zoomFollow=()=>{
 
-  if(!_zEl)return;
+  if(!_zEl)return;const info=$('#cardZoomInfo');
 
-  if(_zEl.isConnected)placeZoom(_zEl);else hideZoom();
+  if(_zEl.isConnected){if(info&&info.classList.contains('on'))placeZoomInfo(_zEl);else placeZoom(_zEl)}
+
+  else hideZoom();
 
 };
 
@@ -6561,6 +6643,8 @@ function normCard(c){
     img:im.normal||im.large||'', sm:im.small||im.normal||'',
 
     loyalty:c.loyalty!=null?parseInt(c.loyalty,10):null,
+
+    defense:c.defense!=null?parseInt(c.defense,10):(f.defense!=null?parseInt(f.defense,10):null),
 
     legendary:/Legendary/i.test(type),
 
@@ -12704,15 +12788,55 @@ function instantiate(name,token,deck){
 
   return {id:++gid,name:c.name,card:c,tapped:false,dmg:0,summoning:!kw.includes('haste'),token:!!token,
 
-    pow:c.pow||0,tou:c.tou||0,a:0,b:0,attached:null};
+    pow:c.pow||0,tou:c.tou||0,a:0,b:0,ctr:0,mctr:0,attached:null};
 
 }
 
-const pwOf=x=>Math.max(0,(x.pow||0)+x.a+bonusOf(x,'p'));
+const pwOf=x=>Math.max(0,(x.pow||0)+(x.a||0)+(x.ctr||0)-(x.mctr||0)+bonusOf(x,'p'));
 
-const thOf=x=>Math.max(0,(x.tou||0)+x.b+bonusOf(x,'t'));
+const thOf=x=>Math.max(0,(x.tou||0)+(x.b||0)+(x.ctr||0)-(x.mctr||0)+bonusOf(x,'t'));
 
-const hasKw=(x,k)=>!!x.card&&((x.card.kw||[]).includes(k)||grantedKw(x,k));
+/* CR 122.1: los contadores +1/+1 y -1/-1 viven aparte de los bonus temporales
+   (`a`/`b`), que se borran al final del turno. Así «proliferate», «adapt» y
+   «enters with X +1/+1 counters» no dependen de un pump del turno, y un
+   contador no se pierde al limpiar los temporales. CR 122.3: un +1/+1 y un
+   -1/-1 sobre el mismo permanente se anulan de dos en dos. */
+function addCtr(x,n){
+
+  if(!x)return x;
+
+  let k=Math.round(Number(n)||0);
+
+  if(!k)return x;
+
+  if(k>0){
+
+    const neg=Math.min(x.mctr||0,k);
+
+    x.mctr=(x.mctr||0)-neg;k-=neg;
+
+    if(k>0)x.ctr=(x.ctr||0)+k;
+
+  }else{
+
+    k=-k;
+
+    const own=Math.min(x.ctr||0,k);
+
+    x.ctr=(x.ctr||0)-own;k-=own;
+
+    if(k>0)x.mctr=(x.mctr||0)+k;
+
+  }
+
+  return x;
+
+}
+
+/* contadores que lleva un permanente, sin los bonus temporales */
+function ctrOf(x){return (x&&((x.ctr||0)-(x.mctr||0)))||0}
+
+const hasKw=(x,k)=>!!x.card&&((x.card.kw||[]).includes(k)||grantedKw(x,k)||staticKw(x,k));
 
 /* dueño del permanente, para sumar bonos estáticos de su lado */
 
@@ -12736,6 +12860,36 @@ function grantedKw(x,k){
 
 }
 
+/* «Other creatures you control have flying», «Creature tokens you control have
+   trample», «… get +1/+1 and have vigilance»: palabras clave que una estática
+   regala a otras criaturas. `grantedKw` solo miraba el equipo, así que estas
+   cartas no daban nada. Se leen con el mismo filtro que los bonos. */
+function staticKw(x,k){
+  const P=ownerOf(x);if(!P||!k||!x.card)return false;
+  const want=String(k).toLowerCase();
+  return (P.bf||[]).some(src=>{
+    if(!src.card)return false;
+    const o=String(src.card.oracle||'').toLowerCase();
+    if(o.indexOf(want)<0)return false;
+    const re=/([a-z ]*?)creatures?((?: [a-z]+)*) you control\b([^.]*)/g;
+    let m;
+    while((m=re.exec(o))){
+      const q=((m[1]||'')+(m[2]||'')).trim();
+      const tail=m[3]||'';
+      const hm=tail.match(/\b(?:have|has)\s+([^.;]+)/);
+      if(!hm)continue;
+      /* la palabra clave puede ir en una lista: «flying and vigilance» */
+      const granted=String(hm[1]).toLowerCase();
+      const ok=(' ' + granted + ' ').replace(/[,;]/g,' and ').split(/ and /).some(p => p.trim() === want);
+      if(!ok)continue;
+      if(/\bother\b/.test(q)&&src===x)continue;
+      if(!anthemApplies(x,q))continue;
+      return true;
+    }
+    return false;
+  });
+}
+
 /* bonos de "otras criaturas que controlas", señores y equipo */
 
 /* ¿esta criatura entra en el grupo de «... creatures you control get +N/+N»? */
@@ -12751,7 +12905,8 @@ function anthemApplies(x,q){
     if(w==='blocking'||w==='blocked'){if(!(x.blocking||x.blocked))return false;continue}
     if(w==='tapped'){if(!x.tapped)return false;continue}
     if(w==='untapped'){if(x.tapped)return false;continue}
-    if(w==='token'){if(!x.token)return false;continue}
+    if(w==='token'||w==='tokens'){if(!x.token)return false;continue}
+    if(w==='nontoken'||w==='non-token'){if(x.token)return false;continue}
     if(COL[w]){if(ci.indexOf(COL[w])<0)return false;continue}
     if(w==='artifact'){if(t.indexOf('artifact')<0)return false;continue}
     if(w==='legendary'){if(t.indexOf('legendary')<0)return false;continue}
@@ -12778,18 +12933,20 @@ function bonusOf(x,kind){
       }
       return;
     }
-    const ant=o.match(/((?:[a-z]+ )*?)creatures? you control gets? \+(\d+)\/\+(\d+)/);
+    /* «Creature tokens you control get +1/+1» (Intangible Virtue): entre
+       «creatures» y «you control» puede haber una palabra que filtre */
+    const ant=o.match(/((?:[a-z]+ )*?)creatures?((?: [a-z]+)*) you control gets? \+(\d+)\/\+(\d+)/);
     if(!ant)return;
     /* «… until end of turn» no es un bono permanente: lo aplica el pump de la capa */
     const tail=o.slice(ant.index+ant[0].length,ant.index+ant[0].length+40);
     if(/^[^.]*until end of turn/.test(tail))return;
-    let q=ant[1]||'';
+    let q=(ant[1]||'')+(ant[2]||'');
     const cut=Math.max(q.lastIndexOf('.'),q.lastIndexOf(';'),q.lastIndexOf('\n'));
     if(cut>=0)q=q.slice(cut+1);
     q=q.trim();
     if(src===x&&/\bother\b/.test(q))return;
     if(!anthemApplies(x,q))return;
-    n+=kind==='p'?+ant[2]:+ant[3];
+    n+=kind==='p'?+ant[3]:+ant[4];
   });
   return n;
 }
@@ -13093,6 +13250,100 @@ function canPay(P,cost,extra){
 
 
 /* ---------- lanzar hechizos ---------- */
+
+/* CR 115.1: qué permite apuntar un texto («destroy target creature», «target
+   artifact or enchantment an opponent controls»). Devuelve los tipos pedidos y
+   el lado; si el texto no pide una permanente, no hay tipos y no se pregunta. */
+function targetSpecOf(oracle){
+
+  const out={kinds:[],side:null,player:false};
+
+  const o=String(oracle||'').toLowerCase().replace(/\([^)]*\)/g,' ');
+
+  if(!/\btarget\b/.test(o))return out;
+
+  const add=k=>{if(out.kinds.indexOf(k)<0)out.kinds.push(k)};
+
+  /* el objetivo va justo después de «target»: se mira esa cláusula, no el texto entero */
+  const clauses=o.match(/target [^.;]*/g)||[];
+
+  clauses.forEach(cl=>{
+
+    /* «target creature card in your graveyard», «target artifact card in a
+       graveyard»: la carta no está en la mesa, así que no hay nada que elegir */
+    if(/\btarget (?:[a-z]+ )*cards?\b/.test(cl))return;
+
+    if(/\bcreatures?\b/.test(cl))add('creature');
+
+    if(/\bartifact\b/.test(cl))add('artifact');
+
+    if(/\benchantment\b/.test(cl))add('enchantment');
+
+    if(/\bplaneswalker\b/.test(cl))add('planeswalker');
+
+    if(/\blands?\b/.test(cl))add('land');
+
+    if(/\bpermanent\b/.test(cl))add('permanent');
+
+    if(/\byou control\b/.test(cl)&&!out.side)out.side='you';
+
+    else if(/\bopponent controls\b/.test(cl)&&!out.side)out.side='foe';
+
+  });
+
+  if(/\b(?:target|any target)\s+(?:player|opponent)\b/.test(o))out.player=true;
+
+  return out;
+
+}
+
+function permKinds(x){
+
+  const ty=String((x&&x.card&&x.card.type)||'').toLowerCase();
+
+  const k=['permanent'];
+
+  if(/creature/.test(ty))k.push('creature');
+
+  if(/artifact/.test(ty))k.push('artifact');
+
+  if(/enchantment/.test(ty))k.push('enchantment');
+
+  if(/planeswalker/.test(ty))k.push('planeswalker');
+
+  if(/land/.test(ty))k.push('land');
+
+  return k;
+
+}
+
+/* CR 115.1: las permanentes que ese texto puede elegir, primero el lado que
+   nombre el texto (o el rival, que es lo normal en un removal). */
+function targetsForSpec(P,spec){
+
+  if(!P||!spec||!spec.kinds.length||spec.player)return [];
+
+  const foe=(P===G.you)?G.ai:G.you;
+
+  const mine=P.bf||[];
+
+  const theirs=(foe&&foe.bf)||[];
+
+  const lists=spec.side==='you'?[mine]:spec.side==='foe'?[theirs]:[theirs,mine];
+
+  const out=[];
+
+  lists.forEach(list=>list.forEach(x=>{
+
+    const k=permKinds(x);
+
+    if(spec.kinds.some(w=>k.indexOf(w)>=0))out.push(x);
+
+  }));
+
+  return out;
+
+}
 
 function bestTargets(P,role){
 
@@ -13504,6 +13755,12 @@ function applySpell(P,card,srcName,quiet){
 
     did=true;
 
+  }else if(/each player gains (\d+) life/.test(o)){
+
+    /* «each player gains N life»: la gana cada jugador */
+    const gn=+(o.match(/each player gains (\d+) life/)||[])[1]||0;
+    [self,foe].forEach(Q=>{Q.life+=gn;logLine(t('game.lifeGain',{p:Q.name,n:gn}),who)});did=true;
+
   }else if(gain){
 
     self.life+=+gain[1];logLine(t('game.lifeGain',{p:self.name,n:gain[1]}),who);did=true;
@@ -13512,11 +13769,11 @@ function applySpell(P,card,srcName,quiet){
 
     const tg=bestTargets(P,'self')[0];
 
-    if(tg){const n={a:1,two:2,three:3}[ctr[1]]||1;tg.a+=n;tg.b+=n;logLine(t('game.counters',{c:srcName,n,t:cardName(tg.card)}),who);did=true}
+    if(tg){const n={a:1,two:2,three:3}[ctr[1]]||1;addCtr(tg,n);logLine(t('game.counters',{c:srcName,n,t:cardName(tg.card)}),who);did=true}
 
   }else if(specs.length){
 
-    const tokP=/its controller creates|that player creates|target player creates/.test(o)?foe:P;
+    const tokP=/its controller creates|that player creates|target player creates|target opponent creates|each opponent creates/.test(o)?foe:P;
 
     let total=0;const names=[];
 
@@ -13606,11 +13863,22 @@ function applySpell(P,card,srcName,quiet){
 
   }else if(/discard/.test(o)){
 
-    const target=/each opponent|target player|that player/.test(o)?foe:self;
-
-    const got=discardOne(target);
-
-    if(got)logLine(t('game.discardLog',{p:target.name,c:cardName(cardOfSafe(got))}),who);
+    /* «each player discards» descartan los dos; «target opponent» / «target player» /
+       «that player» / «each opponent», el rival; si no, quien lo lanza. */
+    const discAll=/each player discards/.test(o);
+    const discFoe=!discAll&&/each opponent|target opponent|target player|that player/.test(o);
+    /* «discard two cards» descarta dos; «discard your hand» descarta toda la mano */
+    const dm=o.match(/discards? (a|an|one|two|three|four|five|six|seven|\d+) cards?/);
+    const dn=dm?(/^\d+$/.test(dm[1])?+dm[1]:({a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7}[dm[1]]||1)):1;
+    const wholeHand=/discards? (?:his or her |their |your )?hand\b/.test(o);
+    (discAll?[self,foe]:(discFoe?[foe]:[self])).forEach(Q=>{
+      const times=wholeHand?(Q.hand.length||0):dn;
+      for(let i=0;i<times;i++){
+        const got=discardOne(Q);
+        if(!got)break;
+        logLine(t('game.discardLog',{p:Q.name,c:cardName(cardOfSafe(got))}),who);
+      }
+    });
 
     did=true;
 
@@ -13620,7 +13888,13 @@ function applySpell(P,card,srcName,quiet){
 
     const n=/^\d+$/.test(m[1])?+m[1]:({a:1,two:2,three:3}[m[1]]||1);
 
-    millCards(self,n);logLine(t('game.mill',{p:self.name,n}),who);did=true;
+    /* «each player mills» muele a los dos; «each opponent» / «target player» /
+       «target opponent» / «that player», al rival; si no, a quien lo lanza. */
+    const millAll=/each player mills/.test(o);
+    const millFoe=!millAll&&/each opponent|target opponent|target player|that player/.test(o);
+    (millAll?[self,foe]:(millFoe?[foe]:[self])).forEach(Q=>{
+      millCards(Q,n);logLine(t('game.mill',{p:Q.name,n}),who);
+    });did=true;
 
   }else if(/(surveil|scry) \d+/.test(o)){
 
@@ -13688,11 +13962,19 @@ function applySpell(P,card,srcName,quiet){
 
   }
 
-  if(/draw (a|two|three) cards?/.test(o)){
+  if(/draws? (a|one|two|three|four|five|\d+) cards?/.test(o)){
 
-    const n=/three/.test(o)?3:/two/.test(o)?2:1;
+    const dm=o.match(/draws? (a|one|two|three|four|five|\d+) cards?/);
 
-    draw(P,n);logLine(t('game.drawN',{c:srcName,p:P.name,n}),who);did=true;
+    const dn=/^\d+$/.test(dm[1])?+dm[1]:({a:1,one:1,two:2,three:3,four:4,five:5}[dm[1]]||1);
+
+    /* «each player draws» roban los dos; «each opponent draws», el rival; si no,
+       quien lo lanza. «target player draws» se queda en quien lo lanza. */
+    const drawAll=/each player draws/.test(o);
+    const drawFoe=!drawAll&&/each opponent draws|target opponent draws/.test(o);
+    (drawAll?[self,foe]:(drawFoe?[foe]:[P])).forEach(Q=>{
+      draw(Q,dn);logLine(t('game.drawN',{c:srcName,p:Q.name,n:dn}),who);
+    });did=true;
 
   }
 
@@ -13716,15 +13998,17 @@ function killPermanent(P,perm){
 
   P.bf.forEach(y=>{if(y.equipTo===perm.id)y.equipTo=null});
 
-  if(!perm.token)P.gy.push(perm.name);
+  if(!perm.token&&!perm._cmd)P.gy.push(perm.name);
 
-  if(P.cmd&&perm.name===P.cmd.name&&perm.card.name===P.cmd.card.name){
+  if(P.cmd&&perm._cmd){
 
     G.log.push({t:t('game.capBack'),c:'sys'});
 
   }
 
-  if(!G.over)diesTrigger(P,perm);
+  /* «muere» = va al cementerio (CR 700.4). El heraldo vuelve a la zona de
+     mando, así que sus disparos de muerte no se activan. */
+  if(!G.over&&!perm._cmd)diesTrigger(P,perm);
 
   return true;
 
@@ -13738,9 +14022,12 @@ function checkDeaths(){
 
        pueden convivir; se queda el primero y el otro va al cementerio */
 
+    /* La regla de leyendas la lleva `herald_rules_fix` (elige el jugador, CR
+       704.5j). Aquí queda solo como respaldo si esa capa no está cargada: si
+       corrían las dos, la copia que se quedaba dependía del orden. */
     const seen=new Set();
 
-    P.bf.filter(x=>x.card&&/legendary/i.test(x.card.type||'')).slice().forEach(x=>{
+    if(!window.__heraldRulesFix)P.bf.filter(x=>x.card&&/legendary/i.test(x.card.type||'')).slice().forEach(x=>{
 
       const key=String(x.card.name||'').toLowerCase();
 
@@ -13774,9 +14061,27 @@ function checkDeaths(){
 
       P.bf.forEach(y=>{if(y.equipTo===x.id)y.equipTo=null});
 
-      if(!x.token)P.gy.push(x.name);
+      if(!x.token&&!x._cmd)P.gy.push(x.name);
 
-      if(G.you.cmd&&x.name===G.you.cmd.name)logLine(t('game.capBackYou'),'sys');
+      if(G.you.cmd&&x._cmd)logLine(t('game.capBackYou'),'sys');
+
+      /* «muere» = va al cementerio (CR 700.4). El heraldo vuelve a la zona de
+         mando, así que sus disparos de muerte no se activan. */
+      if(!G.over&&!x._cmd)diesTrigger(P,x);
+
+    });
+
+    /* Planeswalker con 0 de lealtad: va al cementerio (CR 704.5i / Forge:
+       Planeswalker.java). Antes se quedaba en la mesa con lealtad 0. */
+    P.bf.filter(x=>/planeswalker/i.test(String((x.card&&x.card.type)||''))&&x.loyalty!=null&&Number(x.loyalty)<=0).slice().forEach(x=>{
+
+      logLine(t('game.dies',{c:cardName(x.card)}),P===G.you?'you':'ai');
+
+      P.bf=P.bf.filter(y=>y!==x);
+
+      P.bf.forEach(y=>{if(y.equipTo===x.id)y.equipTo=null});
+
+      if(!x.token)P.gy.push(x.name);
 
       if(!G.over)diesTrigger(P,x);
 
@@ -13798,7 +14103,10 @@ function playFromHand(P,idx,asCommander){
 
   const isCmd=!!asCommander;
 
-  if(isCmd&&(!P.cmd||P.bf.some(x=>x.name===P.cmd.name))){if(P===G.you)toast(t('game.cmdAlready'));return false}
+  /* El heraldo está en el campo si hay un permanente marcado `_cmd`, no si hay
+     una carta con su nombre (CR 903.3c: una copia no es el comandante). Antes
+     un clon con el mismo nombre impedía volver a lanzar el heraldo. */
+  if(isCmd&&(!P.cmd||P.bf.some(x=>x._cmd))){if(P===G.you)toast(t('game.cmdAlready'));return false}
 
   const name=isCmd?P.cmd.name:P.hand[idx];
 
@@ -13852,6 +14160,8 @@ function playFromHand(P,idx,asCommander){
 
   const perm=instantiate(card.name,false,P.deck);
 
+  if(isCmd)perm._cmd=true;
+
   perm.summoning=!hasKw(perm,'haste');
 
   if(card.creature){
@@ -13862,7 +14172,7 @@ function playFromHand(P,idx,asCommander){
 
     const cm=eo.match(/enters with (a|one|two|three|four) \+1\/\+1 counters?/);
 
-    if(cm){const nb={a:1,one:1,two:2,three:3,four:4}[cm[1]]||1;perm.a+=nb;perm.b+=nb}
+    if(cm){const nb={a:1,one:1,two:2,three:3,four:4}[cm[1]]||1;addCtr(perm,nb)}
 
     logLine(t(isCmd?'game.castCmd':'game.castN',{p:P.name,c:cardName(card),cost:costText(card,extra)}),P===G.you?'you':'ai');
 
@@ -13925,17 +14235,14 @@ function playFromHand(P,idx,asCommander){
 function cmdZoneColors(P){
   const out=[];
   const deck=(P&&P.deck)||{};
-  ((deck.identity)||[]).forEach(k=>{
-    k=String(k).toUpperCase();
-    if(BASIC[k]&&!out.includes(k))out.push(k);
-  });
+  const push=k=>{k=String(k).toUpperCase();if(BASIC[k]&&!out.includes(k))out.push(k)};
+  ((deck.identity)||[]).forEach(push);
   if(out.length<2){
     ((deck.cards)||[]).forEach(n=>{
       const c=cardOfSafe(n);
-      ((c&&c.ci)||[]).forEach(k=>{
-        k=String(k).toUpperCase();
-        if(BASIC[k]&&!out.includes(k))out.push(k);
-      });
+      if(!c)return;
+      ((c.ci)||[]).forEach(push);
+      if(out.length<2)String(c.mana||'').replace(/\{([WUBRG])\}/g,(m,k)=>{push(k);return m});
     });
   }
   if(!out.length)out.push('W');
@@ -13968,21 +14275,75 @@ function cmdZoneList(P){
   return a;
 }
 
+/* Jugar una tierra de la zona de mando: la tierra sale de `cmdLands` y pasa al
+   campo. El panel se repinta aquí mismo, así que desaparece de la zona de mando
+   en cualquier camino: tu clic, el piloto automático o la IA. El `idx` llega como
+   texto desde el botón, y antes se jugaba siempre la primera. */
 function playCommandLand(P,idx){
+
   if(!P||!P.cmdLands||!P.cmdLands.length)return false;
+
   if(P.landPlayed){if(P===G.you)toast(t('game.landPlayed'));return false}
-  idx=Number.isInteger(idx)?idx:0;
+
+  idx=Number(idx);
+
+  if(!Number.isInteger(idx)||idx<0||idx>=P.cmdLands.length)idx=0;
+
   const l=P.cmdLands[idx];
+
   if(!l)return false;
+
   P.cmdLands.splice(idx,1);
+
   l.summoning=false;
+
   P.bf.push(l);
+
   P.landPlayed=true;
+
   logLine(t('game.land',{p:P.name,c:cardName(l.card)}),P===G.you?'you':'ai');
+
   l._drop=true;setTimeout(()=>{l._drop=false},640);
+
   renderBoard();
+
+  try{if(typeof renderCommand==='function')renderCommand()}catch(e){}
+
+  try{
+
+    const lel=document.querySelector(`#jYouLand .bcard[data-perm="${l.id}"],#jAiLand .bcard[data-perm="${l.id}"]`);
+
+    if(lel){burstAt(lel,'#8fd0a0',12);jimpact()}
+
+  }catch(e){}
+
   return true;
+
 }
+
+/* La IA reconoce las dos básicas de la zona de mando como jugables.
+   Mientras le quedan tierras en la zona de mando, el piloto automático baja
+   esas primero y se queda la de la mano de reserva. Solo juega la de la mano
+   si es la única que da un color que la mano pide. Antes jugaba siempre la de
+   la mano, así que las de la zona de mando se quedaban ahí toda la partida.
+   Una sola tierra por turno (CR 305.2). */
+function aiPlayLand(P){
+  if(!P||P.landPlayed||G.over)return false;
+  const li=(typeof aiBestLand==='function')?aiBestLand(P):-1;
+  const cl=(P.cmdLands||[])[0];
+  if(!cl)return li>=0?!!playFromHand(P,li,false):false;
+  if(li>=0){
+    const need=k=>(P.hand||[]).some(n=>{const c=cardOfSafe(n);return c&&!c.land&&new RegExp('\\{'+k+'\\}').test(c.mana||'')});
+    const has=k=>(P.bf||[]).some(x=>x&&x.card&&x.card.land&&(x.card.ci||[]).includes(k));
+    const good=k=>need(k)&&!has(k);
+    let cmdOK=false,handOK=false;
+    try{cmdOK=(landMana(cl)||[]).some(good)}catch(e){}
+    try{handOK=(landMana({card:cardOfSafe(P.hand[li])})||[]).some(good)}catch(e){}
+    if(handOK&&!cmdOK&&playFromHand(P,li,false))return true;
+  }
+  return playCommandLand(P,0);
+}
+try{window.aiPlayLand=aiPlayLand}catch(e){}
 
 /* ---------- combate ---------- */
 
@@ -14088,6 +14449,70 @@ function aiBlocks(attackers,defP,atkP){
 
    Cubre vigilancia (no gira), daño mortal, indestructible y exceso de arrollar. */
 
+/* Protección también en el daño de combate (CR 702.16e / Forge:
+   Protection.java + ReplaceDamage). Antes solo se miraba al elegir objetivo con
+   un hechizo: una criatura con protección seguía muriendo en combate. */
+function combatProtects(tgtCard,srcCard){
+
+  try{
+
+    const R=window.__setRules;
+
+    if(R&&typeof R.protectsFrom==='function'&&typeof R.srcInfo==='function'){
+
+      return !!R.protectsFrom({card:tgtCard},R.srcInfo(srcCard));
+
+    }
+
+  }catch(e){}
+
+  const o=String((tgtCard&&(tgtCard.oracle||tgtCard.en||tgtCard.oracle_en))||'').toLowerCase();
+
+  const m=o.match(/protection from ([^.;\n]+)/);
+
+  if(!m)return false;
+
+  const s=m[1];
+
+  /* Las cartas guardan el color como letra (`ci`: W/U/B/R/G); el texto de
+     protección lo nombra con palabra («protection from red»). */
+  const NAMES={w:'white',u:'blue',b:'black',r:'red',g:'green'};
+  const cols=(((srcCard&&(srcCard.colors||srcCard.ci))||[]))
+    .map(c=>String(c).toLowerCase())
+    .map(c=>NAMES[c]||c);
+
+  if(/everything|all colors|each color/.test(s))return true;
+
+  if(!cols.length&&/colorless/.test(s))return true;
+
+  if(cols.length>1&&/multicolor/.test(s))return true;
+
+  return cols.some(c=>c&&new RegExp('\\b'+c+'\\b').test(s));
+
+}
+
+try{window.combatProtects=combatProtects}catch(e){}
+
+/* CR 614: las estáticas de mesa (`js/rules_replace.js`) cambian el daño de
+   combate antes de aplicarlo. Si la capa falla, el daño sale como siempre. */
+function combatReplacement(P,target,n,srcCard){
+
+  try{
+
+    if(window.REPLACE&&typeof window.REPLACE.damage==='function'){
+
+      const out=window.REPLACE.damage(P,target,n,srcCard,(srcCard&&srcCard.name)||'','combat');
+
+      if(typeof out==='number'&&isFinite(out)&&out>=0)return out;
+
+    }
+
+  }catch(e){}
+
+  return n;
+
+}
+
 function resolveCombat(atkP,defP,attackers,blocks){
 
   attackers.forEach(a=>{if(!hasKw(a,'vigilance'))a.tapped=true});
@@ -14102,7 +14527,10 @@ function resolveCombat(atkP,defP,attackers,blocks){
 
     const ids=[].concat(blocks[a.id]==null?[]:blocks[a.id]);
 
-    const bs=ids.map(id=>defP.bf.find(x=>x.id===id)).filter(Boolean);
+    /* CR 702.16c: una criatura con protección no puede bloquear ni ser
+       bloqueada por una criatura de la calidad nombrada. */
+    const legal=b=>!(window.combatProtects&&(window.combatProtects(b.card,a.card)||window.combatProtects(a.card,b.card)));
+    const bs=ids.map(id=>defP.bf.find(x=>x.id===id)).filter(Boolean).filter(legal);
 
     /* menaza: un solo bloqueador no es un bloqueo legal, dos si */
 
@@ -14124,7 +14552,7 @@ function resolveCombat(atkP,defP,attackers,blocks){
 
     if(!n)return;
 
-    toPlayer+=n;connected.add(a.id);
+    n=combatReplacement(atkP,defP,n,a.card);if(!n)return;toPlayer+=n;connected.add(a.id);
 
     if(hasKw(a,'lifelink'))link+=n;
 
@@ -14136,7 +14564,9 @@ function resolveCombat(atkP,defP,attackers,blocks){
 
     if(!d||!alive(src)||!alive(tgt))return;
 
-    tgt.dmg+=d;
+    if(window.combatProtects&&window.combatProtects(tgt.card,src.card))return;
+
+    d=combatReplacement(P,tgt,d,src.card);if(!d)return;tgt.dmg+=d;
 
     if(hasKw(src,'deathtouch'))tgt.dmg=Math.max(tgt.dmg,thOf(tgt));
 
@@ -14176,11 +14606,13 @@ function resolveCombat(atkP,defP,attackers,blocks){
 
         if(left<=0)return;
 
+        if(window.combatProtects&&window.combatProtects(b.card,a.card))return;
+
         const need=hasKw(a,'deathtouch')?1:Math.max(0,thOf(b)-b.dmg);
 
         const give=Math.min(left,need);
 
-        if(give>0){left-=give;b.dmg+=give;if(hasKw(a,'deathtouch'))b.dmg=Math.max(b.dmg,thOf(b));}
+        if(give>0){const real=combatReplacement(atkP,b,give,a.card);if(real>0){left-=give;b.dmg+=real;if(hasKw(a,'deathtouch'))b.dmg=Math.max(b.dmg,thOf(b));}}
 
       });
 
@@ -14362,7 +14794,7 @@ async function aiCast(P,max){
 
   }
 
-  if(P.cmd&&!P.bf.some(x=>x.name===P.cmd.name)&&canPay(P,costOf(cardOfSafe(P.cmd.name)),P.cmdCount*2)){
+  if(P.cmd&&!P.bf.some(x=>x._cmd)&&canPay(P,costOf(cardOfSafe(P.cmd.name)),P.cmdCount*2)){
 
     playFromHand(P,-1,true);casts++;
 
@@ -14491,11 +14923,7 @@ async function aiTurn(){
   if(G._skipFirstDraw===seatIdx){G._skipFirstDraw=null}else{draw(P,1)}
   renderBoard();await sleep(900);
 
-  const li=aiBestLand(P);
-
-  if(li>=0){playFromHand(P,li,false);renderBoard();await sleep(1000)}
-
-  else if(!P.landPlayed&&P.cmdLands&&P.cmdLands.length){playCommandLand(P,0);renderBoard();await sleep(1000)}
+  if(aiPlayLand(P)){renderBoard();await sleep(1000)}
 
   await aiCast(P,6);
 
@@ -14535,11 +14963,7 @@ async function aiTurnForSeat(seatIdx){
 
   draw(P,1);renderBoard();await sleep(900);
 
-  const li=aiBestLand(P);
-
-  if(li>=0){playFromHand(P,li,false);renderBoard();await sleep(1000)}
-
-  else if(!P.landPlayed&&P.cmdLands&&P.cmdLands.length){playCommandLand(P,0);renderBoard();await sleep(1000)}
+  if(aiPlayLand(P)){renderBoard();await sleep(1000)}
 
   await aiCast(P,6);
 
@@ -14565,11 +14989,7 @@ async function autoPlayYou(){
 
   G.selected.clear();
 
-  const li=aiBestLand(P);
-
-  if(li>=0){playFromHand(P,li,false);renderBoard();await sleep(1000)}
-
-  else if(!P.landPlayed&&P.cmdLands&&P.cmdLands.length){playCommandLand(P,0);renderBoard();await sleep(1000)}
+  if(aiPlayLand(P)){renderBoard();await sleep(1000)}
 
   await aiCast(P,8);
 
@@ -15785,13 +16205,60 @@ function coachRender(){
 
 /* ---------- tablero ---------- */
 
+/* CR 117.1a: un instantáneo (o algo con destello) se puede lanzar en respuesta
+   a un hechizo y en tu fase de combate. */
+function isInstantCard(c){
+  return !!c&&/instant/i.test(String(c.type||''));
+}
+function hasFlashCard(c){
+  if(!c)return false;
+  if((c.kw||[]).some(k=>/^flash$/i.test(String(k))))return true;
+  return /\bflash\b(?!back)/i.test(String(c.oracle||c.en||c.oracle_en||''));
+}
 function handOk(c){
 
   if(!c)return false;
 
-  return c.land?(!G.you.landPlayed&&G.turn==='you'&&G.phase!=='combat')
+  if(c.land)return !G.you.landPlayed&&G.turn==='you'&&G.phase!=='combat';
 
-    :(G.turn==='you'&&castable(G.you,c,0)&&G.phase!=='combat');
+  const quick=isInstantCard(c)||hasFlashCard(c);
+
+  const open=Array.isArray(G.stack)&&G.stack.length>0;
+
+  if(open&&quick)return castable(G.you,c,0);
+
+  return G.turn==='you'&&(quick||G.phase!=='combat')&&castable(G.you,c,0);
+
+}
+
+/* CR 117.1a: cartas que se pueden lanzar con la pila vacía fuera de tu turno
+   (ventana de destello al final del turno del rival). Una carta con {X} o modos
+   sigue por el camino del tablero, que pregunta lo que falta. */
+function flashOffers(P){
+
+  const out=[];
+
+  if(!P||!Array.isArray(P.hand))return out;
+
+  P.hand.forEach(function(n,i){
+
+    const c=typeof cardOfSafe==='function'?cardOfSafe(n):null;
+
+    if(!c||c.land)return;
+
+    if(!(isInstantCard(c)||hasFlashCard(c)))return;
+
+    if(/\{X\}/i.test(String(c.mana||'')))return;
+
+    if(/choose (one|two|three|both)/i.test(String(c.oracle||'')))return;
+
+    if(typeof canPay==='function'&&typeof costOf==='function'&&!canPay(P,costOf(c),0))return;
+
+    out.push({idx:i,name:n});
+
+  });
+
+  return out;
 
 }
 
@@ -15965,7 +16432,7 @@ function renderCommand(){
 
   const cost=cardOfSafe(c.name);
 
-  const ok=canPay(G.you,costOf(cost),tax)&&G.turn==='you'&&G.phase!=='combat'&&!G.over&&!G.you.bf.some(x=>x.name===c.name);
+  const ok=canPay(G.you,costOf(cost),tax)&&G.turn==='you'&&G.phase!=='combat'&&!G.over&&!G.you.bf.some(x=>x._cmd);
 
   box.innerHTML=`<div style="display:flex;gap:10px;align-items:flex-start">
 
@@ -21372,7 +21839,10 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
     const ids=[].concat(blocks[a.id]==null?[]:blocks[a.id]);
 
-    const bs=ids.map(id=>defP.bf.find(x=>x.id===id)).filter(Boolean);
+    /* CR 702.16c: una criatura con protección no puede bloquear ni ser
+       bloqueada por una criatura de la calidad nombrada. */
+    const legal=b=>!(window.combatProtects&&(window.combatProtects(b.card,a.card)||window.combatProtects(a.card,b.card)));
+    const bs=ids.map(id=>defP.bf.find(x=>x.id===id)).filter(Boolean).filter(legal);
 
     /* menaza: un solo bloqueador no es un bloqueo legal, dos si */
 
@@ -21390,7 +21860,7 @@ resolveCombat=function(atkP,defP,attackers,blocks){
   const _orc=x=>String((x&&x.card&&x.card.oracle)||'');
   const infectKw=x=>!!x&&(hasKw(x,'infect')||/\binfect\b/i.test(_orc(x)));
   const ctrKw=x=>infectKw(x)||(!!x&&(hasKw(x,'wither')||/\bwither\b/i.test(_orc(x))));
-  const dmgTo=(src,tgt,n)=>{if(ctrKw(src)){tgt.a=(tgt.a||0)-n;tgt.b=(tgt.b||0)-n}else tgt.dmg+=n};
+  const dmgTo=(src,tgt,n)=>{const dealer=((atkP.bf||[]).indexOf(src)>=0?atkP:defP);const real=combatReplacement(dealer,tgt,n,src.card);if(!(real>0))return 0;if(ctrKw(src)){tgt.a=(tgt.a||0)-real;tgt.b=(tgt.b||0)-real}else tgt.dmg+=real;return real};
   let poisonAdd=0;
   /* ¿el daño va a un planeswalker? (pw se declara más abajo, así que se mira el objetivo guardado) */
   const hitsPw=()=>{const id=G.pwTarget;return !!id&&(defP.bf||[]).some(x=>x.id===id&&/planeswalker/i.test(String(x.card&&x.card.type||'')))};
@@ -21399,6 +21869,8 @@ resolveCombat=function(atkP,defP,attackers,blocks){
   const toPlayerHit=(a,n)=>{
 
     if(!n)return;
+
+    n=combatReplacement(atkP,defP,n,a.card);if(!n)return;
 
     if(infectKw(a)&&!hitsPw()){poisonAdd+=n;a._infectDone=true;connected.add(a.id);if(hasKw(a,'lifelink'))link+=n;return}
     toPlayer+=n;connected.add(a.id);
@@ -21415,7 +21887,9 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
     if(!d||!alive(src)||!alive(tgt))return;
 
-    dmgTo(src,tgt,d);
+    if(window.combatProtects&&window.combatProtects(tgt.card,src.card))return;
+
+    if(!dmgTo(src,tgt,d))return;
 
     if(hasKw(src,'deathtouch'))tgt.dmg=Math.max(tgt.dmg,thOf(tgt));
 
@@ -21455,11 +21929,13 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
         if(left<=0)return;
 
+        if(window.combatProtects&&window.combatProtects(b.card,a.card))return;
+
         const need=hasKw(a,'deathtouch')?1:Math.max(0,thOf(b)-b.dmg);
 
         const give=Math.min(left,need);
 
-        if(give>0){left-=give;dmgTo(a,b,give);if(hasKw(a,'deathtouch'))b.dmg=Math.max(b.dmg,thOf(b));}
+        if(give>0){left-=give;if(dmgTo(a,b,give)>0&&hasKw(a,'deathtouch'))b.dmg=Math.max(b.dmg,thOf(b));}
 
       });
 
@@ -21722,7 +22198,7 @@ renderCommand=function(){
 
   box.dataset.nm=nm;
 
-  const onBf=G.you.bf.some(x=>x.name===nm);
+  const onBf=G.you.bf.some(x=>x._cmd&&x.name===nm);
 
   const tax=(G.you.cmdCount||0)*2;
 
@@ -24777,7 +25253,7 @@ paintAudit();
 
       const n=+m[1]||1;
 
-      a.a+=n;a.b+=n;a.renowned=true;
+      addCtr(a, n);a.renowned=true;
 
       logLine(t('game.renown',{c:cardName(a.card),n}),P===G.you?'you':'ai');
 
@@ -26627,7 +27103,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
           : ({ a: 1, an: 1, one: 1, two: 2, three: 3, four: 4 }[low(cm[1])] || parseInt(cm[1], 10) || 0);
 
-        if (n > 0) { perm.a += n; perm.b += n; }
+        if (n > 0) { addCtr(perm, n); }
 
       }
 
@@ -28797,7 +29273,8 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <style id="rules-more-css">@import url("css/rules_more.css?v=20261127a");</style>
 
-<script id="rules-more" src="js/rules_more.js?v=20261207a"></script>
+<script id="rules-turnhook" src="js/rules_turnhook.js?v=20261210a"></script>
+<script id="rules-more" src="js/rules_more.js?v=20261209b"></script>
 
 <script id="fdn-deck">
 
@@ -29986,7 +30463,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 
 
-#stackAsk{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:9300;
+#stackAsk,#flashAsk{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:9300;
 
   padding:8px 10px;border-radius:14px;background:#0b131bf2;border:1px solid #e8cf9166;
 
@@ -29994,17 +30471,17 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
   font:600 12px/1.25 'Hanken Grotesk',system-ui,-apple-system,sans-serif}
 
-#stackAsk .sa-hd{font:700 10.5px/1.2 system-ui;letter-spacing:.06em;text-transform:uppercase;
+#stackAsk .sa-hd,#flashAsk .sa-hd{font:700 10.5px/1.2 system-ui;letter-spacing:.06em;text-transform:uppercase;
 
   color:#e8cf91;margin-bottom:6px}
 
-#stackAsk .sa-row{display:flex;flex-wrap:wrap;gap:6px}
+#stackAsk .sa-row,#flashAsk .sa-row{display:flex;flex-wrap:wrap;gap:6px}
 
-#stackAsk button{padding:6px 10px;border-radius:9px;cursor:pointer;color:#f2e9d2;
+#stackAsk button,#flashAsk button{padding:6px 10px;border-radius:9px;cursor:pointer;color:#f2e9d2;
 
   background:#16222d;border:1px solid #ffffff22;font:700 11.5px/1 inherit;transition:background .15s,border-color .15s}
 
-#stackAsk button:hover{background:#20303d;border-color:#e8cf9155}
+#stackAsk button:hover,#flashAsk button:hover{background:#20303d;border-color:#e8cf9155}
 
 #stackPay{position:fixed;left:50%;transform:translateX(-50%);bottom:64px;z-index:9300;
 
@@ -30026,7 +30503,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 #stackPay button:hover{background:#20303d;border-color:#e8cf9155}
 
-#stackAsk button.pass{background:transparent;color:#b9c6d2;border-color:#ffffff1f}
+#stackAsk button.pass,#flashAsk button.pass{background:transparent;color:#b9c6d2;border-color:#ffffff1f}
 
 </style>
 
@@ -30106,7 +30583,9 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
           toStack: '{c} espera en la pila.', noTarget: '{c} no encuentra objetivo en la pila.',
 
-          counterWith: 'Contrarrestar con {c}', pass: 'Pasar', you: 'Tú', ai: 'IA',
+          counterWith: 'Contrarrestar con {c}', castWith: 'Lanzar {c}', pass: 'Pasar', you: 'Tú', ai: 'IA',
+
+          flashHd: 'Destello · final del turno del rival',
 
           payHd: 'Pagar o dejar que se contrarreste', payYes: 'Pagar {x}', payNo: 'No pagar',
 
@@ -30116,7 +30595,9 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
           toStack: '{c} waits on the stack.', noTarget: '{c} finds no target on the stack.',
 
-          counterWith: 'Counter with {c}', pass: 'Pass', you: 'You', ai: 'AI',
+          counterWith: 'Counter with {c}', castWith: 'Cast {c}', pass: 'Pass', you: 'You', ai: 'AI',
+
+          flashHd: 'Flash · end of the opponent turn',
 
           payHd: 'Pay or let it be countered', payYes: 'Pay {x}', payNo: "Don't pay",
 
@@ -30126,7 +30607,9 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
           toStack: '{c} attend sur la pile.', noTarget: '{c} ne trouve pas de cible sur la pile.',
 
-          counterWith: 'Contrer avec {c}', pass: 'Passer', you: 'Toi', ai: 'IA',
+          counterWith: 'Contrer avec {c}', castWith: 'Lancer {c}', pass: 'Passer', you: 'Toi', ai: 'IA',
+
+          flashHd: 'Flash · fin du tour adverse',
 
           payHd: 'Payer ou laisser contrer', payYes: 'Payer {x}', payNo: 'Ne pas payer',
 
@@ -30298,6 +30781,22 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
   const isCre = c => !!(c && (c.creature || /creature/i.test(String(c.type || ''))));
 
+
+
+  /* instantáneo o destello: se puede lanzar en respuesta (CR 117.1a) */
+
+  function isQuick(c) {
+
+    if (!c || c.land) return false;
+
+    if (/instant/i.test(String(c.type || ''))) return true;
+
+    if (((c.kw || [])).some(k => /^flash$/i.test(String(k)))) return true;
+
+    return /\bflash\b(?!back)/i.test(EN(c));
+
+  }
+
   function canTarget(card, item) {
 
     if (!item) return false;
@@ -30440,6 +30939,10 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
     if (!P || !top || top.caster !== 'you') return false;
 
+    /* instantáneos de la IA (capa `rules-ai-instant`): la pila le da el turno */
+
+    try { if (window.AI_INSTANT && typeof window.AI_INSTANT.respond === 'function' && window.AI_INSTANT.respond(top)) return true; } catch (e) {}
+
     if (!worthCountering(top)) return false;
 
     for (let i = 0; i < P.hand.length; i++) {
@@ -30460,7 +30963,9 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 
 
-  function playerCounters(top) {
+  /* respuestas: cualquier instantáneo o destello, no solo los contrarrestos */
+
+  function playerResponses(top) {
 
     const g = game(), P = g && g.you;
 
@@ -30472,11 +30977,19 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
       const c = cardOf(P.hand[i]);
 
-      if (!c || !isCounter(c) || !canTarget(c, top)) continue;
+      if (!c) continue;
+
+      const ctr = isCounter(c);
+
+      if (ctr && !canTarget(c, top)) continue;
+
+      if (!ctr && !isQuick(c)) continue;
+
+      if (!isStackable(c)) continue;
 
       if (typeof canPay === 'function' && !canPay(P, costOf(c), 0)) continue;
 
-      out.push({ idx: i, label: nameOf(c) });
+      out.push({ idx: i, label: nameOf(c), kind: ctr ? 'counter' : 'spell' });
 
     }
 
@@ -30506,7 +31019,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
       '<div class="sa-row">' +
 
-      opts.map(o => '<button data-i="' + o.idx + '">' + esc(TXT.counterWith.replace('{c}', o.label)) + '</button>').join('') +
+      opts.map(o => '<button data-i="' + o.idx + '" data-kind="' + (o.kind || 'spell') + '">' + esc((o.kind === 'counter' ? TXT.counterWith : (TXT.castWith || 'Cast {c}')).replace('{c}', o.label)) + '</button>').join('') +
 
       '<button data-pass="1" class="pass">' + esc(TXT.pass) + '</button></div>';
 
@@ -30520,7 +31033,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
         if (g) g._stackYouPassed = false;
 
-        castToStack(game().you, +b.dataset.i, top.id);
+        castToStack(game().you, +b.dataset.i, b.dataset.kind === 'counter' ? top.id : null);
 
       };
 
@@ -30564,7 +31077,10 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
     if (top.caster === 'ai' && !g._stackYouPassed && !top.countered) {
 
-      const opts = playerCounters(top);
+      /* en el banco de partidas (__simFast) no hay jugador: la IA pasa */
+      if (window.__simFast) { g._stackYouPassed = true; resolveRest(); return; }
+
+      const opts = playerResponses(top);
 
       if (opts.length) { askPlayer(top, opts); return; }
 
@@ -30784,7 +31300,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
         const nb = { a: 1, one: 1, two: 2, three: 3, four: 4 }[cm[1]] || 1;
 
-        perm.a += nb; perm.b += nb;
+        addCtr(perm, nb);
 
       }
 
@@ -30862,11 +31378,11 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
     if (!g || !g.you || g.over) return false;
 
-    if (g.turn !== 'you') return false;
-
-    if (g.phase !== 'main1' && g.phase !== 'main2') return false;
-
     if (window.MP && MP.live && MP.role === 'guest') return false;
+
+    const st = stack();
+
+    const responding = st.length > 0;
 
     const idx = +el.dataset.hand;
 
@@ -30877,6 +31393,19 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
     const card = cardOf(name);
 
     if (!card || !isStackable(card)) return false;
+
+    /* respuesta a un hechizo: vale un instantáneo o un destello, en cualquier turno.
+       Fuera de eso, solo en tu fase principal o en tu combate con un instantáneo. */
+
+    if (!responding) {
+
+      if (g.turn !== 'you') return false;
+
+      const main = g.phase === 'main1' || g.phase === 'main2';
+
+      if (!main && !(g.phase === 'combat' && isQuick(card))) return false;
+
+    } else if (!isQuick(card) && !isCounter(card)) return false;
 
     if (isCounter(card) && !stack().length) {
 
@@ -30968,6 +31497,90 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 
 
+  /* ---------- ventana de destello ---------- */
+
+  /* CR 117.1a: con la pila vacía solo se lanza algo que dé destello. Esta capa
+     da esa prioridad al jugador al final del turno de la IA. Si el jugador no
+     toca nada, la ventana se cierra sola y el turno sigue. */
+  let flashBar = null;
+
+  function flashClose(){
+    if (flashBar){ flashBar.remove(); flashBar = null; }
+  }
+
+  function flashDraw(opts, onCast, onPass){
+    if (!flashBar){
+      flashBar = document.createElement('div');
+      flashBar.id = 'flashAsk';
+      document.body.appendChild(flashBar);
+    }
+    flashBar.innerHTML = '<div class="sa-hd">' + esc(TXT.flashHd || 'Flash') + '</div>' +
+      '<div class="sa-row">' +
+      opts.map(o => '<button data-i="' + o.idx + '">' + esc((TXT.castWith || 'Cast {c}').replace('{c}', o.label)) + '</button>').join('') +
+      '<button data-pass="1" class="pass">' + esc(TXT.pass) + '</button></div>';
+    flashBar.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => onCast(+b.dataset.i); });
+    const p = flashBar.querySelector('[data-pass]');
+    if (p) p.onclick = onPass;
+  }
+
+  /* Se resuelve cuando el jugador pasa o cuando ya no le queda nada lanzable. */
+  function flashWindow(){
+    return new Promise(resolve => {
+      const g = game();
+      if (!g || g.over || g.turn === 'you' || stack().length || typeof flashOffers !== 'function') {
+        resolve(); return;
+      }
+      let done = false, timer = 0;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (timer) clearTimeout(timer);
+        flashClose();
+        resolve();
+      };
+      const offer = () => {
+        const opts = flashOffers(g.you).map(o => ({ idx: o.idx, label: nameOf(cardOf(o.name)) || o.name }));
+        if (!opts.length || g.over){ finish(); return; }
+        flashDraw(opts, idx => {
+          if (!castToStack(g.you, idx, null)){ finish(); return; }
+          paint();
+          offer();                       /* puede quedar otro destello */
+        }, finish);
+      };
+      offer();
+      timer = setTimeout(finish, 20000);   /* el turno no se queda esperando */
+    });
+  }
+
+  /* una ventana por turno de la IA, justo antes de devolver el turno */
+  if (typeof finishAiTurn === 'function'){
+    const finishBase = finishAiTurn;
+    finishAiTurn = function () {
+      const g = game();
+      if (!g || g.over || g.turn !== 'ai' || g._flashDone) return finishBase.apply(this, arguments);
+      g._flashDone = true;
+      return flashWindow().then(() => finishBase.apply(this, arguments));
+    };
+  }
+
+  if (typeof aiTurn === 'function'){
+    const turnBase = aiTurn;
+    aiTurn = async function () {
+      const g = game();
+      if (g) g._flashDone = false;
+      return turnBase.apply(this, arguments);
+    };
+  }
+
+  if (typeof aiTurnForSeat === 'function'){
+    const seatBase = aiTurnForSeat;
+    aiTurnForSeat = async function () {
+      const g = game();
+      if (g) g._flashDone = false;
+      return seatBase.apply(this, arguments);
+    };
+  }
+
   /* API de consola para las pruebas en partida real */
 
   window.__stackLayer = {
@@ -30976,9 +31589,15 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
     cast: (idx, id) => castToStack(game().you, idx, id || null),
 
+    /* la IA también puede lanzar a la pila (capa `rules-ai-instant`) */
+
+    castAi: (idx, id) => { const g = game(); return g && g.ai ? castToStack(g.ai, idx, id || null) : false; },
+
     resolve: resolveRest,
 
-    isCounter: isCounter
+    isCounter: isCounter,
+
+    flashOffers: () => (typeof flashOffers === 'function' ? flashOffers(game().you) : [])
 
   };
 
@@ -31484,7 +32103,7 @@ body.playing #soloBar{display:flex}
 
 <style id="rules-core-css">@import url("css/rules_core.css?v=20261130h");</style>
 
-<script id="rules-core" src="js/rules_core.js?v=20261202j"></script>
+<script id="rules-core" src="js/rules_core.js?v=20261210a"></script>
 
 <script src="js/print_sheet.js?v=20261201a"></script>
 
@@ -32942,7 +33561,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.r3t': 'Un color por sobre', 'fmt.r3p': 'Cada sobre es monocolor: sin cartas multicolores ni incoloras, salvo las tierras básicas de su color. No hay tierras no básicas.',
         'fmt.r4t': 'Cartas legales', 'fmt.r4p': 'Cartas monocolor del set elegido, de cualquier rareza. La legalidad depende del set: si el set es de 2015 o posterior, todas sus cartas entran, incluidas las reimpresiones antiguas. Las básicas valen de cualquier impresión si no tienen efectos. El único baneo es Secret Lairs (SLD).',
         'fmt.r5t': 'Reglas de Magic', 'fmt.r5p': 'Todo lo demás son las reglas estándar de Magic: no hay límites caseros de fichas, bucles ni prohibiciones genéricas.',
-        'fmt.r6t': 'Apertura · 2 tierras y mano de 5', 'fmt.r6p': 'Antes de barajar apartas una básica de cada color: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). Mulligan de 5 desde el primero: cada mano nueva roba 5 y deja una carta al fondo. Jugar una tierra de mando consume tu jugada de tierra del turno.',
+        'fmt.r6t': 'Apertura · 2 tierras y mano de 5', 'fmt.r6p': 'Antes de barajar apartas una básica de cada uno de tus dos colores: quedan visibles en la zona de mando y son jugables. Barajas 37, robas 5 y empiezas a 20 vidas (25 en multijugador). Mulligan de 5 desde el primero: cada mano nueva roba 5 y deja una carta al fondo. Jugar una tierra de mando consume tu jugada de tierra del turno.',
         'fmt.zoneT': 'La zona de mando',
         'fmt.zoneP': 'Tu heraldo no está en la biblioteca: empieza oculto durante la elección y se revela tras el mulligan, en la revelación simultánea. Si fuera a ir a cualquier otra zona (cementerio, exilio, mano o biblioteca), regresa obligatoriamente a la zona de mando. Cada lanzamiento desde allí cuesta {2} más que el anterior. No impone identidad de color y no hace daño de comandante.',
         'fmt.zoneW': 'El heraldo no hace daño de comandante: es un líder, no una condición de victoria alterna.',
@@ -32978,7 +33597,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Preparación de la partida',
         'fmt.protocolIntro': 'Siempre en el mismo orden: colección, colores y heraldo.',
         'fmt.proto1T': '1 · Colección', 'fmt.proto1P': 'Cada jugador juega su colección de 100 cartas: cinco sobres de 20, uno por color. Una misma pareja de colores no puede repetirse en el mismo encuentro.',
-        'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada color y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.',
+        'fmt.proto2T': '2 · Dos colores', 'fmt.proto2P': 'Cada jugador elige dos de sus cinco sobres (40 cartas). Antes de barajar aparta una tierra básica de cada uno de tus dos colores y la deja boca arriba en la zona de mando: queda visible y se puede jugar. Jugarla consume la jugada de tierra del turno.',
         'fmt.proto3T': '3 · Heraldo', 'fmt.proto3P': 'Cada jugador escoge una criatura de esas 40 cartas y la deja boca abajo en la zona de mando. Después se barajan las 37 cartas restantes y cada jugador roba 5.',
         'fmt.proto4T': '4 · Mulligan y revelación', 'fmt.proto4P': 'Cada jugador hace su mulligan de 5 y, después, los heraldos se revelan a la vez. Hasta ese momento el heraldo permanece oculto.',
         'fmt.proto5T': '5 · A jugar', 'fmt.proto5P': 'Se tira un dado y empieza el más alto. En 1 contra 1 el jugador inicial no roba en su primer turno; en 3-4 todos roban. Se juega a 20 vidas (25 en multijugador) y las dos tierras de mando siguen visibles.',
@@ -33087,7 +33706,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Setting up a game',
         'fmt.protocolIntro': 'Always in the same order: collection, colours and herald.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Each player plays their 100-card collection: five 20-card packs, one per colour. The same pair of colours cannot be repeated in the same match.',
-        'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each colour face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.',
+        'fmt.proto2T': '2 · Two colours', 'fmt.proto2P': 'Each player picks two of their five packs (40 cards). Before shuffling, set aside one basic land of each of your two colours face up in the command zone: they stay visible and playable. Playing one uses up your land play for the turn.',
         'fmt.proto3T': '3 · Herald', 'fmt.proto3P': 'Each player picks one creature from those 40 cards and places it face down in the command zone. Then the remaining 37 cards are shuffled and each player draws 5.',
         'fmt.proto4T': '4 · Mulligan and reveal', 'fmt.proto4P': 'Each player takes their 5-card mulligan and then the heralds are revealed at the same time. Until then the herald stays hidden.',
         'fmt.proto5T': '5 · Play', 'fmt.proto5P': 'Roll a die and the highest starts. In 1v1 the starting player does not draw on their first turn; in 3-4 everyone draws. Play to 20 life (25 in multiplayer) and the two command lands stay visible.',
@@ -33196,7 +33815,7 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
         'fmt.protocolT': 'Préparation de la partie',
         'fmt.protocolIntro': 'Toujours dans le même ordre : collection, couleurs et héraut.',
         'fmt.proto1T': '1 · Collection', 'fmt.proto1P': 'Chaque joueur joue sa collection de 100 cartes : cinq boosters de 20, un par couleur. Une même paire de couleurs ne peut pas se répéter dans la même rencontre.',
-        'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chaque couleur, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.',
+        'fmt.proto2T': '2 · Deux couleurs', 'fmt.proto2P': 'Chaque joueur choisit deux de ses cinq boosters (40 cartes). Avant de mélanger, il écarte un terrain de base de chacune de ses deux couleurs, face visible en zone de commandement : ils restent visibles et jouables. En jouer un consomme la pose de terrain du tour.',
         'fmt.proto3T': '3 · Héraut', 'fmt.proto3P': 'Chaque joueur choisit une créature parmi ces 40 cartes et la place face cachée en zone de commandement. On mélange ensuite les 37 cartes restantes et chacun pioche 5.',
         'fmt.proto4T': '4 · Mulligan et révélation', 'fmt.proto4P': 'Chaque joueur fait son mulligan de 5 cartes, puis les hérauts sont révélés en même temps. Jusque-là, le héraut reste caché.',
         'fmt.proto5T': '5 · Jouer', 'fmt.proto5P': 'On lance un dé et le plus haut commence. En 1 contre 1, le joueur qui commence ne pioche pas à son premier tour ; à 3-4, tout le monde pioche. On joue à 20 points de vie (25 en multijoueur) et les deux terrains de commandement restent visibles.',
@@ -33930,9 +34549,9 @@ html.fmt-nocmd .row:has(#jCap),html.fmt-nocmd .panel:has(#homeBrackets){display:
 #cmOver #cmStatus{flex:1 1 100%;min-height:1.1em}
 </style>
 
-<script id="herald-doc" src="data/herald_doc.js?v=20261205a"></script>
+<script id="herald-doc" src="data/herald_doc.js?v=20261209m"></script>
 
-<script id="cap-setup" src="js/cap_setup.js?v=20261205a"></script>
+<script id="cap-setup" src="js/cap_setup.js?v=20261209d"></script>
 
 <style id="cap-setup-css">@import url("css/cap_setup.css?v=20261203b");</style>
 <style id="bar-clear-css">
@@ -34046,17 +34665,36 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261206b"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261209m"></script>
 <script id="herald-sets" src="data/herald_sets.js?v=20261205a"></script>
 <script id="herald-study" src="data/herald_study.js?v=20261205a"></script>
-<script id="herald-prices" src="data/herald_prices.js?v=20261204b"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261206a"></script>
+<script id="herald-prices" src="data/herald_prices.js?v=20261209m"></script>
+<script id="herald-types" src="data/herald_types.js?v=20261209m"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261209m"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
 <style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206m");</style>
 <script src="js/herald_polish.js?v=20261206d"></script>
 <script src="js/herald_rules_fix.js?v=20261206b"></script>
-<script src="js/herald_editor.js?v=20261206b"></script>
+<script src="js/rules_sets.js?v=20261210a"></script>
+<script src="js/rules_sets2.js?v=20261210a"></script>
+<script src="js/rules_sets3.js?v=20261210b"></script>
+<script src="js/rules_targets.js?v=20261210c"></script>
+<style id="rules-sets4-css">@import url("css/rules_sets4.css?v=20261210b");</style>
+<script src="js/rules_sets4.js?v=20261210b"></script>
+<style id="rules-sets5-css">@import url("css/rules_sets5.css?v=20261210a");</style>
+<script src="js/rules_sets5.js?v=20261210a"></script>
+<style id="rules-sets6-css">@import url("css/rules_sets6.css?v=20261210a");</style>
+<script src="js/rules_sets6.js?v=20261210a"></script>
+<style id="rules-sets7-css">@import url("css/rules_sets7.css?v=20261210a");</style>
+<script src="js/rules_sets7.js?v=20261210a"></script>
+<style id="rules-sets8-css">@import url("css/rules_sets8.css?v=20261210a");</style>
+<script src="js/rules_sets8.js?v=20261210a"></script>
+<script src="js/rules_ai_instant.js?v=20261210a"></script>
+<style id="rules-sets9-css">@import url("css/rules_sets9.css?v=20261210b");</style>
+<script src="js/rules_sets9.js?v=20261210b"></script>
+<script id="rules-replace" src="js/rules_replace.js?v=20261210d"></script>
+<script src="js/herald_editor.js?v=20261209k"></script>
 <script src="js/herald_print.js?v=20261206b"></script>
 <script src="js/herald_backup.js?v=20261206a"></script>
 <script src="js/herald_game.js?v=20261206a"></script>

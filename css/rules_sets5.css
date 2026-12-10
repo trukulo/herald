@@ -1,0 +1,9 @@
+/* Contador de defensa de una batalla (capa rules-sets 5) */
+#jYouBf .bcard .rs5-def,
+#jAiBf .bcard .rs5-def{
+  position:absolute;right:3px;bottom:3px;z-index:7;min-width:20px;height:18px;padding:0 4px;
+  border-radius:5px;border:1px solid #d8a87a;background:#2a1c12;color:#f5d8b8;
+  font:700 10px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;cursor:pointer;line-height:16px;
+}
+#jAiBf .bcard .rs5-def:not([disabled]):hover{background:#f5d8b8;color:#1a0f08;border-color:#ffe9cf}
+#jAiBf .bcard.battle-target{box-shadow:0 0 0 2px #f0a860,0 0 14px #f0a86080}

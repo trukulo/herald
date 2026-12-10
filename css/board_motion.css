@@ -1,30 +1,57 @@
-/* 3D card motion is presentation-only and reuses existing .card/.bcard/.hcard nodes. */
+/* Card motion. Presentation only: it reuses the .card/.bcard/.hcard nodes.
+   Three simple motion rules, so every card moves the same way:
+   1. A short move is fast, a long move is slower. No move is longer than 520 ms.
+   2. Something that enters or lands starts fast and stops gently (ease-out).
+      Something that leaves is shorter and speeds up (ease-in).
+   3. An overshoot is small: at most 3% of the size. A large overshoot looks fake. */
 html body #jTable,
 html body #jugar{
   perspective:1400px;
   transform-style:preserve-3d;
+  /* Curve set: one curve for each kind of move. */
+  --mo-ease-out:cubic-bezier(.22,1,.36,1);      /* fast start, gentle stop */
+  --mo-ease-in:cubic-bezier(.55,0,.85,.35);     /* slow start, quick stop */
+  --mo-ease-in-out:cubic-bezier(.65,0,.35,1);
+  --mo-ease-spring:cubic-bezier(.34,1.4,.64,1); /* small overshoot for drops */
+  --mo-fast:120ms;   /* colour, filter, small badges */
+  --mo-mid:220ms;    /* hover, tilt, drop target */
+  --mo-slow:340ms;   /* card enters the board */
+  --mo-land:300ms;   /* card lands after a drop */
 }
 .card,.bcard,.hcard,.gal-card,.reveal-card{
   transform-style:preserve-3d;
-  will-change:transform;
-  transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s ease,box-shadow .16s ease;
+  /* The return to rest is a little slower than the move: the eye can follow it. */
+  transition:transform var(--mo-mid) var(--mo-ease-out),
+             filter var(--mo-fast) var(--mo-ease-out),
+             box-shadow var(--mo-mid) var(--mo-ease-out);
+}
+@media (hover:hover){
+  .card:hover,.bcard:hover,.hcard:hover{
+    transition-duration:var(--mo-slow),var(--mo-fast),var(--mo-slow);
+  }
 }
 .card.fx-tilt,.bcard.fx-tilt,.hcard.fx-tilt{
   transform:perspective(700px) rotateX(var(--fx-rx,0deg)) rotateY(var(--fx-ry,0deg)) translateZ(13px);
   box-shadow:0 16px 28px rgba(0,0,0,.48),0 0 0 1px rgba(232,197,116,.24);
   z-index:18;
 }
+/* A card that appears fades in during the first half of the move, so the eye
+   sees the shape and then the art. The delay comes from the layer script. */
 .card.entering,.bcard.entering,.hcard.entering{
-  animation:boardCardEnter .42s cubic-bezier(.16,.88,.28,1.28);
+  animation:boardCardEnter var(--mo-slow) var(--mo-ease-out) var(--mo-delay,0ms) both;
+  will-change:transform,opacity;
 }
 .card.moving,.bcard.moving,.hcard.moving{
   filter:brightness(1.12);
   transform:perspective(700px) translateZ(24px) scale(1.035);
   box-shadow:0 24px 38px rgba(0,0,0,.58),0 0 24px rgba(232,197,116,.20);
   z-index:40;
+  will-change:transform;
 }
+/* A drop lands with a small squash: the card looks like it has weight. */
 .card.fx-landing,.bcard.fx-landing,.hcard.fx-landing{
-  animation:boardCardLand .36s ease-out;
+  animation:boardCardLand var(--mo-land) var(--mo-ease-out) both;
+  transform-origin:50% 100%;
 }
 .jzone.fx-drop-target,
 #jYouBf.fx-drop-target,
@@ -36,30 +63,41 @@ html body #jugar{
   outline-offset:-5px;
   background:rgba(232,197,116,.055);
   box-shadow:inset 0 0 32px rgba(232,197,116,.10);
+  transition:background var(--mo-fast) var(--mo-ease-out),
+             box-shadow var(--mo-fast) var(--mo-ease-out);
 }
 .fx-float-note{
   position:fixed;z-index:99999;pointer-events:none;
   transform:translate(-50%,-50%) translateZ(40px);
   font:800 13px/1.1 system-ui,sans-serif;color:#f6e7bb;
   text-shadow:0 3px 10px #000;
-  animation:boardFloatNote .8s ease-out forwards;
+  animation:boardFloatNote 700ms var(--mo-ease-out) both;
+}
+/* Ghost card under the pointer. No animation: it follows the hand. */
+.fx-drag-ghost{
+  position:fixed;left:0;top:0;z-index:99999;pointer-events:none;
+  font:800 13px/1.1 system-ui,sans-serif;color:#f6e7bb;
+  text-shadow:0 3px 10px #000;
+  will-change:transform;
 }
 @keyframes boardCardEnter{
-  0%{opacity:.15;transform:perspective(700px) translateY(-24px) translateZ(-80px) rotateX(12deg) scale(.82)}
-  68%{opacity:1;transform:perspective(700px) translateY(2px) translateZ(18px) rotateX(-2deg) scale(1.035)}
-  100%{transform:perspective(700px) translateZ(0) scale(1)}
+  0%{opacity:0;transform:perspective(700px) translate3d(0,-18px,-60px) rotateX(8deg) scale(.96)}
+  55%{opacity:1}
+  100%{opacity:1;transform:perspective(700px) translate3d(0,0,0) rotateX(0deg) scale(1)}
 }
 @keyframes boardCardLand{
-  0%{transform:perspective(700px) translateZ(44px) scale(.94)}
-  55%{transform:perspective(700px) translateZ(9px) scale(1.035)}
-  100%{transform:perspective(700px) translateZ(0) scale(1)}
+  0%{transform:perspective(700px) translate3d(0,-12px,20px) scale(1.02)}
+  62%{transform:perspective(700px) translate3d(0,1px,0) scale(.985)}
+  100%{transform:perspective(700px) translate3d(0,0,0) scale(1)}
 }
 @keyframes boardFloatNote{
-  0%{opacity:0;transform:translate(-50%,-35%) translateZ(40px) scale(.86)}
-  18%{opacity:1}
-  100%{opacity:0;transform:translate(-50%,-130%) translateZ(70px) scale(1.08)}
+  0%{opacity:0;transform:translate(-50%,-35%) translateZ(40px) scale(.9)}
+  16%{opacity:1}
+  70%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-130%) translateZ(70px) scale(1.04)}
 }
 @media (prefers-reduced-motion:reduce){
   .card,.bcard,.hcard,.gal-card,.reveal-card,
   .card.fx-tilt,.bcard.fx-tilt,.hcard.fx-tilt{transition:none!important;animation:none!important}
+  .card.entering,.bcard.entering,.hcard.entering{animation:none!important;opacity:1}
 }

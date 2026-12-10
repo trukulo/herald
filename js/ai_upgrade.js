@@ -35,7 +35,11 @@
     if (!s || !s.ai || P !== s.ai) return 'normal';   /* el piloto juega normal */
     return s.diff || 'normal';
   }
-  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function wait(ms){
+    /* el banco de partidas (js/battle_test.js) juega sin esperas */
+    if (typeof window !== 'undefined' && window.__simFast) return Promise.resolve();
+    return new Promise(function(r){ setTimeout(r, ms); });
+  }
 
   /* ---------- 1 · red de seguridad ---------- */
   var GUARD = { limit: 30, since: 0, forced: 0, timer: 0 };
@@ -336,8 +340,13 @@
     if (!s || s.over || s.turn !== 'you' || s.phase !== 'main1') return;
     var P = s.you;
     s.selected.clear();
-    var li = typeof aiBestLand === 'function' ? aiBestLand(P) : -1;
-    if (li >= 0){ playFromHand(P, li, false); renderBoard(); await wait(700); }
+    /* tierra: primero la de la mano; si no hay, una de la zona de mando */
+    if (typeof aiPlayLand === 'function'){
+      if (aiPlayLand(P)){ renderBoard(); await wait(700); }
+    } else {
+      var li = typeof aiBestLand === 'function' ? aiBestLand(P) : -1;
+      if (li >= 0){ playFromHand(P, li, false); renderBoard(); await wait(700); }
+    }
     await aiCast(P, 8);
     useAbilities(P);
     await wait(400);
@@ -456,7 +465,7 @@
           var foe = own === G.you ? G.ai : G.you;
           try {
             /* el heraldo primero si se puede lanzar: es la mejor jugada del turno */
-            if (diff !== 'easy' && P.cmd && !P.bf.some(function(x){ return x.name === P.cmd.name; })){
+            if (diff !== 'easy' && P.cmd && !P.bf.some(function(x){ return x._cmd; })){
               var cc0 = cardOfSafe(P.cmd.name);
               if (cc0 && canPay(P, costOf(cc0), P.cmdCount * 2) && playFromHand(P, -1, true)){
                 casts++;
@@ -509,7 +518,7 @@
               if (typeof renderBoard === 'function') renderBoard();
               await wait(diff === 'easy' ? 900 : 700);
             }
-            if (P.cmd && !P.bf.some(function(x){ return x.name === P.cmd.name; }) &&
+            if (P.cmd && !P.bf.some(function(x){ return x._cmd; }) &&
                 canPay(P, costOf(cardOfSafe(P.cmd.name)), P.cmdCount * 2)){
               if (playFromHand(P, -1, true)){ casts++; await wait(700); }
             }

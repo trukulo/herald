@@ -352,7 +352,7 @@
     close:function(){el('cpsOver').classList.remove('on')},
     start:function(m,o){window.__capDeckPair={mine:m,opp:o};el('cpsOver').classList.remove('on');el('jStart').click();}};
   /* el generador (capa cap-gen) avisa al guardar: la lista de colecciones se relee */
-  window.__capSetup={resetExt:function(){EXT=null}};
+  window.__capSetup={resetExt:function(){EXT=null},decks:decks40};
   var start=el('jStart'), base=start.onclick;
   start.onclick=function(ev){
     /* la Forja (play_bridge) manda su propio mazo en ?d=: no abrir la pantalla */

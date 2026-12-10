@@ -1,0 +1,10 @@
+/* Boca abajo: botón de la mano y botón de girar (capa rules-sets 6) */
+#jYouHand .hcard .rs6-face,
+#jYouBf .bcard .rs6-flip{
+  position:absolute;z-index:8;border-radius:5px;border:1px solid #8fa8c8;background:#141c28;color:#cfe0f5;
+  font:700 10px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;cursor:pointer;line-height:16px;height:18px;padding:0 4px;
+}
+#jYouHand .hcard .rs6-face{right:3px;top:3px}
+#jYouBf .bcard .rs6-flip{right:3px;bottom:3px}
+#jYouHand .hcard .rs6-face:hover,
+#jYouBf .bcard .rs6-flip:hover{background:#cfe0f5;color:#0b1118}

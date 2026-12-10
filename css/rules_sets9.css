@@ -1,0 +1,7 @@
+/* Botón de la capa rules-sets 9: jugar una carta marcada desde el exilio */
+#jPileView .bcard .rs9-play{
+  position:absolute;left:3px;top:3px;z-index:7;min-width:18px;height:18px;padding:0 4px;
+  border-radius:5px;border:1px solid #d8c07a;background:#2a2416;color:#f0d99e;
+  font:700 12px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;cursor:pointer;line-height:16px;
+}
+#jPileView .bcard .rs9-play:hover{background:#f0d99e;color:#1a1408;border-color:#fff3cf}

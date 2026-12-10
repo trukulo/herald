@@ -1,0 +1,7 @@
+/* Indicador de mazmorra e iniciativa (capa rules-sets 7) */
+#jYouMeta .rs7-dungeon,
+#jAiMeta .rs7-dungeon{
+  display:inline-block;margin-left:8px;padding:1px 6px;border-radius:6px;
+  border:1px solid #7d6a3a;background:#241d10;color:#e8d9a8;
+  font:600 10px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;letter-spacing:.02em;
+}

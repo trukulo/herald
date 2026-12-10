@@ -157,7 +157,7 @@ window.__HERALD_STUDY = {
           ],
         },
         {
-          rank: "39–53", tone: "c", label: "Tier C", note: "Los más flojos en C+U monocolor",
+          rank: "39–53", tone: "c", label: "Tier C", note: "Los más flojos en monocolor",
           cost: "~3,50 € – 5,00 €",
           why: "Al ser sets centrados en gremios o clanes de 2-3 colores, artefactos o Eldrazi incoloros, sus comunes e infrecuentes monocolor son más básicos.",
           sets: [

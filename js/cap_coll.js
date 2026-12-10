@@ -35,8 +35,10 @@
   var SET_STATS = (window.__HERALD_SETS && window.__HERALD_SETS.length) ? window.__HERALD_SETS : SET_STATS_FALLBACK;
   /* Precios orientativos por set (USD, una copia de cada carta única). */
   var SET_PRICES = (window.__HERALD_PRICES && typeof window.__HERALD_PRICES === 'object') ? window.__HERALD_PRICES : {};
+  /* Tipos de carta por color del pool legal de cada set (data/herald_types.js). */
+  var SET_TYPES = (window.__HERALD_TYPES && typeof window.__HERALD_TYPES === 'object') ? window.__HERALD_TYPES : {};
   /* Un paquete de 20 puede completarse con 8 tierras básicas: 12 cartas no básicas
-     por color bastan. Para la columna C+U, 12 comunes e infrecuentes por color. */
+     por color bastan. */
   var MIN_PACK_NONBASIC = 12;
   /* Sets que no sirven como colección de Heraldo aunque tengan cartas por color:
      The List mezcla sets y Secret Lair es una colección de variantes. */
@@ -83,12 +85,15 @@
       typeOther: 'Otro',
       grpCreature: 'Criaturas', grpInstant: 'Instantáneos', grpSorcery: 'Conjuros', grpEnchantment: 'Encantamientos',
       grpArtifact: 'Artefactos', grpPlaneswalker: 'Planeswalkers', grpLand: 'Tierras', grpOther: 'Otras',
-      setsTitle: 'Colecciones jugables: expansiones principales desde 2015', setsHint: 'Solo expansiones principales (premier sets) desde 2015 y con al menos 12 cartas legales por color: 8 básicas completan el paquete. «C+U» indica si además se puede jugar con la versión económica: solo comunes e infrecuentes (12 por color).', setsCommon: 'C+U', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores y rarezas', setsFilter: 'Filtrar set…', notPremier: '«{s}» no es una expansión principal (premier set). Vale cualquier set de tipo expansión o core; no valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.', notPremierBadge: 'Set no principal',
-      setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceCommon: 'Precio C+U',
+      setsTitle: 'Colecciones jugables: expansiones principales desde 2015', setsHint: 'Solo expansiones principales (premier sets) desde 2015 y con al menos 12 cartas legales por color: 8 básicas completan el paquete.', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores, rarezas y tipos', setsFilter: 'Filtrar set…', notPremier: '«{s}» no es una expansión principal (premier set). Vale cualquier set de tipo expansión o core; no valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.', notPremierBadge: 'Set no principal',
+      setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceNoTop3: 'Precio sin top 3',
       diffTitle: 'Dificultad estimada para montar la colección según el mínimo de cartas legales por color.',
       diff1: 'Muy fácil', diff2: 'Fácil', diff3: 'Media', diff4: 'Difícil', diff5: 'Muy difícil',
-      setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» incluye todas las rarezas; «Precio C+U» solo comunes e infrecuentes, el pool del Heraldo Económico.',
+      setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» suma todas las cartas; «Precio sin top 3» resta las tres cartas más caras del set, para ver lo que cuesta sin las bombas.',
       priceTitle: 'Precio de una copia de cada carta única en USD según Scryfall ({d}).', priceNoData: 'Sin datos de precio', setsPriceUpdated: 'Precios actualizados: {d}.',
+      noTop3Title: 'Precio del set menos sus tres cartas más caras: {top}. Las tres suman {sum}.',
+      tpCreature: 'criaturas', tpInstant: 'instantáneos', tpSorcery: 'conjuros', tpEnchantment: 'encantamientos',
+      tpArtifact: 'artefactos', tpPlaneswalker: 'planeswalkers', tpOther: 'otras', tpNone: 'sin datos de tipos',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
       avgMv: 'VMC media', creatures: 'Criaturas', spells: 'Hechizos', lands: 'Tierras', basicTarget: 'Básicas',
       tplTitle: 'Plantilla del sobre', tplCat: 'Categoría', tplRec: 'Recomendación', tplFn: 'Función',
@@ -133,12 +138,15 @@
       typeOther: 'Other',
       grpCreature: 'Creatures', grpInstant: 'Instants', grpSorcery: 'Sorceries', grpEnchantment: 'Enchantments',
       grpArtifact: 'Artifacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Lands', grpOther: 'Other',
-      setsTitle: 'Playable collections: premier sets since 2015', setsHint: 'Only premier sets from 2015 on, with at least 12 legal cards per colour: 8 basics complete the pack. “C+U” shows whether it can also be played with the budget pool: commons and uncommons only (12 per colour).', setsCommon: 'C+U', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours and rarities', setsFilter: 'Filter set…', notPremier: '“{s}” is not a premier set. Any expansion or core set works; Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath do not.', notPremierBadge: 'Not a premier set',
-      setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceCommon: 'C+U price',
+      setsTitle: 'Playable collections: premier sets since 2015', setsHint: 'Only premier sets from 2015 on, with at least 12 legal cards per colour: 8 basics complete the pack.', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours, rarities and types', setsFilter: 'Filter set…', notPremier: '“{s}” is not a premier set. Any expansion or core set works; Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath do not.', notPremierBadge: 'Not a premier set',
+      setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceNoTop3: 'Price without top 3',
       diffTitle: 'Estimated difficulty for building the collection, based on the minimum legal cards per colour.',
       diff1: 'Very easy', diff2: 'Easy', diff3: 'Medium', diff4: 'Hard', diff5: 'Very hard',
-      setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” includes every rarity; “C+U price” only commons and uncommons, the Herald Economy pool.',
+      setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” adds every card; “Price without top 3” takes away the three most expensive cards, to show the set without its bombs.',
       priceTitle: 'Price of one copy of each unique card in USD, from Scryfall ({d}).', priceNoData: 'No price data', setsPriceUpdated: 'Prices updated: {d}.',
+      noTop3Title: 'Set price minus its three most expensive cards: {top}. The three add up to {sum}.',
+      tpCreature: 'creatures', tpInstant: 'instants', tpSorcery: 'sorceries', tpEnchantment: 'enchantments',
+      tpArtifact: 'artifacts', tpPlaneswalker: 'planeswalkers', tpOther: 'other', tpNone: 'no type data',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
       avgMv: 'Avg. MV', creatures: 'Creatures', spells: 'Spells', lands: 'Lands', basicTarget: 'Basics',
       tplTitle: 'Pack template', tplCat: 'Category', tplRec: 'Recommendation', tplFn: 'Function',
@@ -166,12 +174,15 @@
       typeOther: 'Autre',
       grpCreature: 'Créatures', grpInstant: 'Éphémères', grpSorcery: 'Rituels', grpEnchantment: 'Enchantements',
       grpArtifact: 'Artefacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Terrains', grpOther: 'Autres',
-      setsTitle: 'Collections jouables : extensions principales depuis 2015', setsHint: 'Uniquement les extensions principales depuis 2015, avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet. « C+U » indique si elle peut aussi se jouer avec la version économique : uniquement des communes et des peu communes (12 par couleur).', setsCommon: 'C+U', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs et raretés', setsFilter: 'Filtrer le set…', notPremier: '« {s} » n’est pas une extension principale. Tout set de type extension ou core convient ; Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.', notPremierBadge: 'Set non principal',
-      setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceCommon: 'Prix C+U',
+      setsTitle: 'Collections jouables : extensions principales depuis 2015', setsHint: 'Uniquement les extensions principales depuis 2015, avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet.', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs, raretés et types', setsFilter: 'Filtrer le set…', notPremier: '« {s} » n’est pas une extension principale. Tout set de type extension ou core convient ; Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.', notPremierBadge: 'Set non principal',
+      setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceNoTop3: 'Prix sans top 3',
       diffTitle: 'Difficulté estimée pour monter la collection selon le minimum de cartes légales par couleur.',
       diff1: 'Très facile', diff2: 'Facile', diff3: 'Moyenne', diff4: 'Difficile', diff5: 'Très difficile',
-      setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » inclut toutes les raretés ; « Prix C+U » seulement les communes et les peu communes, le pool du Héraut Économique.',
+      setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » additionne toutes les cartes ; « Prix sans top 3 » retire les trois cartes les plus chères, pour voir le set sans ses bombes.',
       priceTitle: 'Prix d’une copie de chaque carte unique en USD selon Scryfall ({d}).', priceNoData: 'Pas de données de prix', setsPriceUpdated: 'Prix actualisés : {d}.',
+      noTop3Title: 'Prix du set moins ses trois cartes les plus chères : {top}. Les trois font {sum}.',
+      tpCreature: 'créatures', tpInstant: 'éphémères', tpSorcery: 'rituels', tpEnchantment: 'enchantements',
+      tpArtifact: 'artefacts', tpPlaneswalker: 'planeswalkers', tpOther: 'autres', tpNone: 'pas de données de types',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
       avgMv: 'VMC moy.', creatures: 'Créatures', spells: 'Sorts', lands: 'Terrains', basicTarget: 'Basiques',
       tplTitle: 'Modèle du booster', tplCat: 'Catégorie', tplRec: 'Recommandation', tplFn: 'Fonction',
@@ -191,19 +202,19 @@
     undoDone: 'Cambio deshecho.', undoNone: 'No hay nada que deshacer.', dupDone: 'Duplicada como «{name}».',
     coachT: 'Avisos del sobre', coachInter: 'Falta interacción: ningún hechizo para quitar o frenar criaturas.', coachCurve: 'Curva alta: demasiadas criaturas de coste 4 o más.',
     coachLow: 'Pocas criaturas baratas: hacen falta al menos 3 de coste 2 o menos.', coachStar: 'Sin candidatas a heraldo: añade una criatura de coste 3 o más con habilidad.',
-    coachRare: 'Muchas raras o míticas: sube el precio y se parece poco a un sobre real.', coachOk: 'Curva, interacción y heraldos en orden.' });
+    coachRare: 'Muchas raras o míticas: sube el precio y se parece poco a un sobre real.',     coachOk: 'Curva, interacción y heraldos en orden.' });
   Object.assign(TX.en, { autoFill: 'Complete with criteria', autoFillTip: 'Fills what is missing using the generator’s criteria: curve, rarity, interaction and heralds; keeps what you already chose.',
     undo: 'Undo', dupBtn: 'Duplicate', copySuffix: 'copy', autoDone: 'Pack completed: {n} cards added.', autoNothing: 'Nothing to complete: the pack is already full.',
     undoDone: 'Change undone.', undoNone: 'Nothing to undo.', dupDone: 'Duplicated as “{name}”.',
     coachT: 'Pack warnings', coachInter: 'No interaction: no spell to remove or slow creatures.', coachCurve: 'High curve: too many creatures costing 4 or more.',
     coachLow: 'Few cheap creatures: you need at least 3 costing 2 or less.', coachStar: 'No herald candidates: add a creature costing 3+ with an ability.',
-    coachRare: 'Many rares or mythics: it gets expensive and looks little like a real pack.', coachOk: 'Curve, interaction and heralds look fine.' });
+    coachRare: 'Many rares or mythics: it gets expensive and looks little like a real pack.',     coachOk: 'Curve, interaction and heralds look fine.' });
   Object.assign(TX.fr, { autoFill: 'Compléter avec critères', autoFillTip: 'Remplit ce qui manque avec les critères du générateur : courbe, rareté, interaction et hérauts ; garde vos choix.',
     undo: 'Annuler', dupBtn: 'Dupliquer', copySuffix: 'copie', autoDone: 'Booster complété : {n} cartes ajoutées.', autoNothing: 'Rien à compléter : le booster est déjà plein.',
     undoDone: 'Modification annulée.', undoNone: 'Rien à annuler.', dupDone: 'Dupliquée sous « {name} ».',
     coachT: 'Alertes du booster', coachInter: 'Pas d’interaction : aucun sort pour retirer ou ralentir des créatures.', coachCurve: 'Courbe haute : trop de créatures à coût 4 ou plus.',
     coachLow: 'Peu de créatures bon marché : il en faut au moins 3 à coût 2 ou moins.', coachStar: 'Aucun héraut possible : ajoutez une créature de coût 3+ avec une capacité.',
-    coachRare: 'Beaucoup de rares ou mythiques : le prix monte et ça ressemble peu à un vrai booster.', coachOk: 'Courbe, interaction et hérauts en ordre.' });
+    coachRare: 'Beaucoup de rares ou mythiques : le prix monte et ça ressemble peu à un vrai booster.',     coachOk: 'Courbe, interaction et hérauts en ordre.' });
   function el(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -873,6 +884,20 @@
     return '<span style="color:' + color + ';font-weight:600;white-space:nowrap" title="' + esc(t('diffTitle')) + '">' +
       esc(t('diff' + n)) + '</span>';
   }
+  /* Tipos de carta por color, en una línea: W criaturas 13, instantáneos 4 · U ... */
+  function typeDetail(code) {
+    var tt = SET_TYPES[code];
+    if (!tt) return '<span class="mu xs">' + esc(t('tpNone')) + '</span>';
+    var keys = [['creature', 'tpCreature'], ['instant', 'tpInstant'], ['sorcery', 'tpSorcery'],
+      ['enchantment', 'tpEnchantment'], ['artifact', 'tpArtifact'], ['planeswalker', 'tpPlaneswalker'], ['other', 'tpOther']];
+    var out = COLORS.map(function (c) {
+      var r = tt[c] || {};
+      var parts = keys.filter(function (k) { return (r[k[0]] || 0) > 0; })
+        .map(function (k) { return t(k[1]) + ' ' + r[k[0]]; });
+      return parts.length ? '<b style="color:var(--au,#c9a227)">' + c + '</b> ' + esc(parts.join(', ')) : '';
+    }).filter(Boolean).join(' · ');
+    return out || '<span class="mu xs">' + esc(t('tpNone')) + '</span>';
+  }
   function moneyCell(v, updated) {
     if (v == null || !isFinite(Number(v))) {
       return '<span class="mu xs" title="' + esc(t('priceNoData')) + '">—</span>';
@@ -971,15 +996,17 @@
       '</div>' +
       '<div style="max-height:560px;overflow:auto;border:1px solid #ffffff12;border-radius:8px">' +
       '<table class="cc-sets" style="width:100%;border-collapse:collapse;font-size:12px">' +
-      '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsCommon')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th>' + esc(t('setsPriceCommon')) + '</th></tr></thead>';
+      '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th title="' + esc(t('setsPriceNoTop3')) + '">' + esc(t('setsPriceNoTop3')) + '</th></tr></thead>';
     list.forEach(function (s) {
       var ok = ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
-      var okC = ['W','U','B','R','G'].every(function (c) { return s.rc[c] && ((s.rc[c].C || 0) + (s.rc[c].U || 0)) >= MIN_PACK_NONBASIC; });
       var price = SET_PRICES[s.code] || null;
       var det = ['W','U','B','R','G'].map(function (c) {
         var r = s.rc[c] || { C: 0, U: 0, R: 0, M: 0 };
         return c + 'C ' + r.C + ', ' + c + 'U ' + r.U + ', ' + c + 'R ' + r.R + ', ' + c + 'M ' + r.M;
       }).join(' · ');
+      var typeTxt = typeDetail(s.code);
+      var top3 = price && price.top3Names && price.top3Names.length ? price.top3Names.join(', ') : '';
+      var noTop3Title = top3 ? t('noTop3Title', { top: top3, sum: '$' + Number(price.top3 || 0).toFixed(2) }) : t('setsPriceNoTop3');
       var year = String(s.released || '').slice(0, 4);
       html += '<tbody data-set="' + esc(s.code + ' ' + s.name + ' ' + (s.released || '')) + '">' +
         '<tr>' +
@@ -987,12 +1014,14 @@
         '<td>' + s.total + '</td>' +
         '<td>' + s.colors.W + '</td><td>' + s.colors.U + '</td><td>' + s.colors.B + '</td><td>' + s.colors.R + '</td><td>' + s.colors.G + '</td>' +
         '<td>' + (ok ? esc(t('yes')) : esc(t('no'))) + '</td>' +
-        '<td>' + (okC ? esc(t('yes')) : esc(t('no'))) + '</td>' +
         '<td style="text-align:center">' + diffHtml(setDifficulty(s)) + '</td>' +
         '<td style="text-align:right">' + moneyCell(price && price.set, price && price.updated) + '</td>' +
-        '<td style="text-align:right">' + moneyCell(price && price.cu, price && price.updated) + '</td>' +
+        '<td style="text-align:right" title="' + esc(noTop3Title) + '">' + (price && price.noTop3 != null ? '$' + Number(price.noTop3).toFixed(2) : '<span class="mu xs">—</span>') + '</td>' +
         '</tr>' +
-        '<tr><td colspan="12" style="padding:0 0 6px"><details><summary class="mu xs">' + esc(t('details')) + '</summary><div class="mu xs" style="padding:4px 0">' + esc(det) + '</div></details></td></tr>' +
+        '<tr><td colspan="11" style="padding:0 0 6px"><details><summary class="mu xs">' + esc(t('details')) + '</summary>' +
+        '<div class="mu xs" style="padding:4px 0">' + esc(det) + '</div>' +
+        '<div class="mu xs" style="padding:0 0 4px">' + typeTxt + '</div>' +
+        '</details></td></tr>' +
         '</tbody>';
     });
     html += '</table></div>' +
@@ -1307,6 +1336,7 @@
           '</div>' +
           '<div class="cardlist" id="ccAvail" style="margin-top:4px"></div>' +
           '<div id="ccAnalysis" style="margin-top:8px"></div>' +
+          '<div id="ccTestHost"></div>' +
           '<div class="panel flat" style="margin-top:12px"><h3>' + esc(t('savedTitle')) + '</h3><div id="ccSaved"></div></div>' +
           '<div class="row" style="margin-top:12px;justify-content:space-between">' +
             '<button class="btn" type="button" id="ccSave">' + esc(t('save')) + '</button>' +
@@ -1524,7 +1554,32 @@
     }
     function reloadAll() { return readAll().then(function () { renderPick(); if (typeof renderPrintInfo === 'function') renderPrintInfo(); }); }
     try { if (el('ccStudy')) renderStudy(); } catch (e) {}
+  /* Lo que se está editando, con los cambios sin guardar: lo usa el banco de partidas. */
+  function currentCollection() {
+    var packs = {}, clean = {};
+    COLORS.forEach(function (c) {
+      packs[c] = (S.packs[c] || []).map(function (x) { return x.name; });
+      clean[c] = packs[c].slice().sort().join('|');
+    });
+    var saved = false;
+    var old = S.idx >= 0 ? S.list[S.idx] : null;
+    if (old) {
+      saved = COLORS.every(function (c) {
+        return ((old.packs[c] || []).map(function (x) { return x.name; }).sort().join('|')) === clean[c];
+      });
+    }
+    return { name: S.name || '', set: String(S.set || 'fdn').toLowerCase(), idx: S.idx,
+      lang: S.lang || 'es', packs: packs, dirty: !saved };
+  }
+  function listCollections() {
+    return (S.list || []).map(function (c, i) {
+      var packs = {};
+      COLORS.forEach(function (k) { packs[k] = (c.packs[k] || []).map(function (x) { return x.name; }); });
+      return { idx: i, name: c.name || ('Colección ' + (i + 1)), set: String(c.set || '').toLowerCase(), packs: packs };
+    });
+  }
   window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks, autoFill: autoFill, undo: undo,
+      current: currentCollection, list: listCollections,
       canUndo: function () { return UNDO.stack.length > 0; }, duplicate: duplicateCollection, t: t };
     window.__captainPrintPacks = collectionPrintPacks;
   }

@@ -1,0 +1,16 @@
+/* Botones de la capa rules-sets 4: trama en la mano y en el exilio */
+#jYouHand .hcard .rs4-plot,
+#jPileView .bcard .rs4-cast{
+  position:absolute;left:3px;top:3px;z-index:7;min-width:18px;height:18px;padding:0 4px;
+  border-radius:5px;border:1px solid #d8c07a;background:#2a2416;color:#f0d99e;
+  font:700 9px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;cursor:pointer;line-height:16px;
+}
+#jYouHand .hcard .rs4-plot:hover,
+#jPileView .bcard .rs4-cast:hover{background:#f0d99e;color:#1a1408;border-color:#fff3cf}
+#jYouBf .bcard .rs4-inc{
+  position:absolute;left:3px;bottom:3px;z-index:7;min-width:18px;height:18px;padding:0 4px;
+  border-radius:5px;border:1px solid #9ec7d8;background:#16232a;color:#cfe9f5;
+  font:700 10px 'Hanken Grotesk',system-ui,-apple-system,sans-serif;cursor:pointer;line-height:16px;
+}
+#jYouBf .bcard .rs4-inc:hover{background:#cfe9f5;color:#0a1418;border-color:#eaf7ff}
+#jPileView .bcard .rs4-cast{font-size:12px}

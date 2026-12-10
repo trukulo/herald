@@ -16,9 +16,8 @@
    desactivar borrando este bloque.
 
    Aproximaciones conscientes (el motor no las modela):
-     - los contadores +1/+1 y los bonus temporales comparten `a`/`b`,
-       así que proliferar sube también los bonus de turno;
-     - el cementerio no se puede lanzar (flashback / jump-start);
+     - el cementerio se puede lanzar con retrospectiva, salto inicial, escape y
+       disturbio (el permanente entra transformado);
      - "contemplar" solo comprueba que haya un Jace, sin enseñarlo.
    ============================================================ */
 (() => {
@@ -32,6 +31,13 @@
   const T = (k, v) => { try { return typeof t === 'function' ? t(k, v) : k; } catch (e) { return k; } };
   const log = (txt, who) => { try { logLine(txt, who); } catch (e) {} };
   const who = P => (P && P === G.you ? 'you' : 'ai');
+  /* contadores +1/+1 con la cuenta aparte del motor (CR 122.1) */
+  const addC = (x, n) => {
+    if (!x) return x;
+    if (typeof addCtr === 'function') return addCtr(x, n);
+    x.a = (x.a || 0) + n; x.b = (x.b || 0) + n;
+    return x;
+  };
   const foeOf = P => (P && P === G.you ? G.ai : G.you);
   const nameOf = x => { try { return cardName(x && x.card ? x.card : x); } catch (e) { return (x && (x.name || (x.card && x.card.name))) || ''; } };
   const cardOf2 = n => { try { return typeof cardOfSafe === 'function' ? cardOfSafe(n) : null; } catch (e) { return null; } };
@@ -130,6 +136,8 @@
         ,'rm.scavengeDone':'Escarbar: {c} exiliada, {n} contador(es) +1/+1 en {t}.'
         ,'rm.escapeCast':'Escapar: {c} se lanza desde el cementerio.'
         ,'rm.escapeNo':'Escapar: no hay suficientes cartas en el cementerio.'
+        ,'rm.disturbCast':'Disturbio: {c} entra transformada desde el cementerio.'
+        ,'rm.disturbNo':'Disturbio: esta carta no tiene cara trasera.'
         ,'rm.gyActs':'Acciones del cementerio'
         ,'rm.overload':'Sobrecargar'
         ,'rm.overloadSub':'¿Lanzar {c} por su coste de sobrecarga {cost}?'
@@ -227,6 +235,8 @@
         ,'rm.scavengeDone':'Scavenge: {c} exiled, {n} +1/+1 counter(s) on {t}.'
         ,'rm.escapeCast':'Escape: {c} is cast from the graveyard.'
         ,'rm.escapeNo':'Escape: not enough cards in the graveyard.'
+        ,'rm.disturbCast':'Disturb: {c} enters transformed from the graveyard.'
+        ,'rm.disturbNo':'Disturb: this card has no back face.'
         ,'rm.gyActs':'Graveyard actions'
         ,'rm.overload':'Overload'
         ,'rm.overloadSub':'Cast {c} for its overload cost {cost}?'
@@ -324,6 +334,8 @@
         ,'rm.scavengeDone':'Charogner : {c} exilée, {n} marqueur(s) +1/+1 sur {t}.'
         ,'rm.escapeCast':'Échapper : {c} est lancé depuis le cimetière.'
         ,'rm.escapeNo':'Échapper : pas assez de cartes au cimetière.'
+        ,'rm.disturbCast':'Disturbio : {c} arrive transformée depuis le cimetière.'
+        ,'rm.disturbNo':'Disturbio : cette carte n’a pas de face arrière.'
         ,'rm.gyActs':'Actions du cimetière'
         ,'rm.overload':'Surcharger'
         ,'rm.overloadSub':'Lancer {c} pour son coût de surcharge {cost} ?'
@@ -380,6 +392,8 @@
     if (autoPilot()) {
       let k = opts.findIndex(o => o && !o.dis);
       if (k < 0) k = 0;
+      /* banco de partidas: se elige al instante */
+      if (window.__simFast) { box.remove(); try { cb(k); } catch (e) {} return box; }
       const ab = box.querySelector('[data-i="' + k + '"]');
       if (ab) { ab.classList.add('ai'); ab.style.outline = '2px solid #e8cf91'; ab.style.outlineOffset = '2px'; }
       setTimeout(() => { if (box.parentNode) { box.remove(); cb(k); } }, 700);
@@ -425,6 +439,9 @@
 
   function flashbackInfo(card) {
     const o = textOf(card);
+    /* disturbio: solo en una carta de dos caras (MID, VOW, DBL) */
+    const dm = o.match(/(?:^|\n)\s*disturb\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
+    if (dm && ((card.faces || []).length > 1)) return { mode: 'disturb', mana: dm[1], discard: false };
     const fm = o.match(/(?:^|\n)\s*flashback\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
     if (fm) return { mode: 'flashback', mana: fm[1], discard: /flashback[^\n]*discard a card/i.test(o) };
     /* escapar: coste alternativo y cartas que se exilian de más */
@@ -439,7 +456,7 @@
   }
   function cleanGyText(text) {
     return String(text || '')
-      .replace(/(?:^|\n)\s*(?:flashback|jump-start|escape[\u2014:\u2013-])[^\n]*/gi, '\n')
+      .replace(/(?:^|\n)\s*(?:flashback|jump-start|disturb|escape[\u2014:\u2013-])[^\n]*/gi, '\n')
       .replace(/\n{2,}/g, '\n').trim();
   }
 
@@ -522,7 +539,7 @@
       log(T('rm.army', { k }), who(P));
     }
     if (!army) return false;
-    army.a = (army.a || 0) + n; army.b = (army.b || 0) + n;
+    addC(army, n);
     log(T('rm.amass', { n, t: nameOf(army) }), who(P));
     return true;
   }
@@ -534,7 +551,8 @@
       (P.bf || []).forEach(x => {
         if (!x.card) return;
         if (isPW(x.card) && x.loyalty != null) { x.loyalty += 1; n++; return; }
-        if ((x.a || 0) > 0 || (x.b || 0) > 0) { if (x.a > 0) x.a += 1; if (x.b > 0) x.b += 1; n++; }
+        /* solo cuentan los contadores, no un pump del turno */
+        if ((x.ctr || 0) > 0 || (x.mctr || 0) > 0) { addC(x, 1); n++; }
       });
     }
     log(T('rm.prolif', { n }), who(P));
@@ -545,8 +563,8 @@
   function doAdapt(P, card, n) {
     const perm = (P.bf || []).find(x => x.card && low(x.card.name) === low(card.name));
     if (!perm) return false;
-    if ((perm.a || 0) !== 0 || (perm.b || 0) !== 0) { log(T('rm.adaptNo', { t: nameOf(perm) }), who(P)); return false; }
-    perm.a += n; perm.b += n;
+    if ((perm.ctr || 0) !== 0 || (perm.mctr || 0) !== 0) { log(T('rm.adaptNo', { t: nameOf(perm) }), who(P)); return false; }
+    addC(perm, n);
     log(T('rm.adapt', { n, t: nameOf(perm) }), who(P));
     return true;
   }
@@ -1001,9 +1019,10 @@
           if (!/\bmentor\b/i.test(low(textOf(a.card)))) return;
           const mine = (a.pow || 0) + (a.a || 0);
           const cands = atks.filter(b => b !== a && ((b.pow || 0) + (b.a || 0)) < mine);
-          const tg = cands.sort((x, y) => ((y.pow || 0) + (y.a || 0)) - ((x.pow || 0) + (x.a || 0)))[0];
+          const P_ = typeof pwOf === 'function' ? pwOf : (z => (z.pow || 0) + (z.a || 0) + (z.ctr || 0));
+          const tg = cands.sort((x, y) => P_(y) - P_(x))[0];
           if (!tg) return;
-          tg.a = (tg.a || 0) + 1; tg.b = (tg.b || 0) + 1;
+          addC(tg, 1);
           log(T('rm.mentor', { t: nameOf(tg) }), who(atkP));
         });
       } catch (e) {}
@@ -1265,10 +1284,35 @@
     const clean = cleanGyText(textOf(card));
     G._fromGy = low(card.name);
     try {
-      applySpell(P, Object.assign({}, card, { oracle: clean, faces: [] }), nameOf(card));
+      /* disturbio no resuelve el hechizo: la cara trasera entra en el campo */
+      if (mode !== 'disturb') applySpell(P, Object.assign({}, card, { oracle: clean, faces: [] }), nameOf(card));
+      /* una criatura con escape entra en el campo: antes pagaba y desaparecía */
+      if (typeof isPermanentCard === 'function' && isPermanentCard(card)) {
+        const perm = instantiate(card.name, false, P.deck);
+        if (perm) {
+          perm.summoning = !(typeof hasKw === 'function' && hasKw(perm, 'haste'));
+          perm._fromGy = true;   /* si deja el campo, va al destierro */
+          (P.bf = P.bf || []).push(perm);
+          /* disturbio: el permanente entra transformado (cara trasera) */
+          if (mode === 'disturb' && (card.faces || []).length > 1) {
+            if (!perm.card.faces) perm.card.faces = card.faces;
+            transformPermanent(P, perm);
+          }
+          const cm = clean.match(/enters with (a|an|one|two|three|four|\d+) \+1\/\+1 counters?/i);
+          if (cm) {
+            const n = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4 }[low(cm[1])] || parseInt(cm[1], 10) || 0;
+            if (n > 0) addC(perm, n);
+          }
+          if (typeof applyTrigger === 'function') applyTrigger(P, perm, 'etb');
+          log(T('rm.gyCast', { c: nameOf(card) }), who(P));
+        }
+      }
     } finally { G._fromGy = null; }
-    if (mode !== 'escape') P.exile.push(card.name || name);
-    log(T(mode === 'escape' ? 'rm.escapeCast' : 'rm.flashbackCast', { c: nameOf(card) }), who(P));
+    /* solo retrospectiva y salto inicial exilian al resolver; escapar y
+       disturbio esperan a que el permanente deje el campo */
+    if (mode === 'flashback' || mode === 'jump') P.exile.push(card.name || name);
+    const castKey = mode === 'escape' ? 'rm.escapeCast' : (mode === 'disturb' ? 'rm.disturbCast' : 'rm.flashbackCast');
+    log(T(castKey, { c: nameOf(card) }), who(P));
     try { checkDeaths(); renderBoard(); } catch (e) {}
     return true;
   }
@@ -1366,7 +1410,7 @@
       if (em) {
         const ec = manaCost(em[1]);
         const normal = costOf(card);
-        if (P === G.you && G.turn === 'you' && !autoPilot()) {
+        if (P === G.you && G.turn === 'you' && !autoPilot() && !window.__simFast) {
           if (G._evokeBusy) return false;
           G._evokeBusy = true;
           picker(T('rm.evoke'), T('rm.evokeSub', { c: nameOf(card), cost: em[1] }),
@@ -1398,7 +1442,8 @@
         const kc = manaCost(km[1]);
         const total = mergeCosts(mergeCosts(costOf(card), behold), kc);
         if (canPay(P, total, 0)) {
-          if (P === G.you && G.turn === 'you') {
+          /* el banco de partidas (__simFast) no tiene jugador: elige la IA */
+          if (P === G.you && G.turn === 'you' && !window.__simFast) {
             if (G._kickBusy) return false;
             G._kickBusy = true;
             picker(T('rm.kicker'), T('rm.kickerSub', { c: nameOf(card), cost: km[1] }),
@@ -1502,10 +1547,11 @@
 
   /* ---------- reforzar, monstruosidad, confabular y apoyar ---------- */
   function doBolster(P, n) {
-    const pool = (P.bf || []).filter(isCrea).sort((a, b) => ((a.tou || 0) + (a.b || 0)) - ((b.tou || 0) + (b.b || 0)));
+    const T_ = typeof thOf === 'function' ? thOf : (z => (z.tou || 0) + (z.b || 0) + (z.ctr || 0));
+    const pool = (P.bf || []).filter(isCrea).sort((a, b) => T_(a) - T_(b));
     const t = pool[0];
     if (!t) return false;
-    t.a = (t.a || 0) + n; t.b = (t.b || 0) + n;
+    addC(t, n);
     log('Bolster: +' + n + '/+' + n + ' on ' + nameOf(t) + '.', who(P));
     return true;
   }
@@ -1513,14 +1559,15 @@
     const perm = (P.bf || []).find(x => x.card && low(x.card.name) === low(card.name));
     if (!perm || perm._monstrous) return false;
     perm._monstrous = true;
-    perm.a = (perm.a || 0) + n; perm.b = (perm.b || 0) + n;
+    addC(perm, n);
     log('Monstrosity ' + n + ': ' + nameOf(perm) + '.', who(P));
     return true;
   }
   function doSupport(P, n) {
-    const pool = (P.bf || []).filter(isCrea).sort((a, b) => ((b.tou || 0) + (b.b || 0)) - ((a.tou || 0) + (a.b || 0)));
+    const T_ = typeof thOf === 'function' ? thOf : (z => (z.tou || 0) + (z.b || 0) + (z.ctr || 0));
+    const pool = (P.bf || []).filter(isCrea).sort((a, b) => T_(b) - T_(a));
     const targets = pool.slice(0, Math.max(0, n));
-    targets.forEach(x => { x.a = (x.a || 0) + 1; x.b = (x.b || 0) + 1; });
+    targets.forEach(x => { addC(x, 1); });
     if (targets.length) log('Support ' + n + ': ' + targets.map(x => nameOf(x)).join(', ') + '.', who(P));
     return targets.length;
   }
@@ -1531,7 +1578,7 @@
     try { if (typeof discardOne === 'function') dumped = discardOne(P); } catch (e) {}
     const c = dumped ? cardOf2(dumped) : null;
     if (c && !c.land) {
-      subject.a = (subject.a || 0) + 1; subject.b = (subject.b || 0) + 1;
+      addC(subject, 1);
       log('Connive: +1/+1 on ' + nameOf(subject) + '.', who(P));
     }
     return true;
@@ -1666,6 +1713,10 @@
     });
     perm.pow=face.pow!=null?face.pow:(old.pow||0);
     perm.tou=face.tou!=null?face.tou:(old.tou||0);
+    /* el tipo de la cara manda: la trasera puede ser criatura, tierra o aura */
+    const faceType=String(face.type||old.type||'');
+    perm.card.creature=/\bcreature\b/i.test(faceType);
+    perm.card.land=/\bland\b/i.test(faceType);
     log(T('rm.transformDone',{c:nameOf(perm)})||((LANG==='en')?'Transforms: '+nameOf(perm):((LANG==='fr')?'Se transforme : '+nameOf(perm):perm._transformed?'Se transforma: '+nameOf(perm):'Cara frontal: '+nameOf(perm))),who(P));
     try{if(typeof applyTrigger==='function')applyTrigger(P,perm,'transform')}catch(e){}
     try{renderBoard()}catch(e){}
@@ -1720,7 +1771,8 @@
     /* disturbio pendiente del rival: heurística silenciosa */
     (G.ai.bf || []).forEach(x => {
       if (!x._riot) return;
-      if (((x.pow || 0) + (x.a || 0)) >= 3) { x.a = (x.a || 0) + 1; x.b = (x.b || 0) + 1; }
+      const P_ = typeof pwOf === 'function' ? pwOf : (z => (z.pow || 0) + (z.a || 0) + (z.ctr || 0));
+      if (P_(x) >= 3) { addC(x, 1); }
       else x.summoning = false;
       x._riot = false;
     });
@@ -1731,7 +1783,7 @@
     const pending = (G.you.bf || []).filter(x => x._riot);
     if (!pending.length) return;
     if (G.turn !== 'you' || G._riotBusy) {
-      if (G.turn !== 'you') pending.forEach(x => { x.a = (x.a || 0) + 1; x.b = (x.b || 0) + 1; x._riot = false; });
+      if (G.turn !== 'you') pending.forEach(x => { addC(x, 1); x._riot = false; });
       return;
     }
     const x = pending[0];
@@ -1740,7 +1792,7 @@
       [{ label: T('rm.riotCounter') }, { label: T('rm.riotHaste') }],
       i => {
         G._riotBusy = false;
-        if (i === 0) { x.a = (x.a || 0) + 1; x.b = (x.b || 0) + 1; }
+        if (i === 0) { addC(x, 1); }
         else x.summoning = false;
         log(T('rm.riotDone', { c: nameOf(x), w: T(i === 0 ? 'rm.riotCounter' : 'rm.riotHaste') }), who(G.you));
         x._riot = false;
@@ -1748,7 +1800,7 @@
       },
       () => {
         G._riotBusy = false;
-        x.a = (x.a || 0) + 1; x.b = (x.b || 0) + 1;
+        addC(x, 1);
         x._riot = false;
         try { renderBoard(); } catch (e) {}
       }, (typeof cardImg === 'function' ? cardImg(x.card) : ''));
@@ -1985,7 +2037,7 @@
     P.gy.splice(gi, 1);
     P.exile.push(nm);
     const n = Math.max(1, Number(card.pow) || 0);
-    tg.a = (tg.a || 0) + n; tg.b = (tg.b || 0) + n;
+    addC(tg, n);
     log(T('rm.scavengeDone', { c: nameOf(card), n, t: nameOf(tg) }), who(P));
     try { renderBoard(); } catch (e) {}
     return true;
@@ -2071,9 +2123,10 @@
             (P.bf || []).forEach(src => {
               if (!src || src === perm || !src.card || !isCrea(src)) return;
               if (!/\bevolve\b/i.test(textOf(src.card))) return;
-              const ip = (perm.pow || 0) + (perm.a || 0), it = (perm.tou || 0) + (perm.b || 0);
-              if (ip > (src.pow || 0) + (src.a || 0) || it > (src.tou || 0) + (src.b || 0)) {
-                src.a = (src.a || 0) + 1; src.b = (src.b || 0) + 1;
+              const P_ = typeof pwOf === 'function' ? pwOf : (z => (z.pow || 0) + (z.a || 0) + (z.ctr || 0));
+              const T_ = typeof thOf === 'function' ? thOf : (z => (z.tou || 0) + (z.b || 0) + (z.ctr || 0));
+              if (P_(perm) > P_(src) || T_(perm) > T_(src)) {
+                addC(src, 1);
                 log(T('rm.evolve', { c: nameOf(src) }), who(P));
               }
             });
@@ -2088,7 +2141,7 @@
               try { renderBoard(); } catch (e) {}
             };
             const ctr = () => {
-              perm.a = (perm.a || 0) + n; perm.b = (perm.b || 0) + n;
+              addC(perm, n);
               log(T('rm.fabricate', { n, c: nameOf(perm) }), who(P));
               try { renderBoard(); } catch (e) {}
             };
@@ -2106,7 +2159,7 @@
             const key = foe === G.you ? 'you' : 'ai';
             const hurt = !!(mark && foe && typeof mark[key] === 'number' && foe.life < mark[key]);
             if (hurt) {
-              perm.a = (perm.a || 0) + +bl[1]; perm.b = (perm.b || 0) + +bl[1];
+              addC(perm, +bl[1]);
               log(T('rm.bloodthirst', { c: nameOf(perm), n: +bl[1] }), who(P));
             }
           }
@@ -2123,13 +2176,14 @@
       try {
         if (P && x && x.card && x.card.creature && !x.token) {
           const o = textOf(x.card);
-          const und = /\bundying\b/i.test(o) && !(x.a > 0);
-          const per = /\bpersist\b/i.test(o) && !(x.a > 0) && !(x._minus > 0);
+          /* CR 702.94/702.79: vuelven solo si no tienen el contador contrario */
+          const und = /\bundying\b/i.test(o) && !((x.ctr || 0) > 0);
+          const per = /\bpersist\b/i.test(o) && !((x.mctr || 0) > 0);
           if (und || per) {
             const np = instantiate(x.card.name, false, P.deck);
             if (np) {
               np.summoning = false;
-              if (und) { np.a = (np.a || 0) + 1; np.b = (np.b || 0) + 1; }
+              if (und) { addC(np, 1); }
               else { np.pow = Math.max(0, (np.pow || 0) - 1); np.tou = Math.max(0, (np.tou || 0) - 1); np._minus = (np._minus || 0) + 1; }
               P.bf.push(np);
               try { applyTrigger(P, np, 'etb'); } catch (e) {}
@@ -2156,7 +2210,9 @@
           const bs = ids.map(id => defP.bf.find(x => x.id === id)).filter(Boolean);
           const bm = o.match(/\bbushido (\d+)/i);
           if (bm && bs.length) {
-            a.a = (a.a || 0) + +bm[1]; a.b = (a.b || 0) + +bm[1];
+            /* bushido: +N/+N hasta el final del turno, no un contador */
+            a.a = (a.a || 0) + (+bm[1]); a.b = (a.b || 0) + (+bm[1]);
+            a.tempBoost = (a.tempBoost || 0) + (+bm[1]);
             log(T('rm.bushido', { c: nameOf(a), n: +bm[1] }), who(atkP));
           }
           const af = o.match(/\bafflict (\d+)/i);
@@ -2179,7 +2235,7 @@
           const rn = o.match(/\brenown (\d+)/i);
           if (rn && !a._renowned) {
             a._renowned = true;
-            a.a = (a.a || 0) + +rn[1]; a.b = (a.b || 0) + +rn[1];
+            addC(a, +rn[1]);
             log(T('rm.renown', { c: nameOf(a), n: +rn[1] }), who(atkP));
           }
           if (/\bingest\b/i.test(o) && (defP.lib || []).length) {
@@ -2204,8 +2260,9 @@
         if (!atks.length) return r;
         atks.forEach(a => {
           if (!/\btraining\b/i.test(textOf(a.card))) return;
-          if (atks.some(b => b !== a && ((b.pow || 0) + (b.a || 0)) > ((a.pow || 0) + (a.a || 0)))) {
-            a.a = (a.a || 0) + 1; a.b = (a.b || 0) + 1;
+          const P_ = typeof pwOf === 'function' ? pwOf : (z => (z.pow || 0) + (z.a || 0) + (z.ctr || 0));
+          if (atks.some(b => b !== a && P_(b) > P_(a))) {
+            addC(a, 1);
             log(T('rm.training', { c: nameOf(a) }), who(P));
           }
         });
@@ -2216,7 +2273,9 @@
         });
         atks.forEach(a => {
           if (!/\bmelee\b/i.test(textOf(a.card))) return;
+          /* melé: +1/+1 hasta el final del turno, así que es un pump */
           a.a = (a.a || 0) + 1; a.b = (a.b || 0) + 1;
+          a.tempBoost = (a.tempBoost || 0) + 1;
         });
         if (atks.length === 1) {
           (P.bf || []).forEach(src => {
@@ -2289,6 +2348,26 @@
         applyNightState();
       } catch (e) {}
       return untapMoreBase.apply(this, arguments);
+    };
+  }
+
+  /* ---------- una carta lanzada desde el cementerio sale exiliada ---------- */
+  if (typeof killPermanent === 'function') {
+    const killBase = killPermanent;
+    killPermanent = function (P, perm) {
+      const fromGy = !!(perm && perm._fromGy);
+      const r = killBase.apply(this, arguments);
+      try {
+        if (fromGy && P && perm.card && perm.card.name) {
+          const nm = low(perm.card.name);
+          const gi = (P.gy || []).map(x => low(x)).lastIndexOf(nm);
+          if (gi >= 0) {
+            P.gy.splice(gi, 1);
+            (P.exile = P.exile || []).push(perm.card.name);
+          }
+        }
+      } catch (e) {}
+      return r;
     };
   }
 

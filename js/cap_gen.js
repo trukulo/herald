@@ -127,7 +127,6 @@
       throw new Error((TX[lang] || TX.es).notPremier.replace('{s}', code.toUpperCase()));
     }
     var q = 'game:paper set:' + code;
-    if (el('hgenCommon').checked) q += ' (r:common or r:uncommon)';
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
     var basics = (typeof ensureBasics === 'function')
       ? ensureBasics().catch(function () {}) : Promise.resolve();
@@ -563,7 +562,6 @@
         '<div class="hgen-row">' +
           '<label class="hgen-field">Set principal (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" list="hgenSetList" autocomplete="off" placeholder="fdn, m21, eld…"><datalist id="hgenSetList"></datalist></label>' +
           '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
-          '<label class="hgen-check"><input type="checkbox" id="hgenCommon"> Comunes e infrecuentes (económico)</label>' +
           '<label class="hgen-check" title="Reparte la curva de coste, limita raras, asegura interacción y candidatas a heraldo"><input type="checkbox" id="hgenSmart" checked> Sobres equilibrados</label>' +
           '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +

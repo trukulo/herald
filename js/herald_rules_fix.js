@@ -21,9 +21,13 @@
     seats().forEach(function(P){
       if(!P||!P.cmd||!P.cmd.name)return;
       var n=P.cmd.name;
+      /* Solo si el heraldo ya no está en el campo (CR 903.3c): mientras esté,
+         una entrada con su nombre es de una copia, y esa copia sí se queda en
+         el cementerio. Se quita como mucho una, la última. */
+      if((P.bf||[]).some(function(x){return x&&x._cmd}))return;
       [P.gy,P.exile].forEach(function(arr){
         if(!Array.isArray(arr))return;
-        for(var i=arr.length-1;i>=0;i--)if(arr[i]===n)arr.splice(i,1);
+        for(var i=arr.length-1;i>=0;i--)if(arr[i]===n){arr.splice(i,1);break}
       });
     });
   }

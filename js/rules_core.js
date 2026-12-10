@@ -186,13 +186,44 @@
     if (old) old.remove();
     const box = document.createElement('div');
     box.id = 'rulesPick';
+    /* filtros: solo aparecen si las opciones traen su tipo y su lado */
+    const FL = ({
+      es: { all: 'Todas', creature: 'Criaturas', artifact: 'Artefactos', enchantment: 'Encantamientos', planeswalker: 'Planeswalkers', land: 'Tierras', other: 'Otras', mine: 'Mías', theirs: 'Suyas' },
+      en: { all: 'All', creature: 'Creatures', artifact: 'Artifacts', enchantment: 'Enchantments', planeswalker: 'Planeswalkers', land: 'Lands', other: 'Other', mine: 'Mine', theirs: 'Theirs' },
+      fr: { all: 'Toutes', creature: 'Créatures', artifact: 'Artefacts', enchantment: 'Enchantements', planeswalker: 'Planeswalkers', land: 'Terrains', other: 'Autres', mine: 'Les miennes', theirs: 'Les siennes' },
+    })[(typeof LANG === 'string' ? LANG : 'es')] || {};
+    const hasF = opts.some(o => o && o.tag);
+    const keys = [];
+    if (hasF) {
+      keys.push('all');
+      ['creature', 'artifact', 'enchantment', 'planeswalker', 'land', 'other'].forEach(k => { if (opts.some(o => o.tag === k)) keys.push(k); });
+      const sides = new Set(opts.map(o => o.side).filter(Boolean));
+      if (sides.size > 1) { keys.push('mine', 'theirs'); }
+    }
+    const flt = keys.length > 1
+      ? `<div class="rpk-flt">${keys.map((k, i) => `<button data-f="${k}"${i === 0 ? ' class="on"' : ''}>${esc(FL[k] || k)}</button>`).join('')}</div>`
+      : '';
     box.innerHTML = `<div class="rpk"><div class="rpk-hd">${esc(title)}</div>${sub ? `<div class="rpk-sub">${esc(sub)}</div>` : ''}${
       art ? `<div class="rpk-art"><img src="${esc(art)}" alt=""></div>` : ''
-    }<div class="rpk-opts">${
-      opts.map((o, i) => `<button data-i="${i}"${o.dis ? ' disabled' : ''}${o.tip ? ` title="${esc(o.tip)}"` : ''}>${o.img ? `<img class="rpk-th" src="${esc(o.img)}" alt="">` : ''}<span>${esc(o.label)}</span></button>`).join('')
+    }${flt}<div class="rpk-opts">${
+      opts.map((o, i) => `<button data-i="${i}"${o.tag ? ` data-tag="${esc(o.tag)}"` : ''}${o.side ? ` data-side="${esc(o.side)}"` : ''}${o.dis ? ' disabled' : ''}${o.tip ? ` title="${esc(o.tip)}"` : ''}>${o.img ? `<img class="rpk-th" src="${esc(o.img)}" alt="">` : ''}<span>${esc(o.label)}</span></button>`).join('')
     }</div>${noClose ? '' : '<button class="rpk-x" data-close="1" aria-label="×">×</button>'}</div>`;
     document.body.appendChild(box);
     box.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { const i = +b.dataset.i; box.remove(); cb(i); }; });
+    const fbt = box.querySelectorAll('[data-f]');
+    if (fbt.length) {
+      const rows = Array.from(box.querySelectorAll('.rpk-opts [data-i]'));
+      fbt.forEach(f => {
+        f.onclick = () => {
+          const key = f.dataset.f;
+          rows.forEach(b => {
+            const show = key === 'all' || b.dataset.tag === key || b.dataset.side === key;
+            b.style.display = show ? '' : 'none';
+          });
+          fbt.forEach(x => x.classList.toggle('on', x === f));
+        };
+      });
+    }
     const cl = box.querySelector('[data-close]');
     if (cl) cl.onclick = () => box.remove();
     /* Con «Pilote : SÍ» no se espera: se marca la primera opcion disponible (la
@@ -200,6 +231,8 @@
     if (autoPilot()) {
       let k = opts.findIndex(o => o && !o.dis);
       if (k < 0) k = 0;
+      /* banco de partidas: se elige al instante, sin espera ni parpadeo */
+      if (window.__simFast) { box.remove(); try { cb(k); } catch (e) {} return box; }
       const ab = box.querySelector('[data-i="' + k + '"]');
       if (ab) { ab.classList.add('ai'); ab.style.outline = '2px solid #e8cf91'; ab.style.outlineOffset = '2px'; }
       setTimeout(() => { if (box.parentNode) { box.remove(); cb(k); } }, 700);
@@ -222,9 +255,11 @@
     if (!perm || !P || (P.bf || []).indexOf(perm) < 0) return false;
     P.bf = P.bf.filter(y => y !== perm);
     P.bf.forEach(y => { if (y.equipTo === perm.id) y.equipTo = null; });
-    if (!perm.token) P.gy.push(perm.name);
+    /* El heraldo no va al cementerio: se queda en la zona de mando (CR 903.9).
+       La marca `_cmd` la pone `playFromHand` al lanzarlo desde allí. */
+    if (!perm.token && !perm._cmd) P.gy.push(perm.name);
     log(T('r.sacrifice', { c: cardNameOf(perm.card) }), who(P));
-    if (P.cmd && perm.card && P.cmd.card && perm.card.name === P.cmd.card.name && perm.name === P.cmd.name) {
+    if (P.cmd && perm._cmd) {
       G.log.push({ t: T('game.capBack'), c: 'sys' });
     }
     try { if (!G.over && typeof diesTrigger === 'function') diesTrigger(P, perm); } catch (e) {}
@@ -251,20 +286,30 @@
   /* «sacrifice a creature» sin objetivo: lo elige quien lo sufre.
      Si hay una criatura peor que el resto se va sola; si el jugador
      humano tiene varias, se le ofrece elegir en un selector. */
-  function sacrificeFor(P, spec, srcName, allowChoice) {
+  function sacrificeFor(P, spec, srcName, allowChoice, count) {
+    const left = Math.max(1, count || 1);
     const pool = poolFor(P, spec);
     if (!pool.length) { log(T('r.sacNo', { c: srcName }), who(P)); return null; }
     const victim = pickVictim(P, spec);
+    /* las que sobran tras la primera se eligen solas (el selector es de una en una) */
+    const rest = () => {
+      for (let i = 1; i < left; i++) {
+        if (!poolFor(P, spec).length) return;
+        sacrifice(P, pickVictim(P, spec));
+      }
+    };
     if (allowChoice && P === G.you && !autoPilot() && pool.length > 1) {
       picker(T('r.sacPick'), T('r.sacPickSub', { c: srcName }),
         pool.map(x => ({ label: `${cardNameOf(x.card)} · ${pOf(x)}/${tOf(x)}`, tip: cardNameOf(x.card), img: (typeof cardImg === 'function' ? cardImg(x.card) : '') })),
         i => {
           const target = pool[i] || victim;
           if (target && sacrifice(P, target)) { try { checkDeaths(); renderBoard(); } catch (e) {} }
+          rest();
         });
       return victim;
     }
     sacrifice(P, victim);
+    rest();
     return victim;
   }
 
@@ -279,26 +324,29 @@
     const F = P === G.you ? G.ai : G.you;
     let text = oracle;
 
-    const run = (spec, target, allowChoice) => {
-      if (target === 'all') {
-        [P, F].forEach(Q => sacrificeFor(Q, spec, srcName, !quiet));
-      } else if (target === 'foe' || target === 'opponents') {
-        sacrificeFor(F, spec, srcName, !quiet);
-      } else {
-        sacrificeFor(P, spec, srcName, !quiet);
-      }
+    /* «sacrifice two creatures» cobra dos; un número que no se entiende, uno */
+    const CNT = w => {
+      const s = low(w);
+      if (/^\d+$/.test(s)) return Math.max(0, +s);
+      return ({ a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 }[s] || 1);
+    };
+    const run = (spec, target, allowChoice, count) => {
+      const n = Math.max(1, count || 1);
+      if (target === 'all') [P, F].forEach(Q => sacrificeFor(Q, spec, srcName, allowChoice, n));
+      else if (target === 'foe' || target === 'opponents') sacrificeFor(F, spec, srcName, allowChoice, n);
+      else sacrificeFor(P, spec, srcName, allowChoice, n);
     };
 
     /* «each player sacrifices …» */
-    let m = o.match(/each player sacrifices? (a|an|one|two|three|\d+) ([a-z ]{3,24})/);
+    let m = o.match(/each player sacrifices? (a|an|one|two|three|four|\d+) ([a-z ]{3,24})/);
     if (m) {
-      run(m[2].replace(/^(creature|permanent)\b.*/, m[2].trim()).split(' ')[0], 'all');
+      run(m[2].replace(/^(creature|permanent)\b.*/, m[2].trim()).split(' ')[0], 'all', !quiet, CNT(m[1]));
       return stripClause(oracle, /each player sacrifices?[^.]*\.?/i);
     }
     /* «each opponent sacrifices» */
     if (/each opponent sacrifices?/.test(o)) {
-      const sp = (o.match(/each opponent sacrifices? (?:a|an|one|two)?\s*([a-z]+)/) || [])[1] || 'creature';
-      run(sp, 'opponents');
+      const om = o.match(/each opponent sacrifices? (a|an|one|two|three|four|\d+) ([a-z]+)/);
+      run(om ? om[2] : 'creature', 'opponents', !quiet, om ? CNT(om[1]) : 1);
       return stripClause(oracle, /each opponent sacrifices?[^.]*\.?/i);
     }
     /* «target player sacrifices an attacking or blocking creature» (Celestial Flare).
@@ -315,8 +363,8 @@
 
     /* «target player sacrifices» / «that player sacrifices» / «its controller sacrifices» */
     if (/(target|that|its controller|defending) player sacrifices?/.test(o)) {
-      const sp = (o.match(/(?:target|that|its controller|defending) player sacrifices? (?:a|an|one|two)?\s*([a-z]+)/) || [])[1] || 'creature';
-      run(sp, 'foe');
+      const tm = o.match(/(?:target|that|its controller|defending) player sacrifices? (a|an|one|two|three|four|\d+) ([a-z]+)/);
+      run(tm ? tm[2] : 'creature', 'foe', !quiet, tm ? CNT(tm[1]) : 1);
       return stripClause(oracle, /(?:target|that|its controller|defending) player sacrifices?[^.]*\.?/i);
     }
     /* «sacrifice this creature» / «sacrifice it» (efecto, no coste) */
@@ -361,10 +409,10 @@
     /* «sacrifice a creature / another creature / a land» como efecto.
        Si es alternativo («unless»), no se fuerza. */
     const optional = /may have you sacrifice|unless (?:.{0,60}sacrific|you (?:pay|discard|exile))/i.test(o);
-    m = o.match(/sacrifice (?:a|an|another|one|two|three|\d+) ([a-z]+(?: or [a-z]+)?)/);
+    m = o.match(/sacrifice (a|an|another|one|two|three|four|\d+) ([a-z]+(?: or [a-z]+)?)/);
     if (m && !optional && !COST_LINE.test(o)) {
-      run(m[1].replace(/\s+or\s+planeswalker/, '').trim(), 'self', true);
-      return stripClause(oracle, /sacrifice (?:a|an|another|one|two|three|\d+) [a-z ]{3,26}[^.]*\.?/i);
+      run(m[2].replace(/\s+or\s+planeswalker/, '').trim(), 'self', true, CNT(m[1]));
+      return stripClause(oracle, /sacrifice (?:a|an|another|one|two|three|four|\d+) [a-z ]{3,26}[^.]*\.?/i);
     }
     return oracle;
   }
@@ -573,6 +621,40 @@
     let oracle = enText(card);
     if (!oracle) return aplBase.apply(this, arguments);
     let changed=false;
+    /* selector de UN objetivo, con la misma regla para jugador, IA y capas */
+    function askTargetNow(P, oracle, card, srcName) {
+      if (!(P === G.you && !quiet && !autoPilot() && !G._manualTarget && /\btarget\b/.test(low(oracle)))) return false;
+      /* solo las cartas que el texto permite apuntar (CR 115.1); si pide un
+         jugador o un hechizo, esta capa no pregunta nada */
+      const spec = typeof targetSpecOf === 'function' ? targetSpecOf(oracle) : null;
+      let pool = null;
+      if (spec && spec.kinds.length) pool = typeof targetsForSpec === 'function' ? targetsForSpec(P, spec) : [];
+      else if (!spec) pool = (others(P).bf || []).filter(x => isCrea(x) || /artifact|enchantment|land|planeswalker|permanent/.test(typeOf(x)));
+      if (!pool || pool.length <= 1) return false;
+      const pickTitle=(typeof LANG==='string'&&LANG==='fr')?'Choisir une cible':((typeof LANG==='string'&&LANG==='en')?'Choose a target':'Elegir objetivo');
+      const tagOf = x => {
+        if (isCrea(x)) return 'creature';
+        const ty = typeOf(x);
+        if (/artifact/.test(ty)) return 'artifact';
+        if (/enchantment/.test(ty)) return 'enchantment';
+        if (/planeswalker/.test(ty)) return 'planeswalker';
+        if (/land/.test(ty)) return 'land';
+        return 'other';
+      };
+      picker(pickTitle, T('r.sacPickSub', { c: srcName || cardNameOf(card) }),
+        pool.map(x => ({ label: isCrea(x) ? `${cardNameOf(x.card)} · ${pOf(x)}/${tOf(x)}` : `${cardNameOf(x.card)} · ${String(typeOf(x)).split('—')[0].trim()}`,
+          tip:cardNameOf(x.card), img:(typeof cardImg==='function'?cardImg(x.card):''),
+          tag: tagOf(x), side: (P.bf || []).indexOf(x) >= 0 ? 'mine' : 'theirs' })),
+        i => {
+          G._manualTarget = pool[i] || pool[0] || null;
+          /* se vuelve a entrar en esta capa (no en el motor) para que los
+             manejadores de pelea/cementerio usen el objetivo elegido */
+          try { rulesApplySpell.call(this, P, Object.assign({}, card, { oracle }), srcName, true); }
+          catch(e){}
+          finally { G._manualTarget=null; try{checkDeaths();renderBoard()}catch(e){} }
+        });
+      return true;
+    }
     /* último hechizo resuelto, para «copy target spell» (no cuenta la propia copia) */
     try {
       if (!quiet && !card.creature && !card.land && !/copy target [^.]*spell/i.test(low(oracle))) {
@@ -644,6 +726,11 @@
         return true;
       }
     }
+    /* CR 601.2c: el objetivo se elige al lanzar, antes del efecto. Antes esta
+       pregunta estaba después del daño y de «unless», así que un removal o un
+       pump de un solo objetivo caía sobre la mejor criatura sin que el jugador
+       eligiera nada. */
+    if (askTargetNow.call(this, P, oracle, card, srcName)) return true;
     /* «… unless <jugador> sacrifices a creature»: elección antes que el daño */
     {
       const afterUnless = handleUnless(P, oracle, card, srcName || cardNameOf(card), !!quiet);
@@ -670,23 +757,6 @@
       oracle=stripClause(oracle,/counter target (?:noncreature )?spell[^.]*\.?/i);changed=true;
       log('Contrarresta preparada: '+(srcName||cardNameOf(card)),who(P));
       if(!oracle.trim())return true;
-    }
-    if (P === G.you && !quiet && !autoPilot() && !G._manualTarget && /target creature|target permanent|destroy target|exile target|tap target|return target/.test(low(oracle))) {
-      const pool = (others(P).bf || []).filter(x => isCrea(x) || /artifact|enchantment|land|planeswalker|permanent/.test(typeOf(x)));
-      if (pool.length > 1) {
-        const pickTitle=(typeof LANG==='string'&&LANG==='fr')?'Choisir une cible':((typeof LANG==='string'&&LANG==='en')?'Choose a target':'Elegir objetivo');
-        picker(pickTitle, T('r.sacPickSub', { c: srcName || cardNameOf(card) }),
-          pool.map(x => ({ label:`${cardNameOf(x.card)} · ${pOf(x)}/${tOf(x)}`, tip:cardNameOf(x.card), img:(typeof cardImg==='function'?cardImg(x.card):'') })),
-          i => {
-            G._manualTarget = pool[i] || pool[0] || null;
-            /* se vuelve a entrar en esta capa (no en el motor) para que los
-               manejadores de pelea/cementerio usen el objetivo elegido */
-            try { rulesApplySpell.call(this, P, Object.assign({}, card, { oracle }), srcName, true); }
-            catch(e){}
-            finally { G._manualTarget=null; try{checkDeaths();renderBoard()}catch(e){} }
-          });
-        return true;
-      }
     }
     try {
       /* «As an additional cost to cast this spell, sacrifice a creature»
@@ -810,6 +880,7 @@
       out.push({
         cost, eff, mana, tap: /\{T\}/i.test(cost),
         life: +((cost.match(/pay (\d+) life/i) || [])[1] || 0),
+        discard: /discard a card/i.test(cost),
         sac: selfSac ? 'self' : (other ? 'other' : 'none'),
         sacWhat: other ? low(other[2]) : ''
       });
@@ -829,13 +900,17 @@
       const cost = m[1].trim(), eff = m[2].trim();
       if (/^(when|whenever|at |if |enchant|equip|ward|flash|cycling|kicker|buyback|madness|foretell|disturb|chapter|level up|cumulative upkeep|echo|unearth|bestow|suspend|vanishing|fading|crew|saddle|reconfigure|prototype|casualty|bargain|gift|offspring|impending)/i.test(cost)) return;
       if (/sacrifice|discard|exile .*from your graveyard|return .*from your graveyard/i.test(cost)) return;
-      if (!/\{|pay \d+ life/i.test(cost)) return;
+      const OILW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5 };
+      const om = cost.match(/remove (a|an|one|two|three|four|five|\d+) oil counters?/i);
+      const oilCost = om ? (OILW[low(om[1])] || (+om[1] || 0)) : 0;
+      if (!/\{|pay \d+ life/i.test(cost) && !oilCost) return;
       if (/add \{/i.test(eff)) return;                       /* fuentes de maná: las usa el motor */
-      if (!/draw|gain \d+ life|lose \d+ life|damage|destroy|exile|tap |untap|gets [+-]|gain lifelink|gains lifelink|counter|token|mill|scry|surveil|discard|put .*onto the battlefield|return .*hand|return .*from your graveyard|adapt \d|monstrosity/i.test(eff)) return;
+      if (!/draw|gain \d+ life|lose \d+ life|damage|destroy|exile|tap |untap|gets [+-]|gains? (?:indestructible|flying|trample|deathtouch|vigilance|lifelink|hexproof|first strike|double strike|menace|reach|haste)|gain lifelink|gains lifelink|counter|token|mill|scry|surveil|discard|put .*onto the battlefield|return .*hand|return .*from your graveyard|adapt \d|monstrosity/i.test(eff)) return;
       const syms = cost.match(/\{[^}]+\}/g) || [];
-      const mana = syms.filter(x => !/^\{[TQXS]\}$/i.test(x)).join('');
+      const energy = syms.filter(x => /^\{E\}$/i.test(x)).length;
+      const mana = syms.filter(x => !/^\{[TQXS]\}$/i.test(x) && !/^\{E\}$/i.test(x)).join('');
       out.push({
-        cost, eff, mana, tap: /\{T\}/i.test(cost),
+        cost, eff, mana, tap: /\{T\}/i.test(cost), energy, oil: oilCost,
         life: +((cost.match(/pay (\d+) life/i) || [])[1] || 0), sac: 'none',
         gy: /from your graveyard to/i.test(eff)
       });
@@ -862,9 +937,13 @@
 
   function canUse(P, perm, a) {
     if (!P || !perm || !a) return false;
-    if (!a.tap && !a.mana && !a.life && perm._rulesTurn === G.turnNo) return false;
+    if (!a.tap && !a.mana && !a.life && !a.energy && !a.oil && !a.discard && perm._rulesTurn === G.turnNo) return false;
     if (a.tap && (perm.tapped || (isCrea(perm) && perm.summoning))) return false;
     if (a.life && P.life <= a.life) return false;
+    /* {E}: energía (CR 107.14) */
+    if (a.energy && (P.energy || 0) < a.energy) return false;
+    if (a.oil && (perm.oil || 0) < a.oil) return false;
+    if (a.discard && !((P.hand || []).length)) return false;
     if (a.gy && !gyTargets(P, a.eff).length) return false;
     if (a.mana && typeof canPay === 'function' && !canPay(P, costOf({ mana: a.mana }), 0)) return false;
     if (a.sac === 'other' && poolFor(P, a.sacWhat || 'creature').filter(x => x !== perm).length === 0) return false;
@@ -888,11 +967,12 @@
     const adapt = eff.match(/^adapt (\d+)/i);
     if (adapt) {
       const n = +adapt[1];
-      if ((perm.a || 0) === 0) {
+    /* CR 702.151a: adaptar solo mira los contadores +1/+1, no un pump del turno */
+      if ((perm.ctr || 0) === 0) {
         /* los contadores van aquí (no por applySpell): hay que disparar a mano
            «whenever one or more +1/+1 counters are put on ~» */
         const snap = new Map();
-        try { [].concat(G.you.bf || [], G.ai.bf || []).forEach(x => snap.set(x.id, (x.a || 0) + (x.b || 0))); } catch (e) {}
+        try { [].concat(G.you.bf || [], G.ai.bf || []).forEach(x => snap.set(x.id, (x.ctr || 0) + (x.mctr || 0))); } catch (e) {}
         perm.a = (perm.a || 0) + n;
         perm.b = (perm.b || 0) + n;
         log(T('r.counters', { n, t: cardNameOf(perm.card) }), who(P));
@@ -918,6 +998,9 @@
     }
     if (a.tap) perm.tapped = true;
     if (a.life) P.life -= a.life;
+    if (a.energy) P.energy = (P.energy || 0) - a.energy;
+    if (a.oil) perm.oil = (perm.oil || 0) - a.oil;
+    if (a.discard) { try { if (typeof discardOne === 'function') discardOne(P); } catch (e) {} }
     perm._rulesTurn = G.turnNo;
     log(T('r.actUse', { c: cardNameOf(perm.card), a: a.cost }), who(P));
     let victim = null;
@@ -1089,10 +1172,11 @@
     const o = low(oracle);
     if (!/counter/.test(o) || !/[+-]\d\/[+-]\d/.test(o)) return oracle;
     const F = others(P);
+    /* los contadores van aparte de los bonus temporales desde `addCtr` */
     const put = (x, n) => {
       if (!x) return;
-      if (n >= 0) { x.a = (x.a || 0) + n; x.b = (x.b || 0) + n; }
-      else { x.a = (x.a || 0) + n; x.b = (x.b || 0) + n; }
+      if (typeof addCtr === 'function') { addCtr(x, n); return; }
+      x.a = (x.a || 0) + n; x.b = (x.b || 0) + n;
     };
     /* +1/+1 a cada criatura propia */
     let m = o.match(/put (?:a|one|two|three|four|five|\d+|x) \+1\/\+1 counters? on each (?:other )?creature you control/);
@@ -1414,15 +1498,17 @@
      devuelve al cambiar de turno (clearTemp del tablero) cuando el bono es simétrico. */
   function teamPump(P, oracle, srcName) {
     const o = low(oracle);
-    const m = o.match(/((?:[a-z]+ )*?)creatures? you control gets? \+(\d+)\/\+(\d+)/);
+    /* «Creature tokens you control get +2/+2»: entre «creatures» y «you
+       control» puede ir una palabra que filtre (Intangible Virtue y similares) */
+    const m = o.match(/((?:[a-z]+ )*?)creatures?((?: [a-z]+)*) you control gets? \+(\d+)\/\+(\d+)/);
     if (!m) return oracle;
     const tail = o.slice(m.index + m[0].length, m.index + m[0].length + 40);
     if (!/until end of turn/.test(tail)) return oracle;
-    let q = m[1] || '';
+    let q = (m[1] || '') + (m[2] || '');
     const cut = Math.max(q.lastIndexOf('.'), q.lastIndexOf(';'), q.lastIndexOf('\n'));
     if (cut >= 0) q = q.slice(cut + 1);
     q = q.trim();
-    const dp = +m[2], dt = +m[3];
+    const dp = +m[3], dt = +m[4];
     const COL = { white: 'w', blue: 'u', black: 'b', red: 'r', green: 'g' };
     const ok = x => {
       const t = low(x.card && x.card.type);
@@ -1434,7 +1520,8 @@
         if (w === 'attacking') { if (!(x.attacking || (typeof G !== 'undefined' && G && Array.isArray(G.attackers) && G.attackers.indexOf(x) >= 0))) return false; continue; }
         if (w === 'tapped') { if (!x.tapped) return false; continue; }
         if (w === 'untapped') { if (x.tapped) return false; continue; }
-        if (w === 'token') { if (!x.token) return false; continue; }
+        if (w === 'token' || w === 'tokens') { if (!x.token) return false; continue; }
+        if (w === 'nontoken' || w === 'non-token') { if (x.token) return false; continue; }
         if (COL[w]) { if (ci.indexOf(COL[w]) < 0) return false; continue; }
         if (w === 'artifact') { if (t.indexOf('artifact') < 0) return false; continue; }
         if (w === 'legendary') { if (t.indexOf('legendary') < 0) return false; continue; }
@@ -1452,7 +1539,7 @@
       try { log(T('game.pump', { c: srcName, t: cardNameOf(x.card), a: dp, b: dt }), who(P)); } catch (e) {}
     });
     try { renderBoard(); } catch (e) {}
-    return stripClause(oracle, /(?:[a-z]+ )*creatures? you control gets? \+\d+\/\+\d+ until end of turn[^.]*\.?/i);
+    return stripClause(oracle, /(?:[a-z]+ )*creatures?(?: [a-z]+)* you control gets? \+\d+\/\+\d+ until end of turn[^.]*\.?/i);
   }
   /* «X fights Y» (Hunt the Weak). Forge: DB$ Fight | Defined$ ParentTarget |
      ValidTgts$ Creature.YouDontCtrl → cada una hace daño igual a su fuerza a
@@ -1490,8 +1577,8 @@
     const pre = o.match(/put (a|one|two|three|four|five|\d+) \+1\/\+1 counters? on target creature you control/);
     if (pre) {
       const n = numOf(pre[1]);
-      me.a = (me.a || 0) + n;
-      me.b = (me.b || 0) + n;
+      if (typeof addCtr === 'function') addCtr(me, n);
+      else { me.a = (me.a || 0) + n; me.b = (me.b || 0) + n; }
       try { log(T('r.counters', { n, t: cardNameOf(me.card) }), who(P)); } catch (e) {}
       text = stripClause(text, /put (?:a|one|two|three|four|five|\d+) \+1\/\+1 counters? on target creature you control[^.]*\.?/i);
     }
@@ -1701,14 +1788,14 @@
       (P && P.bf || []).forEach(perm => {
         const o = String((perm.card && enText(perm.card)) || '');
         if (/whenever you gain life/i.test(o) && /put a \+1\/\+1 counter on (?:this creature|it)/i.test(o)) {
-          pridBefore.set(perm.id, perm.a || 0);
+          pridBefore.set(perm.id, perm.ctr || 0);
         }
       });
       /* «Whenever one or more +1/+1 counters are put on ~» (Benthic Biomancer):
          foto de los contadores de todas las criaturas para dispararlo después. */
       const cntBefore = new Map();
       try {
-        [...(G.you.bf || []), ...(G.ai.bf || [])].forEach(x => cntBefore.set(x.id, (x.a || 0) + (x.b || 0)));
+        [...(G.you.bf || []), ...(G.ai.bf || [])].forEach(x => cntBefore.set(x.id, (x.ctr || 0) + (x.mctr || 0)));
       } catch (e) {}
       const r = lifeBase.apply(this, arguments);
       try { runCounterTriggers(cntBefore); } catch (e) {}
@@ -1729,9 +1816,9 @@
           const o = String((perm.card && enText(perm.card)) || '');
           if (!/whenever you gain life/i.test(o) || !/put a \+1\/\+1 counter on (?:this creature|it)/i.test(o)) return;
           const prev = pridBefore.get(perm.id);
-          if (prev !== undefined && (perm.a || 0) > prev) return;   /* ya lo hizo el motor */
-          perm.a = (perm.a || 0) + 1;
-          perm.b = (perm.b || 0) + 1;
+          if (prev !== undefined && (perm.ctr || 0) > prev) return;   /* ya lo hizo el motor */
+          if (typeof addCtr === 'function') addCtr(perm, 1);
+          else { perm.a = (perm.a || 0) + 1; perm.b = (perm.b || 0) + 1; }
           try { log(`${cardNameOf(perm.card)} gains a +1/+1 counter.`, who(P)); } catch (e) {}
         });
       }
@@ -1837,9 +1924,20 @@
     try { if (typeof checkLife === 'function') checkLife(); } catch (e) {}
     return 0;
   }
+  /* doblado de vida de las estáticas de mesa (Rhox Faithmender y similares) */
+  function replaceGain(P, n) {
+    try {
+      if (typeof window !== 'undefined' && window.REPLACE && typeof window.REPLACE.gain === 'function') {
+        const got = window.REPLACE.gain(P, n);
+        if (typeof got === 'number' && isFinite(got) && got > 0) return got;
+      }
+    } catch (e) {}
+    return n;
+  }
   /* suma n vidas y devuelve las que se ganaron de verdad (0 si se reemplazan) */
   function gainLife(P, n) {
     if (!P || !(n > 0)) return 0;
+    n = replaceGain(P, n);
     const src = taintedRemedyOf(P);
     if (src) return taintedLoss(P, n, false, src);
     P.life += n;
@@ -1848,6 +1946,8 @@
   /* la vida ya la había sumado el motor: se recompone si hay reemplazo */
   function settleGain(P, gained) {
     if (!P || !(gained > 0)) return 0;
+    const want = replaceGain(P, gained);
+    if (want > gained) { P.life += want - gained; gained = want; }
     const src = taintedRemedyOf(P);
     if (src) return taintedLoss(P, gained, true, src);
     return gained;
@@ -2391,6 +2491,17 @@
       log(T('r.protDmg', { c: srcName || cardNameOf(srcCard), t: cardNameOf(target.card) }), who(P));
       return 0;
     }
+    /* efectos de reemplazo de mesa (CR 614), en `js/rules_replace.js`.
+       Un fallo de la capa no puede romper el daño: se tira del valor de antes. */
+    try {
+      if (typeof window !== 'undefined' && window.REPLACE && typeof window.REPLACE.damage === 'function') {
+        const rep = window.REPLACE.damage(P, target, n, srcCard, srcName, kind);
+        if (typeof rep === 'number' && isFinite(rep) && rep >= 0) {
+          if (!(rep > 0)) return 0;
+          n = rep;
+        }
+      }
+    } catch (e) {}
     const prev = consumeShield(target, n, kind);
     if (prev > 0) log(T('r.preventN', { n: prev }), who(P));
     const d = n - prev;
@@ -2915,6 +3026,8 @@
        y reinicia el contador del turno entre casos */
     castRefusal, cannotLose, spellsThisTurn,
     lifeGuard,
+    /* el selector flotante, para las capas que piden varios objetivos */
+    picker,
     resetSpells: P => { CASTS.delete(P); }
   };
 })();

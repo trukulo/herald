@@ -1,0 +1,13 @@
+/* rules-sets 8 · botón de nivel de las clases (AFR) */
+.bcard .rs8-lvl{
+  position:absolute;right:4px;bottom:4px;z-index:4;
+  font:600 11px/1 system-ui,sans-serif;
+  padding:4px 6px;border-radius:6px;cursor:pointer;
+  color:#12161c;background:linear-gradient(#ffe9a8,#e8bf60);
+  border:1px solid #8a6a1f;box-shadow:0 1px 3px rgba(0,0,0,.35);
+}
+.bcard .rs8-lvl:hover{filter:brightness(1.08)}
+.bcard .rs8-lvl:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:no-preference){
+  .bcard .rs8-lvl{transition:filter .12s ease,opacity .12s ease}
+}
