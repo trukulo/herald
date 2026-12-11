@@ -81,6 +81,15 @@
       if (typeof window.openDeckTest === 'function') window.openDeckTest();
     });
     act.appendChild(bTest);
+    /* copiar la colección a texto: solo nombres, en inglés y en su idioma */
+    var bCopy = document.createElement('button');
+    bCopy.type = 'button'; bCopy.className = 'btn sec sm'; bCopy.id = 'ccCopy';
+    bCopy.textContent = ES ? 'Copiar lista' : 'Copy list';
+    bCopy.title = ES ? 'Copia los nombres por color («W - nombre en tu idioma — nombre en inglés»), ordenados por tu idioma' : 'Copies the names by colour (“W - your language name — English name”), sorted by your language';
+    bCopy.addEventListener('click', function () {
+      if (window.__capColl && window.__capColl.copyCurrent) window.__capColl.copyCurrent();
+    });
+    act.appendChild(bCopy);
 
     /* ajustes de la colección */
     var det = document.createElement('details');

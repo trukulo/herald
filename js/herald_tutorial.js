@@ -99,21 +99,25 @@
     if (steps.length < 2) return;
     var shade = document.createElement('div'); shade.id = 'hpTutShade';
     var hole = document.createElement('div'); hole.id = 'hpTutHole';
-    var card = document.createElement('div'); card.id = 'hpTutCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-label', T().title);
+    var card = document.createElement('div'); card.id = 'hpTutCard'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', T().title);
     document.body.appendChild(shade); document.body.appendChild(hole); document.body.appendChild(card);
     run = { i: 0, steps: steps, hole: hole, card: card, shade: shade };
     run.reflow = function () { place(); };
+    /* el tutorial no es modal: el jugador puede seguir jugando con él abierto.
+       Las teclas del juego (barra, flechas) solo se tocan mientras el foco está
+       dentro de la tarjeta del tutorial. */
     run.key = function (e) {
-      if (e.key === 'Escape') { e.preventDefault(); close(false); }
-      else if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(1); }
-      else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); return; }
+      if (!run.card.contains(e.target)) return;
+      if (e.key === 'ArrowRight' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); e.stopPropagation(); go(-1); }
     };
     addEventListener('resize', run.reflow); addEventListener('scroll', run.reflow, true); addEventListener('keydown', run.key, true);
     card.addEventListener('click', function (e) {
       var a = e.target && e.target.getAttribute && e.target.getAttribute('data-a');
       if (a === 'next') go(1); else if (a === 'prev') go(-1); else if (a === 'skip') close(true);
     });
-    shade.addEventListener('click', function () { /* el fondo no cierra: evita saltarlo sin querer */ });
+
     render();
   }
 

@@ -1,0 +1,14 @@
+/* Desafío del día: panel compacto encima de la preparación de la partida. */
+#jDaily{margin-top:14px;border-left:4px solid #d8b25a}
+#jDaily h3{margin:2px 0 0;font-size:17px}
+#jDaily .jdstreak{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:88px;padding:8px 12px;border:1px solid rgba(216,178,90,.45);border-radius:12px;background:rgba(216,178,90,.08);line-height:1.05}
+#jDaily .jdstreak b{font-size:26px}
+#jDaily .jdstreak span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+#jDaily .jdstreak em{font-size:10px;font-style:normal;opacity:.6;margin-top:2px}
+#jDaily .jdcode{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase}
+#jugar.playing #jDaily,
+#jugar.playing #jCampaign{display:none}
+@media (max-width:760px){
+  #jDaily .row{gap:8px}
+  #jDaily .jdstreak{min-width:70px}
+}

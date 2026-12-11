@@ -93,7 +93,7 @@ body.playing #jTable .jzone.jhand.me .hcard:hover{transform:rotate(0deg) transla
 #jCoach.on{border-color:#d2ab5e66}
 
 /* ayuda de atajos */
-#hpHelpBtn{position:fixed;left:16px;bottom:16px;z-index:60;width:34px;height:34px;border-radius:50%;
+#hpHelpBtn{position:fixed;left:56px;bottom:14px;z-index:60;width:34px;height:34px;border-radius:50%;
   border:1px solid #d2ab5e66;background:#0a0a0cd9;color:#d2ab5e;font:700 15px/1 'Hanken Grotesk',system-ui;cursor:pointer;transition:background .15s}
 #hpHelpBtn:hover{background:#d2ab5e22}
 #hpHelp{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;background:rgba(3,3,4,.82)}
@@ -306,14 +306,14 @@ html.fmt-captain footer{flex-wrap:wrap;gap:8px 18px}
 .hp-stats tbody th{text-align:left;font-weight:600;color:var(--tx,#f3efe6)}
 .hp-stats p{margin:8px 0 0;color:var(--mu,#a49d90);font-size:12.5px}
 /* modo compacto */
-#hpCompactBtn{position:fixed;left:60px;bottom:16px;z-index:60;border:1px solid #d2ab5e66;background:#0a0a0cd9;color:var(--au,#d2ab5e);border-radius:3px;padding:7px 11px;font:600 11.5px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;display:none}
+#hpCompactBtn{position:fixed;left:96px;bottom:14px;z-index:60;border:1px solid #d2ab5e66;background:#0a0a0cd9;color:var(--au,#d2ab5e);border-radius:3px;padding:7px 11px;font:600 11.5px 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;display:none}
 body.playing #hpCompactBtn{display:block}
 #hpCompactBtn:hover{background:#d2ab5e22}
 html.hp-compact body.playing #jTable .jzone.jhand .hcard{width:clamp(58px,5.2vw,84px)!important}
 html.hp-compact body.playing #jTable .bcard{width:clamp(68px,6.2vw,90px)!important}
 html.hp-compact body.playing #jTable .jlogbox{max-height:90px;overflow:auto}
 html.hp-compact body.playing #jTable .jzone{gap:4px}
-@media (max-width:720px){#hpCompactBtn{left:12px;bottom:60px}}
+@media (max-width:720px){#hpCompactBtn{left:12px;bottom:110px}}
 
 /* elegir leyenda */
 #hpLegend{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;background:rgba(3,3,4,.86);animation:hpPop .18s ease-out}
@@ -327,8 +327,8 @@ html.hp-compact body.playing #jTable .jzone{gap:4px}
 #hpLegend .lg-i{display:block;padding:6px 8px;font:700 12px 'Hanken Grotesk',system-ui,sans-serif;color:var(--au2,#efd9a6)}
 
 /* tutorial guiado */
-#hpTutShade{position:fixed;inset:0;z-index:3200;background:transparent}
-#hpTutHole{position:fixed;z-index:3201;pointer-events:none;border:2px solid var(--au,#d2ab5e);border-radius:8px;box-shadow:0 0 0 9999px rgba(3,3,5,.74),0 0 22px #d2ab5eaa;transition:left .25s,top .25s,width .25s,height .25s}
+#hpTutShade{position:fixed;inset:0;z-index:3200;background:transparent;pointer-events:none}
+#hpTutHole{position:fixed;z-index:3201;pointer-events:none;border:2px solid var(--au,#d2ab5e);border-radius:8px;box-shadow:0 0 0 9999px rgba(3,3,5,.34),0 0 22px #d2ab5eaa;transition:left .25s,top .25s,width .25s,height .25s}
 #hpTutCard{position:fixed;z-index:3202;background:#0d1118;border:1px solid #d2ab5e88;border-radius:4px;padding:16px 18px;box-shadow:0 20px 50px #000d;color:var(--tx,#f3efe6);animation:hpPop .2s ease-out}
 #hpTutCard .tt-n{font:700 10.5px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mu,#a49d90);margin-bottom:4px}
 #hpTutCard h3{margin:0 0 6px;font-family:Fraunces,Georgia,serif;font-size:1.15rem;color:var(--au2,#efd9a6)}

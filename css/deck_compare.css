@@ -1,0 +1,22 @@
+/* Laboratorio de mazos · ventana para comparar dos mazos (js/deck_compare.js) */
+.dc-over{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9600;padding:16px}
+.dc-over.on{display:flex}
+.dc-win{background:#15171c;color:#e9e9ea;border:1px solid #ffffff1f;border-radius:14px;width:min(920px,96vw);max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px #0009}
+.dc-head{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-bottom:1px solid #ffffff14}
+.dc-head h2{margin:0 0 2px;font-size:1.05rem}
+.dc-head p{margin:0;font-size:.8rem;opacity:.7;max-width:70ch}
+.dc-x{margin-left:auto;background:none;border:0;color:#e9e9ea;font-size:1.1rem;cursor:pointer;line-height:1;padding:4px}
+.dc-pick{display:flex;gap:12px;padding:10px 16px;flex-wrap:wrap;border-bottom:1px solid #ffffff14}
+.dc-pick label{display:flex;align-items:center;gap:6px;font-size:.8rem;opacity:.9;flex:1 1 220px}
+.dc-pick select{flex:1;min-width:0;background:#1d2026;color:#e9e9ea;border:1px solid #ffffff22;border-radius:8px;padding:6px}
+.dc-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 16px;border-bottom:1px solid #ffffff14}
+.dc-col h3{margin:0 0 4px;font-size:.85rem;opacity:.9}
+.dc-stat{display:flex;flex-wrap:wrap;gap:10px;margin:0;font-size:.75rem;opacity:.85}
+.dc-body{overflow:auto;padding:8px 16px 16px;display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:start}
+.dc-g{break-inside:avoid}
+.dc-g h4{display:flex;justify-content:space-between;margin:8px 0 4px;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;opacity:.75}
+.dc-row{display:flex;gap:8px;justify-content:space-between;font-size:.8rem;padding:3px 6px;border-radius:6px;background:#ffffff08;margin-bottom:2px}
+.dc-row .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-row .q{opacity:.8;font-variant-numeric:tabular-nums}
+.dc-empty{grid-column:1/-1;opacity:.7;font-size:.85rem;padding:12px 0}
+@media (max-width:640px){.dc-stats,.dc-body{grid-template-columns:1fr}}

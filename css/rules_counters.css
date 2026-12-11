@@ -1,0 +1,14 @@
+/* ===== rules-counters · insignia «◆» de las habilidades con contadores ===== */
+/* Va sobre la esquina superior derecha de la carta: arriba a la izquierda están
+   las insignias de rules-sets y abajo las de rules-core y rules-more. El z-index
+   tiene que quedar por encima del arte (<img>) o el botón no recibe el clic. */
+.bcard .ctrn-act{
+  position:absolute;right:3px;top:3px;z-index:9;
+  min-width:18px;height:18px;padding:0 4px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid #d8c07a;border-radius:999px;background:#2a2416f2;color:#f0d99e;
+  font:800 11px/1 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 2px 6px #000a
+}
+.bcard .ctrn-act:hover{background:#f0d99e;color:#1a1408;border-color:#fff3cf}
+#jYouBf .bcard .ctrn-act{pointer-events:auto}

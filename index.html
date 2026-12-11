@@ -749,7 +749,7 @@
 
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,850&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" onload="this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,850&family=Hanken+Grotesk:wght@400;500;600;700&display=swap"></noscript>
 
-<style>@import url("css/board.css?v=20261204a");</style>
+<style>@import url("css/board.css?v=20261211a");</style>
 
 <style>@import url("css/board2.css");</style>
 
@@ -1994,6 +1994,88 @@ window.__CAPTAIN_ONLY=true;
 <section id="generador"></section>
 
 <section id="jugar">
+
+  <div class="panel" id="jDaily" style="margin-top:14px">
+
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+
+      <div style="flex:1;min-width:240px">
+
+        <span class="eyebrow">Desafío del día</span>
+
+        <h3>La misma colección y el mismo rival para todos</h3>
+
+        <p class="sm mu" id="jdMeta" style="margin:4px 0 0">Preparando la colección del día…</p>
+
+      </div>
+
+      <div class="jdstreak" title="Días ganados seguidos"><b id="jdStreak">0</b><span>racha</span><em id="jdBest">mejor 0</em></div>
+
+    </div>
+
+    <div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap">
+
+      <button class="btn" id="jdPlay">Jugar el desafío</button>
+
+      <button class="btn sec" id="jdShare">Copiar código</button>
+
+      <span class="mu xs" id="jdStatus"></span>
+
+    </div>
+
+    <div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap">
+
+      <label for="jdCode" class="mu xs" style="margin:0">Código de un día</label>
+
+      <input id="jdCode" class="jdcode" maxlength="24" placeholder="HRLD-261211-XXXX" autocomplete="off" spellcheck="false" style="max-width:190px">
+
+      <button class="btn sec" id="jdLoad">Jugar ese día</button>
+
+    </div>
+
+  </div>
+
+  <div class="panel" id="jCampaign" style="margin-top:14px">
+
+    <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap">
+
+      <div style="flex:1;min-width:240px">
+
+        <span class="eyebrow">Campaña</span>
+
+        <h3>Tres duelos encadenados con la misma colección</h3>
+
+        <p class="sm mu" id="cmMeta" style="margin:4px 0 0">Preparando la campaña…</p>
+
+      </div>
+
+      <div class="jdstreak" title="Capítulos ganados"><b id="cmWins">0</b><span>de 3</span></div>
+
+    </div>
+
+    <ol class="sm mu" id="cmList" style="margin:8px 0 0;padding-left:20px"></ol>
+
+    <p class="mu xs" id="cmMedals" style="margin:6px 0 0"></p>
+
+    <div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap">
+
+      <label for="cmColl" style="margin:0">Colección</label>
+
+      <select id="cmColl" style="max-width:300px"><option value="">Colección del día</option></select>
+
+    </div>
+
+    <div class="row" style="margin-top:10px;align-items:center;gap:8px;flex-wrap:wrap">
+
+      <button class="btn" id="cmPlay">Empezar campaña</button>
+
+      <button class="btn sec" id="cmNew">Nueva campaña</button>
+
+      <span class="mu xs" id="cmStatus"></span>
+
+    </div>
+
+  </div>
 
   <div class="panel" style="margin-top:14px" id="jSetup">
 
@@ -5823,7 +5905,7 @@ Object.assign(I18N.es,{
 
   'pk.delAsk':'¿Borrar el mazo «{n}»?','pk.clearAsk':'¿Borrar los {n} mazos?','pk.exported':'{n} mazos exportados.','pk.importedN':'{n} mazos importados.','pk.badJson':'El archivo no es una biblioteca válida.',
 
-  'toast.deletedPack':'Mazo borrado.','toast.full':'Mazo completo.','toast.imported':'{n} mazos importados.','toast.storage':'No se pudo guardar en el navegador.',
+  'toast.deletedPack':'Mazo borrado.','toast.full':'Mazo completo.','toast.imported':'{n} mazos importados.','toast.storage':'No se pudo guardar: el almacenamiento del navegador está lleno. Borra mazos o colecciones que no uses.',
 
   'deck.none':'sin comandante','an.manaShort':'maná','an.captain':'Comandante','an.capTop':'Comandante del mazo',
 
@@ -6252,11 +6334,45 @@ function heraldEco(){
 
 function saveKey(k){if(!(SAVE_KEYS.test(k)&&heraldEco()))return k;return (window.__CAPTAIN_ONLY===true?'herald:':'heraldo:')+k}
 
+/* Almacén lleno: suelta lo que se puede volver a pedir (cartas vistas y respuestas
+   de red) y reintenta una vez. Así un guardado normal no falla por culpa de la caché. */
+function pruneStore(exceptKey){
+  let freed=false;
+  try{
+    const ck=saveKey('cj2_cards');
+    if(ck!==exceptKey){
+      const raw=localStorage.getItem(ck);
+      if(raw){
+        const all=JSON.parse(raw)||{};
+        const keys=Object.keys(all);
+        if(keys.length>600){
+          const keep={};keys.slice(-600).forEach(k=>{keep[k]=all[k]});
+          localStorage.setItem(ck,JSON.stringify(keep));freed=true;
+          try{window.__cardsPruned=true}catch(e){}
+        }
+      }
+    }
+  }catch(e){}
+  ['cj2_netcache_v2','cj2_loc2','cj2_tok2'].forEach(k=>{
+    try{if(localStorage.getItem(k)!=null){localStorage.removeItem(k);freed=true}}catch(e){}
+  });
+  return freed;
+}
+
 const store={
 
   get(k,d){try{const v=localStorage.getItem(saveKey(k));return v==null?d:JSON.parse(v)}catch(e){return d}},
 
-  set(k,v){try{localStorage.setItem(saveKey(k),JSON.stringify(v))}catch(e){toast(t('toast.storage'))}}
+  set(k,v){
+    const key=saveKey(k);let s;
+    try{s=JSON.stringify(v)}catch(e){console.warn('[store] no se pudo preparar',key,e);toast(t('toast.storage'));return}
+    try{localStorage.setItem(key,s);return}
+    catch(e){
+      console.warn('[store] no se pudo guardar',key,e);
+      try{if(pruneStore(key)){localStorage.setItem(key,s);return}}catch(x){}
+      toast(t('toast.storage')+(e&&e.name?' ('+e.name+')':''));
+    }
+  }
 
 };
 
@@ -13007,7 +13123,33 @@ function draw(P,n){
 
 }
 
-function untapAll(P){P.bf.forEach(x=>{x.tapped=false;x.dmg=0;if(isCreature(x))x.summoning=false});P.landPlayed=false}
+/* «Enchanted creature doesn't untap during its controller's untap step»
+   (Capture Sphere, Charmed Sleep, Bitter Chill…) y «can't become untapped»:
+   lo dice un Aura anexada al permanente, sea de quien sea el campo. */
+function auraLocksUntap(x){
+  if(!x||!x.card)return false;
+  try{
+    const sides=[G.you,G.ai];
+    for(const Q of sides){
+      if(!Q||!Q.bf)continue;
+      for(const a of Q.bf){
+        if(!a||a===x||!a.card||a.attachTo!==x.id)continue;
+        const o=String(a.card.oracle||'').toLowerCase();
+        if(/doesn.t untap|does not untap|can.?t become untapped|cannot become untapped/.test(o))return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
+function untapAll(P){
+  P.bf.forEach(x=>{
+    /* el daño y el mareo de invocación sí se limpian: solo se queda girado */
+    if(!auraLocksUntap(x))x.tapped=false;
+    x.dmg=0;
+    if(isCreature(x))x.summoning=false;
+  });
+  P.landPlayed=false
+}
 
 
 
@@ -13415,6 +13557,12 @@ function tokenSpecs(oracle){
 
     const kw=clause?KW_LIST.filter(k=>clause[1].includes(k)):[];
 
+    /* «… token with toxic 1»: el número viaja al texto de la ficha, porque
+       el combate lee el tóxico de ahí («toxic 2»), no de la palabra clave. */
+    const txm=clause?clause[1].match(/toxic (\d+)/):null;
+
+    const toxic=txm?+txm[1]:(clause&&/\btoxic\b/.test(clause[1])?1:0);
+
     let name=desc
 
       .replace(/\d+\/\d+/g,' ')
@@ -13439,8 +13587,30 @@ function tokenSpecs(oracle){
 
       tapped:/\btapped\b/.test(desc),pt:pt?{p:+pt[1],t:+pt[2]}:null,
 
-      creature,artifact,cols,kw,name:titleCase(name)});
+      creature,artifact,cols,kw,toxic,name:titleCase(name)});
 
+  }
+
+  /* «… and a 1/1 white Human Soldier creature token» (Forbidden Friendship):
+     el primer match se lleva la segunda ficha en el tail, así que se busca
+     cada ficha por separado y se añade la que falte. */
+  {
+    const chunks=o.match(/create[sd]?[^.;]*\btokens?\b/g)||[];
+    const re2=/(?:a|an|one|two|three|four|five|six|\d+)\s+(?:tapped\s+)?(?:(\d+)\/(\d+)\s+)?((?:(?:white|blue|black|red|green|colorless)\s+)*)([a-z'-]+(?:\s+[a-z'-]+){0,2}?)\s+(?:artifact\s+)?creature\s+tokens?/g;
+    const keyOf=x=>x.name+'|'+(x.pt?x.pt.p+'/'+x.pt.t:'');
+    chunks.forEach(chunk=>{
+      let mm;
+      while((mm=re2.exec(chunk))){
+        const pt2=mm[1]?{p:+mm[1],t:+mm[2]}:null;
+        const cols2=[];
+        String(mm[3]||'').split(/\s+/).forEach(w=>{if(TOKCOLORS[w]&&cols2.indexOf(TOKCOLORS[w])<0)cols2.push(TOKCOLORS[w])});
+        const nm=titleCase(String(mm[4]||'').replace(/\s+/g,' ').trim());
+        if(!nm)continue;
+        const cand={name:nm,pt:pt2,n:1};
+        if(out.some(x=>keyOf(x)===keyOf(cand)))continue;
+        out.push({n:1,x:false,each:'',tapped:false,pt:pt2,creature:true,artifact:false,cols:cols2,kw:[],name:nm});
+      }
+    });
   }
 
   return out;
@@ -13487,7 +13657,9 @@ function spawnToken(P,spec){
 
     colors:spec.cols.slice(),ci:spec.cols.slice(),prod:[],img:'',sm:'',cmc:0,mana:'',oracle:'',
 
-    pow:spec.pt?spec.pt.p:0,tou:spec.pt?spec.pt.t:0,rarity:'common',kw:spec.kw.slice(),legendary:false,set:'',token:true};
+    pow:spec.pt?spec.pt.p:0,tou:spec.pt?spec.pt.t:0,rarity:'common',kw:spec.kw.slice(),legendary:false,set:'',token:true,
+
+    oracle:spec.toxic?'Toxic '+spec.toxic:''};
 
   const perm={id:++gid,name:local,card,tapped:!!spec.tapped,dmg:0,summoning:!!spec.creature&&!spec.kw.includes('haste'),
 
@@ -13833,17 +14005,22 @@ function applySpell(P,card,srcName,quiet){
 
     }
 
-  }else if(/return target (creature|permanent|artifact|enchantment)[^.]* to (its|their) owner'?s hand/.test(o)){
+  }else if(/return (?:(?:up to (?:one|two|three|four|\d+)) )?target (?:nonland permanent|artifact or creature|creature or planeswalker|permanent|creature|artifact|enchantment|planeswalker)[^.]{0,60} to (?:its|their) owner'?s hand/.test(o)){
 
-    const tg=bestTargets(P,'foe')[0];
+    /* «return target nonland permanent» no encajaba: el tipo «nonland permanent»
+       faltaba en la lista y la carta no hacía nada. Además, si el texto dice
+       «you control», la carta vuelve a la mano de quien la lanza, no del rival. */
+    const Side=/you control/.test(o)?self:foe;
+
+    const tg=bestTargets(P,Side===self?'self':'foe')[0];
 
     if(tg){
 
-      foe.bf=foe.bf.filter(x=>x!==tg);
+      Side.bf=Side.bf.filter(x=>x!==tg);
 
-      foe.bf.forEach(y=>{if(y.equipTo===tg.id)y.equipTo=null});
+      Side.bf.forEach(y=>{if(y.equipTo===tg.id)y.equipTo=null});
 
-      if(!tg.token)foe.hand.push(tg.name);
+      if(!tg.token)Side.hand.push(tg.name);
 
       logLine(t('game.bounce',{t:cardName(tg.card)}),who);did=true;
 
@@ -26265,37 +26442,80 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
   /* ---------- auras ---------- */
 
+  /* la línea «Enchant …» manda sobre el resto del texto de la carta */
+  function auraEnchantLine(o) {
+    const m = String(o || '').toLowerCase().match(/^[ 	]*enchant ([^\n.]+)/m);
+    return m ? m[1] : 'creature';
+  }
+
+  /* ¿sirve el permanente `host`, de carta `card`, como huésped de esta aura? */
+  function auraHostFits(line, card, host) {
+    const t = String((card && card.type) || '').toLowerCase();
+    if (!t) return false;
+    if (/^players?\b/.test(line)) return false;   /* «Enchant player» no va a un permanente */
+    if (/permanent/.test(line)) {
+      if (!/creature|artifact|enchantment|land|planeswalker/.test(t)) return false;
+    } else {
+      const want = [];
+      if (/artifact/.test(line)) want.push(/artifact/);
+      if (/creature/.test(line)) want.push(/creature/);
+      if (/enchantment/.test(line)) want.push(/enchantment/);
+      if (/planeswalker/.test(line)) want.push(/planeswalker/);
+      if (/land/.test(line)) want.push(/land/);
+      if (!want.length) want.push(/creature/);
+      if (!want.some(re => re.test(t))) return false;
+      if (/basic land/.test(line) && !/basic/.test(t)) return false;
+    }
+    if (/nonland/.test(line) && /land/.test(t)) return false;
+    if (/noncreature/.test(line) && /creature/.test(t)) return false;
+    if (/without flying/.test(line) && hasKw(host, 'flying')) return false;
+    return true;
+  }
+
   function auraHost(P, card) {
-
     const foe = P === G.you ? G.ai : G.you;
-
     const o = low(card && card.oracle);
-
-    const own = P.bf.filter(isCreature);
-
-    const enemy = foe.bf.filter(isCreature);
-
-    const hostile = /enchant creature (an opponent|you don't) controls|gets -\d|destroy target|tap target|can't attack|doesn't untap|sacrifice/i.test(o) && !/you control/i.test(o);
-
-    const pool = hostile ? enemy : own;
-
-    pool.sort((a, b) => hostile ? pwOf(a) - pwOf(b) : pwOf(b) - pwOf(a));
-
+    const line = auraEnchantLine(o);
+    const onlyOwn = /you control/.test(line) && !/you don.t control/.test(line);
+    const onlyFoe = /an opponent controls/.test(line) || /you don.t control/.test(line);
+    const picks = Q => (Q && Q.bf ? Q.bf : []).filter(x => x && x.card && auraHostFits(line, x.card, x));
+    const own = onlyFoe ? [] : picks(P);
+    const enemy = onlyOwn ? [] : picks(foe).filter(x => !hasKw(x, 'hexproof'));
+    /* las auras que estorban van al rival; las que ayudan, a lo propio */
+    const shuts = /can.t attack|can.t block|doesn.t untap|gets -\d|destroy target|tap target|sacrifice/i.test(o);
+    const pool = shuts ? enemy.concat(own) : own.concat(enemy);
+    if (!pool.length) return null;
+    pool.sort((a, b) => shuts ? pwOf(a) * thOf(a) - pwOf(b) * thOf(b) : pwOf(b) * thOf(b) - pwOf(a) * thOf(a));
     return pool[0] || null;
-
   }
 
 
 
   function attachAura(P, perm, card, quiet) {
 
-    const host = auraHost(P, card);
+    /* el jugador (o la IA) ya eligió huésped antes de lanzar: se respeta */
+    let host = null;
+
+    const want = window.__auraTargetId;
+
+    window.__auraTargetId = null;
+
+    if (want != null) {
+
+      host = [].concat(P.bf, (P === G.you ? G.ai : G.you).bf).filter(x => x && x.id === want)[0] || null;
+
+    }
+
+    if (!host) host = auraHost(P, card);
 
     if (!host) return false;
 
     perm.attachTo = host.id;
 
     const o = low(card.oracle);
+
+    /* «When this Aura enters, tap enchanted creature» (Capture Sphere, Bitter Chill…) */
+    if (/enters?[^.\n]{0,40}tap enchanted (creature|permanent)/.test(o)) host.tapped = true;
 
     const granted = ['flying','trample','haste','vigilance','lifelink','deathtouch','menace','first strike','double strike','reach','defender','hexproof','indestructible','ward','prowess']
 
@@ -26317,37 +26537,44 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 
 
-  const bonusBase = bonusOf;
-
-  bonusOf = function (x, kind) {
-
-    let n = bonusBase(x, kind);
-
-    if (x && x.card) {
-
-      [G.you, G.ai].forEach(Q => {
-
-        if (!Q) return;
-
-        Q.bf.forEach(src => {
-
-          if (src === x || !src.card || src.attachTo !== x.id) return;
-
-          const m = low(src.card.oracle).match(/enchanted creature gets \+(\d+)\/\+(\d+)/);
-
-          if (m) n += kind === 'p' ? +m[1] : +m[2];
-
+  /* «Enchanted creature gets +N/+M [for each … you control]» → {p, t} o null.
+     Antes solo se leía «+N/+N»: Dead Weight (-2/-2) y Mogis's Favor (+2/-1)
+     no hacían nada. */
+  function auraBonusFor(src, Q) {
+    const o = String((src && src.card && src.card.oracle) || '').toLowerCase();
+    const m = o.match(/enchanted (?:creature|permanent) gets ([+-]\d+)\/([+-]\d+)([^.]*)/);
+    if (!m) return null;
+    let times = 1;
+    const per = m[3].match(/for each ([^.]*?)(?: you control| on |$)/);
+    if (per) {
+      const words = per[1].split(/\s+and\/or\s+|\s+and\s+|\s+or\s+|\s*,\s*/).map(w => w.trim()).filter(Boolean);
+      times = ((Q && Q.bf) || []).filter(x => {
+        const txt = String((x.card && (x.card.type + ' ' + x.card.name)) || '').toLowerCase();
+        return words.some(w => {
+          const k = w.replace(/^(?:a|an|other|each|every)\s+/, '').replace(/\s+/g, ' ').replace(/s$/, '');
+          return k && txt.indexOf(k) >= 0;
         });
-
-      });
-
+      }).length;
     }
+    return { p: (+m[1]) * times, t: (+m[2]) * times };
+  }
 
+  const bonusBase = bonusOf;
+  bonusOf = function (x, kind) {
+    let n = bonusBase.apply(this, arguments) || 0;
+    if (!x || !x.card) return n;
+    [G.you, G.ai].forEach(Q => {
+      if (!Q || !Q.bf) return;
+      Q.bf.forEach(src => {
+        if (src === x || !src.card || src.attachTo !== x.id) return;
+        const b = auraBonusFor(src, Q);
+        if (b) n += kind === 'p' ? b.p : b.t;
+      });
+    });
     return n;
-
   };
-
-
+  /* marca para que la capa aura-rules no sume el bono otra vez */
+  window.__aurasOwnBonus = true;
 
   const grantBase = grantedKw;
 
@@ -26427,11 +26654,15 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
     deathsBase();
 
+    /* el huésped de un Aura puede estar en el campo del rival: se buscan
+       los dos (antes solo el del dueño y el Aura se enterraba sola) */
+    const ids = new Set([].concat(G.you ? G.you.bf : [], G.ai ? G.ai.bf : []).map(x => x && x.id));
+
     [G.you, G.ai].forEach(P => {
 
       if (!P) return;
 
-      const ids = new Set(P.bf.map(x => x.id));
+
 
       P.bf.filter(x => x.attachTo && !ids.has(x.attachTo)).slice().forEach(a => {
 
@@ -29657,9 +29888,9 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <style id="fdn-label-css">@import url("css/fdn_label.css");</style>
 
-<style id="undo-layer-css">@import url("css/undo_layer.css");</style>
+<style id="undo-layer-css">@import url("css/undo_layer.css?v=20261211a");</style>
 
-<script id="undo-layer" src="js/undo_layer.js"></script>
+<script id="undo-layer" src="js/undo_layer.js?v=20261211a"></script>
 
 <style id="basics-art-css">@import url("css/basics_art.css");</style>
 
@@ -30317,7 +30548,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <style id="lib-gy-css">@import url("css/lib_gy.css?v=20261127c");</style>
 
-<script id="lib-gy" src="js/lib_gy.js?v=20261127c"></script>
+<script id="lib-gy" src="js/lib_gy.js?v=20261211c"></script>
 
 <script id="forge-compat" src="js/forge_compat.js?v=20261202h"></script>
 
@@ -31605,7 +31836,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 </script>
 
-<script id="auto-phase" src="js/auto_phase.js?v=20261207a"></script>
+<script id="auto-phase" src="js/auto_phase.js?v=20261211a"></script>
 
 <style id="deck-preview-css">@import url("css/deck_preview.css?v=20261130b");</style>
 
@@ -31645,7 +31876,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 
 
-#soloBar{position:fixed;left:12px;bottom:12px;z-index:62;display:none;align-items:center;gap:8px}
+#soloBar{position:fixed;left:226px;bottom:13px;z-index:62;display:none;align-items:center;gap:8px}
 
 body.playing #soloBar{display:flex}
 
@@ -32107,7 +32338,7 @@ body.playing #soloBar{display:flex}
 
 <script src="js/print_sheet.js?v=20261201a"></script>
 
-<script src="js/sfx.js?v=20261203"></script>
+<script src="js/sfx.js?v=20261211a"></script>
 
 <script id="aura-rules">
 
@@ -32295,7 +32526,9 @@ body.playing #soloBar{display:flex}
 
     var foe = P === G.you ? G.ai : G.you;
 
-    var own = /enchant creature you control|you control/.test(o);
+    var line0 = (o.match(/^[ 	]*enchant ([^\n.]+)/m) || [])[1] || 'creature';
+
+    var own = /you control/.test(line0) && !/you don't control/.test(line0);
 
     var hostile = /enchant creature (an opponent|you don't) controls|can't attack|can't block|gets -\d|doesn't untap|sacrifice/i.test(o) && !own;
 
@@ -32483,7 +32716,7 @@ body.playing #soloBar{display:flex}
 
     /* +N/+N: solo donde el motor no lo hace ya (captain) */
 
-    var engineBonus = typeof bonusOf === 'function' && /enchanted creature gets/.test(String(bonusOf));
+    var engineBonus = !!window.__aurasOwnBonus || (typeof bonusOf === 'function' && /enchanted .{0,60}gets/.test(String(bonusOf)));
 
     if (!engineBonus && typeof bonusOf === 'function' && !bonusOf[MARK]) {
 
@@ -34665,15 +34898,16 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 
 <style id="cap-gen-css">@import url("css/cap_gen.css?v=20261203c");</style>
 
-<script id="cap-gen" src="js/cap_gen.js?v=20261209m"></script>
+<script id="herald-cache" src="js/herald_cache.js?v=20261211a"></script>
+<script id="cap-gen" src="js/cap_gen.js?v=20261211d"></script>
 <script id="herald-sets" src="data/herald_sets.js?v=20261205a"></script>
 <script id="herald-study" src="data/herald_study.js?v=20261205a"></script>
 <script id="herald-prices" src="data/herald_prices.js?v=20261209m"></script>
 <script id="herald-types" src="data/herald_types.js?v=20261209m"></script>
-<script id="cap-coll" src="js/cap_coll.js?v=20261209m"></script>
+<script id="cap-coll" src="js/cap_coll.js?v=20261211h"></script>
 
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
-<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261206m");</style>
+<style id="herald-polish-css">@import url("css/herald_polish.css?v=20261211a");</style>
 <script src="js/herald_polish.js?v=20261206d"></script>
 <script src="js/herald_rules_fix.js?v=20261206b"></script>
 <script src="js/rules_sets.js?v=20261210a"></script>
@@ -34694,10 +34928,36 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="rules-sets9-css">@import url("css/rules_sets9.css?v=20261210b");</style>
 <script src="js/rules_sets9.js?v=20261210b"></script>
 <script id="rules-replace" src="js/rules_replace.js?v=20261210d"></script>
-<script src="js/herald_editor.js?v=20261209k"></script>
+<script id="rules-banish" src="js/rules_banish.js?v=20261210g"></script>
+<script id="rules-blight" src="js/rules_blight.js?v=20261210b"></script>
+<script id="rules-dropkick" src="js/rules_dropkick.js?v=20261210c"></script>
+<script id="rules-bombardment" src="js/rules_bombardment.js?v=20261210b"></script>
+<script id="rules-ninjutsu" src="js/rules_ninjutsu.js?v=20261210a"></script>
+<script id="rules-cost" src="js/rules_cost.js?v=20261210a"></script>
+<script id="rules-activate" src="js/rules_activate.js?v=20261210c"></script>
+<script id="rules-proto" src="js/rules_proto.js?v=20261210b"></script>
+<script id="rules-devotion" src="js/rules_devotion.js?v=20261210a"></script>
+<script id="rules-keywords2" src="js/rules_keywords2.js?v=20261210a"></script>
+<script id="rules-more2" src="js/rules_more2.js?v=20261211a"></script>
+<script id="rules-extra" src="js/rules_extra.js?v=20261210a"></script>
+<script id="rules-phyrexian" src="js/rules_phyrexian.js?v=20261211a"></script>
+
+<script id="rules-delirium" src="js/rules_delirium.js?v=20261211a"></script>
+<script id="rules-random" src="js/rules_random.js?v=20261211a"></script>
+<style id="rules-counters-css">@import url("css/rules_counters.css?v=20261211a");</style>
+<script id="rules-counters" src="js/rules_counters.js?v=20261211b"></script>
+<script id="rules-auras-pt" src="js/rules_auras_pt.js?v=20261211a"></script>
+<script src="js/herald_editor.js?v=20261211c"></script>
 <script src="js/herald_print.js?v=20261206b"></script>
 <script src="js/herald_backup.js?v=20261206a"></script>
 <script src="js/herald_game.js?v=20261206a"></script>
-<script src="js/herald_tutorial.js?v=20261207a"></script>
+<script src="js/herald_tutorial.js?v=20261211a"></script>
 <script src="js/herald_a11y.js?v=20261206a"></script>
 <script src="js/herald_pwa.js?v=20261206a"></script>
+<style id="deck-compare-css">@import url("css/deck_compare.css?v=20261211a");</style>
+<script id="deck-compare" src="js/deck_compare.js?v=20261211a"></script>
+<style id="herald-daily-css">@import url("css/herald_daily.css?v=20261211b");</style>
+<script id="herald-daily" src="js/herald_daily.js?v=20261211f"></script>
+<script id="herald-campaign" src="js/herald_campaign.js?v=20261211g"></script>
+<!-- mentor de reglas (idea 4) aparcado: sus archivos están, pero no se cargan
+     hasta terminarlo y probarlo -->

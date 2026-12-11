@@ -619,36 +619,74 @@
   /* ---------- auras: elegir el huésped ---------- */
   const isAuraCard = c => /aura/i.test(String((c && c.type) || '')) || /^enchant /im.test(String((c && c.oracle) || ''));
 
+  /* la línea «Enchant …» manda; el resto del texto no dice a qué se anexa */
+  function enchantLine(o) {
+    const m = String(o || '').toLowerCase().match(/^[ \t]*enchant ([^\n.]+)/m);
+    return m ? m[1] : 'creature';
+  }
+
+  /* ¿vale el permanente como huésped? (mismas reglas que auraHost del motor) */
+  function hostFits(line, card) {
+    const t = String((card && card.type) || '').toLowerCase();
+    if (!t) return false;
+    if (/^players?\b/.test(line)) return false;      /* «Enchant player» no va a un permanente */
+    if (/permanent/.test(line)) {
+      if (!/creature|artifact|enchantment|land|planeswalker/.test(t)) return false;
+    } else {
+      const want = [];
+      if (/artifact/.test(line)) want.push(/artifact/);
+      if (/creature/.test(line)) want.push(/creature/);
+      if (/enchantment/.test(line)) want.push(/enchantment/);
+      if (/planeswalker/.test(line)) want.push(/planeswalker/);
+      if (/land/.test(line)) want.push(/land/);
+      if (!want.length) want.push(/creature/);
+      if (!want.some(re => re.test(t))) return false;
+      if (/basic land/.test(line) && !/basic/.test(t)) return false;
+    }
+    if (/nonland/.test(line) && /land/.test(t)) return false;
+    if (/noncreature/.test(line) && /creature/.test(t)) return false;
+    if (/without flying/.test(line) && typeof hasKw === 'function' && hasKw({ card: card }, 'flying')) return false;
+    return true;
+  }
+
   function auraHosts(P, card) {
-    const o = low(card.oracle);
-    const own = /enchant creature you control/.test(o) || /you control/.test(o);
-    const kinds = [];
-    if (/\bcreature\b/.test(o)) kinds.push(c => /creature/i.test(c.type || ''));
-    if (/\bland\b/.test(o)) kinds.push(c => /land/i.test(c.type || ''));
-    if (/\bplaneswalker\b/.test(o)) kinds.push(c => /planeswalker/i.test(c.type || ''));
-    if (!kinds.length) kinds.push(c => !/instant|sorcery/i.test(c.type || ''));
-    const test = c => kinds.some(f => f(c));
+    const line = enchantLine(card.oracle);
+    const onlyOwn = /you control/.test(line) && !/you don't control/.test(line);
+    const onlyFoe = /an opponent controls/.test(line) || /you don't control/.test(line);
     const out = [];
     [G.you, G.ai].forEach(Q => {
       if (!Q) return;
-      if (own && Q !== P) return;
-      (Q.bf || []).forEach(x => { if (x && x.card && test(x.card)) out.push({ P: Q, perm: x }); });
+      if (onlyOwn && Q !== P) return;
+      if (onlyFoe && Q === P) return;
+      (Q.bf || []).forEach(x => {
+        if (!x || !x.card || !hostFits(line, x.card)) return;
+        if (Q !== P && typeof hasKw === 'function' && hasKw(x, 'hexproof')) return;
+        out.push({ P: Q, perm: x });
+      });
     });
     return out;
   }
 
   const playBase = playFromHand;
-  playFromHand = function (P, idx, asCmd) {
+
+  /* Resuelve el lanzamiento de un Aura. Devuelve `null` si la carta no es un
+     Aura (que siga el camino normal), y `true`/`false` si la maneja aquí. */
+  function auraCast(P, idx, asCmd) {
     const name = asCmd ? (P && P.cmd && P.cmd.name) : (P && P.hand ? P.hand[idx] : null);
     const card = name ? cardOfSafe(name) : null;
-    if (!P || !card || !isAuraCard(card)) return playBase.apply(this, arguments);
+    if (!P || !card || !isAuraCard(card)) return null;
     const hosts = auraHosts(P, card);
     if (!hosts.length) {
       if (human(P)) toast(t('lg.noTarget'));
       return false;
     }
     const cast = target => {
-      const ok = playBase.call(this, P, idx, asCmd);
+      /* el huésped elegido viaja al motor: `attachAura` lo usa al entrar,
+         así el Aura nunca queda sin anexar y no muere en el acto */
+      let ok = false;
+      window.__auraTargetId = target ? target.id : null;
+      try { ok = playBase.call(this, P, idx, asCmd); }
+      finally { window.__auraTargetId = null; }
       if (!ok || !target) return ok;
       const perm = P.bf[P.bf.length - 1];
       if (!perm || !perm.card || perm.card.name !== card.name) return ok;
@@ -686,13 +724,45 @@
         if (typeof renderPhase === 'function') renderPhase();
       }
     }, (l, max) => bestBy(l, max, { dest: 'host' }));
-    return false;
+    return true;
+  }
+
+  playFromHand = function (P, idx, asCmd) {
+    const r = auraCast(P, idx, asCmd);
+    if (r !== null) return r;
+    return playBase.apply(this, arguments);
   };
+
+  /* El clic humano no pasa por `playFromHand`: el tablero lo ata a un
+     `castFromHand` interno que se salta las capas. Se intercepta en captura, y
+     solo para Auras: la carta no entra hasta que el jugador elige huésped. */
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', function (ev) {
+      try {
+        const el = ev && ev.target && ev.target.closest ? ev.target.closest('#jYouHand .hcard') : null;
+        if (!el) return;
+        if (!G || !G.you || G.over || G.turn !== 'you' || G.phase === 'combat') return;
+        const idx = +el.dataset.hand;
+        const card = idx >= 0 && G.you.hand && G.you.hand[idx] != null ? cardOfSafe(G.you.hand[idx]) : null;
+        if (!card || !isAuraCard(card)) return;
+        if (el.classList.contains('off')) return;
+        /* una restricción de la capa de reglas («no puedes lanzar…») manda:
+           el camino normal enseña el aviso */
+        if (typeof castRefusal === 'function' && castRefusal(G.you, card)) return;
+        if (auraCast(G.you, idx, false) === null) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (typeof renderBoard === 'function') renderBoard();
+        if (typeof renderPhase === 'function') renderPhase();
+      } catch (e) { }
+    }, true);
+  }
 
   /* ganchos de prueba */
   window.__lg = {
     search: stepSearch, dig: stepDig, gy: stepGy, exile: stepGyExile,
-    auraHosts: auraHosts, pending: () => wait.length, pick: () => wait[0] || null,
+    auraHosts: auraHosts, hostFits: hostFits, enchantLine: enchantLine,
+    pending: () => wait.length, pick: () => wait[0] || null,
     score: scoreCard, best: bestBy, autoNow: autoNow, human: human, aiPause: AI_PAUSE
   };
 })();

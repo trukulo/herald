@@ -262,6 +262,9 @@
     startGame = function () {
       hist = []; pos = -1; applying = false;
       try { localStorage.removeItem(KEY); } catch (e) { }
+      /* una partida nueva borra el guardado: el aviso de reanudar sobra y, si
+         se queda, tapa los botones del mulligan. */
+      var old = el('undoResume'); if (old) old.remove();
       try { renderBar(); } catch (e) { }
       return sg.apply(this, arguments);
     };

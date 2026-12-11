@@ -80,7 +80,7 @@
     const b=document.createElement('button');
     b.id='sfxToggle'; b.type='button'; b.textContent=muted?'🔇':'🔊';
     b.setAttribute('aria-label','Sonido');
-    Object.assign(b.style,{position:'fixed',bottom:'64px',left:'10px',zIndex:999999,width:'34px',height:'34px',borderRadius:'50%',border:'1px solid rgba(255,255,255,.2)',background:'rgba(0,0,0,.6)',color:'#fff',cursor:'pointer',fontSize:'16px',lineHeight:'1',padding:'0'});
+    Object.assign(b.style,{position:'fixed',bottom:'14px',left:'14px',zIndex:999999,width:'34px',height:'34px',borderRadius:'50%',border:'1px solid rgba(255,255,255,.2)',background:'rgba(0,0,0,.6)',color:'#fff',cursor:'pointer',fontSize:'16px',lineHeight:'1',padding:'0'});
     b.addEventListener('click',e=>{e.stopPropagation(); window.SFX.setMuted(!muted);});
     (document.body||document.documentElement).appendChild(b);
   }

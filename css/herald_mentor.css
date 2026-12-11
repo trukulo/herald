@@ -1,0 +1,33 @@
+/* Mentor de reglas: aviso flotante con el motivo de una jugada ilegal */
+#hmTip{
+  position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 146px);
+  transform:translate(-50%,8px);width:min(540px,92vw);z-index:120;
+  padding:10px 14px 11px;border:1px solid #d2ab5e66;border-radius:12px;
+  background:linear-gradient(180deg,#12171ef2,#0a0d12f7);color:#e9dfc6;
+  box-shadow:0 16px 38px #000b,inset 0 0 0 1px #ffffff08;
+  font:500 13px/1.45 'Hanken Grotesk',system-ui,sans-serif;
+  opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
+}
+#hmTip.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#hmTip .hm-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
+#hmTip .hm-brand{
+  font:700 10px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;
+  text-transform:uppercase;color:#d2ab5e;
+}
+#hmTip .hm-card{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 13px 'Fraunces',serif;color:#f3e8cf;
+}
+#hmTip .hm-x{
+  flex:0 0 auto;width:22px;height:22px;padding:0;border:0;border-radius:6px;
+  background:transparent;color:#b9ac8c;font:600 17px/1 'Hanken Grotesk',system-ui;
+  cursor:pointer;
+}
+#hmTip .hm-x:hover{background:#ffffff12;color:#f3e8cf}
+#hmTip .hm-reason{margin:0;color:#e9dfc6}
+#hmTip .hm-tip{margin:5px 0 0;font-size:12px;color:#a9b3bf}
+#hmTip .hm-tip:empty{display:none}
+
+@media(max-width:760px){
+  #hmTip{bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:94vw;font-size:12.5px;padding:9px 12px 10px}
+}

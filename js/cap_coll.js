@@ -60,6 +60,8 @@
       errNotInSet: '«{n}» no está en {set} como carta monocolor legal.',
       errFull: 'Ese sobre ya tiene 20 cartas.',
       errDup: '«{n}» ya está en ese sobre.', errSet: 'Código de set no válido (2-8 letras o números).',
+      errOffline: 'sin conexión con Scryfall. Revisa tu conexión y vuelve a intentarlo.',
+      errEmpty: 'Scryfall no devolvió cartas de ese set.',
       errCount: 'Para guardar hacen falta 20 cartas por color: {list}.',
       saved: 'Guardada «{name}». Ya sale en «Preparar partida».',
       needName: 'Ponle un nombre a la colección.',
@@ -113,6 +115,8 @@
       errNotInSet: '“{n}” is not a legal single-colour card in {set}.',
       errFull: 'That pack already has 20 cards.',
       errDup: '“{n}” is already in that pack.', errSet: 'Invalid set code (2-8 letters or digits).',
+      errOffline: 'no connection to Scryfall. Check your connection and try again.',
+      errEmpty: 'Scryfall returned no cards for that set.',
       errCount: 'Saving needs 20 cards per colour: {list}.',
       saved: 'Saved “{name}”. “Prepare a game” can see it now.',
       needName: 'Give the collection a name.',
@@ -199,18 +203,21 @@
   }
   Object.assign(TX.es, { autoFill: 'Completar con criterio', autoFillTip: 'Rellena lo que falta con el criterio del generador: curva, rareza, interacción y heraldos; respeta lo que ya elegiste.',
     undo: 'Deshacer', dupBtn: 'Duplicar', copySuffix: 'copia', autoDone: 'Sobre completado: {n} cartas añadidas.', autoNothing: 'No hay nada que completar: el sobre ya está lleno.',
+    copyList: 'Copiar lista', copyListDone: 'Lista copiada: {n} nombres.', copyListEmpty: 'La colección no tiene cartas.', copyListFail: 'No se pudo copiar la lista.', copyListTip: 'Copia los nombres por color («W - nombre en tu idioma — nombre en inglés»), ordenados por tu idioma.',
     undoDone: 'Cambio deshecho.', undoNone: 'No hay nada que deshacer.', dupDone: 'Duplicada como «{name}».',
     coachT: 'Avisos del sobre', coachInter: 'Falta interacción: ningún hechizo para quitar o frenar criaturas.', coachCurve: 'Curva alta: demasiadas criaturas de coste 4 o más.',
     coachLow: 'Pocas criaturas baratas: hacen falta al menos 3 de coste 2 o menos.', coachStar: 'Sin candidatas a heraldo: añade una criatura de coste 3 o más con habilidad.',
     coachRare: 'Muchas raras o míticas: sube el precio y se parece poco a un sobre real.',     coachOk: 'Curva, interacción y heraldos en orden.' });
   Object.assign(TX.en, { autoFill: 'Complete with criteria', autoFillTip: 'Fills what is missing using the generator’s criteria: curve, rarity, interaction and heralds; keeps what you already chose.',
     undo: 'Undo', dupBtn: 'Duplicate', copySuffix: 'copy', autoDone: 'Pack completed: {n} cards added.', autoNothing: 'Nothing to complete: the pack is already full.',
+    copyList: 'Copy list', copyListDone: 'List copied: {n} names.', copyListEmpty: 'The collection has no cards.', copyListFail: 'Could not copy the list.', copyListTip: 'Copies the names by colour (“W - your language name — English name”), sorted by your language.',
     undoDone: 'Change undone.', undoNone: 'Nothing to undo.', dupDone: 'Duplicated as “{name}”.',
     coachT: 'Pack warnings', coachInter: 'No interaction: no spell to remove or slow creatures.', coachCurve: 'High curve: too many creatures costing 4 or more.',
     coachLow: 'Few cheap creatures: you need at least 3 costing 2 or less.', coachStar: 'No herald candidates: add a creature costing 3+ with an ability.',
     coachRare: 'Many rares or mythics: it gets expensive and looks little like a real pack.',     coachOk: 'Curve, interaction and heralds look fine.' });
   Object.assign(TX.fr, { autoFill: 'Compléter avec critères', autoFillTip: 'Remplit ce qui manque avec les critères du générateur : courbe, rareté, interaction et hérauts ; garde vos choix.',
     undo: 'Annuler', dupBtn: 'Dupliquer', copySuffix: 'copie', autoDone: 'Booster complété : {n} cartes ajoutées.', autoNothing: 'Rien à compléter : le booster est déjà plein.',
+    copyList: 'Copier la liste', copyListDone: 'Liste copiée : {n} noms.', copyListEmpty: 'La collection n’a pas de cartes.', copyListFail: 'Impossible de copier la liste.', copyListTip: 'Copie les noms par couleur (« W - nom dans votre langue — nom en anglais »), triés par votre langue.',
     undoDone: 'Modification annulée.', undoNone: 'Rien à annuler.', dupDone: 'Dupliquée sous « {name} ».',
     coachT: 'Alertes du booster', coachInter: 'Pas d’interaction : aucun sort pour retirer ou ralentir des créatures.', coachCurve: 'Courbe haute : trop de créatures à coût 4 ou plus.',
     coachLow: 'Peu de créatures bon marché : il en faut au moins 3 à coût 2 ou moins.', coachStar: 'Aucun héraut possible : ajoutez une créature de coût 3+ avec une capacité.',
@@ -455,6 +462,22 @@
     COLORS.forEach(function (col) { S.packs[col].forEach(function (x) { manaOf(x); }); });
   }
 
+  /* ---------- cartas del set ----------
+     Primero la caché local (`effectcraft/cache/<set>.json`, la misma que usa el
+     desafío del día): carga sin conexión y sin esperas. Si no está, se pide a
+     Scryfall. Un fallo de red se explica en tu idioma, nunca con el texto inglés
+     del navegador («Failed to fetch»). */
+  /* Las cinco piezas (aviso de red, caché del set y sonda de conexión) viven
+     en `js/herald_cache.js`: el generador y el desafío del día usan las mismas. */
+  function HC() {
+    if (!window.HeraldCache) throw new Error(t('errOffline'));
+    return window.HeraldCache;
+  }
+  function netMsg(e) { return HC().netMsg(e, t('errOffline')); }
+  function loadSetCards(code) {
+    return HC().loadSetCards(code, { offline: t('errOffline'), empty: t('errEmpty'), load: t('errLoad') });
+  }
+
   /* ---------- pool del set ---------- */
   function loadPool() {
     var code = String(S.set || '').trim().toLowerCase();
@@ -468,9 +491,8 @@
     }
     if (!isPremier(code)) { say(t('notPremier', { s: code.toUpperCase() }), true); return Promise.resolve(null); }
     if (S.poolCache[code]) { S.pool = S.poolCache[code]; S.poolSet = code; afterPool(); return Promise.resolve(S.pool); }
-    if (typeof searchCards !== 'function') { say(t('errLoad'), true); return Promise.resolve(null); }
     say(t('loading', { set: code.toUpperCase() }), false);
-    return searchCards('game:paper set:' + code, 3).then(function (list) {
+    return loadSetCards(code).then(function (list) {
       var out = (list || []).filter(function (c) {
         if (!c || !c.name || c.land) return false;
         if (String(c.set || '').toLowerCase() !== code) return false;  /* mismo símbodo de colección */
@@ -483,7 +505,7 @@
       afterPool();
       return out;
     }).catch(function (e) {
-      say('No se pudo cargar el set: ' + ((e && e.message) || e), true);
+      say('No se pudo cargar el set: ' + netMsg(e), true);
       return null;
     });
   }
@@ -1056,6 +1078,7 @@
         (isPremier(col.set) ? '' : ' · <b style="color:#e0613f">' + esc(t('notPremierBadge')) + '</b>') + '</span></div>' +
         '<div class="hgen-savedacts"><button type="button" class="btn sec sm" data-ccact="load" data-i="' + i + '">Cargar</button>' +
         '<button type="button" class="btn sec sm" data-ccact="dup" data-i="' + i + '">' + esc(t('dupBtn')) + '</button>' +
+        '<button type="button" class="btn sec sm" data-ccact="copy" data-i="' + i + '" title="' + esc(t('copyListTip')) + '">' + esc(t('copyList')) + '</button>' +
         '<button type="button" class="btn sec sm" data-ccact="export" data-i="' + i + '">Exportar</button>' +
         '<button type="button" class="btn sec sm" data-ccact="del" data-i="' + i + '">Borrar</button></div></div>';
     }).join('');
@@ -1069,6 +1092,8 @@
           duplicateCollection(i);
         } else if (act === 'export') {
           exportCollection(i);
+        } else if (act === 'copy') {
+          copyCollection(i);
         } else {
           var sel = el('ccPick');
           if (sel) { sel.value = String(i); sel.dispatchEvent(new Event('change', { bubbles: true })); }
@@ -1224,9 +1249,14 @@
       return idbSet('collections', all).then(function () { return at; });
     }).then(function (at2) {
       try { if (window.__capSetup && window.__capSetup.resetExt) window.__capSetup.resetExt(); } catch (e) {}
-      return readAll().then(function () { pick(at2); say(t('saved', { name: nm }), false); });
+      return readAll().then(function () {
+        /* luego se recarga el set, que pinta su propio aviso: «Guardada» va después
+           para que se lea. Un fallo de red al recargar no es un fallo de guardado. */
+        try { pick(at2); } catch (e) { console.warn('[cap-coll] set', e); }
+        say(t('saved', { name: nm }), false);
+      });
     }).catch(function (e) {
-      say('No se pudo guardar: ' + ((e && e.message) || e), true);
+      say('No se pudo guardar: ' + netMsg(e), true);
     });
   }
   function removeCollection() {
@@ -1257,6 +1287,89 @@
     a.download = (col.name || 'coleccion') + '.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  /* ---------- copiar la colección a texto (solo nombres) ----------
+     Una línea por carta, sin cantidades, agrupada por color en el orden W, U, B,
+     R, G y con la letra del color delante («W - Llanura — Plains»). Dentro del
+     color va primero el nombre en el idioma de la colección, ordenado por ese
+     nombre, y detrás el inglés; con la colección en EN sale solo el inglés. Los
+     nombres localizados salen de Scryfall (`printed_name`), nunca de una
+     traducción automática. */
+  function collectionGroups(col) {
+    var seen = {}, out = [];
+    COLORS.forEach(function (c) {
+      var names = [];
+      ((col && col.packs && col.packs[c]) || []).forEach(function (x) {
+        var nm = String((x && x.name) || x || '').trim();
+        if (!nm || seen[nm.toLowerCase()]) return;
+        seen[nm.toLowerCase()] = 1;
+        names.push(nm);
+      });
+      names.sort(function (a, b) { return a.localeCompare(b, 'en', { sensitivity: 'base' }); });
+      if (names.length) out.push({ color: c, names: names });
+    });
+    return out;
+  }
+  function collectionNames(col) {
+    var out = [];
+    collectionGroups(col).forEach(function (g) { out = out.concat(g.names); });
+    return out;
+  }
+  async function collectionText(col) {
+    var groups = collectionGroups(col);
+    if (!groups.length) return '';
+    var L = String((col && col.lang) || 'es').slice(0, 2).toLowerCase();
+    var map = {};
+    if (L !== 'en' && typeof fetchLocSet === 'function') {
+      var set = String((col && col.set) || '').toLowerCase();
+      if (set) { try { map = (await fetchLocSet(L, set)) || {}; } catch (e) { map = {}; } }
+    }
+    var lines = [];
+    groups.forEach(function (g) {
+      var rows = g.names.map(function (nm) {
+        var hit = map[nm.toLowerCase()];
+        var loc = hit && hit.name;
+        var hasLoc = !!(loc && loc !== nm);
+        return { en: nm, loc: hasLoc ? loc : '', key: hasLoc ? loc : nm };
+      });
+      /* dentro del color manda el idioma de la colección; el inglés queda detrás */
+      rows.sort(function (a, b) { return a.key.localeCompare(b.key, L, { sensitivity: 'base' }); });
+      rows.forEach(function (r) {
+        lines.push(g.color + ' - ' + (r.loc ? r.loc + ' — ' + r.en : r.en));
+      });
+    });
+    return lines.join('\n');
+  }
+  function copyPlain(txt, done) {
+    var fallback = function () {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:-1000px;left:-1000px;opacity:0';
+        document.body.appendChild(ta); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) done(); else say(t('copyListFail'), true);
+      } catch (e) { say(t('copyListFail'), true); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
+  }
+  function copyCollection(i) {
+    var col = (S.list || [])[i];
+    if (!col) return;
+    collectionText(col).then(function (txt) {
+      if (!txt) { say(t('copyListEmpty'), true); return; }
+      copyPlain(txt, function () { say(t('copyListDone', { n: collectionNames(col).length }), false); });
+    }).catch(function () { say(t('copyListFail'), true); });
+  }
+  function copyCurrent() {
+    var col = { lang: S.lang || 'es', set: S.set || '', packs: S.packs };
+    collectionText(col).then(function (txt) {
+      if (!txt) { say(t('copyListEmpty'), true); return; }
+      copyPlain(txt, function () { say(t('copyListDone', { n: collectionNames(col).length }), false); });
+    }).catch(function () { say(t('copyListFail'), true); });
   }
 
   /* ---------- construcción de la sección ---------- */
@@ -1338,8 +1451,9 @@
           '<div id="ccAnalysis" style="margin-top:8px"></div>' +
           '<div id="ccTestHost"></div>' +
           '<div class="panel flat" style="margin-top:12px"><h3>' + esc(t('savedTitle')) + '</h3><div id="ccSaved"></div></div>' +
-          '<div class="row" style="margin-top:12px;justify-content:space-between">' +
+          '<div class="row" style="margin-top:12px;justify-content:space-between;gap:8px">' +
             '<button class="btn" type="button" id="ccSave">' + esc(t('save')) + '</button>' +
+            '<button class="btn sec" type="button" id="ccCopy" title="' + esc(t('copyListTip')) + '">' + esc(t('copyList')) + '</button>' +
             '<span class="mu xs" id="ccHint"></span>' +
           '</div>' +
         '</div>' +
@@ -1484,6 +1598,7 @@
     el('ccBasicAdd').addEventListener('click', addBasic);
     el('ccFill').addEventListener('click', fillBasics);
     el('ccSave').addEventListener('click', save);
+    if (el('ccCopy')) el('ccCopy').addEventListener('click', copyCurrent);
     return true;
   }
 
@@ -1579,6 +1694,7 @@
     });
   }
   window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks, autoFill: autoFill, undo: undo,
+      textFor: collectionText, namesFor: collectionNames, copyText: copyCollection, copyCurrent: copyCurrent,
       current: currentCollection, list: listCollections,
       canUndo: function () { return UNDO.stack.length > 0; }, duplicate: duplicateCollection, t: t };
     window.__captainPrintPacks = collectionPrintPacks;

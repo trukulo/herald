@@ -649,7 +649,7 @@ img{content-visibility:auto}
 #kpal li{padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
 #kpal li.s{background:#e6b84a1f;color:var(--au2)}
 #kpal li small{color:var(--mu)}
-#kHint{position:fixed;right:12px;bottom:12px;z-index:40;font:600 11px 'Hanken Grotesk',sans-serif;color:var(--mu);background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:5px 9px;cursor:pointer}
+#kHint{position:fixed;right:16px;bottom:58px;z-index:40;font:600 11px 'Hanken Grotesk',sans-serif;color:var(--mu);background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:5px 9px;cursor:pointer}
 @media(max-width:700px){#kHint{display:none}}
 
 /* ===== UX LAYER 2: mesa de juego + editor ===== */

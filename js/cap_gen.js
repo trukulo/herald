@@ -23,13 +23,19 @@
   var TX = {
     es: { nav: 'Generador', title: 'Generador de colecciones',
       lede: 'Carga una expansión principal (premier set), monta los cinco sobres de 20 cartas (uno por color) y guárdalos: la colección sale luego en «Preparar partida», como las de siempre.',
-      notPremier: '«{s}» no es una expansión principal. Heraldo solo admite premier sets: expansiones y sets core. No valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.' },
+      notPremier: '«{s}» no es una expansión principal. Heraldo solo admite premier sets: expansiones y sets core. No valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.',
+      offline: 'sin conexión con Scryfall. Revisa tu conexión y vuelve a intentarlo.',
+      empty: 'Scryfall no devolvió cartas de ese set.' },
     en: { nav: 'Pack generator', title: 'Collection generator',
       lede: 'Load a premier set, build the five 20-card packs (one per colour) and save the collection: it then shows up in “Set up game”, like the old ones.',
-      notPremier: '“{s}” is not a premier set. Herald only allows premier sets: expansions and core sets. Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath are not allowed.' },
+      notPremier: '“{s}” is not a premier set. Herald only allows premier sets: expansions and core sets. Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath are not allowed.',
+      offline: 'no connection to Scryfall. Check your connection and try again.',
+      empty: 'Scryfall returned no cards for that set.' },
     fr: { nav: 'Générateur', title: 'Générateur de collections',
       lede: 'Chargez une extension principale, composez les cinq paquets de 20 cartes (un par couleur) et enregistrez la collection : elle apparaît ensuite dans « Préparer la partie ».',
-      notPremier: '« {s} » n’est pas une extension principale. Héraut n’admet que les premier sets : extensions et sets core. Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.' }
+      notPremier: '« {s} » n’est pas une extension principale. Héraut n’admet que les premier sets : extensions et sets core. Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.',
+      offline: 'pas de connexion à Scryfall. Vérifiez votre connexion et réessayez.',
+      empty: 'Scryfall n’a renvoyé aucune carte pour ce set.' }
   };
   var lang = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
   if (!TX[lang]) lang = 'es';
@@ -117,8 +123,22 @@
     return { name: name, type: 'Basic Land — ' + name, land: true, basic: true,
       ci: [color], cmc: 0, mana: '', img: img, sm: sm };
   }
+  /* Cartas del set: primero la caché local (`effectcraft/cache/<set>.json`, la misma
+     que usa el desafío del día), que carga sin conexión; si falta, se pide a Scryfall.
+     Un fallo de red se dice en tu idioma, no con el texto inglés del navegador. */
+  /* Las cinco piezas (aviso de red, caché del set y sonda de conexión) viven
+     en `js/herald_cache.js`: el editor de colecciones y el desafío del día
+     usan las mismas, así que aquí solo quedan los avisos ya traducidos. */
+  function tc(k) { return (TX[lang] || TX.es)[k]; }
+  function HC() {
+    if (!window.HeraldCache) throw new Error(tc('offline'));
+    return window.HeraldCache;
+  }
+  function netMsg(e) { return HC().netMsg(e, tc('offline')); }
+  function loadSetCards(code) {
+    return HC().loadSetCards(code, { offline: tc('offline'), empty: tc('empty') });
+  }
   async function loadPool() {
-    if (typeof searchCards !== 'function') throw new Error('La red de cartas del tablero no está disponible.');
     var code = String((el('hgenSet') && el('hgenSet').value) || 'fdn').trim().toLowerCase();
     if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error('Código de set no válido.');
     if (code === 'plst') throw new Error('«The List» (PLST) mezcla sets y no es una colección válida.');
@@ -130,7 +150,7 @@
     /* las básicas no vienen del set: su arte sale de la caché del tablero */
     var basics = (typeof ensureBasics === 'function')
       ? ensureBasics().catch(function () {}) : Promise.resolve();
-    var list = await searchCards(q, 3);
+    var list = await loadSetCards(code);
     await basics;
     var out = (list || []).filter(function (c) {
       if (!c || !c.name) return false;
@@ -415,7 +435,7 @@
       savedStatus('Guardada «' + entry.name + '» (' + total + ' cartas, 20 por color). Ya sale en «Preparar partida».');
       renderSaved();
     } catch (e) {
-      savedStatus('No se pudo guardar: ' + ((e && e.message) || e), true);
+      savedStatus('No se pudo guardar: ' + netMsg(e), true);
       console.error('cap-gen save', e);
     }
   }
