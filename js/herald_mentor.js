@@ -172,12 +172,36 @@
 
   /* ---------- motivos ---------- */
 
-  /* devuelve { title, reason, tip, why } o null si la jugada sí es legal */
+  function game() {
+    try { return (typeof G !== 'undefined' && G) || null; } catch (e) { return null; }
+  }
+
+  function quickCard(card) {
+    try { return !!(isInstantCard(card) || hasFlashCard(card)); } catch (e) { return false; }
+  }
+
+  /* la jugada ya es legal para el motor: no hay nada que explicar */
+  function legal(card) {
+    try { return !!(typeof handOk === 'function' && handOk(card)); } catch (e) { return false; }
+  }
+
+  function manaInfo(P, card, extra, prefixTip) {
+    var cost = costOf(card);
+    var d = deficit(P, cost, extra || 0);
+    var nm = nameOf(card);
+    return {
+      why: 'mana', title: T('manaTitle', { c: nm }),
+      reason: T('mana', { c: nm, cost: costText(card, extra || 0), have: d.have, list: listText(d) }),
+      tip: (prefixTip ? T('taxTip') + ' ' : '') + landHint(P)
+    };
+  }
+
+  /* devuelve { title, reason, tip, why } o null si no hay nada que explicar */
   function whyFor(kind, opt) {
     opt = opt || {};
-    var G = window.G;
-    if (!G || !G.you || G.over) return null;
-    var P = G.you;
+    var s = game();
+    if (!s || !s.you || s.over) return null;
+    var P = s.you;
     var card = opt.card || null;
     var nm = card ? nameOf(card) : '';
 
@@ -188,42 +212,33 @@
       return null;
     }
 
-    if (G.turn !== 'you') return { why: 'turn', title: T('turnTitle'), reason: T('turn'), tip: '' };
-    if (G.phase === 'combat') return { why: 'combat', title: T('combatTitle', { c: nm }), reason: T('combat'), tip: '' };
-
     if (kind === 'herald') {
+      if (!card) return null;
       if (P.bf && P.bf.some(function (x) { return x && x._cmd; })) {
         return { why: 'herald', title: T('heraldTitle'), reason: T('herald'), tip: '' };
       }
-      var ce = costOf(card), ex = (P.cmdCount || 0) * 2;
-      if (!canPay(P, ce, ex)) {
-        var dh = deficit(P, ce, ex);
-        return {
-          why: 'mana', title: T('manaTitle', { c: nm }),
-          reason: T('mana', { c: nm, cost: costText(card, ex), have: dh.have, list: listText(dh) }),
-          tip: T('taxTip') + ' ' + landHint(P)
-        };
-      }
+      var ex = (P.cmdCount || 0) * 2;
+      var ce = costOf(card);
+      if (s.turn !== 'you') return { why: 'turn', title: T('turnTitle'), reason: T('turn'), tip: '' };
+      if (s.phase === 'combat') return { why: 'combat', title: T('combatTitle', { c: nm }), reason: T('combat'), tip: '' };
+      if (!canPay(P, ce, ex)) return manaInfo(P, card, ex, true);
       return null;
     }
 
     if (!card) return null;
+    if (legal(card)) return null;
+
     if (card.land) {
       if (P.landPlayed) return { why: 'land', title: T('landTitle'), reason: T('land', { c: nm }), tip: '' };
+      if (s.turn !== 'you') return { why: 'turn', title: T('turnTitle'), reason: T('turn'), tip: '' };
+      if (s.phase === 'combat') return { why: 'combat', title: T('combatTitle', { c: nm }), reason: T('combat'), tip: '' };
       return null;
     }
-    try { if (typeof castRefusal === 'function' && castRefusal(P, card)) return null; } catch (e) {}
-    try { if (typeof isAuraCard === 'function' && isAuraCard(card)) return null; } catch (e) {}
 
-    var cost = costOf(card);
-    if (!canPay(P, cost, 0)) {
-      var d = deficit(P, cost, 0);
-      return {
-        why: 'mana', title: T('manaTitle', { c: nm }),
-        reason: T('mana', { c: nm, cost: costText(card, 0), have: d.have, list: listText(d) }),
-        tip: landHint(P)
-      };
-    }
+    var quick = quickCard(card);
+    if (s.turn !== 'you' && !quick) return { why: 'turn', title: T('turnTitle'), reason: T('turn'), tip: '' };
+    if (s.phase === 'combat' && !quick) return { why: 'combat', title: T('combatTitle', { c: nm }), reason: T('combat'), tip: '' };
+    if (!canPay(P, costOf(card), 0)) return manaInfo(P, card, 0, false);
     return null;
   }
 
@@ -279,39 +294,38 @@
 
   /* ---------- clics ---------- */
 
-  function stop(ev) {
-    try { ev.preventDefault(); ev.stopImmediatePropagation(); } catch (e) {}
+  /* El mentor no corta ningún clic: solo mira y avisa. Así el zoom, el menú
+     de la carta y los botones siguen funcionando como siempre. */
+  function silent() {
+    var s = game();
+    return !s || !s.you || s.over || s.auto || !!window.__simFast;
   }
 
-  function onHand(ev, el) {
-    var G = window.G;
-    var idx = +el.dataset.hand;
-    var nm = idx >= 0 && G.you.hand ? G.you.hand[idx] : null;
-    if (nm == null) return;
-    var card = cardOfSafe(nm);
+  function onHand(el) {
+    var s = game();
+    if (!s || !s.you || !s.you.hand) return;
+    var nm = el.dataset && el.dataset.nm;
+    var card = nm ? cardOfSafe(nm) : null;
     if (!card) return;
     var info = whyFor('spell', { card: card });
-    if (!info) return;
-    stop(ev);
-    show(info, nameOf(card));
+    if (info) show(info, nameOf(card));
   }
 
-  function onCmd(ev) {
-    var G = window.G;
-    var card = G.you.cmd && G.you.cmd.name ? cardOfSafe(G.you.cmd.name) : null;
+  function onCmd() {
+    var s = game();
+    if (!s || !s.you) return;
+    var card = s.you.cmd && s.you.cmd.name ? cardOfSafe(s.you.cmd.name) : null;
     if (!card) return;
     var info = whyFor('herald', { card: card });
-    if (!info) return;
-    stop(ev);
-    show(info, nameOf(card));
+    if (info) show(info, nameOf(card));
   }
 
-  function onAttack(ev, el) {
-    var G = window.G;
-    if (!G || !G.you || G.over) return;
-    if (G.turn !== 'you' || G.phase !== 'combat') return;
+  function onAttack(el) {
+    var s = game();
+    if (!s || !s.you || s.over) return;
+    if (s.turn !== 'you' || s.phase !== 'combat') return;
     var id = +el.dataset.perm;
-    var c = (G.you.bf || []).find(function (x) { return x.id === id; });
+    var c = (s.you.bf || []).find(function (x) { return String(x.id) === String(id); });
     if (!c || !c.card) return;
     try { if (!isCreature(c)) return; } catch (e) { return; }
     var why = null;
@@ -320,23 +334,21 @@
     else { try { if (hasKw(c, 'defender')) why = 'defender'; } catch (e) {} }
     if (!why) return;
     var info = whyFor('attack', { card: c.card, reason: why });
-    if (!info) return;
-    stop(ev);
-    show(info, nameOf(c.card));
+    if (info) show(info, nameOf(c.card));
   }
 
   function install() {
     document.addEventListener('click', function (ev) {
+      if (silent()) return;
       var tgt = ev.target;
       if (!tgt || !tgt.closest) return;
-      if (typeof G === 'undefined' || !G || !G.you || G.over) return;
       var hand = tgt.closest('#jYouHand .hcard');
-      if (hand) return onHand(ev, hand);
-      var cmd = tgt.closest('#jCastCmd');
-      if (cmd) return onCmd(ev);
+      if (hand) return onHand(hand);
+      var cmd = tgt.closest('#jCmd');
+      if (cmd) return onCmd();
       var bf = tgt.closest('#jYouBf .bcard');
-      if (bf) return onAttack(ev, bf);
-    }, true);
+      if (bf) return onAttack(bf);
+    });
     document.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') hide();
     });

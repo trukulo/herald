@@ -78,6 +78,8 @@
     b.className = 'ba-card ' + (kind === 'atk' ? 'ba-atkcard' : 'ba-blkcard');
     b.dataset.id = p.id;
     b.dataset.kind = kind;
+    /* la vista grande del tablero busca [data-nm] al pasar el ratón */
+    b.dataset.nm = nameOf(p);
     var img = imgOf(p);
     /* las iniciales quedan siempre detrás: si la imagen tarda o falla, la
        carta sigue leyéndose en vez de ser un rectángulo vacío */

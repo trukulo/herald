@@ -1,0 +1,28 @@
+/* Ajustes de mesa: encantamientos a la derecha y botones del medio por encima. */
+
+/* ---------- encantamientos: al borde derecho del campo ---------- */
+body.playing #jugar.playing .jzone > .bcard.ench {
+  order: 99;                       /* detrás de las criaturas, al final de la fila */
+  margin-left: auto !important;    /* pegado a la derecha del campo */
+  margin-right: 4px !important;    /* un poquito de margen con el borde */
+}
+body.playing #jugar.playing .jzone > .bcard.ench + .bcard.ench { margin-left: 0 !important; }
+
+/* ---------- botones del medio: siempre por encima de las cartas ---------- */
+body.playing #jugar.playing .jmid {
+  position: relative;
+  z-index: 90;
+}
+body.playing #jugar.playing .jmid .btn,
+body.playing #jugar.playing .jmid .jstatus,
+body.playing #jugar.playing .jmid .jturn {
+  position: relative;
+  z-index: 1;
+}
+body.playing #jugar.playing .jmid #jNext {
+  box-shadow: 0 6px 18px #000a;
+}
+
+@media (max-width: 900px) {
+  body.playing #jugar.playing .jzone > .bcard.ench { margin-right: 3px !important; }
+}

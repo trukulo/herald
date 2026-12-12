@@ -335,7 +335,7 @@
             effects.push(effect);
             sourcePlayer.counterReady = sourcePlayer.counterReady || [];
             sourcePlayer.counterReady.push({source:sourceName,at:Date.now()});
-            if (typeof root.logLine==='function') root.logLine('Counter ready: '+sourceName, sourcePlayer===root.G.you?'you':'ai');
+            if (typeof root.logLine==='function') { const g2=currentGame(); root.logLine('Counter ready: '+sourceName, sourcePlayer===(g2&&g2.you)?'you':'ai'); }
           } else if (effect.kind === 'gainControl') {
             if (!opponent || moved(opponent, 'field') || moved(sourcePlayer, 'field')) return;
             handled=true;effects.push(effect);

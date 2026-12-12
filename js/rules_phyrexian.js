@@ -21,15 +21,14 @@
        Skrelv's Hive (vínculo vital a tus criaturas con tóxico) y
        Zealot's Conviction (dañar primero al encantado).
 
-   Aproximaciones (van a PLAN-REGLAS.md):
-     · Las habilidades activadas con «Activate only if an opponent
-       has three or more poison counters» (Chittering Skitterling,
-       Fleshless Gladiator, Sinew Dancer, The Seedcore) no están en
-       el motor de habilidades activadas: no se ofrecen.
-     · Viral Spawning tiene flashback siempre que está en el
-       cementerio; no se comprueba el veneno al lanzarlo.
-     · Bring the Ending contrarresta «unless pays» también con
-       veneno: el motor no guarda el hechizo en la pila.
+   Ahora también:
+     · Bring the Ending: con Corrupted contrarresta sin el «unless
+       pays»; sin veneno, el rival paga como cualquier «unless».
+     · Viral Spawning: su flashback solo se ofrece con Corrupted
+       (`rules_more.js` marca ese caso y `rules_phyrexian` da la
+       condición a través de `PHYREXIAN.corrupted`).
+     · Las cuatro habilidades activadas con veneno viven en
+       `js/rules_poison.js` (insignia «☣»).
    ============================================================ */
 (() => {
   if (typeof G === 'undefined' || typeof applySpell !== 'function') return;
@@ -59,7 +58,8 @@
         'phx.drain': 'Corrupted: {p} pierde {n} vidas.',
         'phx.atlas': 'Phyrexian Atlas se gira: {p} pierde 1 vida.',
         'phx.hatchery': 'Goliath Hatchery roba {n} carta(s) por el tóxico de {c}.',
-        'phx.hive': 'Skrelv’s Hive: pierdes 1 vida y creas una ficha Mite con tóxico 1.'
+        'phx.hive': 'Skrelv’s Hive: pierdes 1 vida y creas una ficha Mite con tóxico 1.',
+        'phx.counter': 'Corrupted: Bring the Ending contrarresta el hechizo sin el pago de {2}.'
       });
       Object.assign(I18N.en, {
         'phx.corrupted': 'Corrupted: the opponent has {n} poison counters.',
@@ -67,7 +67,8 @@
         'phx.drain': 'Corrupted: {p} loses {n} life.',
         'phx.atlas': 'Phyrexian Atlas becomes tapped: {p} loses 1 life.',
         'phx.hatchery': 'Goliath Hatchery draws {n} card(s) for the toxic of {c}.',
-        'phx.hive': 'Skrelv’s Hive: you lose 1 life and create a Mite token with toxic 1.'
+        'phx.hive': 'Skrelv’s Hive: you lose 1 life and create a Mite token with toxic 1.',
+        'phx.counter': 'Corrupted: Bring the Ending counters the spell without the {2} payment.'
       });
       Object.assign(I18N.fr, {
         'phx.corrupted': 'Corrupted : l’adversaire a {n} marqueurs de poison.',
@@ -75,7 +76,8 @@
         'phx.drain': 'Corrupted : {p} perd {n} points de vie.',
         'phx.atlas': 'Phyrexian Atlas s’engage : {p} perd 1 point de vie.',
         'phx.hatchery': 'Goliath Hatchery pioche {n} carte(s) pour le toxique de {c}.',
-        'phx.hive': 'Skrelv’s Hive : vous perdez 1 point de vie et créez un jeton Mite avec toxique 1.'
+        'phx.hive': 'Skrelv’s Hive : vous perdez 1 point de vie et créez un jeton Mite avec toxique 1.',
+        'phx.counter': 'Corrupted : Bring the Ending contre le sort sans le paiement de {2}.'
       });
     }
   } catch (e) {}
@@ -111,6 +113,16 @@
     const nm = low((c && c.name) || srcName || '');
     const ok = corrupted(P);
     const foe = other(P);
+
+    /* Bring the Ending: con Corrupted se contrarresta sin el «unless pays»;
+       se quita esa frase para que `rules_extra` no cobre el impuesto. */
+    if (/bring the ending/.test(nm) && ok) {
+      const plain = Object.assign({}, c, {
+        oracle: o.replace(/counter target spell unless its controller pays \{\d+\}\./i, 'Counter target spell.')
+      });
+      log(T('phx.counter'), who(P));
+      return baseSpell.call(this, P, plain, srcName, quiet);
+    }
 
     /* Anoint with Affliction: destierra una criatura de coste 3 o menos;
        con Corrupted, cualquiera. Se resuelve aquí y no en `applySpell`,

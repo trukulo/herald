@@ -1,0 +1,14 @@
+/* ===== rules-poison · insignia «☣» de las habilidades con veneno ===== */
+/* Va debajo de la insignia «◆» de rules-counters (arriba a la derecha), con el
+   mismo estilo para que se lean como una sola familia de botones. */
+.bcard .psn-act{
+  position:absolute;right:3px;top:24px;z-index:9;
+  min-width:18px;height:18px;padding:0 4px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid #8fbf7a;border-radius:999px;background:#16220ff2;color:#c8e9a8;
+  font:800 11px/1 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer;
+  box-shadow:0 2px 6px #000a
+}
+.bcard .psn-act:hover{background:#c8e9a8;color:#14200c;border-color:#eaffd4}
+#jYouBf .bcard .psn-act,#jPileView .bcard .psn-act{pointer-events:auto}
+#jPileView .bcard .psn-act{top:3px}

@@ -103,6 +103,7 @@
         'rm.ability': 'Habilidades de la carta',
         'rm.actUse': '{c}: {a}.',
         'rm.needMana': 'No hay maná para {c}.',
+        'rm.needCorrupted': 'Ese flashback pide Corrupted: el rival necesita 3 o más contadores de veneno.',
         'rm.behold': 'Contemplar a un Jace: {c}.',
         'rm.beholdTap': '{c} entra girada: no hay ningún Jace.',
         'rm.gyCast': 'Lanzar desde el cementerio',
@@ -202,6 +203,7 @@
         'rm.ability': 'Card abilities',
         'rm.actUse': '{c}: {a}.',
         'rm.needMana': 'Not enough mana for {c}.',
+        'rm.needCorrupted': 'That flashback needs Corrupted: the opponent needs three or more poison counters.',
         'rm.behold': 'Behold a Jace: {c}.',
         'rm.beholdTap': '{c} enters tapped: no Jace around.',
         'rm.gyCast': 'Cast from graveyard',
@@ -301,6 +303,7 @@
         'rm.ability': 'Capacités de la carte',
         'rm.actUse': '{c} : {a}.',
         'rm.needMana': 'Mana insuffisant pour {c}.',
+        'rm.needCorrupted': 'Ce flashback demande Corrupted : l’adversaire a besoin de trois marqueurs de poison ou plus.',
         'rm.behold': 'Contempler un Jace : {c}.',
         'rm.beholdTap': '{c} arrive engagé : aucun Jace.',
         'rm.gyCast': 'Lancer depuis le cimetière',
@@ -444,6 +447,9 @@
     if (dm && ((card.faces || []).length > 1)) return { mode: 'disturb', mana: dm[1], discard: false };
     const fm = o.match(/(?:^|\n)\s*flashback\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)/i);
     if (fm) return { mode: 'flashback', mana: fm[1], discard: /flashback[^\n]*discard a card/i.test(o) };
+    /* «it has flashback {…}» condicionada (Viral Spawning: solo con Corrupted) */
+    const cf = o.match(/it has flashback\s*((?:\{[^}]+\})+)/i);
+    if (cf) return { mode: 'flashback', mana: cf[1], discard: false, needsCorrupted: true };
     /* escapar: coste alternativo y cartas que se exilian de más */
     const em = o.match(/\bescape\s*[\u2014:\u2013-]?\s*((?:\{[^}]+\})+)[^\n]*?exile\s+(\w+)\s+other cards?\s+from your graveyard/i);
     if (em) {
@@ -1258,6 +1264,10 @@
     if (!card) return false;
     const info = flashbackInfo(card);
     if (!info) return false;
+    if (info.needsCorrupted && !(window.PHYREXIAN && typeof window.PHYREXIAN.corrupted === 'function' && window.PHYREXIAN.corrupted(P))) {
+      if (P === G.you && typeof toast === 'function') toast(T('rm.needCorrupted'));
+      return false;
+    }
     const mode = fixedMode || info.mode;
     const jump = mode === 'jump';
     const gi = (P.gy || []).findIndex(n => low(n) === low(name));
@@ -1486,6 +1496,7 @@
           const card = cardOf2(nm);
           const info = card ? flashbackInfo(card) : null;
           if (!info || idx < 0 || el.querySelector('.rm-gy')) return;
+          if (info.needsCorrupted && !(window.PHYREXIAN && typeof window.PHYREXIAN.corrupted === 'function' && window.PHYREXIAN.corrupted(G.you))) return;
           const b = makeBadge('rm-gy', '\u21ba', T('rm.gyCast') + ' \u00b7 ' + info.mana, () => {
             box.classList.remove('on');
             castFromGrave(G.you, nm, info.mode);

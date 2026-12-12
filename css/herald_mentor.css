@@ -8,7 +8,13 @@
   font:500 13px/1.45 'Hanken Grotesk',system-ui,sans-serif;
   opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;
 }
-#hmTip.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#hmTip.on{opacity:1;transform:translate(-50%,0)}
+/* el aviso nunca se come un clic del tablero; solo la «×» recibe el ratón */
+#hmTip .hm-x{pointer-events:auto}
+
+/* el botón del heraldo desactivado no recibe clics: los deja pasar a #jCmd,
+   que es quien explica el motivo */
+#jCastCmd:disabled{pointer-events:none}
 #hmTip .hm-head{display:flex;align-items:baseline;gap:8px;margin-bottom:4px}
 #hmTip .hm-brand{
   font:700 10px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;

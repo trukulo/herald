@@ -2282,7 +2282,7 @@ window.__CAPTAIN_ONLY=true;
 
   <div id="jFlash"></div>
 
-  <div class="overlay" id="jOver"><div class="dialog"><h2 id="jOverT">Fin</h2><p id="jOverP" class="mu"></p><div class="row"><button class="btn" id="jOverAgain" data-i18n="gp.again">Otra partida</button><button class="btn sec" data-go="sobres" data-i18n="gp.back">Volver al análisis</button></div></div></div>
+  <div class="overlay" id="jOver"><div class="dialog"><h2 id="jOverT">Fin</h2><p id="jOverP" class="mu"></p><div class="row"><button class="btn" id="jOverAgain" data-i18n="gp.again">Otra partida</button><button class="btn sec" data-go="jugar" data-i18n="gp.back">Volver</button></div></div></div>
 
 </section>
 
@@ -2503,7 +2503,7 @@ const I18N={
 
     'gp.concede':'Conceder','gp.blocks':'Declarar bloqueos','gp.confirmBlocks':'Confirmar bloqueos','gp.cmdZone':'Zona de mando','gp.log':'Registro',
 
-    'gp.again':'Otra partida','gp.back':'Volver al análisis','gp.easy':'Fácil','gp.normal':'Normal','gp.hard':'Difícil',
+    'gp.again':'Otra partida','gp.back':'Volver','gp.easy':'Fácil','gp.normal':'Normal','gp.hard':'Difícil',
 
     'pr.eyebrow':'Para la mesa','pr.title':'Imprimir','pr.listT':'Lista del mazo','pr.listP':'Una hoja limpia con el heraldo, la lista agrupada y los datos del mazo. Perfecta para llevar a la tienda.','pr.listBtn':'Imprimir lista',
 
@@ -2724,7 +2724,7 @@ const I18N={
 
     'gp.concede':'Concede','gp.blocks':'Declare blockers','gp.confirmBlocks':'Confirm blocks','gp.cmdZone':'Command zone','gp.log':'Log',
 
-    'gp.again':'Play again','gp.back':'Back to analysis','gp.easy':'Easy','gp.normal':'Normal','gp.hard':'Hard',
+    'gp.again':'Play again','gp.back':'Back','gp.easy':'Easy','gp.normal':'Normal','gp.hard':'Hard',
 
     'pr.eyebrow':'For the table','pr.title':'Print','pr.listT':'Deck list','pr.listP':'One clean sheet with the herald, the grouped list and the deck data. Perfect to take to the shop.','pr.listBtn':'Print list',
 
@@ -2945,7 +2945,7 @@ const I18N={
 
     'gp.concede':'Concéder','gp.blocks':'Déclarer les bloqueurs','gp.confirmBlocks':'Confirmer les blocages','gp.cmdZone':'Zone de commandement','gp.log':'Journal',
 
-    'gp.again':'Rejouer','gp.back':'Retour à l’analyse','gp.easy':'Facile','gp.normal':'Normal','gp.hard':'Difficile',
+    'gp.again':'Rejouer','gp.back':'Retour','gp.easy':'Facile','gp.normal':'Normal','gp.hard':'Difficile',
 
     'pr.eyebrow':'Pour la table','pr.title':'Imprimer','pr.listT':'Liste du deck','pr.listP':'Une feuille propre avec le héraut, la liste groupée et les données du deck. Parfaite pour la boutique.','pr.listBtn':'Imprimer la liste',
 
@@ -6605,6 +6605,12 @@ document.addEventListener('mouseover',e=>{
 });
 
 document.addEventListener('mouseout',e=>{if(!e.relatedTarget)hideZoom()});
+
+/* teclado: la carta enfocada con Tab también abre la vista grande (bloqueos y listas) */
+
+document.addEventListener('focusin',e=>{const t=nmTarget(e);if(t)showZoom(t)});
+
+document.addEventListener('focusout',e=>{const t=nmTarget(e);if(t&&_zEl)scheduleHideZoom()});
 
 document.addEventListener('click',()=>hideZoom(),true);
 
@@ -15892,6 +15898,8 @@ function applyPerm(el,x,fresh){
 
   el.classList.toggle('sick',!!(isCreature(x)&&x.summoning));
 
+  el.classList.toggle('ench',!!(x.card&&/enchantment/i.test(String(x.card.type||''))&&!x.card.land));
+
   el.dataset.nm=x.card.name;
 
   el.title=cardName(x.card)+(x.dmg?' · '+x.dmg:'');
@@ -23676,7 +23684,7 @@ const img=n=>{const c=cardOfSafe(n);return c?cardImg(c):''};
 
 function pile(el,kind,list){
 
- if(!el)return;list=(list||[]).filter(x=>{if(typeof x==='string'&&x)return true;if(!pile._warned){pile._warned=true;console.warn('pile '+kind+': entrada sin nombre de carta',x)}return false});const n=list.length;el.classList.add('pile',kind);el.classList.toggle('has',n>0);
+ if(!el)return;list=(list||[]).map(x=>(x&&typeof x==='object')?(x.name||(x.card&&x.card.name)||x.n||''):x).filter(x=>{if(typeof x==='string'&&x)return true;if(!pile._warned){pile._warned=true;console.warn('pile '+kind+': entrada sin nombre de carta',x)}return false});const n=list.length;el.classList.add('pile',kind);el.classList.toggle('has',n>0);
 
  let inner='';
 
@@ -29505,7 +29513,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 <style id="rules-more-css">@import url("css/rules_more.css?v=20261127a");</style>
 
 <script id="rules-turnhook" src="js/rules_turnhook.js?v=20261210a"></script>
-<script id="rules-more" src="js/rules_more.js?v=20261209b"></script>
+<script id="rules-more" src="js/rules_more.js?v=20261212a"></script>
 
 <script id="fdn-deck">
 
@@ -30550,7 +30558,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <script id="lib-gy" src="js/lib_gy.js?v=20261211c"></script>
 
-<script id="forge-compat" src="js/forge_compat.js?v=20261202h"></script>
+<script id="forge-compat" src="js/forge_compat.js?v=20261212a"></script>
 
   <script id="net-cache" src="js/net_cache.js"></script>
 
@@ -30558,7 +30566,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <style id="block-arena-css">@import url("css/block_arena.css?v=20261127j");</style>
 
-<script id="block-arena" src="js/block_arena.js?v=20261127h"></script>
+<script id="block-arena" src="js/block_arena.js?v=20261212a"></script>
 
 <style id="deck-search-css">@import url("css/deck_search.css?v=20261127o");</style>
 
@@ -34940,12 +34948,14 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script id="rules-keywords2" src="js/rules_keywords2.js?v=20261210a"></script>
 <script id="rules-more2" src="js/rules_more2.js?v=20261211a"></script>
 <script id="rules-extra" src="js/rules_extra.js?v=20261210a"></script>
-<script id="rules-phyrexian" src="js/rules_phyrexian.js?v=20261211a"></script>
+<script id="rules-phyrexian" src="js/rules_phyrexian.js?v=20261212a"></script>
 
 <script id="rules-delirium" src="js/rules_delirium.js?v=20261211a"></script>
 <script id="rules-random" src="js/rules_random.js?v=20261211a"></script>
 <style id="rules-counters-css">@import url("css/rules_counters.css?v=20261211a");</style>
 <script id="rules-counters" src="js/rules_counters.js?v=20261211b"></script>
+<style id="rules-poison-css">@import url("css/rules_poison.css?v=20261212a");</style>
+<script id="rules-poison" src="js/rules_poison.js?v=20261212a"></script>
 <script id="rules-auras-pt" src="js/rules_auras_pt.js?v=20261211a"></script>
 <script src="js/herald_editor.js?v=20261211c"></script>
 <script src="js/herald_print.js?v=20261206b"></script>
@@ -34959,5 +34969,14 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="herald-daily-css">@import url("css/herald_daily.css?v=20261211b");</style>
 <script id="herald-daily" src="js/herald_daily.js?v=20261211f"></script>
 <script id="herald-campaign" src="js/herald_campaign.js?v=20261211g"></script>
-<!-- mentor de reglas (idea 4) aparcado: sus archivos están, pero no se cargan
-     hasta terminarlo y probarlo -->
+<script id="herald-rival" src="js/herald_rival.js?v=20261211b"></script>
+<style id="herald-war-css">@import url("css/herald_war.css?v=20261211e");</style>
+<script id="herald-war" src="js/herald_war.js?v=20261211d"></script>
+<style id="herald-achievements-css">@import url("css/herald_achievements.css?v=20261211c");</style>
+<script id="herald-achievements" src="js/herald_achievements.js?v=20261211c"></script>
+<script id="herald-horde-cubes" src="js/herald_horde_cubes.js?v=20261212a"></script>
+<style id="herald-horde-css">@import url("css/herald_horde.css?v=20261212h");</style>
+<script id="herald-horde" src="js/herald_horde.js?v=20261212z"></script>
+<style id="herald-mentor-css">@import url("css/herald_mentor.css?v=20261211a");</style>
+<script id="herald-mentor" src="js/herald_mentor.js?v=20261211a"></script>
+<style id="herald-board-ui-css">@import url("css/herald_board_ui.css?v=20261212c");</style>

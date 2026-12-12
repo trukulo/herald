@@ -1,0 +1,39 @@
+/* Modo horda: panel de 10 niveles dentro de «Jugar». */
+#jugar.playing .horde-box{display:none!important}
+#jugar .horde-box{
+  margin:14px 0 4px;padding:12px 14px 13px;border:1px solid #b06a3f66;border-radius:14px;
+  background:linear-gradient(180deg,#1b120ef2,#0d0907f7);color:#f2e6d6;
+  font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-shadow:0 12px 30px #0007,inset 0 1px 0 #ffffff08;
+}
+#jugar .horde-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+#jugar .horde-head b{font:700 14px 'Fraunces',serif;letter-spacing:.2px;color:#ffd0a3}
+#jugar .horde-head span{font-size:11.5px;color:#bda88f}
+#jugar .horde-levels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+#jugar .horde-lv{
+  position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:6px 2px 5px;border:1px solid #ffffff1f;border-radius:9px;cursor:pointer;
+  background:linear-gradient(180deg,#2a1a12,#160d09);color:#e9d8c3;
+  font:inherit;transition:border-color .15s ease,transform .15s ease;
+}
+#jugar .horde-lv:hover{border-color:#e8a056;transform:translateY(-1px)}
+#jugar .horde-lv small{font-size:8px;letter-spacing:.04em;text-transform:uppercase;color:#b08f72;white-space:nowrap}
+#jugar .horde-lv b{font:800 15px/1 'Hanken Grotesk',system-ui,sans-serif;color:#ffce9a}
+#jugar .horde-lv i{position:absolute;right:3px;top:2px;font-style:normal;font-size:9px;color:#9bdc94}
+#jugar .horde-help{margin-top:9px;border-top:1px solid #ffffff12;padding-top:8px;font-size:11.5px;color:#d9c7b1}
+#jugar .horde-help summary{cursor:pointer;color:#ffce9a;font-weight:600;font-size:11.5px;letter-spacing:.02em}
+#jugar .horde-help p{margin:6px 0 0;line-height:1.45}
+#jugar .horde-help p b{color:#ffd9b0}
+/* junto a la horda van sus turnos restantes, no vidas */
+.jinfo .horde-hud{
+  display:inline-flex;align-items:baseline;gap:5px;padding:2px 9px 3px;border-radius:999px;
+  border:1px solid #b06a3f66;background:#2a1a12c9;color:#ffd0a3;
+  font:700 13px/1.25 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;white-space:nowrap;
+}
+.jinfo .horde-hud[title]{cursor:help}
+#jugar .horde-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:11.5px;color:#c3ae95}
+#jugar .horde-msg{margin-left:auto;color:#ffce9a}
+@media(max-width:700px){
+  #jugar .horde-levels{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #jugar .horde-lv small{font-size:7.5px}
+}

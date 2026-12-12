@@ -324,6 +324,14 @@
     can.forEach(function(a){
       if (a._goaded && (!a._goadedTurn || turnNo - a._goadedTurn <= 1) && out.indexOf(a) < 0) out.push(a);
     });
+    /* idea 6: el estilo del rival decide con quién ataca */
+    try {
+      var rv = window.RIVAL;
+      if (rv && typeof rv.attackChoice === 'function') {
+        var pc = rv.attackChoice(P, out, blockers, can);
+        if (Array.isArray(pc) && pc.length) out = pc;
+      }
+    } catch (e){}
     return out;
   }
 
@@ -504,6 +512,8 @@
                   if (/board wipe|destroy all|each creature/.test(o)) s += 10;
                   s -= Math.max(0, (c.cmc || 0) - 4) * 2;
                   s += Math.min(5, c.cmc || 0);            /* gastar maná: a igualdad, la más cara */
+                  /* idea 6: el rival con personalidad tiene sus preferencias */
+                  try { var rv = window.RIVAL; if (rv && typeof rv.castScore === 'function') s += rv.castScore(P, c) || 0; } catch (e){}
                   return s;
                 };
                 opts.sort(function(a, b){
