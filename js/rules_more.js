@@ -100,6 +100,10 @@
         'rm.mentor': 'Mentor: +1/+1 a {t}.',
         'rm.afterlife': 'Ultratumba: {n} Espíritu(s) 1/1 con volar.',
         'rm.convoke': 'Convocar: se giran {n} criatura(s) para pagar.',
+        'rm.survCtr': 'Vigilancia: {n} contador(es) +1/+1 en {c}.',
+        'rm.survDmg': 'Vigilancia: {c} hace {n} de daño a cada rival.',
+        'rm.survDraw': 'Vigilancia: {c} roba una carta.',
+        'rm.survGy': 'Vigilancia: {c} vuelve del cementerio a la mano.',
         'rm.ability': 'Habilidades de la carta',
         'rm.actUse': '{c}: {a}.',
         'rm.needMana': 'No hay maná para {c}.',
@@ -200,6 +204,10 @@
         'rm.mentor': 'Mentor: +1/+1 on {t}.',
         'rm.afterlife': 'Afterlife: {n} 1/1 Spirit(s) with flying.',
         'rm.convoke': 'Convoke: {n} creature(s) tapped to pay.',
+        'rm.survCtr': 'Surveil: {n} +1/+1 counter(s) on {c}.',
+        'rm.survDmg': 'Surveil: {c} deals {n} damage to each opponent.',
+        'rm.survDraw': 'Surveil: {c} draws a card.',
+        'rm.survGy': 'Surveil: {c} returns from the graveyard to your hand.',
         'rm.ability': 'Card abilities',
         'rm.actUse': '{c}: {a}.',
         'rm.needMana': 'Not enough mana for {c}.',
@@ -300,6 +308,10 @@
         'rm.mentor': 'Mentor : +1/+1 sur {t}.',
         'rm.afterlife': 'Après-vie : {n} Esprit(s) 1/1 avec vol.',
         'rm.convoke': 'Convocation : {n} créature(s) engagée(s) pour payer.',
+        'rm.survCtr': 'Surveillance : {n} marqueur(s) +1/+1 sur {c}.',
+        'rm.survDmg': 'Surveillance : {c} inflige {n} blessures à chaque adversaire.',
+        'rm.survDraw': 'Surveillance : {c} pioche une carte.',
+        'rm.survGy': 'Surveillance : {c} revient du cimetière en main.',
         'rm.ability': 'Capacités de la carte',
         'rm.actUse': '{c} : {a}.',
         'rm.needMana': 'Mana insuffisant pour {c}.',
@@ -607,20 +619,37 @@
   /* «si fue estimulado»: se queda o se va la frase entera */
   function stripKicked(text) {
     return String(text || '').split('\n').map(line =>
-      line.replace(/(?:^|[.!?]\s+)(?:if (?:this spell|it) was kicked,)[^.!?]*[.!?]?/gi, ' ')
+      line.replace(/(?:^|[.!?]\s+)(?:if (?:this spell|this creature|it) was kicked,)[^.!?]*[.!?]?/gi, ' ')
     ).join('\n').replace(/\s{2,}/g, ' ').trim();
   }
   function keepKicked(text) {
-    return String(text || '').replace(/if (?:this spell|it) was kicked,\s*/gi, '').replace(/\binstead\b/gi, '');
+    return String(text || '').replace(/if (?:this spell|this creature|it) was kicked,\s*/gi, '').replace(/\binstead\b/gi, '');
   }
 
-  /* ---------- subestimación: daño por cada criatura en el cementerio ---------- */
+  /* ---------- subestimación: daño por cada criatura en el cementerio ----------
+     Dos redacciones: «for each creature card in your graveyard» (Lotleth Giant)
+     y «where X is the number of creature cards in your graveyard» (Moodmark
+     Painter, Vigorspore Wurm, Kraul Harpooner). La segunda dejaba la X sin
+     resolver, así que el bono era nulo. */
+  function ugX(n, text) {
+    return String(text)
+      .replace(/\+x\/\+x/gi, '+' + n + '/+' + n)
+      .replace(/\+x\/\+0/gi, '+' + n + '/+0')
+      .replace(/\+0\/\+x/gi, '+0/+' + n)
+      .replace(/reveal the top x cards/gi, 'reveal the top ' + n + ' cards')
+      .replace(/,?\s*where x is the number of creature cards in your graveyard/gi, '');
+  }
   function undergrowth(P, text) {
-    if (!/undergrowth/i.test(text) || !/for each creature card in your graveyard/i.test(text)) return text;
+    if (!/undergrowth/i.test(String(text))) return text;
     const n = (P.gy || []).filter(nm => { const c = cardOf2(nm); return c && c.creature; }).length;
-    return text
-      .replace(/deals? (\d+) damage/gi, (m, d) => 'deals ' + (+d * Math.max(1, n)) + ' damage')
-      .replace(/for each creature card in your graveyard/gi, '');
+    let out = text;
+    if (/for each creature card in your graveyard/i.test(out)) {
+      out = String(out)
+        .replace(/deals? (\d+) damage/gi, (m, d) => 'deals ' + (+d * Math.max(1, n)) + ' damage')
+        .replace(/for each creature card in your graveyard/gi, '');
+    }
+    if (/where x is the number of creature cards in your graveyard/i.test(out)) out = ugX(n, out);
+    return out;
   }
 
   /* ============================================================
@@ -1002,6 +1031,69 @@
       return deathsBase.apply(this, arguments);
     };
   }
+
+  /* ---------- «siempre que vigiles» (GRN, RNA) ----------
+     El motor mira las cartas de arriba pero no avisa a quien espera la
+     vigilancia: Thoughtbound Phantasm, Whispering Snitch, Dimir Spybug y
+     Blood Operative se quedaban sin efecto. `applyScry` avisa al terminar. */
+  window.__surveilPayoff = function (P) {
+    if (!P || !P.bf || typeof G === 'undefined') return;
+    try {
+      const turn = G.turnNo || 0;
+      if (P._survTurn !== turn) { P._survTurn = turn; P._survN = 0; }
+      P._survN = (P._survN || 0) + 1;
+      const first = P._survN === 1;
+      (P.bf || []).slice().forEach(x => {
+        try {
+          if (!x || !x.card) return;
+          const o = low(textOf(x.card));
+          const i = o.indexOf('whenever you surveil');
+          if (i < 0) return;
+          if (/for the first time each turn/.test(o) && !first) return;
+          const clause = o.slice(i);
+          const cm = clause.match(/put (a|one|two|three|\d+) \+1\/\+1 counters? on (?:this creature|it)/);
+          if (cm) {
+            const n = num(cm[1]);
+            addC(x, n);
+            log(T('rm.survCtr', { c: nameOf(x), n }), who(P));
+            return;
+          }
+          const dm = clause.match(/deals? (\d+) damage to each opponent(?: and you gain (\d+) life)?/);
+          if (dm) {
+            const foe = foeOf(P);
+            if (foe) foe.life -= +dm[1];
+            if (dm[2]) { try { gainLife(P, +dm[2]); } catch (e) { P.life += +dm[2]; } }
+            log(T('rm.survDmg', { c: nameOf(x), n: dm[1] }), who(P));
+            return;
+          }
+          if (/draw (a|one) card/.test(clause)) {
+            try { draw(P, 1); } catch (e) {}
+            log(T('rm.survDraw', { c: nameOf(x) }), who(P));
+          }
+        } catch (e) {}
+      });
+      /* desde el cementerio: Blood Operative */
+      (P.gy || []).slice().forEach(nm => {
+        try {
+          const c = cardOf2(nm);
+          if (!c) return;
+          const o = low(textOf(c));
+          if (!/whenever you surveil/.test(o) || !/return this card from your graveyard to your hand/.test(o)) return;
+          const need = o.match(/if there are (\d+|one|two|three|four|five|six|seven) or more creature cards in your graveyard/);
+          if (need) {
+            const have = (P.gy || []).filter(n2 => { const c2 = cardOf2(n2); return c2 && c2.creature; }).length;
+            const want = /^\d+$/.test(need[1]) ? +need[1]
+              : ({ one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 }[need[1]] || 1);
+            if (have < want) return;
+          }
+          P.gy = P.gy.filter(z => z !== nm);
+          P.hand.push(nm);
+          log(T('rm.survGy', { c: nameOf(c) }), who(P));
+        } catch (e) {}
+      });
+      try { renderBoard(); } catch (e) {}
+    } catch (e) {}
+  };
 
   /* ---------- resolveCombat: mentor ---------- */
   const combatBase = (typeof resolveCombat === 'function') ? resolveCombat : null;
@@ -2388,6 +2480,7 @@
     amass: doAmass, proliferate: doProliferate, adapt: doAdapt, empower: doEmpower,
     spectacleCost, spectacleOK, hasJace, cycleCard, castPreparedCopy, withConvoke,
     moreAbilities, canUseMore, useMore, resolveRiot, undergrowth, stripKicked, keepKicked,
+    surveilPayoff: window.__surveilPayoff,
     isSplit, splitFaces, castSplit, castFromGrave, flashbackInfo, cleanGyText,
     handleRegenerate, crewN, canCrew, doCrew, uncrewAll, transformPermanent,
     doCascade, doPopulate, dredgeN, doDredge, scavengeCost, doScavenge, gyActions,

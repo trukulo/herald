@@ -20,7 +20,7 @@
   const PAIRS = [];
   for (let i = 0; i < COLORS.length; i++) for (let j = i + 1; j < COLORS.length; j++) PAIRS.push([COLORS[i], COLORS[j]]);
   const TURN_LIMIT = 40;
-  const GAME_MS = 3000;   /* tope por partida: una partida normal dura 30-80 ms */
+  const GAME_MS = 6000;   /* tope por partida: una partida normal dura 30-80 ms */
   const STORE_KEY = 'heraldo:battle:v2';
   const HERALD_KEY = 'heraldo:battle:heralds';
   const MAX_DECKS = 40;
@@ -32,8 +32,9 @@
 
   /* Cede el hilo solo si se han gastado 12 ms de trabajo: así la página responde
      y no se pierde tiempo en cada turno.
-     Con la pestaña oculta el navegador frena setTimeout a 1 s por llamada, y una
-     tanda tardaría minutos. En ese caso se usa un canal de mensajes, que no se frena. */
+     El navegador frena `setTimeout` a 1 s por llamada en pestañas de fondo (y a
+     veces también tapadas), y una tanda con un turno por espera tardaba minutos.
+     Siempre se usa un canal de mensajes, que no se frena. */
   const chan = (typeof MessageChannel === 'function') ? new MessageChannel() : null;
   const waiters = [];
   if (chan) chan.port1.onmessage = () => { const r = waiters.shift(); if (r) r(); };
@@ -43,8 +44,7 @@
   async function breathe() {
     if (Date.now() - lastBreathe < 12) return;
     lastBreathe = Date.now();
-    if (typeof document !== 'undefined' && document.hidden) await fastTick();
-    else await tick();
+    await fastTick();
   }
 
   function hash(str) {
@@ -178,25 +178,43 @@
     return true;
   }
 
+  /* Marca el inicio de cada paso cuando se pide una traza (`window.__simTrace`
+     es un array). Sin traza no cuesta nada: no hay objeto que crear. */
+  function mark(step) {
+    const tr = (typeof window !== 'undefined') && window.__simTrace;
+    if (tr) tr.push({ turn: CTX.turn || 0, step: step, t: Date.now() });
+  }
+
   async function simTurn(P, D, st) {
     const s = g();
+    CTX.turn = st.turns;
     if (expired(st, s)) return;
+    mark('turn');
     try { untapAll(P); } catch (e) {}
+    mark('untap');
     try { upkeepTriggers(P); } catch (e) {}
     try { draw(P, 1); } catch (e) {}
     if (s.over) return;
+    mark('draw');
     let lands = 0;
     try { if (aiPlayLand(P)) lands = 1; } catch (e) {}
+    mark('land');
     try { await aiCast(P, 20); } catch (e) { CTX.errors++; }
+    mark('cast');
     if (s.over || expired(st, s)) return;
     if (st.turns <= 5) st.lands5 += lands;
     if (!st.firstCmd && P.cmdCount > 0) st.firstCmd = st.turns;
     try { simCombat(P, D); } catch (e) { CTX.errors++; }
+    mark('combat');
     if (s.over) return;
     try { checkDeaths(); } catch (e) {}
+    mark('deaths');
     try { endStepTriggers(P); clearTemp(P); } catch (e) {}
     try { checkLife(); } catch (e) {}
-    await breathe();   /* deja respirar a la página entre turnos */
+    mark('end');
+    /* Se cede el hilo entre partidas (en `runAll`), no entre turnos: cada turno
+       es trabajo corto y una espera por turno hacía que el navegador frenase
+       la tanda a 1 s por espera. */
   }
 
   const countLands = hand => (hand || []).filter(isLandCard).length;
@@ -216,6 +234,9 @@
     const badStart = countLands(mine.hand) < 2 || countLands(mine.hand) > 5;
     const t0 = Date.now();
     st.deadline = t0 + GAME_MS;
+    /* el motor mira este tope en `aiCast`: un turno no puede pasarse del
+       presupuesto de la partida (antes podía encadenar cartas sin fin) */
+    window.__simDeadline = st.deadline;
     let active = 0;
     while (!s.over && st.turns < TURN_LIMIT && Date.now() < st.deadline) {
       st.turns++;
@@ -226,13 +247,18 @@
       active = 1 - active;
     }
     if (!s.over && Date.now() >= st.deadline) st.expired = true;   /* se acabó el tiempo */
+    /* `winner` es el asiento que gana: 1 = A, 2 = B, 0 = empate. Los dos
+       primeros casos daban el punto a quien se quedaba a cero: como casi todas
+       las partidas acaban por daño, la tabla del banco salía al revés (WU
+       "dominaba" con 68 % cuando en realidad perdía más de lo que ganaba). */
     let winner = 0;
     if (s.over) {
-      if (A.life <= 0 && B.life > 0) winner = 1;
-      else if (B.life <= 0 && A.life > 0) winner = 2;
+      if (A.life <= 0 && B.life > 0) winner = 2;
+      else if (B.life <= 0 && A.life > 0) winner = 1;
       else if (A.life <= 0 && B.life <= 0) winner = 0;
       else winner = A.life > B.life ? 1 : (B.life > A.life ? 2 : 0);
     }
+    window.__simDeadline = 0;
     if (st.expired) return null;   /* sin acabar: no vale como partida */
     const myWon = seatCheck ? winner === 1 : winner === 2;
     const myLost = seatCheck ? winner === 2 : winner === 1;
@@ -333,6 +359,7 @@
             await breathe();
             continue;
           }
+          if (opts.onGame) { try { opts.onGame({ pair: key, ms: r.ms, turns: r.turns, win: r.win }); } catch (e) {} }
           if (r.ms > (run.maxMs || 0)) run.maxMs = r.ms;
           if (r.ms > 500) run.slow = (run.slow || 0) + 1;
           row.games++;
@@ -720,6 +747,7 @@
   window.__battleTest = {
     run: runAll, clear: clearStore, store: loadStore, ui: build, paint: paint,
     cancel: function () { CANCEL = true; }, summary: rowSummary, total: totalSummary,
+    game: playGame, deadline: () => window.__simDeadline,
     state: function () { return { busy: UI.busy, per: UI.per, cancel: CANCEL }; },
   };
 })();

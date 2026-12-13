@@ -261,6 +261,19 @@
     return true;
   }
 
+  /* El coste «{T}, Blight 1:» de una habilidad activada se cobra al activarla:
+     el motor llama a los ganchos de `window.ABILITY_HOOKS` antes de pagar el
+     maná. Si no hay criatura que reciba los contadores, la habilidad no se
+     activa (devolver false). */
+  if (typeof window !== 'undefined') {
+    (window.ABILITY_HOOKS = window.ABILITY_HOOKS || []).push((P, perm, a) => {
+      if (!P || !a) return;
+      const m = String(a.cost || '').match(/\bblights? (\d+|x)\b/i);
+      if (!m) return;
+      return doBlight(P, num(m[1]));
+    });
+  }
+
   /* ============================================================
      GANCHO: cada hechizo o disparo con blight en el texto
      ============================================================ */

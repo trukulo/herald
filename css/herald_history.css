@@ -1,0 +1,29 @@
+/* Historial de partidas: panel de «Jugar» con las últimas partidas */
+#jHistory{margin-top:14px;border-left:4px solid #d8b25a}
+#jHistory h3{margin:2px 0 0;font-size:17px}
+#jugar.playing #jHistory{display:none}
+#jhList{display:flex;flex-direction:column;margin-top:10px}
+#jhList .jhrow{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;
+  align-items:center;padding:6px 0;border-top:1px solid rgba(0,0,0,.07);
+  font-size:13px;
+}
+#jhList .jhrow:first-child{border-top:0}
+#jhList .jhrow b{
+  padding:2px 8px;border-radius:999px;white-space:nowrap;
+  font:700 10px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;
+}
+#jhList .jhrow b.win{background:#e6f4ea;color:#1d6b35}
+#jhList .jhrow b.loss{background:#fbe9e7;color:#a03325}
+#jhList .jhwho{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#jhList .jhwho em{font-style:normal;color:#777}
+#jhList .jhturns{color:#777;white-space:nowrap;font-variant-numeric:tabular-nums}
+#jhList .jhdate{
+  color:#8a8a8a;white-space:nowrap;font-variant-numeric:tabular-nums;
+  font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (max-width:760px){
+  #jhList .jhrow{grid-template-columns:auto minmax(0,1fr) auto;gap:6px 8px}
+  #jhList .jhdate{grid-column:2 / span 2;font-size:10.5px}
+  #jhList .jhturns{justify-self:end}
+}

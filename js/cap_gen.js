@@ -23,16 +23,73 @@
   var TX = {
     es: { nav: 'Generador', title: 'Generador de colecciones',
       lede: 'Carga una expansión principal (premier set), monta los cinco sobres de 20 cartas (uno por color) y guárdalos: la colección sale luego en «Preparar partida», como las de siempre.',
+      setLbl: 'Set principal (Scryfall)', load: 'Cargar set', smart: 'Sobres equilibrados',
+      smartTip: 'Reparte la curva de coste, limita raras, asegura interacción y candidatas a heraldo',
+      langLbl: 'Idioma', status0: 'Elige una expansión principal y pulsa «Cargar set»: el pool se pide a Scryfall.',
+      five: 'Generar 5 sobres (100 cartas)', one: 'Un sobre al azar (20)', save: 'Guardar colección',
+      savedT: 'Colecciones guardadas',
+      savedP: 'Se guardan en este navegador y son las que ofrece «Preparar partida» al empezar. También puedes traer una colección exportada en JSON.',
+      import: 'Importar colección (JSON)', noSaved: 'Sin colecciones guardadas todavía.',
+      loadOne: 'Cargar', exportJ: 'Exportar JSON', del: 'Borrar', cards: '{n} cartas',
+      loading: 'Cargando el set…', loadFail: 'No se pudo cargar: {e}',
+      needSet: 'Carga primero un set.', fiveDone: 'Cinco sobres listos: 100 cartas, 20 por color ({s}).',
+      oneDone: 'Un sobre de {c}: 20 cartas.',
+      saveFirst: 'Genera primero los sobres.', savedOk: 'Guardada «{n}» ({t} cartas, 20 por color). Ya sale en «Preparar partida».',
+      saveFail: 'No se pudo guardar: {e}', exported: 'Exportada «{n}».', imported: 'Importada «{n}».',
+      importFail: 'Error al importar: {e}', readFail: 'No se pudo leer el archivo.', badJson: 'JSON inválido: falta el campo packs.', importedName: 'Colección importada',
+      missPack: 'Falta el paquete {c}.', notValid: 'Código de set no válido.', theList: '«The List» (PLST) mezcla sets y no es una colección válida.',
+      noLegal: 'Ese set no tiene cartas legales de un solo color con esos filtros.',
+      poolLine: '{s} · {n} cartas legales', deleted: 'Borrada «{n}».', loadedCol: '«{n}» cargada arriba.',
+      statCre: 'criaturas', statSpl: 'hechizos', statCurve: 'Curva de criaturas', statInter: 'interacción',
+      statAvg: 'coste medio', statHerald: 'candidatas a heraldo', reroll: 'Repetir este sobre',
       notPremier: '«{s}» no es una expansión principal. Heraldo solo admite premier sets: expansiones y sets core. No valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.',
       offline: 'sin conexión con Scryfall. Revisa tu conexión y vuelve a intentarlo.',
       empty: 'Scryfall no devolvió cartas de ese set.' },
     en: { nav: 'Pack generator', title: 'Collection generator',
       lede: 'Load a premier set, build the five 20-card packs (one per colour) and save the collection: it then shows up in “Set up game”, like the old ones.',
+      setLbl: 'Premier set (Scryfall)', load: 'Load set', smart: 'Balanced packs',
+      smartTip: 'Spreads the cost curve, caps rares, and makes sure there is interaction and herald candidates',
+      langLbl: 'Language', status0: 'Pick a premier set and press “Load set”: the pool comes from Scryfall.',
+      five: 'Generate 5 packs (100 cards)', one: 'One random pack (20)', save: 'Save collection',
+      savedT: 'Saved collections',
+      savedP: 'They are kept in this browser and are the ones “Set up game” offers. You can also bring in a collection exported as JSON.',
+      import: 'Import collection (JSON)', noSaved: 'No saved collections yet.',
+      loadOne: 'Load', exportJ: 'Export JSON', del: 'Delete', cards: '{n} cards',
+      loading: 'Loading the set…', loadFail: 'Could not load: {e}',
+      needSet: 'Load a set first.', fiveDone: 'Five packs ready: 100 cards, 20 per colour ({s}).',
+      oneDone: 'One {c} pack: 20 cards.',
+      saveFirst: 'Generate the packs first.', savedOk: 'Saved “{n}” ({t} cards, 20 per colour). It now shows up in “Set up game”.',
+      saveFail: 'Could not save: {e}', exported: 'Exported “{n}”.', imported: 'Imported “{n}”.',
+      importFail: 'Import error: {e}', readFail: 'Could not read the file.', badJson: 'Invalid JSON: the packs field is missing.', importedName: 'Imported collection',
+      missPack: 'Pack {c} is missing.', notValid: 'Set code not valid.', theList: '“The List” (PLST) mixes sets and is not a valid collection.',
+      noLegal: 'That set has no legal single-colour cards with those filters.',
+      poolLine: '{s} · {n} legal cards', deleted: 'Deleted “{n}”.', loadedCol: '“{n}” loaded above.',
+      statCre: 'creatures', statSpl: 'spells', statCurve: 'Creature curve', statInter: 'interaction',
+      statAvg: 'average cost', statHerald: 'herald candidates', reroll: 'Reroll this pack',
       notPremier: '“{s}” is not a premier set. Herald only allows premier sets: expansions and core sets. Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath are not allowed.',
       offline: 'no connection to Scryfall. Check your connection and try again.',
       empty: 'Scryfall returned no cards for that set.' },
     fr: { nav: 'Générateur', title: 'Générateur de collections',
       lede: 'Chargez une extension principale, composez les cinq paquets de 20 cartes (un par couleur) et enregistrez la collection : elle apparaît ensuite dans « Préparer la partie ».',
+      setLbl: 'Extension principale (Scryfall)', load: 'Charger le set', smart: 'Paquets équilibrés',
+      smartTip: 'Répartit la courbe de coût, limite les rares, assure l’interaction et les candidats héraut',
+      langLbl: 'Langue', status0: 'Choisissez une extension principale et appuyez sur « Charger le set » : le pool vient de Scryfall.',
+      five: 'Générer 5 paquets (100 cartes)', one: 'Un paquet au hasard (20)', save: 'Enregistrer la collection',
+      savedT: 'Collections enregistrées',
+      savedP: 'Elles restent dans ce navigateur et c’est elles que propose « Préparer la partie ». Vous pouvez aussi importer une collection exportée en JSON.',
+      import: 'Importer une collection (JSON)', noSaved: 'Aucune collection enregistrée.',
+      loadOne: 'Charger', exportJ: 'Exporter JSON', del: 'Supprimer', cards: '{n} cartes',
+      loading: 'Chargement du set…', loadFail: 'Impossible de charger : {e}',
+      needSet: 'Chargez d’abord un set.', fiveDone: 'Cinq paquets prêts : 100 cartes, 20 par couleur ({s}).',
+      oneDone: 'Un paquet {c} : 20 cartes.',
+      saveFirst: 'Générez d’abord les paquets.', savedOk: '« {n} » enregistrée ({t} cartes, 20 par couleur). Elle apparaît dans « Préparer la partie ».',
+      saveFail: 'Impossible d’enregistrer : {e}', exported: '« {n} » exportée.', imported: '« {n} » importée.',
+      importFail: 'Erreur d’importation : {e}', readFail: 'Impossible de lire le fichier.', badJson: 'JSON invalide : le champ packs manque.', importedName: 'Collection importée',
+      missPack: 'Le paquet {c} manque.', notValid: 'Code de set invalide.', theList: '« The List » (PLST) mélange des sets et n’est pas une collection valide.',
+      noLegal: 'Ce set n’a pas de cartes légales d’une seule couleur avec ces filtres.',
+      poolLine: '{s} · {n} cartes légales', deleted: '« {n} » supprimée.', loadedCol: '« {n} » chargée ci-dessus.',
+      statCre: 'créatures', statSpl: 'sorts', statCurve: 'Courbe des créatures', statInter: 'interaction',
+      statAvg: 'coût moyen', statHerald: 'candidats héraut', reroll: 'Refaire ce paquet',
       notPremier: '« {s} » n’est pas une extension principale. Héraut n’admet que les premier sets : extensions et sets core. Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.',
       offline: 'pas de connexion à Scryfall. Vérifiez votre connexion et réessayez.',
       empty: 'Scryfall n’a renvoyé aucune carte pour ce set.' }
@@ -130,6 +187,10 @@
      en `js/herald_cache.js`: el editor de colecciones y el desafío del día
      usan las mismas, así que aquí solo quedan los avisos ya traducidos. */
   function tc(k) { return (TX[lang] || TX.es)[k]; }
+  function L(k, v) {
+    var s = (TX[lang] || TX.es)[k] || (TX.es[k] || k);
+    return String(s).replace(/\{(\w+)\}/g, function (m, n) { return (v && v[n] != null) ? String(v[n]) : m; });
+  }
   function HC() {
     if (!window.HeraldCache) throw new Error(tc('offline'));
     return window.HeraldCache;
@@ -140,8 +201,8 @@
   }
   async function loadPool() {
     var code = String((el('hgenSet') && el('hgenSet').value) || 'fdn').trim().toLowerCase();
-    if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error('Código de set no válido.');
-    if (code === 'plst') throw new Error('«The List» (PLST) mezcla sets y no es una colección válida.');
+    if (!/^[a-z0-9]{2,8}$/.test(code)) throw new Error(tc('notValid'));
+    if (code === 'plst') throw new Error(tc('theList'));
     /* Heraldo solo juega expansiones principales (premier sets). */
     if (window.__heraldIsPremier && !window.__heraldIsPremier(code)) {
       throw new Error((TX[lang] || TX.es).notPremier.replace('{s}', code.toUpperCase()));
@@ -169,12 +230,12 @@
       if (seenNames[k]) return false;
       seenNames[k] = 1; return true;
     });
-    if (!out.length) throw new Error('Ese set no tiene cartas legales de un solo color con esos filtros.');
+    if (!out.length) throw new Error(tc('noLegal'));
     pool = out; poolSet = code;
     var by = COLORS.map(function (c) {
       return c + ' ' + out.filter(function (x) { return (x.ci || [])[0] === c; }).length;
     }).join(' · ');
-    status(code.toUpperCase() + ' · ' + out.length + ' cartas legales (' + by + ')');
+    status(L('poolLine', { s: code.toUpperCase(), n: out.length }) + ' (' + by + ')');
     el('hgenFive').disabled = false; el('hgenOne').disabled = false;
     return out;
   }
@@ -239,7 +300,15 @@
     for (var i = 0; i < list.length; i++) { r -= weightOf(list[i]); if (r <= 0) return list[i]; }
     return list[list.length - 1];
   }
+  /* el motor nuevo (`js/pack_ai.js`) manda; si no está, queda este criterio */
   function smartSpells(cards, seed) {
+    var AI = window.__packAI;
+    if (AI && typeof AI.buildPack === 'function') {
+      return AI.buildPack(cards, { seedCards: seed || [] });
+    }
+    return legacySmartSpells(cards, seed);
+  }
+  function legacySmartSpells(cards, seed) {
     /* `seed`: cartas que ya están en el sobre (el editor completa lo que falta respetando lo elegido) */
     var picked = (seed || []).slice();
     function cnt(fn) { return picked.filter(fn).length; }
@@ -305,7 +374,7 @@
   }
   /* el editor de colecciones usa este mismo criterio para completar un sobre */
   window.__heraldCriteria = { smartSpells: smartSpells, packStats: packStats, isRemoval: isRemoval, isValue: isValue, isStar: isStar,
-    PACK_CREATURES: PACK_CREATURES, PACK_SPELLS: PACK_SPELLS };
+    PACK_CREATURES: PACK_CREATURES, PACK_SPELLS: PACK_SPELLS, ai: function () { return window.__packAI || null; } };
   /* <<< criterio de sobres */
 
   function smartOn() { var b = el('hgenSmart'); return !b || b.checked; }
@@ -339,26 +408,21 @@
       (img ? '<img src="' + esc(img) + '" loading="lazy" alt="' + esc(nm) + '">' : '<span class="hgen-noart">' + esc(nm) + '</span>') +
       '<span class="nm">' + esc(nm) + '</span></div>';
   }
-  var ST = {
-    es: { reroll: 'Repetir este sobre', cre: 'criaturas', spl: 'hechizos', curve: 'Curva de criaturas', inter: 'interacción', avg: 'coste medio', heralds: 'candidatas a heraldo' },
-    en: { reroll: 'Reroll this pack', cre: 'creatures', spl: 'spells', curve: 'Creature curve', inter: 'interaction', avg: 'avg cost', heralds: 'herald candidates' },
-    fr: { reroll: 'Refaire ce paquet', cre: 'créatures', spl: 'sorts', curve: 'Courbe des créatures', inter: 'interaction', avg: 'coût moyen', heralds: 'candidats héraut' }
-  };
   function statLine(list) {
-    var T = ST[lang] || ST.es, s = packStats(list);
-    return '<div class="hgen-stat"><span>' + s.creatures + ' ' + T.cre + ' · ' + s.spells + ' ' + T.spl + '</span>' +
-      '<span>' + T.curve + ': ≤2 ×' + s.curve[0] + ' · 3 ×' + s.curve[1] + ' · 4 ×' + s.curve[2] + ' · 5+ ×' + s.curve[3] + '</span>' +
+    var s = packStats(list);
+    return '<div class="hgen-stat"><span>' + s.creatures + ' ' + L('statCre') + ' · ' + s.spells + ' ' + L('statSpl') + '</span>' +
+      '<span>' + L('statCurve') + ': ≤2 ×' + s.curve[0] + ' · 3 ×' + s.curve[1] + ' · 4 ×' + s.curve[2] + ' · 5+ ×' + s.curve[3] + '</span>' +
       '<span>C ' + (s.rar.common || 0) + ' · U ' + (s.rar.uncommon || 0) + ' · R ' + (s.rar.rare || 0) + ' · M ' + (s.rar.mythic || 0) + '</span>' +
-      '<span>' + T.inter + ' ' + s.interaction + '</span><span>' + T.heralds + ' ' + s.stars + '</span>' +
-      '<span>' + T.avg + ' ' + s.avg.toFixed(1) + '</span></div>';
+      '<span>' + L('statInter') + ' ' + s.interaction + '</span><span>' + L('statHerald') + ' ' + s.stars + '</span>' +
+      '<span>' + L('statAvg') + ' ' + s.avg.toFixed(1) + '</span></div>';
   }
   function render(packs) {
     var wrap = el('hgenPacks');
     if (!wrap) return;
-    var T = ST[lang] || ST.es;
+    var T = { reroll: L('reroll') };
     wrap.innerHTML = COLORS.filter(function (c) { return (packs[c] || []).length; }).map(function (col) {
       var list = packs[col] || [];
-      return '<div class="hgen-pack"><h3><span class="hgen-dot ' + col + '"></span>Sobre ' +
+      return '<div class="hgen-pack"><h3><span class="hgen-dot ' + col + '"></span>' +
         esc(colorName(col)) + ' <span class="mu">(' + list.length + ')</span>' +
         '<button type="button" class="hgen-reroll" data-reroll="' + col + '" title="' + esc(T.reroll) + '" aria-label="' + esc(T.reroll) + '">🎲</button></h3>' +
         statLine(list) +
@@ -415,7 +479,7 @@
     return { name: col.name, set: col.set, lang: col.lang || 'es', packs: np };
   }
   async function saveCollection() {
-    if (!lastPacks) { savedStatus('Genera primero los sobres.', true); return; }
+    if (!lastPacks) { savedStatus(L('saveFirst'), true); return; }
     var total = 0;
     var packs = {};
     COLORS.forEach(function (c) {
@@ -432,10 +496,10 @@
       await setCollections(arr);
       pokeSetup();
       try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
-      savedStatus('Guardada «' + entry.name + '» (' + total + ' cartas, 20 por color). Ya sale en «Preparar partida».');
+      savedStatus(L('savedOk', { n: entry.name, t: total }));
       renderSaved();
     } catch (e) {
-      savedStatus('No se pudo guardar: ' + netMsg(e), true);
+      savedStatus(L('saveFail', { e: netMsg(e) }), true);
       console.error('cap-gen save', e);
     }
   }
@@ -450,7 +514,7 @@
     a.download = (col.name || 'coleccion').replace(/[^a-z0-9-_ ]/gi, '_') + '.json';
     document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    savedStatus('Exportada «' + (col.name || 'colección') + '».');
+    savedStatus(L('exported', { n: col.name || col.set }));
   }
   function importFile(file) {
     if (!file) return;
@@ -459,25 +523,25 @@
       try {
         var col = JSON.parse(reader.result);
         if (!col || typeof col !== 'object' || !col.packs || typeof col.packs !== 'object') {
-          throw new Error('JSON inválido: falta el campo packs.');
+          throw new Error(L('badJson'));
         }
         COLORS.forEach(function (c) {
-          if (!Array.isArray(col.packs[c])) throw new Error('Falta el paquete ' + c + '.');
+          if (!Array.isArray(col.packs[c])) throw new Error(L('missPack', { c: c }));
         });
-        if (!col.name) col.name = 'Colección importada';
+        if (!col.name) col.name = L('importedName');
         col = trimCollection(col);
         var arr = await getCollections();
         arr.unshift(col);
         await setCollections(arr);
         pokeSetup();
         try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
-        savedStatus('Importada «' + col.name + '».');
+        savedStatus(L('imported', { n: col.name }));
         renderSaved();
       } catch (e) {
-        savedStatus('Error al importar: ' + ((e && e.message) || e), true);
+        savedStatus(L('importFail', { e: (e && e.message) || e }), true);
       }
     };
-    reader.onerror = function () { savedStatus('No se pudo leer el archivo.', true); };
+    reader.onerror = function () { savedStatus(L('readFail'), true); };
     reader.readAsText(file);
   }
 
@@ -487,18 +551,18 @@
     var arr = [];
     try { arr = await getCollections(); } catch (e) {}
     if (!arr.length) {
-      wrap.innerHTML = '<p class="mu sm">Sin colecciones guardadas todavía.</p>';
+      wrap.innerHTML = '<p class="mu sm">' + esc(L('noSaved')) + '</p>';
       return;
     }
     wrap.innerHTML = arr.map(function (col, i) {
       var packs = col.packs || {};
       var total = Object.keys(packs).reduce(function (s, k) { return s + (packs[k] || []).length; }, 0);
-      return '<div class="hgen-savedrow"><div class="hgen-savedinfo"><b>' + esc(col.name || 'Colección') +
-        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' cartas · ' +
+      return '<div class="hgen-savedrow"><div class="hgen-savedinfo"><b>' + esc(col.name || col.set) +
+        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + esc(L('cards', { n: total })) + ' · ' +
         esc(Object.keys(packs).join(', ')) + '</span></div>' +
-        '<div class="hgen-savedacts"><button type="button" class="btn sec" data-act="load" data-i="' + i + '">Cargar</button>' +
-        '<button type="button" class="btn sec" data-act="export" data-i="' + i + '">Exportar JSON</button>' +
-        '<button type="button" class="btn sec" data-act="del" data-i="' + i + '">Borrar</button></div></div>';
+        '<div class="hgen-savedacts"><button type="button" class="btn sec" data-act="load" data-i="' + i + '">' + esc(L('loadOne')) + '</button>' +
+        '<button type="button" class="btn sec" data-act="export" data-i="' + i + '">' + esc(L('exportJ')) + '</button>' +
+        '<button type="button" class="btn sec" data-act="del" data-i="' + i + '">' + esc(L('del')) + '</button></div></div>';
     }).join('');
     Array.prototype.forEach.call(wrap.querySelectorAll('button[data-act]'), function (b) {
       b.onclick = async function () {
@@ -510,7 +574,7 @@
           await setCollections(a);
           pokeSetup();
           try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
-          savedStatus('Borrada «' + ((gone && gone.name) || 'colección') + '».');
+          savedStatus(L('deleted', { n: (gone && gone.name) || (gone && gone.set) || '' }));
           renderSaved();
         } else if (act === 'export') {
           exportCollection(i);
@@ -525,7 +589,7 @@
           poolSet = String(col.set || '').toLowerCase();
           render(lastPacks);
           el('hgenSave').disabled = false;
-          savedStatus('«' + (col.name || 'colección') + '» cargada arriba.');
+          savedStatus(L('loadedCol', { n: col.name || col.set }));
         }
       };
     });
@@ -537,18 +601,18 @@
     busy = true;
     var b = el('hgenLoad');
     if (b) b.disabled = true;
-    status('Cargando el set…');
+    status(L('loading'));
     try {
       await loadPool();
     } catch (e) {
-      status('No se pudo cargar: ' + ((e && e.message) || e), true);
+      status(L('loadFail', { e: (e && e.message) || e }), true);
     } finally {
       busy = false;
       if (b) b.disabled = false;
     }
   }
   async function generateFive() {
-    if (!pool) { status('Carga primero un set.', true); return; }
+    if (!pool) { status(L('needSet'), true); return; }
     var packs = {};
     try {
       COLORS.forEach(function (c) { packs[c] = packFor(c); });
@@ -559,10 +623,10 @@
     lastPacks = packs;
     render(packs);
     el('hgenSave').disabled = false;
-    status('Cinco sobres listos: 100 cartas, 20 por color (' + poolSet.toUpperCase() + ').');
+    status(L('fiveDone', { s: poolSet.toUpperCase() }));
   }
   function generateOne() {
-    if (!pool) { status('Carga primero un set.', true); return; }
+    if (!pool) { status(L('needSet'), true); return; }
     var color = COLORS[Math.floor(Math.random() * COLORS.length)];
     var pack;
     try { pack = packFor(color); } catch (e) { status((e && e.message) || String(e), true); return; }
@@ -570,7 +634,7 @@
     poolSet = poolSet || 'fdn';
     render(lastPacks);
     el('hgenSave').disabled = false;
-    status('Un sobre de ' + colorName(color) + ': 20 cartas.');
+    status(L('oneDone', { c: colorName(color) }));
   }
 
   /* ---------- montaje ---------- */
@@ -580,23 +644,23 @@
       '<div class="hgen-hero"><span class="eyebrow">Heraldo</span><h1 id="hgenTitle"></h1><p id="hgenLede"></p></div>' +
       '<div class="hgen-panel">' +
         '<div class="hgen-row">' +
-          '<label class="hgen-field">Set principal (Scryfall) <input id="hgenSet" type="text" value="fdn" maxlength="8" list="hgenSetList" autocomplete="off" placeholder="fdn, m21, eld…"><datalist id="hgenSetList"></datalist></label>' +
-          '<button type="button" class="btn" id="hgenLoad">Cargar set</button>' +
-          '<label class="hgen-check" title="Reparte la curva de coste, limita raras, asegura interacción y candidatas a heraldo"><input type="checkbox" id="hgenSmart" checked> Sobres equilibrados</label>' +
-          '<label class="hgen-field">Idioma <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
+          '<label class="hgen-field"><span id="hgenSetLbl"></span> <input id="hgenSet" type="text" value="fdn" maxlength="8" list="hgenSetList" autocomplete="off" placeholder="fdn, m21, eld…"><datalist id="hgenSetList"></datalist></label>' +
+          '<button type="button" class="btn" id="hgenLoad"></button>' +
+          '<label class="hgen-check" id="hgenSmartLbl"><input type="checkbox" id="hgenSmart" checked> <span id="hgenSmartTxt"></span></label>' +
+          '<label class="hgen-field"><span id="hgenLangLbl"></span> <select id="hgenLang"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></label>' +
         '</div>' +
-        '<div class="hgen-status" id="hgenStatus">Elige una expansión principal y pulsa «Cargar set»: el pool se pide a Scryfall.</div>' +
+        '<div class="hgen-status" id="hgenStatus"></div>' +
         '<div class="hgen-row">' +
-          '<button type="button" class="btn" id="hgenFive" disabled>Generar 5 sobres (100 cartas)</button>' +
-          '<button type="button" class="btn sec" id="hgenOne" disabled>Un sobre al azar (20)</button>' +
-          '<button type="button" class="btn sec" id="hgenSave" disabled>Guardar colección</button>' +
+          '<button type="button" class="btn" id="hgenFive" disabled></button>' +
+          '<button type="button" class="btn sec" id="hgenOne" disabled></button>' +
+          '<button type="button" class="btn sec" id="hgenSave" disabled></button>' +
         '</div>' +
         '<div id="hgenPacks" class="hgen-packs"></div>' +
       '</div>' +
       '<div class="hgen-panel hgen-saved">' +
-        '<h2>Colecciones guardadas</h2>' +
-        '<p class="mu sm">Se guardan en este navegador y son las que ofrece «Preparar partida» al empezar. También puedes traer una colección exportada en JSON.</p>' +
-        '<div class="hgen-row"><button type="button" class="btn sec" id="hgenImport">Importar colección (JSON)</button>' +
+        '<h2 id="hgenSavedT"></h2>' +
+        '<p class="mu sm" id="hgenSavedP"></p>' +
+        '<div class="hgen-row"><button type="button" class="btn sec" id="hgenImport"></button>' +
         '<input type="file" id="hgenFile" accept="application/json,.json" hidden></div>' +
         '<div id="hgenList"></div>' +
         '<div class="hgen-status" id="hgenSavedStatus"></div>' +
@@ -633,11 +697,22 @@
     }).join('');
   }
   function labels() {
-    var t2 = TX[lang] || TX.es;
-    var h = el('hgenTitle'); if (h) h.textContent = t2.title;
-    var p = el('hgenLede'); if (p) p.textContent = t2.lede;
+    var h = el('hgenTitle'); if (h) h.textContent = L('title');
+    var p = el('hgenLede'); if (p) p.textContent = L('lede');
     var nav = document.querySelector('#nav [data-go="generador"]');
-    if (nav) nav.textContent = t2.nav;
+    if (nav) nav.textContent = L('nav');
+    var sl = el('hgenSetLbl'); if (sl) sl.textContent = L('setLbl');
+    var lb = el('hgenLoad'); if (lb) lb.textContent = L('load');
+    var sm = el('hgenSmartTxt'); if (sm) sm.textContent = L('smart');
+    var sml = el('hgenSmartLbl'); if (sml) sml.title = L('smartTip');
+    var ll = el('hgenLangLbl'); if (ll) ll.textContent = L('langLbl');
+    var st = el('hgenStatus'); if (st && !st.textContent) st.textContent = L('status0');
+    var f = el('hgenFive'); if (f) f.textContent = L('five');
+    var o = el('hgenOne'); if (o) o.textContent = L('one');
+    var sv = el('hgenSave'); if (sv) sv.textContent = L('save');
+    var stt = el('hgenSavedT'); if (stt) stt.textContent = L('savedT');
+    var sp = el('hgenSavedP'); if (sp) sp.textContent = L('savedP');
+    var im = el('hgenImport'); if (im) im.textContent = L('import');
   }
   function addNav() {
     var nav = el('nav');
@@ -656,7 +731,12 @@
   else boot();
   document.addEventListener('langchange', function () {
     var l = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
-    if (TX[l] && l !== lang) { lang = l; labels(); }
+    if (!TX[l]) l = 'es';
+    if (l === lang) return;
+    lang = l;
+    labels();
+    if (lastPacks) render(lastPacks);
+    renderSaved();
   });
   window.__capGen = {
     load: load, generateFive: generateFive, generateOne: generateOne,

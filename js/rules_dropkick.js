@@ -31,7 +31,10 @@
     ? isCreature(x)
     : /creature/i.test(String((x && x.card && x.card.type) || '')));
   const powOfX = x => (typeof pwOf === 'function' ? pwOf(x) : (Number(x && x.pow) || 0) + (Number(x && x.a) || 0));
-  const canAsk = P => P === G.you && typeof picker === 'function' &&
+  /* el selector del motor vive en `window.RULES.picker`, no en este ámbito */
+  const pk = () => (window.RULES && typeof window.RULES.picker === 'function') ? window.RULES.picker
+    : (typeof picker === 'function' ? picker : null);
+  const canAsk = P => P === G.you && !!pk() &&
     !(typeof autoPilot === 'function' && autoPilot());
 
   try {
@@ -97,8 +100,10 @@
      damage, sacrifice it.”»
      ============================================================ */
   function flyingSacSpec(text) {
-    const m = String(text || '').match(
-      /(?:^|until end of turn,\s*)(?:another |other )?target ([a-z]+) you control gains? flying and ["']when this creature deals combat damage, sacrifice it\.?["']/i);
+    /* anclado al principio: así no salta al lanzar la carta (su texto
+       completo lleva la habilidad dentro y regalaba el volar) */
+    const m = String(text || '').trim().match(
+      /^until end of turn,\s*(?:another |other )?target ([a-z]+) you control gains? flying and ["']when this creature deals combat damage, sacrifice it\.?["']?/i);
     return m ? { subtype: low(m[1]) } : null;
   }
 
@@ -125,7 +130,7 @@
     const pool = candidates(P, src, subtype);
     if (!pool.length) return false;
     if (!quiet && canAsk(P)) {
-      picker(T('rdk.pick'), T('rdk.pickSub'),
+      pk()(T('rdk.pick'), T('rdk.pickSub'),
         pool.map(x => ({
           label: `${nameOf(x)} · ${powOfX(x)}/${(typeof thOf === 'function' ? thOf(x) : x.tou) || 0}`,
           tip: nameOf(x),
@@ -140,7 +145,9 @@
     const aplBase = applySpell;
     applySpell = function (P, card, srcName, quiet) {
       if (!P || !card) return aplBase.apply(this, arguments);
-      const spec = flyingSacSpec(enText(card));
+      /* `card.oracle` es el efecto de la habilidad al activarla y el texto
+         completo al lanzar la carta: solo interesa el primero */
+      const spec = flyingSacSpec(String(card.oracle || ''));
       if (!spec) return aplBase.apply(this, arguments);
       const src = (P.bf || []).find(x => x && x.card && low(x.card.name) === low(card.name)) || null;
       grantTo(P, src, spec.subtype, quiet);

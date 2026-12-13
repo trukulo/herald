@@ -1,0 +1,25 @@
+/* Metagame propio: tabla de parejas con tus partidas guardadas */
+#jMeta{margin-top:14px;border-left:4px solid #d8b25a}
+#jMeta h3{margin:2px 0 0;font-size:17px}
+#jugar.playing #jMeta{display:none}
+#jmTable{margin-top:10px}
+#jmTable .jmrow{
+  display:grid;grid-template-columns:56px repeat(4,minmax(0,1fr));gap:8px;
+  align-items:center;padding:6px 0;border-top:1px solid rgba(0,0,0,.07);font-size:13px;
+}
+#jmTable .jmrow:first-child{border-top:0}
+#jmTable .jmhead{
+  padding:0 0 5px;border:0;font:700 10px 'Hanken Grotesk',system-ui,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;color:#8a6d3b;
+}
+#jmTable .jmpair{
+  font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;
+}
+#jmTable .jmpct{font-variant-numeric:tabular-nums}
+#jmTable .jmpct.good{color:#1d6b35;font-weight:700}
+#jmTable span{font-variant-numeric:tabular-nums}
+#jmTable .jmrow.jmr{grid-template-columns:minmax(0,1fr) repeat(3,64px)}
+@media (max-width:760px){
+  #jmTable .jmrow.jmr{grid-template-columns:minmax(0,1fr) repeat(3,44px)}
+  #jmTable .jmrow{grid-template-columns:44px repeat(4,minmax(0,1fr));gap:4px;font-size:12px}
+}

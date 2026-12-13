@@ -22,28 +22,27 @@
 
   var TX = {
     es: { nav: 'Documento', title: 'Documento maestro del Heraldo',
-      sub: 'El formato entero, con sus reglas y el porqué de cada una. Los botones cambian solo el idioma del documento; el tablero sigue en el suyo.',
+      sub: 'El formato entero, con sus reglas y el porqué de cada una. Cambia el idioma en la cabecera y el documento cambia con él.',
       toc: 'Índice', cover: 'Portada', prev: 'Anterior', next: 'Siguiente',
       flowOn: 'Leer seguido', flowOff: 'Leer por páginas',
       foot: 'Documento del formato Heraldo · se lee igual que la antigua página del formato, ahora dentro del tablero.' },
     en: { nav: 'Document', title: 'Herald master document',
-      sub: 'The whole format, its rules and the reason for each one. The buttons change only the document language; the board keeps its own.',
+      sub: 'The whole format, its rules and the reason for each one. Change the language in the header and the document changes with it.',
       toc: 'Contents', cover: 'Cover', prev: 'Previous', next: 'Next',
       flowOn: 'Read all', flowOff: 'Read by pages',
       foot: 'Herald format document · same text as the old format page, now inside the board.' },
     fr: { nav: 'Document', title: 'Document maître du Héraut',
-      sub: 'Le format complet, ses règles et le pourquoi de chacune. Les boutons ne changent que la langue du document ; le plateau garde la sienne.',
+      sub: 'Le format complet, ses règles et le pourquoi de chacune. Changez la langue dans l’en-tête : le document suit.',
       toc: 'Sommaire', cover: 'Couverture', prev: 'Précédent', next: 'Suivant',
       flowOn: 'Lire d\'un trait', flowOff: 'Lire par pages',
       foot: 'Document du format Héraut · le même texte que l\'ancienne page du format, maintenant dans le plateau.' }
   };
-  var LANGS = ['es', 'en', 'fr'];
-  var lang = '';
-  try { lang = localStorage.getItem('heraldo:doclang') || ''; } catch (e) {}
-  if (!DOC[lang]) {
-    var cur = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
-    lang = DOC[cur] ? cur : 'es';
+  /* el idioma es el de la web (`LANG`); el documento no tiene uno propio */
+  function globalLang() {
+    var l = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
+    return DOC[l] ? l : 'es';
   }
+  var lang = globalLang();
   var page = 0, flow = false, data = null;
 
   function el(id) { return document.getElementById(id); }
@@ -161,9 +160,6 @@
     var s = el('hdocSub'); if (s) s.textContent = t.sub;
     var tl = el('hdocTocTitle'); if (tl) tl.textContent = t.toc;
     var f = el('hdocFoot'); if (f) f.textContent = t.foot;
-    Array.prototype.forEach.call(document.querySelectorAll('[data-hdoc-lang]'), function (b) {
-      b.classList.toggle('on', b.getAttribute('data-hdoc-lang') === lang);
-    });
   }
 
   /* La página se guarda por idioma y por capítulo (id), no por número: ES tiene 23
@@ -248,12 +244,13 @@
     if (top && off < 0) top.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  function pick(l) {
-    if (!DOC[l] || l === lang) return;
+  /* al cambiar el idioma de la web se repinta en el mismo capítulo si existe */
+  function relang() {
+    var l = globalLang();
+    if (l === lang) return;
     var at = data && data.chapters[page] ? data.chapters[page].title : '';
     savePage();
     lang = l;
-    try { localStorage.setItem('heraldo:doclang', l); } catch (e) {}
     data = render(DOC[lang] || DOC.es || '');
     loadPage(at);
     draw();
@@ -266,9 +263,6 @@
     sec.innerHTML =
       '<div class="hdoc-hero">' +
         '<h1 id="hdocTitle"></h1><p id="hdocSub"></p>' +
-        '<div class="hdoc-langs">' + LANGS.map(function (l) {
-          return '<button type="button" data-hdoc-lang="' + l + '">' + l.toUpperCase() + '</button>';
-        }).join('') + '</div>' +
       '</div>' +
       '<div class="hdoc-wrap"><aside class="hdoc-toc"><h2 id="hdocTocTitle"></h2><div id="hdocToc"></div></aside>' +
       '<article class="hdoc-page"><div class="hdoc-progress"><i id="hdocProg"></i></div>' +
@@ -277,9 +271,6 @@
       '<div class="hdoc-body" id="hdocBody"></div>' +
       '<nav class="hdoc-pager" id="hdocPager"></nav></article></div>' +
       '<p class="hdoc-foot" id="hdocFoot"></p>';
-    Array.prototype.forEach.call(sec.querySelectorAll('[data-hdoc-lang]'), function (b) {
-      b.onclick = function () { pick(b.getAttribute('data-hdoc-lang')); };
-    });
     sec.addEventListener('click', function (e) {
       var node = e.target.closest ? e.target.closest('[data-hdoc-page],[data-hdoc-jump],[data-hdoc-flow]') : null;
       if (!node) return;
@@ -313,9 +304,6 @@
   function boot() { addNav(); build(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
-  document.addEventListener('langchange', function () {
-    var l = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
-    if (DOC[l] && l !== lang) pick(l); else labels();
-  });
-  window.__capDoc = { pick: pick, go: go };
+  document.addEventListener('langchange', function () { relang(); labels(); });
+  window.__capDoc = { go: go, lang: function () { return lang; } };
 })();

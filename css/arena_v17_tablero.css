@@ -1,0 +1,99 @@
+/* ============================================================
+   v17 · tablero a pantalla completa
+   Inspirado en la mesa de Arena: la partida ocupa la ventana y el
+   fondo del jugador se ve entero (aquí no se pinta ningún fondo:
+   todo lo que hay es transparencia y menos paneles).
+   ============================================================ */
+
+/* La cabecera y «Prepara la partida» solo se esconden mientras la mesa está a
+   la vista. Si `body.playing` se queda pegado y la mesa se oculta (cualquier
+   salida de la partida), la pantalla de juego vuelve a enseñar todo. */
+body.playing:has(#jTable:not([style*="display: none"])) > header,
+body.playing:has(#jTable:not([style*="display: none"])) #jSetup,
+body.playing:has(#jTable:not([style*="display: none"])) #jugar > .row:first-child { display: none !important; }
+
+body.playing main,
+body.playing main.wide { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+
+body.playing #jugar { margin: 0 !important; padding: 0 !important; }
+
+/* la mesa llena la ventana; sin panel ni sombra propia */
+body.playing #jTable {
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 10px 12px 12px !important;
+  background: transparent !important;
+}
+
+body.playing #jTable .jmain {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 2px 6px !important;
+}
+
+body.playing #jTable .jmain::before,
+body.playing #jTable .jmain::after { display: none !important; }
+
+/* la vida, como un medallón redondo en el borde de cada lado */
+body.playing #jTable .jdice {
+  width: 68px !important;
+  height: 68px !important;
+  min-width: 68px !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font: 800 27px/1 Fraunces, serif !important;
+  padding: 0 !important;
+  border: 2px solid #d8bd78 !important;
+  background: radial-gradient(circle at 34% 24%, #fffdf6, #ecd9ab 46%, #b4924a 100%) !important;
+  color: #231803 !important;
+  box-shadow: 0 10px 24px #000b, inset 0 2px 0 #fffc, inset 0 -6px 12px #0002 !important;
+}
+
+body.playing #jTable .jinfo.me .jdice { border-color: #e2c57c !important; }
+
+/* zonas sin recuadro */
+body.playing #jTable .jzone {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* las cuatro zonas de cartas: apagan también el degradado de capas anteriores.
+   `.playing.playing` sube el peso para ganar a `body.arena-mat-on #jTable ...`. */
+body.playing.playing #jTable #jAiHand,
+body.playing.playing #jTable #jYouHand,
+body.playing.playing #jTable #jAiLand,
+body.playing.playing #jTable #jYouLand {
+  background: none !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* solo el campo de batalla lleva un velo suave para separar las filas */
+body.playing #jTable .jzone:not(.jhand):not(.jlands) {
+  background: radial-gradient(70% 80% at 50% 50%, #ffffff08, #0000 72%) !important;
+}
+
+body.playing #jTable .jphase { border-bottom-color: #ffffff14 !important; }
+
+/* herramientas: racimo pequeño arriba a la derecha, fuera del centro */
+body.playing #jTable .jtools {
+  position: absolute !important;
+  top: 4px !important;
+  right: 12px !important;
+  z-index: 40 !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 4px !important;
+  justify-content: flex-end !important;
+  max-width: 46vw !important;
+  opacity: .82 !important;
+}
+body.playing #jTable .jtools:hover { opacity: 1 !important; }
+body.playing #jTable .jtools .btn { padding: 3px 8px !important; font-size: 11px !important; min-height: 0 !important; }

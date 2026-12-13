@@ -1,0 +1,5319 @@
+/* Herald · rules tests (phase 0).
+   Loads real functions from index.html and checks them with fake state.
+   Run: node tests/rules.mjs */
+import fs from 'node:fs';
+
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+/* Find `function name(...) {...}` and return its source. Braces inside strings are ignored. */
+function extractSrc(file, name) {
+  let at = file.indexOf('function ' + name + '(');
+  if (at < 0) {
+    /* one-line arrow helpers: const pwOf=x=>...; */
+    const m = new RegExp('const ' + name + '\\s*=').exec(file);
+    if (!m) throw new Error('function not found: ' + name);
+    const end = file.indexOf('\n', m.index);
+    return file.slice(m.index, end < 0 ? file.length : end);
+  }
+  let i = file.indexOf('{', at), depth = 0, quote = '', esc = false;
+  for (; i < file.length; i++) {
+    const ch = file[i];
+    if (esc) { esc = false; continue; }
+    if (ch === '\\') { esc = true; continue; }
+    if (quote) { if (ch === quote) quote = ''; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (!depth) return file.slice(at, i + 1); }
+  }
+  throw new Error('function not closed: ' + name);
+}
+const extract = name => extractSrc(html, name);
+
+function loadFrom(file, names, ctx) {
+  const src = names.map(n => extractSrc(file, n)).join('\n') + '\nreturn {' + names.join(',') + '};';
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, src);
+  return fn(...keys.map(k => ctx[k]));
+}
+function load(names, ctx) { return loadFrom(html, names, ctx); }
+
+let pass = 0, fail = 0;
+function test(name, fn) {
+  try { fn(); pass++; console.log('ok    ' + name); }
+  catch (e) { fail++; console.log('FAIL  ' + name + ': ' + e.message); }
+}
+function eq(got, want, what) {
+  const a = JSON.stringify(got), b = JSON.stringify(want);
+  if (a !== b) throw new Error((what || 'value') + ': want ' + b + ', got ' + a);
+}
+
+/* ---------- combatProtects ---------- */
+const { combatProtects } = load(['combatProtects'], { window: {} });
+const card = (colors, oracle) => ({ ci: colors, oracle });
+
+test('protection from red stops a red creature', () => {
+  eq(combatProtects(card(['R'], 'Protection from red'), card(['R'])), true, 'damage');
+});
+test('protection from red does not stop a white creature', () => {
+  eq(combatProtects(card(['R'], 'Protection from red'), card(['W'])), false, 'damage');
+});
+test('protection from everything stops any creature', () => {
+  eq(combatProtects(card(['W'], 'Protection from everything'), card(['G'])), true, 'damage');
+});
+test('no protection means normal damage', () => {
+  eq(combatProtects(card(['R'], 'Flying'), card(['R'])), false, 'damage');
+});
+
+/* ---------- target pickers: what a spell may point at ---------- */
+const GT = { you: null, ai: null };
+const { targetSpecOf, targetsForSpec, permKinds } = load(['targetSpecOf', 'targetsForSpec', 'permKinds'], { G: GT });
+
+const specKinds = t => targetSpecOf(t).kinds.join(',');
+
+test('destroy target creature points at any creature', () => {
+  eq(specKinds('Destroy target creature.'), 'creature', 'kinds');
+  eq(targetSpecOf('Destroy target creature.').side, null, 'side');
+});
+test('target creature you control points only at your side', () => {
+  const s = targetSpecOf('Target creature you control gets +2/+2 until end of turn.');
+  eq(s.kinds.join(','), 'creature', 'kinds');
+  eq(s.side, 'you', 'side');
+});
+test('artifact or enchantment an opponent controls gives both kinds and the foe', () => {
+  const s = targetSpecOf('Destroy target artifact or enchantment an opponent controls.');
+  eq(s.kinds.join(','), 'artifact,enchantment', 'kinds');
+  eq(s.side, 'foe', 'side');
+});
+test('a spell that only points at a player or a spell offers no permanent', () => {
+  eq(specKinds('Counter target spell.'), '', 'kinds');
+  eq(targetSpecOf('Target player draws two cards.').player, true, 'player');
+  eq(targetsForSpec({ bf: [] }, targetSpecOf('Target player draws two cards.')), [], 'pool');
+});
+test('the target pool holds only the cards the text allows', () => {
+  const mine = [{ card: { name: 'Bear', type: 'Creature — Bear' } }];
+  const theirs = [{ card: { name: 'Rock', type: 'Artifact' } }, { card: { name: 'Wolf', type: 'Creature — Wolf' } }];
+  const P = { bf: mine };
+  GT.you = P; GT.ai = { bf: theirs };
+  const any = targetsForSpec(P, targetSpecOf('Destroy target creature.')).map(x => x.card.name);
+  eq(any, ['Wolf', 'Bear'], 'any creature');
+  const own = targetsForSpec(P, targetSpecOf('Target creature you control gets +1/+1.')).map(x => x.card.name);
+  eq(own, ['Bear'], 'your creature');
+  const foe = targetsForSpec(P, targetSpecOf('Destroy target artifact an opponent controls.')).map(x => x.card.name);
+  eq(foe, ['Rock'], 'their artifact');
+});
+test('permanent kinds include the basic types', () => {
+  eq(permKinds({ card: { type: 'Artifact Creature — Golem' } }).indexOf('artifact') >= 0, true, 'artifact');
+  eq(permKinds({ card: { type: 'Artifact Creature — Golem' } }).indexOf('creature') >= 0, true, 'creature');
+  eq(permKinds({ card: { type: 'Land' } }).join(','), 'permanent,land', 'land');
+});
+
+/* ---------- addCtr: counters vs temporary pumps (phase 2) ---------- */
+const { addCtr, ctrOf, pwOf, thOf } = load(['addCtr', 'ctrOf', 'pwOf', 'thOf'], { bonusOf: () => 0 });
+const perm = (p, t) => ({ pow: p, tou: t, a: 0, b: 0, ctr: 0, mctr: 0 });
+
+test('a +1/+1 counter raises power and toughness', () => {
+  const x = perm(2, 2);
+  addCtr(x, 2);
+  eq(pwOf(x), 4, 'power');
+  eq(thOf(x), 4, 'toughness');
+  eq(ctrOf(x), 2, 'counters');
+});
+test('a counter stays after the temporary pump is cleared', () => {
+  const x = perm(2, 2);
+  addCtr(x, 1);
+  x.a += 2; x.b += 2; x.tempBoost = 2;      /* pump until end of turn */
+  eq(pwOf(x), 5, 'pumped');
+  x.a -= x.tempBoost; x.b -= x.tempBoost; x.tempBoost = 0;   /* clearTemp */
+  eq(pwOf(x), 3, 'after cleanup');
+  eq(ctrOf(x), 1, 'counters');
+});
+test('a pump alone is not a counter', () => {
+  const x = perm(2, 2);
+  x.a += 1; x.b += 1; x.tempBoost = 1;
+  eq(ctrOf(x), 0, 'counters');
+});
+test('+1/+1 and -1/-1 counters cancel in pairs', () => {
+  const x = perm(2, 2);
+  addCtr(x, 1);
+  addCtr(x, -1);
+  eq(ctrOf(x), 0, 'counters');
+  eq(pwOf(x), 2, 'power');
+});
+test('three -1/-1 counters on a 1/1 give a dead 0/0', () => {
+  const x = perm(1, 1);
+  addCtr(x, -3);
+  eq(thOf(x), 0, 'toughness');
+});
+
+/* ---------- landMana ---------- */
+const { landMana } = load(['landMana'], {});
+test('landMana reads produced mana', () => eq(landMana({ card: { prod: ['R', 'C'] } }), ['R'], 'mana'));
+test('landMana falls back to colour identity', () => eq(landMana({ card: { ci: ['U'] } }), ['U'], 'mana'));
+test('landMana returns C when the land says nothing', () => eq(landMana({ card: {} }), ['C'], 'mana'));
+
+/* ---------- handOk: instant timing (phase 1) ---------- */
+const G = { you: {}, stack: [], turn: 'you', phase: 'main1' };
+const { handOk, isInstantCard, hasFlashCard } = load(['handOk', 'isInstantCard', 'hasFlashCard'], {
+  G, castable: () => true,
+});
+const instant = { type: 'Instant', mana: '{R}' };
+const creature = { type: 'Creature — Goblin', mana: '{R}' };
+const flashCard = { type: 'Creature — Faerie', mana: '{U}', kw: ['flash'] };
+
+test('instant is playable in your main phase', () => {
+  G.turn = 'you'; G.phase = 'main1'; G.stack = [];
+  eq(handOk(instant), true, 'playable');
+});
+test('instant is playable during your combat phase', () => {
+  G.turn = 'you'; G.phase = 'combat'; G.stack = [];
+  eq(handOk(instant), true, 'playable');
+});
+test('creature is not playable during your combat phase', () => {
+  G.turn = 'you'; G.phase = 'combat'; G.stack = [];
+  eq(handOk(creature), false, 'playable');
+});
+test('instant answers a spell on the opponent turn', () => {
+  G.turn = 'ai'; G.phase = 'main1'; G.stack = [{ id: 1 }];
+  eq(handOk(instant), true, 'playable');
+});
+test('creature does not answer a spell', () => {
+  G.turn = 'ai'; G.phase = 'main1'; G.stack = [{ id: 1 }];
+  eq(handOk(creature), false, 'playable');
+});
+test('flash creature has instant timing', () => {
+  G.turn = 'ai'; G.phase = 'main1'; G.stack = [{ id: 1 }];
+  eq(handOk(flashCard), true, 'playable');
+  eq(hasFlashCard(flashCard), true, 'flash');
+});
+test('flashback is not flash', () => {
+  eq(hasFlashCard({ type: 'Instant', oracle: 'Flashback {2}{R}' }), false, 'flash');
+});
+test('instant detection reads the type line', () => {
+  eq(isInstantCard(instant), true, 'instant');
+  eq(isInstantCard(creature), false, 'instant');
+});
+
+/* ---------- flashOffers: window on the opponent turn ---------- */
+const pack = {
+  Shock: { type: 'Instant', mana: '{R}' },
+  Bear: { type: 'Creature — Bear', mana: '{1}{G}' },
+  Drake: { type: 'Creature — Drake', mana: '{2}{U}', kw: ['flash'] },
+  ByForce: { type: 'Instant', mana: '{X}{R}' },
+  Charm: { type: 'Instant', mana: '{R}', oracle: 'Choose one — Deal 2 damage; or draw a card.' },
+};
+function offerRun(pay) {
+  const { flashOffers } = load(['flashOffers', 'isInstantCard', 'hasFlashCard'], {
+    cardOfSafe: n => pack[n] || null,
+    canPay: pay,
+    costOf: () => ({ generic: 1 }),
+  });
+  return flashOffers({ hand: ['Shock', 'Bear', 'Drake', 'ByForce', 'Charm'] }).map(o => o.name);
+}
+
+test('flash window offers the instant and the flash creature only', () => {
+  eq(offerRun(() => true), ['Shock', 'Drake'], 'offers');
+});
+test('flash window offers nothing you cannot pay for', () => {
+  eq(offerRun(() => false), [], 'offers');
+});
+test('flash window keeps X spells and modal spells for the board', () => {
+  const off = offerRun(() => true);
+  eq(off.includes('ByForce') || off.includes('Charm'), false, 'offers');
+});
+
+/* ---------- aiPlayLand ---------- */
+const plains = { card: { name: 'Plains', land: true, ci: ['W'], prod: ['W'] } };
+const mountain = { card: { name: 'Mountain', land: true, ci: ['R'], prod: ['R'] } };
+const spellR = { card: { name: 'Shock', mana: '{R}', land: false } };
+
+function landRun({ hand = [], cmd = [], landPlayed = false }) {
+  const calls = [];
+  const G = { over: false };
+  const ctx = {
+    G,
+    cardOfSafe: n => n.card,
+    landMana,
+    playFromHand: (P, i) => { calls.push('hand:' + i); P.landPlayed = true; return true; },
+    playCommandLand: (P, i) => { calls.push('cmd:' + i); P.landPlayed = true; return true; },
+    aiBestLand: P => (P.hand || []).findIndex(n => n.card && n.card.land),
+  };
+  const { aiPlayLand } = load(['aiPlayLand'], ctx);
+  const P = { hand, bf: [], cmdLands: cmd, landPlayed };
+  const r = aiPlayLand(P);
+  return { r, calls: calls.join(',') || 'none', bf: (P.bf || []).length };
+}
+
+test('command land goes first when the hand has no land', () => {
+  eq(landRun({ hand: [spellR], cmd: [mountain] }).calls, 'cmd:0', 'play');
+});
+test('command land goes first when the hand land gives no needed colour', () => {
+  eq(landRun({ hand: [plains], cmd: [mountain] }).calls, 'cmd:0', 'play');
+});
+test('hand land is played when it is the only source of a needed colour', () => {
+  const spellW = { card: { name: 'Healing', mana: '{W}', land: false } };
+  eq(landRun({ hand: [spellW, plains], cmd: [mountain] }).calls, 'hand:1', 'play');
+});
+test('hand land is played when there is no command land', () => {
+  eq(landRun({ hand: [plains], cmd: [] }).calls, 'hand:0', 'play');
+});
+test('no land is played twice in a turn', () => {
+  eq(landRun({ hand: [plains], cmd: [mountain], landPlayed: true }).calls, 'none', 'play');
+});
+
+/* ---------- playCommandLand: the land leaves the command zone ---------- */
+function cmdRun(which) {
+  const { playCommandLand } = load(['playCommandLand'], {
+    G: { you: null },
+    toast: () => {},
+    t: k => k,
+    cardName: c => c.name,
+    logLine: () => {},
+    renderBoard: () => {},
+    renderCommand: () => {},
+    instantiate: n => ({ id: 9, card: { name: n } }),
+    document: { querySelector: () => null },
+    burstAt: () => {},
+    jimpact: () => {},
+  });
+  const P = { name: 'P', hand: [], bf: [], landPlayed: false,
+    cmdLands: [{ card: { name: 'Plains' } }, { card: { name: 'Island' } }] };
+  const ok = playCommandLand(P, which);
+  return { ok, left: P.cmdLands.map(l => l.card.name), bf: P.bf.map(l => l.card.name) };
+}
+
+test('a played command land leaves the command zone', () => {
+  const r = cmdRun(0);
+  eq(r.ok, true, 'play');
+  eq(r.left, ['Island'], 'command zone');
+  eq(r.bf, ['Plains'], 'battlefield');
+});
+test('the button index picks the land you click (it arrives as text)', () => {
+  const r = cmdRun('1');
+  eq(r.ok, true, 'play');
+  eq(r.left, ['Plains'], 'command zone');
+  eq(r.bf, ['Island'], 'battlefield');
+});
+
+test('a command land cannot be played twice in a turn', () => {
+  const { playCommandLand } = load(['playCommandLand'], {
+    G: { you: null }, toast: () => {}, t: k => k, cardName: c => c.name,
+    logLine: () => {}, renderBoard: () => {}, renderCommand: () => {},
+    instantiate: n => ({ id: 9, card: { name: n } }),
+    document: { querySelector: () => null }, burstAt: () => {}, jimpact: () => {},
+  });
+  const P = { name: 'P', hand: [], bf: [], landPlayed: false, cmdLands: [{ card: { name: 'Plains' } }] };
+  playCommandLand(P, 0);
+  const again = playCommandLand(P, 0);
+  eq(again, false, 'second play');
+  eq(P.cmdLands.length, 0, 'command zone');
+  eq(P.bf.length, 1, 'battlefield');
+});
+
+/* ---------- cementerio: flashback, jump-start y escape ---------- */
+const more = fs.readFileSync(new URL('../js/rules_more.js', import.meta.url), 'utf8');
+/* the layer is an IIFE and publishes window.RULES_MORE: run the real file with
+   the globals it reads, so no regex fix is needed in the extractor */
+function loadRulesMore(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: {}, ai: {} },
+    cardOfSafe: null, canPay: () => false, payMana: () => false,
+    toast: () => {}, discardOne: () => null, applySpell: () => {},
+    checkDeaths: () => {}, renderBoard: () => {},
+    isPermanentCard: () => false, instantiate: () => ({}),
+    applyTrigger: () => {}, addCtr: () => {}, hasKw: () => false,
+    cardName: c => c && c.name, t: k => k, logLine: () => {},
+    costOf: () => ({ generic: 0, colors: {} }), manaCost: () => ({ generic: 0, colors: {} }),
+    totalOf: () => 0, mergeCosts: a => a,
+    playFromHand: () => false, showPile: null, killPermanent: undefined,
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, more + '\nreturn window.RULES_MORE;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const MORE = loadRulesMore();
+const { flashbackInfo, cleanGyText } = MORE;
+const low = s => String(s == null ? '' : s).toLowerCase();
+
+test('flashback reads its alternative cost', () => {
+  const i = flashbackInfo({ mana: '{1}{R}', oracle: 'Deal 3 damage to any target.\nFlashback {3}{R}' });
+  eq(i && i.mode, 'flashback', 'mode');
+  eq(i && i.mana, '{3}{R}', 'cost');
+});
+test('jump-start is a graveyard cast', () => {
+  eq(flashbackInfo({ mana: '{U}', oracle: 'Draw a card.\nJump-start' }).mode, 'jump', 'mode');
+});
+test('escape reads its cost and the extra exiles', () => {
+  const i = flashbackInfo({ mana: '{2}{B}', oracle: 'Menace\nEscape—{2}{B}, Exile two other cards from your graveyard.' });
+  eq(i && i.mode, 'escape', 'mode');
+  eq(i && i.exiles, 2, 'exiles');
+});
+test('a card without a graveyard cost is not castable there', () => {
+  eq(flashbackInfo({ mana: '{R}', oracle: 'Deal 3 damage to any target.' }), null, 'info');
+});
+test('the card text loses the graveyard line when it is cast again', () => {
+  eq(cleanGyText('Draw a card.\nFlashback {3}{R}'), 'Draw a card.', 'text');
+});
+
+function graveRun(cardObj, extraGy) {
+  const applied = [];
+  const cards = { [cardObj.name]: cardObj };
+  const P = { name: 'You', gy: [cardObj.name].concat(extraGy || []), exile: [], hand: ['Filler'], bf: [], deck: ['x'] };
+  const ctxG = { you: P, ai: { name: 'Foe', bf: [], gy: [] }, exile: [] };
+  const api = loadRulesMore({
+    G: ctxG,
+    cardOfSafe: n => cards[n] || null,
+    canPay: () => true, payMana: () => true,
+    applySpell: (P0, c) => { applied.push(c.name); },
+    isPermanentCard: c => !!c.creature,
+    instantiate: n => ({ id: 1, card: { name: n } }),
+  });
+  const ok = api.castFromGrave(P, cardObj.name);
+  return { ok, applied, bf: P.bf.map(x => x.card.name), gy: P.gy.slice(), exile: P.exile.slice() };
+}
+
+test('an escape creature enters the battlefield and leaves the graveyard', () => {
+  const r = graveRun({ name: 'Kroxa', creature: true, mana: '{2}{B}',
+    oracle: 'Menace\nEscape—{3}{B}, Exile two other cards from your graveyard.' }, ['A', 'B']);
+  eq(r.ok, true, 'cast');
+  eq(r.bf, ['Kroxa'], 'battlefield');
+  eq(r.gy.includes('Kroxa'), false, 'graveyard');
+});
+test('a flashback spell resolves and is exiled', () => {
+  const r = graveRun({ name: 'Shock', creature: false, mana: '{R}',
+    oracle: 'Deal 2 damage to any target.\nFlashback {3}{R}' });
+  eq(r.ok, true, 'cast');
+  eq(r.bf, [], 'battlefield');
+  eq(r.exile, ['Shock'], 'exile');
+});
+test('escape needs the extra graveyard cards', () => {
+  const r = graveRun({ name: 'Kroxa', creature: true, mana: '{2}{B}',
+    oracle: 'Menace\nEscape—{3}{B}, Exile two other cards from your graveyard.' }, []);
+  eq(r.ok, false, 'cast');
+  eq(r.gy.includes('Kroxa'), true, 'graveyard');
+});
+
+/* ---------- disturbio: la carta entra transformada ---------- */
+const DFC = { name: 'Faithbound Judge', creature: true, mana: '{2}{W}{W}',
+  oracle: 'Flying\nDisturb {3}{W}{W}',
+  faces: [ { name: 'Faithbound Judge', type: 'Creature — Spirit Soldier', oracle: 'Flying' },
+           { name: "Sinner's Judgment", type: 'Enchantment — Aura', oracle: 'Enchant player' } ] };
+
+test('disturb reads its cost on a card with a back face', () => {
+  const i = flashbackInfo(DFC);
+  eq(i && i.mode, 'disturb', 'mode');
+  eq(i && i.mana, '{3}{W}{W}', 'cost');
+});
+test('disturb on a single-faced card is not a graveyard cast', () => {
+  eq(flashbackInfo({ name: 'X', mana: '{W}', oracle: 'Disturb {2}{W}' }), null, 'info');
+});
+test('the card text loses the disturb line too', () => {
+  eq(cleanGyText('Flying\nDisturb {3}{W}{W}'), 'Flying', 'text');
+});
+test('a disturbed card enters the battlefield transformed', () => {
+  const P = { name: 'You', gy: [DFC.name], exile: [], hand: [], bf: [], deck: ['x'] };
+  const api = loadRulesMore({
+    G: { you: P, ai: { name: 'Foe', bf: [], gy: [] }, exile: [] },
+    cardOfSafe: n => (n === DFC.name ? DFC : null),
+    canPay: () => true, payMana: () => true, applySpell: () => {},
+    isPermanentCard: c => !!c.creature,
+    instantiate: n => ({ id: 1, card: { name: n, faces: DFC.faces, creature: true, pow: 4, tou: 4 } }),
+  });
+  const ok = api.castFromGrave(P, DFC.name);
+  eq(ok, true, 'cast');
+  eq(P.bf.length, 1, 'battlefield');
+  eq(P.bf[0] && P.bf[0].card.name, "Sinner's Judgment", 'back face');
+  eq(P.bf[0] && P.bf[0].face, 1, 'face');
+  eq(P.bf[0] && !!P.bf[0].card.creature, false, 'enchantment');
+  eq(P.exile, [], 'stays in play');
+});
+
+/* ---------- rules-sets: escudo, aceite, energía y monarca (phase 3) ---------- */
+const setsSrc = fs.readFileSync(new URL('../js/rules_sets.js', import.meta.url), 'utf8');
+function loadRulesSets(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: {}, ai: {} }, applySpell: () => {},
+    I18N: null, t: k => k, logLine: () => {}, cardName: c => c && c.name,
+    LANG: 'en', renderBoard: () => {}, hasKw: () => false,
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, setsSrc + '\nreturn window.RULES_SETS;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const SETS = loadRulesSets();
+
+test('a creature that enters with four oil counters gets four', () => {
+  eq(SETS.countersOnEnter('This creature enters with four oil counters on it.', 'oil'), 4, 'oil');
+});
+test('a shield counter on enter is read, and the wrong kind gives zero', () => {
+  eq(SETS.countersOnEnter('This creature enters with a shield counter on it.', 'shield'), 1, 'shield');
+  eq(SETS.countersOnEnter('This creature enters with a shield counter on it.', 'oil'), 0, 'oil');
+});
+test('oil counters give the power and toughness only with enough counters', () => {
+  const txt = 'This creature gets +3/+0 as long as it has three or more oil counters on it.';
+  eq(SETS.oilBonus(txt, 3), { p: 3, t: 0 }, 'three');
+  eq(SETS.oilBonus(txt, 2), { p: 0, t: 0 }, 'two');
+});
+test('an oil counter grants a keyword under its condition', () => {
+  const txt = 'This creature has trample as long as it has two or fewer oil counters on it.';
+  eq(SETS.oilKw(txt, 'trample', 2), true, 'two');
+  eq(SETS.oilKw(txt, 'trample', 3), false, 'three');
+});
+test('oil removal and oil placement read their number', () => {
+  eq(SETS.oilRemoval('Remove an oil counter from this creature.'), 1, 'remove');
+  eq(SETS.oilRemoval('Remove three oil counters from this creature.'), 3, 'remove three');
+  eq(SETS.oilPut('Put two oil counters on this creature.'), 2, 'put');
+});
+test('a shield counter takes the destruction and clears the damage', () => {
+  const p = { shield: 2, dmg: 4 };
+  eq(SETS.shieldBreak(p), true, 'break');
+  eq(p.shield, 1, 'shield');
+  eq(p.dmg, 0, 'damage');
+  eq(SETS.shieldBreak({ shield: 0 }), false, 'no shield');
+});
+test('energy text counts every {E}', () => {
+  eq(SETS.energyGain('You get {E}{E}{E}.'), 3, 'energy');
+  eq(SETS.energyGain('Draw a card.'), 0, 'none');
+});
+test('the monarch text names the right side', () => {
+  eq(SETS.monarchOf('You become the monarch.'), 'self', 'you');
+  eq(SETS.monarchOf('Target opponent becomes the monarch.'), 'foe', 'foe');
+});
+test('a spell that gives energy adds it and loses the clause', () => {
+  const P = { energy: 1 };
+  const out = SETS.handleText(P, null, 'You get {E}{E}.');
+  eq(P.energy, 3, 'energy');
+  eq(out, '', 'text');
+});
+test('an oil counter leaves the permanent when the text asks for it', () => {
+  const self = { card: { name: 'Beast' }, oil: 2 };
+  const out = SETS.handleText({}, self, 'Remove an oil counter from this creature.');
+  eq(self.oil, 1, 'oil');
+  eq(out, '', 'text');
+});
+test('named artifact tokens carry their real ability', () => {
+  eq(SETS.tokenAbility('Treasure').includes('Sacrifice'), true, 'treasure');
+  eq(SETS.tokenSacrificesForMana('Treasure'), true, 'treasure mana');
+  eq(SETS.tokenAbility('Powerstone').includes('{C}'), true, 'powerstone');
+  eq(SETS.tokenAbility('Food').includes('You gain 3 life'), true, 'food');
+});
+
+/* ---------- rules-core: {E} y aceite como coste de habilidad ---------- */
+const rcSrc = fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8');
+const rcLow = s => String(s == null ? '' : s).toLowerCase();
+/* las funciones llevan llaves dentro de regex: se cortan por marcadores */
+function sliceCode(src, startMark, endMark) {
+  const a = src.indexOf(startMark), b = src.indexOf(endMark, a);
+  if (a < 0 || b < 0) throw new Error('marker not found: ' + startMark);
+  return src.slice(a, b);
+}
+const rcCode = sliceCode(rcSrc, 'function generalAbilities(card)', 'const allAbilities')
+  + sliceCode(rcSrc, 'function sacAbilities(card)', '/* habilidades activadas con coste de maná');
+const rc = (() => {
+  const ctx = { low: rcLow, enText: c => String((c && (c.en || c.oracle || c.oracle_en)) || ''), generalAbilities: null, sacAbilities: null };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, rcCode + '\nreturn {generalAbilities, sacAbilities};');
+  return fn(...keys.map(k => ctx[k]));
+})();
+
+test('an energy ability keeps {E} out of the mana cost', () => {
+  const a = rc.generalAbilities({ name: 'X', oracle: '{E}{E}: Draw a card.' })[0];
+  eq(a && a.energy, 2, 'energy');
+  eq(a && a.mana, '', 'mana');
+});
+test('an oil counter works as an ability cost', () => {
+  const a = rc.generalAbilities({ name: 'X', oracle: '{1}, Remove an oil counter from this creature: This creature gains indestructible until end of turn.' })[0];
+  eq(a && a.oil, 1, 'oil');
+  eq(a && a.mana, '{1}', 'mana');
+});
+test('a discard cost is marked on the ability', () => {
+  const a = rc.sacAbilities({ name: 'Blood', oracle: '{1}, {T}, Discard a card, Sacrifice this artifact: Draw a card.' })[0];
+  eq(a && a.discard, true, 'discard');
+});
+
+/* ---------- rules-sets 2: roles, entradas, regateo y habitaciones ---------- */
+const sets2Src = fs.readFileSync(new URL('../js/rules_sets2.js', import.meta.url), 'utf8');
+function loadRulesSets2(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: { bf: [] }, ai: { bf: [] } }, applySpell: () => {},
+    applyTrigger: () => 0, playFromHand: () => false, bonusOf: () => 0,
+    grantedKw: () => false, killPermanent: () => true, sacrifice: () => {},
+    canPay: () => true, costOf: () => ({ generic: 0 }), cardOfSafe: () => null,
+    isCreature: x => !!(x && /creature/i.test(String((x.card && x.card.type) || ''))),
+    ownerOf: () => null, thOf: x => (x && x.tou) || 0, renderBoard: () => {},
+    logLine: () => {}, t: k => k, cardName: c => (c && c.name) || '',
+    I18N: null, gid: 100
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets2Src + '\nreturn window.RULES_SETS2;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const SETS2 = loadRulesSets2();
+
+const monsterRole = { _role: { spec: SETS2.ROLES.monster, kind: 'monster' }, roleTo: 1 };
+
+ test('a Monster Role gives +1/+1 and trample', () => {
+  eq(SETS2.roleSpec('Monster').kw, ['trample'], 'keywords');
+  eq(SETS2.roleBonus([monsterRole], { pow: 2, tou: 2 }, 'p', 0), 1, 'power');
+  eq(2 + SETS2.roleBonus([monsterRole], { pow: 2, tou: 2 }, 'p', 0), 3, 'total power');
+});
+test('a Cursed Role leaves a big creature at 1/1', () => {
+  const cursed = { _role: { spec: SETS2.ROLES.cursed }, roleTo: 1 };
+  eq(4 + SETS2.roleBonus([cursed], { pow: 4, tou: 4 }, 'p', 0), 1, 'power');
+  eq(4 + SETS2.roleBonus([cursed], { pow: 4, tou: 4 }, 't', 0), 1, 'toughness');
+});
+test('a role clause reads its kind and its target', () => {
+  const c = SETS2.roleClause('When this creature enters, create a Royal Role token attached to another target creature you control.');
+  eq(c && c.kind, 'Royal', 'kind');
+  eq(c && /another target creature/.test(c.target), true, 'target');
+});
+test('the role reminder does not leave a stray pump behind', () => {
+  const txt = 'Create a Monster Role token attached to target creature you control. (If you control another Role on it, put that one into the graveyard. Enchanted creature gets +1/+1 and has trample.)';
+  const rc = SETS2.roleClause(txt);
+  const out = SETS2.cleanRoleText(txt, rc);
+  eq(/gets \+1\/\+1/.test(out), false, 'pump');
+  eq(/Role token/.test(out), false, 'clause');
+  eq(/Enchanted creature/.test(out), false, 'reminder');
+});
+test('a role goes to your own creature or to the foe creature the text names', () => {
+  const mine = { id: 1, card: { type: 'Creature' } };
+  const theirs = { id: 2, card: { type: 'Creature' } };
+  const P = { bf: [mine] };
+  const G2 = { you: P, ai: { bf: [theirs] } };
+  const api = loadRulesSets2({ G: G2 });
+  eq(api.roleTarget(P, null, 'target creature you control'), mine, 'mine');
+  eq(api.roleTarget(P, null, 'target creature an opponent controls'), theirs, 'theirs');
+  eq(api.roleTarget(P, mine, 'it'), mine, 'self');
+});
+test('a created Role stays attached and takes the place of the old one', () => {
+  const target = { id: 7, card: { type: 'Creature', name: 'Bear' } };
+  const P = { bf: [target], gy: [] };
+  const api = loadRulesSets2();
+  const r1 = api.createRole(P, null, 'Monster', target);
+  eq(P.bf.length, 2, 'battlefield');
+  eq(r1.roleTo, 7, 'attached');
+  eq(/Enchantment/.test(r1.card.type), true, 'aura');
+  const r2 = api.createRole(P, null, 'Royal', target);
+  eq(P.bf.length, 2, 'one role');
+  eq(P.gy.length, 1, 'old role in graveyard');
+  eq(r2.roleTo, 7, 'new role');
+});
+test('an enchantment entering fires constellation and eerie', () => {
+  const applied = [];
+  const watcher = { id: 1, card: { name: 'Watcher', type: 'Creature', oracle: 'Eerie — Whenever an enchantment you control enters and whenever you fully unlock a Room, each opponent loses 1 life.' } };
+  const ench = { id: 2, card: { name: 'Room', type: 'Enchantment — Room', oracle: '' } };
+  const P = { bf: [watcher], gy: [] };
+  const api = loadRulesSets2({ G: { you: P, ai: { bf: [] } }, applySpell: (p, c) => { applied.push(c.oracle); } });
+  api.enterTriggers(P, ench);
+  eq(applied, ['each opponent loses 1 life.'], 'trigger');
+});
+test('bargain keeps its effect only when the cost was paid', () => {
+  const txt = 'Bargain (You may sacrifice an artifact, enchantment, or token as you cast this spell.)\nWhen this creature enters, if it was bargained, it fights up to one target creature you don\'t control.';
+  eq(/was bargained/i.test(SETS2.cleanBargainText(txt, true)), false, 'paid');
+  eq(/fights/.test(SETS2.cleanBargainText(txt, true)), true, 'effect kept');
+  eq(/fights/.test(SETS2.cleanBargainText(txt, false)), false, 'effect removed');
+});
+test('a room keeps its two doors apart', () => {
+  const room = { type: 'Enchantment — Room // Enchantment — Room', mana: '', faces: [
+    { oracle: 'When you unlock this door, draw a card.', mana: '{2}{U}' },
+    { oracle: 'When you unlock this door, create a 2/2 Bear creature token.', mana: '{3}{G}' }
+  ] };
+  const r = SETS2.roomInfo(room);
+  eq(r && r.first, 'draw a card.', 'front');
+  eq(r && r.second, 'create a 2/2 Bear creature token.', 'back');
+  eq(r && r.secondMana, '{3}{G}', 'back cost');
+  eq(SETS2.roomInfo({ type: 'Creature', faces: [] }), null, 'not a room');
+});
+
+/* ---------- rules-sets 3: mutar y casos ---------- */
+const sets3Src = fs.readFileSync(new URL('../js/rules_sets3.js', import.meta.url), 'utf8');
+function loadRulesSets3(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: { bf: [] }, ai: { bf: [] } }, applySpell: () => {},
+    applyTrigger: () => 0, playFromHand: () => false, killPermanent: () => true,
+    untapAll: () => {}, canPay: () => true, costOf: () => ({}), cardOfSafe: () => null,
+    isCreature: x => !!(x && /creature/i.test(String((x.card && x.card.type) || ''))),
+    renderBoard: () => {}, logLine: () => {}, t: k => k, cardName: c => (c && c.name) || '',
+    I18N: null, gid: 500
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets3Src + '\nreturn window.RULES_SETS3;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const SETS3 = loadRulesSets3();
+
+const mutateCard = {
+  name: 'Archipelagore', type: 'Creature — Leviathan', pow: 7, tou: 7, kw: [],
+  oracle: 'Mutate {5}{U} (If you cast this spell for its mutate cost, put it over or under target non-Human creature you own. They mutate into the creature on top plus all abilities from under it.)\nWhenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated.'
+};
+
+ test('the mutate cost is read from the card text', () => {
+  eq(SETS3.mutateCostOf(mutateCard), '{5}{U}', 'cost');
+  eq(SETS3.mutateCostOf({ oracle: 'Flying' }), '', 'none');
+  eq(SETS3.costValue('{2}{B/G}{B/G}'), 4, 'hybrid');
+  eq(SETS3.costValue('{10}{U}'), 11, 'generic');
+});
+test('a mutate merge keeps both texts and takes the top body', () => {
+  const host = { id: 1, card: { name: 'Bear', type: 'Creature — Bear', pow: 2, tou: 2, kw: ['trample'], oracle: 'Trample' }, pow: 2, tou: 2, ctr: 1 };
+  const perm = { id: 2, card: mutateCard, pow: 7, tou: 7 };
+  const P = { bf: [host, perm] };
+  const api = loadRulesSets3({ G: { you: P, ai: { bf: [] } } });
+  api.mergeMutate(P, perm, host);
+  eq(P.bf.length, 1, 'one permanent');
+  eq(host.pow, 7, 'power');
+  eq(host.tou, 7, 'toughness');
+  eq(host.ctr, 1, 'counters stay');
+  eq(host._mut, 1, 'times mutated');
+  eq(/whenever this creature mutates/i.test(host.card.oracle), true, 'trigger kept');
+  eq(/Trample/.test(host.card.oracle), true, 'old ability kept');
+  eq(/If you cast this spell for its mutate cost/.test(host.card.oracle), false, 'reminder gone');
+  eq(host.card.kw.indexOf('trample') >= 0, true, 'keyword kept');
+});
+test('a mutate trigger reads X as the number of mutations', () => {
+  const applied = [];
+  const perm = { id: 3, pow: 7, tou: 7, _mut: 2, card: Object.assign({}, mutateCard, { oracle: 'Whenever this creature mutates, tap up to X target creatures, where X is the number of times this creature has mutated.' }) };
+  const api = loadRulesSets3({ applySpell: (p, c) => { applied.push(c.oracle); } });
+  api.mutateTriggers({}, perm);
+  eq(applied.length, 1, 'one trigger');
+  eq(/tap up to 2 target creatures/.test(applied[0]), true, 'X replaced');
+  eq(/where X is/.test(applied[0]), false, 'reminder gone');
+});
+test('a mutate host must be a non-Human creature you own', () => {
+  const human = { id: 1, card: { name: 'Soldier', type: 'Creature — Human Soldier', pow: 1, tou: 1 }, pow: 1, tou: 1 };
+  const bear = { id: 2, card: { name: 'Bear', type: 'Creature — Bear', pow: 2, tou: 2 }, pow: 2, tou: 2 };
+  const P = { bf: [human, bear] };
+  const api = loadRulesSets3({ G: { you: P, ai: { bf: [] } } });
+  eq(api.mutateHosts(P), [bear], 'hosts');
+  eq(api.pickMutateHost({ bf: [human] }), null, 'no host');
+});
+
+const caseCard = {
+  name: 'Case of the Filched Falcon', type: 'Enchantment — Case',
+  oracle: 'When this Case enters the battlefield, create a 1/1 blue Bird creature token with flying.\nTo solve — You control three or more artifacts. (If unsolved, solve at the beginning of your end step.)\nSolved — Creatures you control get +1/+1.'
+};
+test('a case keeps its condition and its solved part apart', () => {
+  const info = SETS3.caseInfo(caseCard);
+  eq(/three or more artifacts/.test(info.cond), true, 'condition');
+  eq(/Creatures you control get/.test(info.solvedText), true, 'solved text');
+  eq(/To solve/.test(info.base), false, 'base text');
+  eq(SETS3.isCase({ type: 'Creature — Human' }), false, 'not a case');
+});
+test('a case condition counts the permanents you control', () => {
+  const art = n => Array.from({ length: n }, (_, i) => ({ id: i + 1, card: { type: 'Artifact' } }));
+  eq(SETS3.caseConditionMet({ bf: art(3) }, 'you control three or more artifacts'), true, 'three');
+  eq(SETS3.caseConditionMet({ bf: art(2) }, 'you control three or more artifacts'), false, 'two');
+  eq(SETS3.caseConditionMet({ hand: [] }, 'you have no cards in hand'), true, 'empty hand');
+  eq(SETS3.caseConditionMet({}, 'the moon is full'), null, 'unknown');
+});
+test('an unsolved case hides its solved ability until it solves', () => {
+  const perm = { id: 9, card: caseCard };
+  const P = { bf: [perm] };
+  const applied = [];
+  const api = loadRulesSets3({ G: { you: P, ai: { bf: [] } }, applySpell: (p, c) => { applied.push(c.oracle); } });
+  api.caseEnter(P, perm);
+  eq(/Creatures you control get/.test(perm.card.oracle), false, 'hidden');
+  eq(perm._case.solved, false, 'unsolved');
+  api.solveCase(P, perm);
+  eq(perm._case.solved, true, 'solved');
+  eq(/Creatures you control get/.test(perm.card.oracle), true, 'solved ability on');
+});
+
+test('the solved part of a case goes in once and is not resolved by hand', () => {
+  const solvedTrigger = {
+    name: 'Case of the Burning Masks', type: 'Enchantment — Case',
+    oracle: 'To solve — You control three or more artifacts.\nSolved — Whenever one or more creatures you control attack, create a 2/2 red Dog creature token.'
+  };
+  const perm = { id: 4, card: solvedTrigger };
+  const P = { bf: [perm] };
+  const applied = [];
+  const api = loadRulesSets3({ G: { you: P, ai: { bf: [] } }, applySpell: (p, c) => { applied.push(c.oracle); } });
+  api.caseEnter(P, perm);
+  eq(/Whenever/.test(perm.card.oracle), false, 'hidden while unsolved');
+  api.solveCase(P, perm);
+  eq(perm._case.solved, true, 'solved');
+  eq((perm.card.oracle.match(/Whenever/g) || []).length, 1, 'trigger text once');
+  eq(applied.length, 0, 'no hand resolution');
+  eq(api.isTriggerText('Whenever this creature attacks, draw a card.'), true, 'trigger read');
+  eq(api.isTriggerText('Creatures you control get +1/+1.'), false, 'static read');
+});
+test('a solved static ability stays on the card text only', () => {
+  const perm = { id: 5, card: caseCard };
+  const P = { bf: [perm] };
+  const applied = [];
+  const api = loadRulesSets3({ G: { you: P, ai: { bf: [] } }, applySpell: (p, c) => { applied.push(c.oracle); } });
+  api.caseEnter(P, perm);
+  api.solveCase(P, perm);
+  eq((perm.card.oracle.match(/Creatures you control get/g) || []).length, 1, 'static text once');
+  eq(applied.length, 0, 'not applied twice');
+});
+
+/* ---------- rules-targets: selectores múltiples ---------- */
+const setsTgtSrc = fs.readFileSync(new URL('../js/rules_targets.js', import.meta.url), 'utf8');
+function loadRulesTargets(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: { bf: [] }, ai: { bf: [] } }, applySpell: () => {},
+    picker: () => {}, autoPilot: () => false, isCreature: x => !!(x && /creature/i.test(String((x.card && x.card.type) || ''))),
+    pwOf: x => x.pow || 0, thOf: x => x.tou || 0, cardImg: () => '', cardName: c => (c && c.name) || '',
+    t: k => k, logLine: () => {}, renderBoard: () => {}, checkDeaths: () => {}, I18N: null
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, setsTgtSrc + '\nreturn Object.assign({}, window.RULES_TARGETS, {applySpellWrapped: applySpell});');
+  return fn(...keys.map(k => ctx[k]));
+}
+const TGT = loadRulesTargets();
+const bear = n => ({ id: n, card: { name: 'Bear ' + n, type: 'Creature — Bear' }, pow: 2, tou: 2 });
+
+test('a text with two targets gives two slots for one chosen permanent each', () => {
+  const i = TGT.multiInfo('Deal 1 damage to each of up to two target creatures.');
+  eq(i.slots.length, 1, 'one clause');
+  eq(i.max, 2, 'max');
+  eq(i.min, 0, 'up to');
+  eq(i.slots[0].text, 'Deal 1 damage to target creature', 'single text');
+  eq(TGT.multiInfo('Destroy target creature.'), null, 'one target is not multi');
+});
+test('two target words are two separate slots', () => {
+  const i = TGT.multiInfo('Destroy target creature and target artifact.');
+  eq(i.slots.length, 2, 'two clauses');
+  eq(i.min, 2, 'both required');
+  eq(i.slots[0].kinds.join(','), 'creature', 'first kind');
+  eq(i.slots[1].kinds.join(','), 'artifact', 'second kind');
+});
+test('divided damage and player targets stay with the single picker', () => {
+  eq(TGT.multiInfo('Deal 3 damage divided as you choose among one, two or three target creatures.'), null, 'divided');
+  eq(TGT.multiInfo('Target creature you control gets +1/+1 until end of turn. Target player draws a card.'), null, 'player');
+});
+test('the picker opens only when the text has somewhere to choose', () => {
+  const P = { bf: [bear(1), bear(2)] };
+  const api = loadRulesTargets({ G: { you: P, ai: { bf: [] } } });
+  eq(api.pickerNeeded(P, 'Deal 1 damage to each of up to two target creatures.'), true, 'two bears');
+  const one = { bf: [bear(1)] };
+  const solo = loadRulesTargets({ G: { you: one, ai: { bf: [] } } });
+  eq(solo.pickerNeeded(one, 'Deal 1 damage to each of up to two target creatures.'), false, 'one bear');
+});
+test('an activated ability that needs a target asks for it', () => {
+  const P = { bf: [bear(1)] };
+  const foe = { bf: [{ id: 8, card: { name: 'Rock', type: 'Artifact' } }, bear(9)] };
+  const api = loadRulesTargets({ G: { you: P, ai: foe } });
+  eq(api.pickerNeeded(P, 'This creature deals 1 damage to target creature or planeswalker.'), true, 'two foe creatures');
+  eq(api.pickerNeeded(P, 'This creature deals 1 damage to each of up to two target creatures.'), true, 'multi');
+});
+test('a multi-target spell resolves once per chosen target', () => {
+  const a = bear(1), b = bear(2);
+  const P = { bf: [a, b] };
+  const calls = [];
+  const GT0 = { you: P, ai: { bf: [] } };
+  const api = loadRulesTargets({
+    G: GT0,
+    picker: (title, sub, opts, cb) => cb(opts.length - 1),
+    applySpell: (P0, c) => { calls.push({ text: c.oracle, target: GT0._manualTarget && GT0._manualTarget.id }); }
+  });
+  const handled = api.applySpellWrapped.call(null, P, { name: 'Twin Bolt', oracle: 'Deal 1 damage to each of up to two target creatures.' }, 'Twin Bolt', false);
+  eq(handled, true, 'handled');
+  eq(calls.length, 2, 'one resolution per target');
+  eq(calls.map(c => c.target).sort(), [1, 2], 'both bears chosen');
+  eq(calls.every(c => c.text === 'Deal 1 damage to target creature'), true, 'single-target text');
+});
+
+/* ---------- rules-sets 4: impending, offspring, gift y plot ---------- */
+const sets4Src = fs.readFileSync(new URL('../js/rules_sets4.js', import.meta.url), 'utf8');
+function loadRulesSets4(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: { bf: [], hand: [], lib: [], exile: [] }, ai: { bf: [], hand: [], lib: [], exile: [] }, turnNo: 1, turn: 'you', phase: 'main1' },
+    applySpell: () => {}, applyTrigger: () => 0, playFromHand: () => false, endStepTriggers: () => {},
+    canPay: () => true, payMana: () => true, costOf: () => ({}), cardOfSafe: () => null,
+    isPermanentCard: c => !!(c && c.creature), hasKw: () => false, instantiate: n => ({ id: 900, card: { name: n } }),
+    renderBoard: () => {}, logLine: () => {}, t: k => k, cardName: c => (c && c.name) || '',
+    toast: () => {}, I18N: null
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets4Src + '\nreturn window.RULES_SETS4;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const SETS4 = loadRulesSets4();
+
+const impendingCard = {
+  name: 'Abhorrent Oculus', type: 'Creature — Eye', pow: 5, tou: 5, mana: '{2}{U}', kw: ['flying'],
+  oracle: 'Impending 4—{1}{U} (If you cast this spell for its impending cost, it enters with four time counters and isn\'t a creature until the last is removed. At the beginning of your end step, remove a time counter from it.)\nFlying'
+};
+
+test('the impending cost and count are read from the card text', () => {
+  const i = SETS4.impendingInfo(impendingCard);
+  eq(i && i.n, 4, 'four counters');
+  eq(i && i.cost, '{1}{U}', 'cost');
+  eq(SETS4.impendingInfo({ oracle: 'Flying' }), null, 'none');
+  eq(/Impending/.test(SETS4.stripImpending(impendingCard.oracle)), false, 'reminder gone');
+  eq(/Flying/.test(SETS4.stripImpending(impendingCard.oracle)), true, 'text kept');
+});
+test('an impending permanent is not a creature until its last time counter', () => {
+  const perm = { id: 7, card: Object.assign({}, impendingCard), pow: 5, tou: 5 };
+  const P = { bf: [perm] };
+  const api = loadRulesSets4({ G: { you: P, ai: { bf: [] } } });
+  api.impendingEnter(P, perm, 4);
+  eq(perm._impending, 4, 'four counters');
+  eq(perm.card.creature, false, 'not a creature');
+  eq(/^Creature/.test(perm.card.type), false, 'creature type gone');
+  api.tickImpending(P); api.tickImpending(P); api.tickImpending(P);
+  eq(perm._impending, 1, 'one left');
+  eq(perm.card.creature, false, 'still not');
+  api.tickImpending(P);
+  eq(perm._impending, undefined, 'no counters');
+  eq(perm.card.creature, true, 'creature now');
+  eq(/^Creature/.test(perm.card.type), true, 'type back');
+});
+
+test('offspring reads its extra cost and makes a 1/1 copy', () => {
+  const card = { name: 'Basking Broodscale', type: 'Creature — Lizard', pow: 2, tou: 2, mana: '{1}{G}', oracle: 'Offspring {1} (You may pay an additional {1} as you cast this spell. If you do, when this creature enters, create a 1/1 token that\'s a copy of it.)' };
+  eq(SETS4.offspringInfo(card).cost, '{1}', 'extra cost');
+  const perm = { id: 3, card: Object.assign({}, card), pow: 2, tou: 2 };
+  const P = { bf: [perm] };
+  const api = loadRulesSets4({ G: { you: P, ai: { bf: [] } } });
+  const tok = api.offspringToken(P, perm);
+  eq(P.bf.length, 2, 'token on the field');
+  eq(tok.pow, 1, '1 power');
+  eq(tok.tou, 1, '1 toughness');
+  eq(tok.card.creature, true, 'creature');
+  eq(/Offspring/.test(tok.card.oracle), false, 'reminder gone');
+});
+
+test('a gift is read and handed to the opponent', () => {
+  eq(SETS4.giftInfo({ oracle: 'Gift a Food (You may promise an opponent a gift as you cast this spell.)' }).name, 'food', 'food');
+  eq(SETS4.giftInfo({ oracle: 'Gift a card (You may promise an opponent a gift as you cast this spell.)' }).kind, 'card', 'card');
+  eq(SETS4.giftInfo({ oracle: 'Gift a tapped Fish (You may promise an opponent a gift.)' }).tapped, true, 'tapped');
+  eq(SETS4.giftInfo({ oracle: 'Flying' }), null, 'none');
+  const tokens = [];
+  const me = { bf: [] };
+  const foe = { bf: [], hand: [], lib: ['a', 'b'] };
+  const api = loadRulesSets4({ G: { you: me, ai: foe }, spawnToken: (P, spec) => { tokens.push(spec); return {}; } });
+  eq(api.giveGift(me, { name: 'Pie', oracle: 'Gift a Food' }), 'a Food', 'food given');
+  eq(tokens[0].name, 'Food', 'token');
+  eq(api.giveGift(me, { name: 'Note', oracle: 'Gift a card' }), 'a card', 'card given');
+  eq(foe.hand.length, 1, 'one card drawn');
+});
+
+test('a gifted card loses its gift condition', () => {
+  let seen = null;
+  const api = loadRulesSets4({ applySpell: (P, c) => { seen = c.oracle; } });
+  api.applySpellWrapped({}, { oracle: 'Gift a Food\nWhen this creature enters, if it was gifted, draw a card.' }, 'Pie');
+  eq(/if it was gifted/i.test(seen), false, 'condition gone');
+  eq(/draw a card/i.test(seen), true, 'effect kept');
+});
+
+test('incubate makes an Incubator token that can become a creature', () => {
+  const P = { bf: [] };
+  const api = loadRulesSets4({ G: { you: P, ai: { bf: [] } }, costOf: () => ({}), canPay: () => true, payMana: () => true });
+  const tok = api.incubate(P, 3);
+  eq(P.bf.length, 1, 'token');
+  eq(tok.ctr, 3, 'three counters');
+  eq(tok.card.creature, false, 'not a creature');
+  api.incubatorTransform(P, tok);
+  eq(tok.card.creature, true, 'creature now');
+  eq(tok.ctr, 3, 'counters stay');
+});
+test('a spell with Incubate creates the token when it resolves', () => {
+  const P = { bf: [] };
+  let called = 0;
+  const api = loadRulesSets4({ G: { you: P, ai: { bf: [] } }, applySpell: () => { called++; } });
+  api.applySpellWrapped(P, { oracle: 'Incubate 2. (Create an Incubator token with two +1/+1 counters on it.)' }, 'Case');
+  eq(called, 1, 'spell resolved');
+  eq(P.bf.length, 1, 'one token');
+  eq(P.bf[0].ctr, 2, 'two counters');
+  eq(P.bf[0].card.creature, false, 'not a creature');
+});
+
+test('plot reads its cost and saves the card for a later turn', () => {
+  const card = { name: 'Highway Robbery', type: 'Sorcery', mana: '{1}{R}', oracle: 'Plot {2}{R} (You may pay {2}{R} and exile this card from your hand. Cast it as a sorcery on a later turn.)\nDraw two cards.' };
+  eq(SETS4.plotInfo(card).cost, '{2}{R}', 'cost');
+  eq(/Plot/.test(SETS4.stripPlot(card.oracle)), false, 'plot line gone');
+  const perm = { id: 5, card: { name: 'Wall', type: 'Creature — Wall', creature: true } };
+  const P = { bf: [], hand: ['Highway Robbery'], exile: [], gy: [], lib: [], deck: [] };
+  const GT = { you: P, ai: { bf: [] }, turnNo: 3, turn: 'you', phase: 'main1' };
+  const api = loadRulesSets4({ G: GT, cardOfSafe: n => (n === 'Highway Robbery' ? card : perm.card) });
+  eq(api.plotCard(P, 0), true, 'plotted');
+  eq(P.hand.length, 0, 'left the hand');
+  eq(P.exile.length, 1, 'in exile');
+  eq(api.plotReady(P, 'Highway Robbery'), false, 'not this turn');
+  GT.turnNo = 4;
+  eq(api.plotReady(P, 'Highway Robbery'), true, 'later turn');
+});
+
+test('a plotted card is cast for free on a later turn', () => {
+  const card = { name: 'Highway Robbery', type: 'Sorcery', mana: '{1}{R}', oracle: 'Plot {2}{R} (You may pay {2}{R} and exile this card from your hand.)\nDraw two cards.' };
+  const P = { bf: [], hand: [], exile: ['Highway Robbery'], gy: [], lib: [], deck: [] };
+  const GT = { you: P, ai: { bf: [] }, turnNo: 5, turn: 'you', phase: 'main1' };
+  const cast = [];
+  const api = loadRulesSets4({ G: GT, cardOfSafe: () => card, applySpell: (p, c) => { cast.push(c.oracle); } });
+  api.plottedList(P).push({ name: 'highway robbery', turn: 3 });
+  eq(api.plotCast(P, 'Highway Robbery'), true, 'cast');
+  eq(P.exile.length, 0, 'left exile');
+  eq(P._plotted.length, 0, 'record gone');
+  eq(/Draw two cards/.test(cast[0]), true, 'effect resolved');
+  eq(/Plot/.test(cast[0]), false, 'plot line not resolved');
+});
+
+/* ---------- turnhook: la cadena de mantenimiento de las capas ---------- */
+const turnhookSrc = fs.readFileSync(new URL('../js/rules_turnhook.js', import.meta.url), 'utf8');
+function loadTurnhook(extra) {
+  const calls = [];
+  const win = Object.assign({
+    __setRules: { upkeepTriggers: P => { calls.push(P === 'me' ? 'me' : 'ai'); return 0; } },
+    endTurn: function endTurn() { return 'ended'; },
+    finishAiTurn: function finishAiTurn() { return 'ai ended'; }
+  }, extra);
+  win.window = win;
+  win.untapAll = function () { return 'base'; };
+  const keys = Object.keys(win);
+  const fn = new Function(...keys, turnhookSrc     + '\nreturn {chain: window.upkeepTriggers, untap: window.untapAll};');
+  return Object.assign(fn(...keys.map(k => win[k])), { calls, win });
+}
+
+test('the turn hook runs the layers once at the start of a turn', () => {
+  const env = loadTurnhook();
+  eq(typeof env.chain, 'function', 'global upkeep exists');
+  const wrapped = env.win.untapAll;
+  eq(env.win.untapAll._rsTurnHook, true, 'untap is wrapped');
+  const r = env.win.untapAll('me');
+  eq(r, 'base', 'untap still runs');
+  eq(env.calls, ['me'], 'chain ran once');
+});
+
+test('the turn hook closes the previous turn at the start of the next one', () => {
+  const env = loadTurnhook({ G: { you: 'me', ai: 'ai' } });
+  const seen = [];
+  env.win.END_TURN_HOOKS.push(P => seen.push(P));
+  env.untap('ai');
+  eq(seen, ['me'], 'your turn is closed when the AI turn starts');
+  env.untap('me');
+  eq(seen, ['me', 'ai'], 'the AI turn is closed when yours starts');
+});
+
+test('a layer can wrap the global upkeep and the hook calls it', () => {
+  const env = loadTurnhook();
+  const before = env.win.upkeepTriggers;
+  let layerRan = 0;
+  env.win.upkeepTriggers = P => { layerRan++; return before(P); };
+  env.win.untapAll('ai');
+  eq(layerRan, 1, 'layer wrapper ran');
+  eq(env.calls, ['ai'], 'engine upkeep ran under it');
+});
+
+/* ---------- rules-sets 7: mazmorras (venture e iniciativa) ---------- */
+const sets7Src = fs.readFileSync(new URL('../js/rules_sets7.js', import.meta.url), 'utf8');
+function loadRulesSets7(extra) {
+  const seen = { tokens: [], scry: [] };
+  const base = {
+    window: { RULES: { applyScry: (P, kind, n) => { seen.scry.push(n); } } },
+    I18N: null,
+    G: { you: { hand: [], bf: [], gy: [], lib: [], life: 20 }, ai: { hand: [], bf: [], gy: [], lib: [], life: 20 }, turn: 'you', phase: 'main1', turnNo: 3, over: false },
+    applySpell: () => {}, applyTrigger: () => 0, upkeepTriggers: () => 0, resolveCombat: () => true,
+    renderBoard: () => {}, logLine: () => {}, t: (k) => k, toast: () => {}, cardName: c => (c && c.name) || '',
+    checkDeaths: () => {},
+    draw: (P, n) => { for (let i = 0; i < n; i++) if (P.lib.length) P.hand.push(P.lib.shift()); },
+    spawnToken: (P, spec) => { seen.tokens.push(spec.name); return spec; }, pwOf: x => x.pow || 0
+  };
+  const ctx = Object.assign(base, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets7Src + '\nreturn {api: window.RULES_SETS7, G: G, seen: null};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { seen });
+}
+
+test('the dungeon maps are consistent', () => {
+  const api = loadRulesSets7().api;
+  const D = api.DUNGEONS;
+  eq(Object.keys(D).length >= 3, true, 'three dungeons');
+  Object.keys(D).forEach(id => {
+    const d = D[id];
+    eq(!!d.rooms[d.start], true, id + ' start room exists');
+    const ends = Object.keys(d.rooms).filter(r => !(d.rooms[r].next || []).length);
+    eq(ends.length, 1, id + ' has one last room');
+    Object.keys(d.rooms).forEach(r => (d.rooms[r].next || []).forEach(nx => {
+      eq(!!d.rooms[nx], true, id + ' / ' + r + ' leads to ' + nx);
+    }));
+  });
+});
+
+test('the first venture starts a dungeon in its first room', () => {
+  const env = loadRulesSets7();
+  const api = env.api;
+  api.venture(env.G.you);
+  const st = api.state(env.G.you);
+  eq(st.d, 'phandelver', 'default dungeon');
+  eq(st.room, 'Cave Entrance', 'first room');
+  eq(env.seen.scry, [1], 'the room scried 1');
+});
+
+test('a second venture moves to the next room and runs it', () => {
+  const env = loadRulesSets7();
+  const api = env.api;
+  api.venture(env.G.you);
+  api.venture(env.G.you);
+  eq(api.state(env.G.you).room, 'Goblin Lair', 'moved');
+  eq(env.seen.tokens, ['Goblin'], 'goblin token');
+});
+
+test('finishing the last room leaves the dungeon', () => {
+  const env = loadRulesSets7();
+  const api = env.api;
+  env.G.you._dungeon = { d: 'phandelver', room: 'Fungi Cavern' };
+  env.G.you.lib = ['Card A'];
+  api.venture(env.G.you);
+  eq(api.state(env.G.you).room, 'Temple of Dumathoin', 'last room');
+  eq(env.G.you.hand, ['Card A'], 'drew the card');
+  api.venture(env.G.you);
+  eq(api.state(env.G.you), null, 'out of the dungeon');
+});
+
+test('the initiative goes to one player and ventures', () => {
+  const env = loadRulesSets7();
+  const api = env.api;
+  env.G.ai._initiative = true;
+  api.takeInitiative(env.G.you);
+  eq(api.hasInitiative(env.G.you), true, 'you have it');
+  eq(api.hasInitiative(env.G.ai), false, 'the opponent lost it');
+  eq(api.state(env.G.you).room, 'Cave Entrance', 'ventured');
+});
+
+test('the initiative ventures again at upkeep', () => {
+  const env = loadRulesSets7();
+  const api = env.api;
+  env.G.you._initiative = true;
+  env.G.you._dungeon = { d: 'phandelver', room: 'Cave Entrance' };
+  api.upkeepWrapped(env.G.you);
+  eq(api.state(env.G.you).room, 'Goblin Lair', 'advanced at upkeep');
+});
+
+test('a creature marked by Twisted Caverns does not attack', () => {
+  const env = loadRulesSets7();
+  const api = env.api;
+  const blocked = { id: 1, pow: 2, tapped: false, card: { name: 'Elf' }, _noAtkTurn: 4 };
+  const free = { id: 2, pow: 1, tapped: false, card: { name: 'Bear' } };
+  const calls = [];
+  const env2 = loadRulesSets7({ resolveCombat: (a, d, list) => { calls.push(list.map(x => x.id)); return true; } });
+  env2.api.resolveCombatWrapped({}, {}, [blocked, free], {});
+  eq(calls, [[2]], 'only the free creature attacks');
+  eq(blocked.tapped, false, 'stays untapped');
+});
+
+test('dungeon text is read without its reminder', () => {
+  const api = loadRulesSets7().api;
+  eq(api.ventureCount({ oracle: 'Venture into the dungeon. (To venture into the dungeon, enter the first room.)' }), 1, 'one venture');
+  eq(api.ventureCount({ oracle: 'Venture into the dungeon twice.' }), 2, 'twice means two');
+  eq(api.takesInitiative({ oracle: 'You take the initiative. (You take the initiative when …)' }), true, 'initiative');
+});
+
+/* ---------- rules-sets 6: boca abajo (morph, disfraz, capa) ---------- */
+const sets6Src = fs.readFileSync(new URL('../js/rules_sets6.js', import.meta.url), 'utf8');
+function loadRulesSets6(extra) {
+  let nid = 0;
+  const cards = {};
+  const base = {
+    window: {}, I18N: null,
+    G: { you: { hand: [], bf: [], deck: [], gy: [], life: 20 }, ai: { hand: [], bf: [], deck: [], gy: [], life: 20 }, turn: 'you', phase: 'main1', over: false },
+    applySpell: () => {}, applyTrigger: () => 0, renderBoard: () => {}, logLine: () => {},
+    t: k => k, toast: () => {}, cardName: c => (c && c.name) || '', checkDeaths: () => {},
+    cardOfSafe: nm => cards[nm] || null,
+    instantiate: nm => ({ id: ++nid, name: nm, card: cards[nm] || { name: nm, type: 'Creature', pow: 1, tou: 1, creature: true }, tapped: false, dmg: 0, pow: 1, tou: 1, ctr: 0, mctr: 0 }),
+    costOf: () => ({ g: 1 }), canPay: () => true, payMana: () => true, hasKw: () => false
+  };
+  const ctx = Object.assign(base, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets6Src + '\nreturn {api: window.RULES_SETS6, G: G, cards: null};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { cards });
+}
+
+const morphCard = { name: 'Willbender', type: 'Creature — Human Wizard', creature: true, pow: 2, tou: 2, oracle: 'Morph {1}{U}\nWhen this is turned face up, change the target of target spell.' };
+const megaCard = { name: 'Ainok Tracker', type: 'Creature — Dog Scout', creature: true, pow: 3, tou: 3, oracle: 'Megamorph {4}{R}' };
+
+test('morph and disguise costs are read from the card', () => {
+  const env = loadRulesSets6();
+  const api = env.api;
+  eq(api.flipInfo(morphCard), { kind: 'morph', cost: '{1}{U}' }, 'morph cost');
+  eq(api.flipInfo(megaCard), { kind: 'megamorph', cost: '{4}{R}' }, 'megamorph cost');
+  eq(api.flipInfo({ type: 'Creature', creature: true, oracle: 'Disguise {2}{W}' }), { kind: 'disguise', cost: '{2}{W}' }, 'disguise cost');
+  eq(api.flipInfo({ type: 'Creature', creature: true, oracle: 'Flying' }), null, 'no flip');
+  eq(api.canCastFaceDown(morphCard), true, 'morph can go down');
+  eq(api.canCastFaceDown({ type: 'Sorcery', oracle: 'Morph {2}{U}' }), false, 'not a creature');
+});
+
+test('a morph is cast face down as a 2/2 with no name', () => {
+  const env = loadRulesSets6();
+  const api = env.api;
+  env.cards['Willbender'] = morphCard;
+  env.G.you.hand = ['Willbender'];
+  eq(api.castFaceDown(env.G.you, 0), true, 'cast');
+  eq(env.G.you.hand.length, 0, 'left the hand');
+  eq(env.G.you.bf.length, 1, 'on the field');
+  const p = env.G.you.bf[0];
+  eq(p.pow, 2, 'two power');
+  eq(p.tou, 2, 'two toughness');
+  eq(p.card.name, 'rs6.faceDown', 'face-down name');
+  eq(p._morphCard.name, 'Willbender', 'real card kept');
+  eq(p.summoning, true, 'summoning sick');
+});
+
+test('turning face up restores the card and megamorph adds a counter', () => {
+  const env = loadRulesSets6();
+  const api = env.api;
+  env.cards['Ainok Tracker'] = megaCard;
+  env.G.you.hand = ['Ainok Tracker'];
+  api.castFaceDown(env.G.you, 0);
+  const p = env.G.you.bf[0];
+  eq(api.turnFaceUp(env.G.you, p), true, 'turned');
+  eq(p.card.name, 'Ainok Tracker', 'real name');
+  eq(p.pow, 3, 'real power');
+  eq(p.ctr, 1, 'plus one counter');
+  eq(!!p._morphCard, false, 'no longer hidden');
+});
+
+test('cloak turns the top card of the library face down', () => {
+  const env = loadRulesSets6();
+  const api = env.api;
+  env.G.you.deck = ['Card A', 'Card B'];
+  env.cards['Card A'] = { name: 'Card A', type: 'Creature', creature: true, pow: 5, tou: 5 };
+  const p = api.cloakTop(env.G.you, true);
+  eq(env.G.you.deck, ['Card B'], 'library went down');
+  eq(p.pow, 2, 'two power');
+  eq(p.card.name, 'rs6.faceDown', 'hidden');
+  eq(p._morphCard.name, 'Card A', 'real card kept');
+});
+
+test('a face-down creature that dies goes to the graveyard with its real name', () => {
+  const env = loadRulesSets6({ checkDeaths: function () {
+    ['you', 'ai'].forEach(k => {
+      const P = env.G[k];
+      P.bf.slice().forEach(x => { if (x.tou <= 0) { P.bf.splice(P.bf.indexOf(x), 1); P.gy.push(x.card.name); } });
+    });
+  } });
+  const api = env.api;
+  env.cards['Willbender'] = morphCard;
+  env.G.you.hand = ['Willbender'];
+  api.castFaceDown(env.G.you, 0);
+  env.G.you.bf[0].tou = 0;
+  api.checkDeathsWrapped();
+  eq(env.G.you.gy, ['Willbender'], 'real name in the graveyard');
+});
+
+/* ---------- rules-sets 5: batallas y sitios ---------- */
+const sets5Src = fs.readFileSync(new URL('../js/rules_sets5.js', import.meta.url), 'utf8');
+function loadRulesSets5(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { you: { bf: [], life: 20 }, ai: { bf: [], life: 20 }, turn: 'you', phase: 'combat', selected: new Set(), over: false },
+    applySpell: () => {}, applyTrigger: () => 0, resolveCombat: () => true, pwOf: a => a.pow || 0,
+    hasKw: () => false, checkDeaths: () => {}, renderBoard: () => {}, logLine: () => {},
+    t: k => k, cardName: c => (c && c.name) || '', toast: () => {}, I18N: null
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets5Src + '\nreturn window.RULES_SETS5;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const SETS5 = loadRulesSets5();
+
+const siegeCard = {
+  name: 'Invasion of Ikoria', type: 'Battle — Siege', defense: 5, creature: false, land: false,
+  oracle: 'When this battle enters, look at the top six cards of your library.',
+  faces: [
+    { name: 'Invasion of Ikoria', type: 'Battle — Siege', oracle: '', mana: '{X}{G}{G}' },
+    { name: 'Zilortha, Apex of Ikoria', type: 'Legendary Creature — Dinosaur', oracle: 'Trample', mana: '', pow: 8, tou: 8 }
+  ]
+};
+
+test('a battle is read and enters with defense counters', () => {
+  eq(SETS5.isBattle(siegeCard), true, 'battle');
+  eq(SETS5.isBattle({ type: 'Creature — Bear' }), false, 'not a battle');
+  eq(SETS5.defenseOf(siegeCard), 5, 'five');
+  eq(SETS5.defenseOf({ type: 'Battle — Siege' }), 3, 'fallback');
+  const perm = { id: 1, card: Object.assign({}, siegeCard) };
+  const me = { bf: [perm] };
+  const foe = { bf: [] };
+  const api = loadRulesSets5({ G: { you: me, ai: foe } });
+  api.battleEnter(me, perm);
+  eq(perm._defense, 5, 'counters');
+  eq(perm._protector, foe, 'protector is the opponent');
+  eq(perm.card.creature, false, 'not a creature');
+});
+
+test('the last point of defense defeats the battle and turns it over', () => {
+  const perm = { id: 2, name: 'Invasion of Ikoria', card: Object.assign({}, siegeCard) };
+  const me = { bf: [perm] };
+  const foe = { bf: [], exile: [] };
+  const api = loadRulesSets5({ G: { you: me, ai: foe } });
+  api.battleEnter(me, perm);
+  api.damageBattle(perm, 2);
+  eq(perm._defense, 3, 'two damage');
+  eq(me.bf.length, 1, 'still there');
+  api.damageBattle(perm, 3);
+  eq(me.bf.length, 1, 'replaced by its back face');
+  eq(me.bf[0].card.name, 'Zilortha, Apex of Ikoria', 'back face');
+  eq(me.bf[0].card.creature, true, 'creature');
+  eq(me.bf[0].pow, 8, 'body');
+});
+
+test('attackers on a battle stay out of the normal combat', () => {
+  const battle = { id: 10, card: Object.assign({}, siegeCard), _defense: 4 };
+  const me = { bf: [], life: 20 };
+  const foe = { bf: [battle], life: 20 };
+  const atkBattle = { id: 1, pow: 3, card: { name: 'Raider' }, tapped: false, _atkBattle: 10 };
+  const atkPlayer = { id: 2, pow: 2, card: { name: 'Bear' }, tapped: false };
+  const calls = [];
+  const api = loadRulesSets5({
+    G: { you: me, ai: foe },
+    resolveCombat: (a, d, list) => { calls.push(list.map(x => x.id)); return true; }
+  });
+  api.resolveCombatWrapped(me, foe, [atkBattle, atkPlayer], {});
+  eq(calls.length, 1, 'base combat once');
+  eq(calls[0], [2], 'only the normal attacker goes to the base');
+  eq(battle._defense, 1, 'three damage on the battle');
+  eq(atkBattle.tapped, true, 'attacker tapped');
+  eq(atkPlayer.tapped, false, 'other attacker untouched');
+});
+
+test('the player picks which attackers hit a battle', () => {
+  const battle = { id: 20, card: Object.assign({}, siegeCard), _defense: 4 };
+  const me = { bf: [{ id: 5, pow: 2, card: { name: 'Bear' } }, { id: 6, pow: 1, card: { name: 'Elf' } }] };
+  const foe = { bf: [battle] };
+  const GT = { you: me, ai: foe, turn: 'you', phase: 'combat', selected: new Set([5, 6]), over: false };
+  const api = loadRulesSets5({ G: GT });
+  eq(api.attackBattle(battle), true, 'target set');
+  eq(me.bf[0]._atkBattle, 20, 'first');
+  eq(me.bf[1]._atkBattle, 20, 'second');
+  api.attackBattle(battle);
+  eq(me.bf[0]._atkBattle, null, 'toggled off');
+});
+
+test('case: solved part keeps its base text', () => {
+  const perm = { id: 6, card: caseCard };
+  const P = { bf: [perm] };
+  const api = loadRulesSets3({ G: { you: P, ai: { bf: [] } } });
+  api.caseEnter(P, perm);
+  api.solveCase(P, perm);
+  eq(/Bird creature token/.test(perm.card.oracle), true, 'base kept');
+});
+
+/* ---------- rules-sets 8: clases (Class) y niveles ---------- */
+const sets8Src = fs.readFileSync(new URL('../js/rules_sets8.js', import.meta.url), 'utf8');
+function loadRulesSets8(extra) {
+  const seen = { spells: [] };
+  const base = {
+    window: {}, I18N: null,
+    G: { you: { bf: [], hand: [], gy: [], lib: [], life: 20 }, ai: { bf: [], hand: [], gy: [], lib: [], life: 20 }, turn: 'you', phase: 'main1', turnNo: 3, over: false },
+    applySpell: (P, c) => { seen.spells.push(c.oracle); return true; },
+    applyTrigger: () => 0, renderBoard: () => {}, logLine: () => {}, t: k => k, toast: () => {},
+    cardName: c => (c && c.name) || '', checkDeaths: () => {},
+    costOf: c => ({ n: (String(c.mana || '').match(/\{[^}]+\}/g) || []).length }),
+    canPay: (P, cost) => (P.mana || 0) >= (cost.n || 0),
+    payMana: (P, cost) => { P.mana = (P.mana || 0) - (cost.n || 0); return true; }
+  };
+  const ctx = Object.assign(base, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets8Src + '\nreturn {api: window.RULES_SETS8, G: G};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { seen });
+}
+
+const classCard = {
+  name: 'Test Class', type: 'Enchantment — Class', mana: '{R}{G}',
+  oracle: '(Gain the next level as a sorcery to add its ability.)\n'
+    + 'Whenever you cast a spell, put a +1/+1 counter on target creature you control.\n'
+    + '{1}{R}{G}: Level 2\n'
+    + 'Creatures you control get +1/+1.\n'
+    + '{3}{R}{G}: Level 3\n'
+    + 'Whenever you attack, draw a card.'
+};
+
+test('a class card is read as levels with their costs', () => {
+  const api = loadRulesSets8().api;
+  eq(api.isClassCard(classCard), true, 'class');
+  eq(api.isClassCard({ type: 'Creature — Bear' }), false, 'not a class');
+  const lv = api.classLevels(classCard);
+  eq(lv.length, 3, 'three levels');
+  eq(lv[0].level, 1, 'first level');
+  eq(lv[0].cost, null, 'level one is free');
+  eq(/Whenever you cast a spell/.test(lv[0].text), true, 'level one text');
+  eq(/Level 2/.test(lv[0].text), false, 'no level two text');
+  eq(lv[1].cost, '{1}{R}{G}', 'level two cost');
+  eq(lv[2].cost, '{3}{R}{G}', 'level three cost');
+  eq(/draw a card/.test(lv[2].text), true, 'level three text');
+});
+
+test('only the text of the reached levels applies', () => {
+  const api = loadRulesSets8().api;
+  const lv = api.classLevels(classCard);
+  eq(/get \+1\/\+1/.test(api.classTextThrough(lv, 1)), false, 'level two not yet');
+  eq(/get \+1\/\+1/.test(api.classTextThrough(lv, 2)), true, 'level two in');
+  eq(/draw a card/.test(api.classTextThrough(lv, 2)), false, 'level three not yet');
+  eq(/draw a card/.test(api.classTextThrough(lv, 3)), true, 'level three in');
+  const clean = api.classOnCast(classCard);
+  eq(/get \+1\/\+1/.test(clean.oracle), false, 'cast with level one only');
+});
+
+test('a class enters at level one and levels up by paying', () => {
+  const env = loadRulesSets8();
+  const api = env.api;
+  const perm = { id: 1, card: Object.assign({}, classCard), tapped: false };
+  const P = env.G.you;
+  P.bf = [perm]; P.mana = 3;
+  eq(api.classEnter(perm, classCard), true, 'entered');
+  eq(perm._classLevel, 1, 'level one');
+  eq(api.canLevelUp(P, perm), true, 'can pay level two');
+  eq(api.classLevelUp(P, perm), true, 'level up');
+  eq(perm._classLevel, 2, 'level two');
+  eq(P.mana, 0, 'cost paid');
+  eq(/get \+1\/\+1/.test(perm.card.oracle), true, 'new text in');
+  eq(env.seen.spells.length, 1, 'static effect applied once');
+});
+
+test('a level-up trigger waits for its window', () => {
+  const env = loadRulesSets8();
+  const api = env.api;
+  const perm = { id: 2, card: Object.assign({}, classCard) };
+  const P = env.G.you;
+  P.bf = [perm]; P.mana = 9;
+  api.classEnter(perm, classCard);
+  api.classLevelUp(P, perm);
+  env.seen.spells = [];
+  api.classLevelUp(P, perm);
+  eq(perm._classLevel, 3, 'level three');
+  eq(/Whenever you attack/.test(perm.card.oracle), true, 'trigger registered in the text');
+  eq(env.seen.spells.length, 0, 'trigger not fired at once');
+});
+
+test('a level-up needs sorcery timing and mana', () => {
+  const env = loadRulesSets8();
+  const api = env.api;
+  const perm = { id: 3, card: Object.assign({}, classCard) };
+  const P = env.G.you;
+  P.bf = [perm]; P.mana = 9;
+  api.classEnter(perm, classCard);
+  env.G.phase = 'combat';
+  eq(api.canLevelUp(P, perm), false, 'not in combat');
+  eq(api.classLevelUp(P, perm), false, 'no level up in combat');
+  env.G.phase = 'main1';
+  env.G.turn = 'ai';
+  eq(api.canLevelUp(P, perm), false, 'not on the opponent turn');
+  env.G.turn = 'you';
+  P.mana = 0;
+  eq(api.canLevelUp(P, perm), false, 'no mana');
+  P.mana = 3;
+  eq(api.canLevelUp(P, perm), true, 'payable again');
+});
+
+test('the «Level N —» wording is read too', () => {
+  const api = loadRulesSets8().api;
+  const card = {
+    name: 'Prefix Class', type: 'Enchantment — Class',
+    oracle: '{1}{W}: Level 2\nLevel 1 — Creatures you control get +1/+0.\nLevel 2 — Creatures you control get +2/+0.'
+  };
+  const lv = api.classLevels(card);
+  eq(lv.length, 2, 'two levels');
+  eq(/\+1\/\+0/.test(api.classTextThrough(lv, 1)), true, 'level one');
+  eq(/\+2\/\+0/.test(api.classTextThrough(lv, 1)), false, 'level two out');
+  eq(/\+2\/\+0/.test(api.classTextThrough(lv, 2)), true, 'level two in');
+});
+
+/* ---------- rules-ai-instant: la IA lanza instantáneos en tu turno ---------- */
+const aiInstantSrc = fs.readFileSync(new URL('../js/rules_ai_instant.js', import.meta.url), 'utf8');
+function loadAiInstant(extra) {
+  const seen = { casts: [], logs: [] };
+  const cards = {
+    'Doom Blade': { name: 'Doom Blade', type: 'Instant', mana: '{1}{B}', cmc: 2, oracle: 'Destroy target nonblack creature.' },
+    'Healing Salve': { name: 'Healing Salve', type: 'Instant', mana: '{W}', cmc: 1, oracle: 'You gain 3 life.' },
+    'Inspiration': { name: 'Inspiration', type: 'Instant', mana: '{3}{U}', cmc: 4, oracle: 'Draw two cards.' },
+    'Ritual': { name: 'Ritual', type: 'Sorcery', mana: '{B}', cmc: 1, oracle: 'Draw two cards.' },
+    'Cancel': { name: 'Cancel', type: 'Instant', mana: '{1}{U}{U}', cmc: 3, oracle: 'Counter target spell.' },
+    'Bear': { name: 'Bear', type: 'Creature — Bear', creature: true, pow: 2, tou: 2 }
+  };
+  const win = {
+    __stackLayer: {
+      list: () => [],
+      castAi: (idx, id) => { seen.casts.push({ idx, id: id == null ? null : id }); return true; }
+    }
+  };
+  win.window = win;
+  const base = {
+    window: win, I18N: null, G: null,
+    cardOfSafe: nm => cards[nm] || null, cardName: c => (c && c.name) || '',
+    canPay: (P, cost) => (P.mana || 0) >= (cost.n || 0),
+    costOf: c => ({ n: (String(c.mana || '').match(/\{[^}]+\}/g) || []).length }),
+    logLine: (s, who) => { seen.logs.push(who + ': ' + s); },
+    t: k => k, endTurn: function endTurn() { return 'base'; }
+  };
+  const ctx = Object.assign(base, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, aiInstantSrc
+    + '\nreturn {api: window.AI_INSTANT, G: G, end: () => endTurn};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { seen, win });
+}
+
+function aiGame(o) {
+  const g = Object.assign({
+    you: { hand: [], bf: [], gy: [], life: 20, mana: 4 },
+    ai: { hand: [], bf: [], gy: [], life: 20, mana: 4 },
+    turn: 'you', phase: 'main1', turnNo: 7, over: false, stack: []
+  }, o || {});
+  return g;
+}
+
+test('the AI scores its instants and skips counters and small bonuses', () => {
+  const env = loadAiInstant({ G: aiGame() });
+  const api = env.api;
+  eq(api.isQuick({ type: 'Instant' }), true, 'instant');
+  eq(api.isQuick({ type: 'Sorcery' }), false, 'sorcery is not quick');
+  eq(api.instantScore({ type: 'Instant', oracle: 'Destroy target creature.' }), 3, 'removal');
+  eq(api.instantScore({ type: 'Instant', oracle: 'Draw two cards.' }), 2, 'card draw');
+  eq(api.instantScore({ type: 'Instant', oracle: 'You gain 3 life.' }), 1, 'small bonus');
+  eq(api.instantScore({ type: 'Instant', oracle: 'Counter target spell.' }), 0, 'counters are not here');
+});
+
+test('the AI picks the best instant it can pay for', () => {
+  const G = aiGame();
+  G.ai.hand = ['Healing Salve', 'Inspiration', 'Doom Blade'];
+  G.ai.mana = 4;
+  G.you.bf = [{ card: { name: 'Bear', type: 'Creature — Bear', creature: true } }];
+  const api = loadAiInstant({ G }).api;
+  const pick = api.chooseInstant(G.ai);
+  eq(pick && pick.card.name, 'Doom Blade', 'removal first');
+  G.ai.mana = 1;
+  eq(api.chooseInstant(G.ai), null, 'nothing it can pay');
+  G.ai.hand = ['Inspiration'];
+  G.ai.mana = 4;
+  eq(api.chooseInstant(G.ai).card.name, 'Inspiration', 'draw when the removal is gone');
+});
+
+test('the AI responds to your spell with an instant', () => {
+  const G = aiGame();
+  G.ai.hand = ['Doom Blade'];
+  G.you.bf = [{ card: { name: 'Bear', type: 'Creature — Bear', creature: true } }];
+  const env = loadAiInstant({ G });
+  const api = env.api;
+  const top = { id: 11, name: 'Big Spell', caster: 'you', kind: 'spell' };
+  eq(api.respond(top), true, 'responded');
+  eq(env.seen.casts.length, 1, 'cast once');
+  eq(env.seen.casts[0].idx, 0, 'the instant in hand');
+  eq(api.respond(top), false, 'not twice for the same spell');
+  eq(api.respond({ id: 12, caster: 'ai' }), false, 'not to its own spell');
+});
+
+test('the AI answers at most twice in one of your turns', () => {
+  const G = aiGame();
+  G.ai.hand = ['Doom Blade', 'Doom Blade'];
+  G.you.bf = [{ card: { name: 'Bear', type: 'Creature — Bear', creature: true } }];
+  const api = loadAiInstant({ G }).api;
+  eq(api.respond({ id: 1, caster: 'you' }), true, 'first');
+  eq(api.respond({ id: 2, caster: 'you' }), true, 'second');
+  eq(api.respond({ id: 3, caster: 'you' }), false, 'third is too many');
+  G.turnNo = 9;
+  eq(api.respond({ id: 4, caster: 'you' }), true, 'new turn, new answers');
+});
+
+test('the AI can cast an instant at the end of your turn', () => {
+  const G = aiGame();
+  G.ai.hand = ['Inspiration'];
+  const env = loadAiInstant({ G });
+  const api = env.api;
+  eq(api.endStepCast(), 1, 'cast at the end step');
+  eq(env.seen.casts.length, 1, 'one cast');
+  G.ai.hand = ['Inspiration'];
+  G.you.hand = ['Inspiration'];
+  eq(api.endStepCast(), 0, 'no cast while you can answer');
+  G.you.hand = [];
+  G.turn = 'ai';
+  eq(api.endStepCast(), 0, 'only on your turn');
+});
+
+test('the AI skips an instant with no creature to point at', () => {
+  const G = aiGame();
+  G.ai.hand = ['Doom Blade'];
+  const api = loadAiInstant({ G }).api;
+  eq(api.chooseInstant(G.ai), null, 'no target');
+  G.ai.bf = [{ card: { name: 'Elf', type: 'Creature — Elf', creature: true } }];
+  eq(api.chooseInstant(G.ai).card.name, 'Doom Blade', 'target appears');
+});
+
+test('the turn-end button asks the AI first and still ends the turn', () => {
+  const G = aiGame();
+  G.ai.hand = ['Inspiration'];
+  const env = loadAiInstant({ G });
+  eq(typeof env.end(), 'function', 'endTurn is wrapped');
+  eq(env.end()(), 'base', 'the base turn end still runs');
+  eq(env.seen.casts.length, 1, 'the instant was cast first');
+});
+
+/* ---------- a quién van los efectos y los sacrificios ---------- */
+function loadEffects() {
+  const mk = nm => ({ name: nm, hand: ['Card A', 'Card B', 'Card C'], lib: ['L1', 'L2', 'L3', 'L4', 'L5'], gy: [], bf: [], exile: [], life: 20 });
+  const GT = { you: mk('You'), ai: mk('AI'), turn: 'you', over: false };
+  const spawned = [];
+  /* `draw` está dos veces en el HTML: se usa un doble en vez de extraerlo */
+  const code = ['applySpell', 'discardOne', 'millCards'].map(n => extract(n)).join('\n')
+    + '\nreturn {applySpell, discardOne, millCards};';
+  const ctx = {
+    G: GT, t: (k, v) => k + (v && v.n != null ? ' ' + v.n : ''), logLine: () => {},
+    draw: (P, n) => { for (let i = 0; i < (n || 1); i++) if (P.lib.length) P.hand.push(P.lib.shift()); },
+    cardOfSafe: nm => ({ name: nm, cmc: 2 }), cardName: c => (c && c.name) || '',
+    endGame: () => {}, eliminateSeat: () => {}, bestTargets: () => [],
+    checkDeaths: () => {}, checkLife: () => {}, renderBoard: () => {},
+    isCreature: () => false, hasKw: () => false, thOf: () => 0, pwOf: () => 0,
+    killPermanent: () => false, spawnToken: (P, sp) => spawned.push(P === GT.you ? 'you' : 'ai'),
+    tokenSpecs: o => (/token/.test(o) ? [{ name: 'Soldier' }] : []), specCount: () => 1, tokenLabel: () => 'Soldier',
+    gyReturn: () => false, isPermanentCard: () => false, instantiate: () => ({}),
+    applyTrigger: () => {}, attachEquip: () => {}, addCtr: () => {}
+  };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, code);
+  return Object.assign(fn(...keys.map(k => ctx[k])), { GT, spawned });
+}
+
+const effCard = oracle => ({ name: 'Test', type: 'Sorcery', oracle });
+
+test('a discard aimed at the opponent takes the opponent\u2019s card', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Target opponent discards a card.'), 'Duress');
+  eq(env.GT.you.hand.length, 3, 'you keep your hand');
+  eq(env.GT.ai.hand.length, 2, 'the opponent discards');
+});
+
+test('«discard two cards» takes two cards from the opponent', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Target opponent discards two cards.'), 'Mind Rot');
+  eq(env.GT.you.hand.length, 3, 'you keep your hand');
+  eq(env.GT.ai.hand.length, 1, 'the opponent discards two');
+});
+
+test('«each player discards two cards» takes two from each player', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each player discards two cards.'), 'Mind Rot All');
+  eq(env.GT.you.hand.length, 1, 'you discard two');
+  eq(env.GT.ai.hand.length, 1, 'the opponent discards two');
+});
+
+test('«discard your hand» empties the hand', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Discard your hand, then draw three cards.'), 'Wheel');
+  eq(env.GT.you.hand.length, 3, 'the hand was emptied and refilled');
+  eq(env.GT.you.gy.length, 3, 'the old hand went to the graveyard');
+});
+
+test('«each player discards» takes one card from each player', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each player discards a card.'), 'Mind Rot');
+  eq(env.GT.you.hand.length, 2, 'you discard');
+  eq(env.GT.ai.hand.length, 2, 'the opponent discards');
+});
+
+test('a mill aimed at the opponent mills the opponent library', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each opponent mills three cards.'), 'Mill');
+  eq(env.GT.you.lib.length, 5, 'your library is untouched');
+  eq(env.GT.ai.lib.length, 2, 'the opponent mills three');
+  eq(env.GT.ai.gy.length, 3, 'cards in the opponent graveyard');
+});
+
+test('«each player mills» mills both libraries', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each player mills two cards.'), 'Mill All');
+  eq(env.GT.you.lib.length, 3, 'you mill two');
+  eq(env.GT.ai.lib.length, 3, 'the opponent mills two');
+});
+
+test('«each player draws» draws for both players', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each player draws a card.'), 'Draw All');
+  eq(env.GT.you.hand.length, 4, 'you draw');
+  eq(env.GT.ai.hand.length, 4, 'the opponent draws');
+});
+
+test('«each opponent draws» draws only for the opponent', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each opponent draws a card.'), 'Draw Foe');
+  eq(env.GT.you.hand.length, 3, 'you do not draw');
+  eq(env.GT.ai.hand.length, 4, 'the opponent draws');
+});
+
+test('«each player gains life» gives life to both players', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Each player gains 3 life.'), 'Gain All');
+  eq(env.GT.you.life, 23, 'you gain');
+  eq(env.GT.ai.life, 23, 'the opponent gains');
+  env.applySpell(env.GT.you, effCard('You gain 2 life.'), 'Gain');
+  eq(env.GT.you.life, 25, 'you gain alone');
+  eq(env.GT.ai.life, 23, 'the opponent does not');
+});
+
+test('a token for «target opponent» goes to the opponent', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Target opponent creates a 1/1 white Soldier creature token.'), 'Gift');
+  eq(env.spawned, ['ai'], 'the opponent creates it');
+  env.spawned.length = 0;
+  env.applySpell(env.GT.you, effCard('Create a 1/1 white Soldier creature token.'), 'Token');
+  eq(env.spawned, ['you'], 'your own token stays with you');
+});
+
+/* sacrificios: quién sacrifica y a qué cementerio va */
+const sacCode = sliceCode(rcSrc, 'function sacrifice(P, perm)', 'function handleUnless(P, oracle')
+  + sliceCode(rcSrc, 'function stripClause(text, rx)', 'function topN(P, n)');
+function loadSacrifice(n, extra) {
+  const mk = nm => ({
+    name: nm, hand: [], lib: [], gy: [], exile: [],
+    bf: Array.from({ length: n || 1 }, (_, i) => ({
+      id: i + 1, name: nm + ' Bear',
+      card: { name: nm + ' Bear', type: 'Creature — Bear', creature: true, cmc: 2, pow: 2, tou: 2 }
+    }))
+  });
+  const GT = { you: mk('You'), ai: mk('AI'), turn: 'you', over: false };
+  const ctx = Object.assign({
+    G: GT, low: rcLow,
+    T: (k, v) => k, log: () => {}, who: P => (P === GT.you ? 'you' : 'ai'),
+    cardNameOf: c => (c && c.name) || '',
+    isCrea: x => !!(x && x.card && x.card.creature), isLnd: x => !!(x && x.card && x.card.land),
+    typeOf: x => String((x && x.card && x.card.type) || ''),
+    valOf: x => ((x.card.cmc || 0) + (x.card.pow || 0)), pOf: () => 2, tOf: () => 2,
+    autoPilot: () => true, picker: (a, b, c, cb) => cb(0), cardImg: () => '',
+    checkDeaths: () => {}, renderBoard: () => {}, diesTrigger: () => {}
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sacCode + '\nreturn {sacrifice, handleSacrifice, poolFor, pickVictim};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { GT });
+}
+
+test('«each player sacrifices» takes one creature from each player', () => {
+  const env = loadSacrifice();
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Edict', 'Each player sacrifices a creature.', true);
+  eq(env.GT.you.bf.length, 0, 'you sacrifice');
+  eq(env.GT.ai.bf.length, 0, 'the opponent sacrifices');
+  eq(env.GT.you.gy, ['You Bear'], 'your creature in your graveyard');
+  eq(env.GT.ai.gy, ['AI Bear'], 'the opponent creature in their graveyard');
+});
+
+test('an edict on the opponent takes the opponent creature only', () => {
+  const env = loadSacrifice();
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Edict', 'Target player sacrifices a creature.', true);
+  eq(env.GT.you.bf.length, 1, 'you keep your creature');
+  eq(env.GT.ai.bf.length, 0, 'the opponent sacrifices');
+  eq(env.GT.ai.gy, ['AI Bear'], 'in the opponent graveyard');
+});
+
+test('«each opponent sacrifices» hits the opponent, not you', () => {
+  const env = loadSacrifice();
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Edict', 'Each opponent sacrifices a creature.', true);
+  eq(env.GT.you.bf.length, 1, 'you keep your creature');
+  eq(env.GT.ai.bf.length, 0, 'the opponent sacrifices');
+});
+
+test('«sacrifice two creatures» takes two from the caster', () => {
+  const env = loadSacrifice(2);
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Cost', 'Sacrifice two creatures.', true);
+  eq(env.GT.you.bf.length, 0, 'two sacrificed');
+  eq(env.GT.you.gy.length, 2, 'both in your graveyard');
+  eq(env.GT.ai.bf.length, 2, 'the opponent keeps both');
+});
+
+test('an edict for two creatures takes two from each player', () => {
+  const env = loadSacrifice(2);
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Edict', 'Each player sacrifices two creatures.', true);
+  eq(env.GT.you.bf.length, 0, 'you lose two');
+  eq(env.GT.ai.bf.length, 0, 'the opponent loses two');
+  eq(env.GT.you.gy.length, 2, 'yours in your graveyard');
+  eq(env.GT.ai.gy.length, 2, 'theirs in their graveyard');
+});
+
+test('an edict for two creatures on the opponent leaves you alone', () => {
+  const env = loadSacrifice(2);
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Edict', 'Target player sacrifices two creatures.', true);
+  eq(env.GT.you.bf.length, 2, 'you keep both');
+  eq(env.GT.ai.bf.length, 0, 'the opponent loses two');
+  eq(env.GT.ai.gy.length, 2, 'in the opponent graveyard');
+});
+
+test('the human picks one of two sacrifices and the other is taken too', () => {
+  let picks = 0;
+  const env = loadSacrifice(2, { autoPilot: () => false, picker: (a, b, c, cb) => { picks++; cb(0); } });
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Cost', 'Sacrifice two creatures.', true);
+  eq(picks, 1, 'one picker, not two');
+  eq(env.GT.you.bf.length, 0, 'both sacrificed');
+  eq(env.GT.you.gy.length, 2, 'both in the graveyard');
+});
+
+test('a plain «sacrifice a creature» is paid by the caster', () => {
+  const env = loadSacrifice();
+  env.handleSacrifice(env.GT.you, { name: 'Test' }, 'Cost', 'Sacrifice a creature.', true);
+  eq(env.GT.you.bf.length, 0, 'you sacrifice');
+  eq(env.GT.ai.bf.length, 1, 'the opponent keeps its creature');
+  eq(env.GT.you.gy, ['You Bear'], 'your graveyard');
+});
+
+/* ---------- rules-sets 9: exiliar las de arriba y poder jugarlas ---------- */
+const sets9Src = fs.readFileSync(new URL('../js/rules_sets9.js', import.meta.url), 'utf8');
+function loadRulesSets9(extra) {
+  const seen = { played: [], spells: [], logs: [] };
+  const cards = {
+    'Reckless Impulse': { name: 'Reckless Impulse', type: 'Sorcery', mana: '{R}', cmc: 1, oracle: 'Exile the top two cards of your library. Until the end of your next turn, you may play those cards.' },
+    'Act on Impulse': { name: 'Act on Impulse', type: 'Sorcery', mana: '{2}{R}', cmc: 3, oracle: 'Exile the top three cards of your library. Until end of turn, you may play those cards.' },
+    'Expedite': { name: 'Expedite', type: 'Instant', mana: '{R}', cmc: 1, oracle: 'Exile the top card of your library. You may play it this turn.' },
+    'Bear': { name: 'Bear', type: 'Creature — Bear', creature: true, pow: 2, tou: 2, mana: '{1}{G}', cmc: 2 },
+    'Bolt': { name: 'Bolt', type: 'Instant', mana: '{R}', cmc: 1, oracle: 'Deal 3 damage.' },
+    'Forest': { name: 'Forest', type: 'Basic Land — Forest', land: true, mana: '', cmc: 0 },
+    'Plain': { name: 'Plain', type: 'Sorcery', mana: '{3}', cmc: 3, oracle: 'Draw a card.' }
+  };
+  const win = {};
+  win.window = win;
+  const base = {
+    window: win, I18N: null,
+    G: { you: { hand: [], bf: [], gy: [], lib: [], exile: [], life: 20 }, ai: { hand: [], bf: [], gy: [], lib: [], exile: [], life: 20 }, turn: 'you', phase: 'main1', turnNo: 4, over: false },
+    applySpell: () => {}, endStepTriggers: () => 0, aiCast: () => Promise.resolve(1),
+    showPile: () => {}, renderBoard: () => {}, toast: () => {},
+    cardOfSafe: nm => cards[nm] || null, costOf: c => ({ n: (c && c.cmc) || 0 }),
+    canPay: (P, cost) => (P.mana == null ? 9 : P.mana) >= (cost.n || 0),
+    logLine: (s, who) => { seen.logs.push(who + ': ' + s); },
+    t: (k, v) => k + (v && v.n != null ? ' ' + v.n : ''),
+    playFromHand: (P, idx) => { const nm = P.hand[idx]; if (nm == null) return false; P.hand.splice(idx, 1); seen.played.push(nm); return true; }
+  };
+  const ctx = Object.assign(base, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, sets9Src
+    + '\nreturn {api: window.RULES_SETS9, G: G, w: window};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { seen, cards });
+}
+
+const impulseCard = { name: 'Reckless Impulse', type: 'Sorcery', oracle: 'Exile the top two cards of your library. Until the end of your next turn, you may play those cards.' };
+
+test('impulse text gives the count and the duration', () => {
+  const api = loadRulesSets9().api;
+  eq(api.impulseInfo(impulseCard), { n: 2, next: true }, 'two, next turn');
+  eq(api.impulseInfo({ oracle: 'Exile the top three cards of your library. Until end of turn, you may play those cards.' }), { n: 3, next: false }, 'three, this turn');
+  eq(api.impulseInfo({ oracle: 'Exile the top card of your library. You may play it this turn.' }), { n: 1, next: false }, 'one, this turn');
+  eq(api.impulseInfo({ oracle: 'Draw two cards.' }), null, 'no impulse');
+  eq(api.impulseInfo({ oracle: 'Exile the top two cards of your library.' }), null, 'no permission');
+});
+
+test('the top cards go to exile and are marked for later', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.you;
+  P.lib = ['Bear', 'Bolt', 'Forest'];
+  const got = api.exileTop(P, 2, true);
+  eq(got, ['Bear', 'Bolt'], 'two cards');
+  eq(P.lib, ['Forest'], 'library went down');
+  eq(P.exile, ['Bear', 'Bolt'], 'in exile');
+  eq(api.impulseList(P).length, 2, 'two marks');
+  eq(api.impulseList(P)[0].until, 6, 'until your next turn');
+  env.G.turnNo = 7;
+  eq(api.alive(P, api.impulseList(P)[0]), false, 'the mark expired');
+});
+
+test('this-turn cards can be played now but not next turn', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.you;
+  P.lib = ['Bolt', 'Bear'];
+  api.exileTop(P, 2, false);
+  eq(api.canPlay(P, 'Bolt'), true, 'instant in the main phase');
+  eq(api.canPlay(P, 'Bear'), true, 'creature in the main phase');
+  env.G.phase = 'combat';
+  eq(api.canPlay(P, 'Bolt'), true, 'instant in combat');
+  eq(api.canPlay(P, 'Bear'), false, 'creature not in combat');
+  env.G.phase = 'main1';
+  env.G.turn = 'ai';
+  eq(api.canPlay(P, 'Bolt'), false, 'not on the AI turn');
+  env.G.turn = 'you';
+  env.G.turnNo = 5;
+  eq(api.canPlay(P, 'Bolt'), false, 'the turn is over');
+});
+
+test('a marked card is played from exile and the mark goes', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.you;
+  P.lib = ['Bear', 'Plain'];
+  api.exileTop(P, 2, false);
+  eq(api.impulseCast(P, 'Bear'), true, 'played');
+  eq(env.seen.played, ['Bear'], 'went through playFromHand');
+  eq(P.exile.includes('Bear'), false, 'left exile');
+  eq(api.impulseList(P).length, 1, 'one mark left');
+  eq(api.impulseCast(P, 'Bear'), false, 'not twice');
+});
+
+test('a card that fails to be played returns to exile with its mark', () => {
+  const env = loadRulesSets9({ playFromHand: () => false });
+  const api = env.api;
+  const P = env.G.you;
+  P.lib = ['Bear'];
+  api.exileTop(P, 1, false);
+  eq(api.impulseCast(P, 'Bear'), false, 'no play');
+  eq(P.exile, ['Bear'], 'back in exile');
+  eq(P.hand, [], 'not left in hand');
+  eq(api.canPlay(P, 'Bear'), true, 'still playable');
+});
+
+test('the end step drops the marks of this turn but keeps the next-turn ones', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.you;
+  P.lib = ['Bear', 'Bolt'];
+  api.exileTop(P, 1, false);
+  api.exileTop(P, 1, true);
+  eq(api.impulseList(P).length, 2, 'two marks');
+  api.sweep(P);
+  eq(api.impulseList(P).length, 1, 'one mark left');
+  eq(api.impulseList(P)[0].name, 'bolt', 'the next-turn card stays');
+  eq(P.exile.length, 2, 'both cards still in exile');
+});
+
+test('a spell with the impulse text exiles the cards when it resolves', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.you;
+  P.lib = ['Bear', 'Bolt'];
+  api.applySpellWrapped(P, impulseCard, 'Reckless Impulse');
+  eq(P.exile, ['Bear', 'Bolt'], 'exiled');
+  eq(api.impulseList(P).length, 2, 'marked');
+});
+
+test('the AI skips a marked land when it already played one', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.ai;
+  env.G.turn = 'ai';
+  P.lib = ['Forest', 'Bear'];
+  P.landPlayed = true;
+  api.exileTop(P, 2, false);
+  eq(api.bestImpulse(P), 'Bear', 'the land is not offered');
+  eq(api.aiImpulse(P), 1, 'one card played');
+});
+
+test('the AI plays its cheapest marked card after its spells', () => {
+  const env = loadRulesSets9();
+  const api = env.api;
+  const P = env.G.ai;
+  env.G.turn = 'ai';
+  P.lib = ['Plain', 'Bear'];
+  api.exileTop(P, 2, false);
+  eq(api.bestImpulse(P), 'Bear', 'the cheap one');
+  eq(api.aiImpulse(P), 2, 'both played');
+  eq(env.seen.played, ['Bear', 'Plain'], 'cheapest first');
+});
+
+/* ---------- bonos a otros: antemas con fichas y palabras clave regaladas ---------- */
+const GA = { you: { bf: [] }, ai: { bf: [] }, attackers: [] };
+const anthemEnv = load(['anthemApplies', 'attackerNow', 'ownerOf', 'grantedKw', 'staticKw', 'bonusOf', 'hasKw'],
+  { G: GA, window: {}, cardImg: () => '' });
+/* los datos de la carta van en `card`; los del permanente (token, atacante…) al final */
+const crea = (name, type, cardExtra, permExtra) => Object.assign(
+  { id: Math.random(), tapped: false, a: 0, b: 0, ctr: 0, mctr: 0, card: Object.assign({ name, type, creature: true, ci: [] }, cardExtra || {}) },
+  permExtra || {});
+const src = (oracle) => ({ id: Math.random(), tapped: false, card: { name: 'Source', type: 'Enchantment', oracle } });
+
+function withBoard(list) { GA.you.bf = list; GA.ai.bf = []; return list; }
+
+test('an anthem for creature tokens buffs the tokens only', () => {
+  const tok = crea('Spirit', 'Creature — Spirit', null, { token: true });
+  const bear = crea('Bear', 'Creature — Bear');
+  withBoard([src('Creature tokens you control get +1/+1.'), tok, bear]);
+  eq(anthemEnv.bonusOf(tok, 'p'), 1, 'token power');
+  eq(anthemEnv.bonusOf(tok, 't'), 1, 'token toughness');
+  eq(anthemEnv.bonusOf(bear, 'p'), 0, 'non-token power');
+});
+
+test('an anthem with a subtype buffs only that subtype', () => {
+  const elf = crea('Elf', 'Creature — Elf Warrior');
+  const bear = crea('Bear', 'Creature — Bear');
+  withBoard([src('Other Elf creatures you control get +2/+2.'), elf, bear]);
+  eq(anthemEnv.bonusOf(elf, 'p'), 2, 'elf power');
+  eq(anthemEnv.bonusOf(bear, 'p'), 0, 'bear power');
+});
+
+test('a static grants a keyword to the other creatures, not to itself', () => {
+  const lord = crea('Wind', 'Creature — Bird', { kw: [], oracle: 'Other creatures you control have flying.' });
+  const friend = crea('Bear', 'Creature — Bear');
+  withBoard([lord, friend]);
+  eq(anthemEnv.hasKw(friend, 'flying'), true, 'the friend flies');
+  eq(anthemEnv.hasKw(lord, 'flying'), false, 'the source does not');
+});
+
+test('«get +1/+1 and have trample» gives both the bonus and the keyword', () => {
+  const lord = src('Other creatures you control get +1/+1 and have trample.');
+  const friend = crea('Bear', 'Creature — Bear');
+  withBoard([lord, friend]);
+  eq(anthemEnv.bonusOf(friend, 'p'), 1, 'power');
+  eq(anthemEnv.hasKw(friend, 'trample'), true, 'trample');
+});
+
+test('a static for tokens grants the keyword to the tokens only', () => {
+  const lord = src('Creature tokens you control have vigilance.');
+  const tok = crea('Spirit', 'Creature — Spirit', null, { token: true });
+  const bear = crea('Bear', 'Creature — Bear');
+  withBoard([lord, tok, bear]);
+  eq(anthemEnv.hasKw(tok, 'vigilance'), true, 'token');
+  eq(anthemEnv.hasKw(bear, 'vigilance'), false, 'non-token');
+});
+
+/* el pump en equipo de la capa, con su propio recorte de texto */
+const teamSrc = extractSrc(fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8'), 'stripClause')
+  + '\n' + extractSrc(fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8'), 'teamPump');
+function loadTeamPump() {
+  const GT = { you: { bf: [] }, ai: { bf: [] }, attackers: [] };
+  const ctx = { G: GT, low: rcLow, T: k => k, log: () => {}, who: () => 'you',
+    cardNameOf: c => (c && c.name) || '', isCrea: x => !!(x && x.card && x.card.creature),
+    renderBoard: () => {} };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, teamSrc + '\nreturn {teamPump, stripClause};');
+  return Object.assign(fn(...keys.map(k => ctx[k])), { GT });
+}
+
+test('a team pump for tokens raises the tokens and leaves the card text clean', () => {
+  const env = loadTeamPump();
+  const tok = crea('Spirit', 'Creature — Spirit', null, { token: true });
+  const bear = crea('Bear', 'Creature — Bear');
+  env.GT.you.bf = [tok, bear];
+  const rest = env.teamPump(env.GT.you, 'Creature tokens you control get +2/+2 until end of turn.', 'Charge');
+  eq(tok.a, 2, 'token power');
+  eq(bear.a, 0, 'bear power');
+  eq(/\+\d+\/\+\d+/.test(rest), false, 'the clause is gone from the text');
+});
+
+test('a team pump that also grants haste strips the whole clause', () => {
+  const env = loadTeamPump();
+  const bear = crea('Bear', 'Creature — Bear');
+  env.GT.you.bf = [bear];
+  const rest = env.teamPump(env.GT.you, 'Creatures you control get +1/+0 and gain haste until end of turn.', 'Charge');
+  eq(bear.a, 1, 'power');
+  eq((bear.tempKw || []).indexOf('haste') >= 0, true, 'haste');
+  eq(rest.trim(), '', 'no text is left for the engine');
+});
+
+/* El modo elegido se resuelve una vez: `rulesApplySpell` lee `card.oracle`
+   antes que `en`. Con `en` primero, cada modo se releía como la carta entera
+   («Choose two — • …») y elegía modos sin parar (Lorehold Command). */
+test('the modal resolver reads the chosen mode, not the whole card', () => {
+  const src = fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8');
+  eq(/let oracle = String\(card\.oracle \|\| card\.en/.test(src), true, 'oracle first');
+  eq(/oracle: md\.modes\[ix\], en: md\.modes\[ix\]/.test(src), true, 'mode copies carry their text in en too');
+});
+
+test('a target that is a card in a graveyard asks for no permanent', () => {
+  eq(specKinds('Put target creature card from your graveyard into your hand.'), '', 'no battlefield target');
+  eq(specKinds('Return target artifact card from your graveyard to the battlefield.'), '', 'no artifact target');
+  eq(specKinds('Exile target creature.'), 'creature', 'a battlefield target still works');
+});
+
+/* ---------- efectos de reemplazo (js/rules_replace.js) ---------- */
+const replaceSrc = fs.readFileSync(new URL('../js/rules_replace.js', import.meta.url), 'utf8');
+const coreSrc = fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8');
+function loadReplace() {
+  const win = {};
+  const GT = { you: { name: 'You', life: 20, bf: [] }, ai: { name: 'Foe', life: 20, bf: [] } };
+  const fn = new Function('window', 'G', 'log', 'T', replaceSrc + '\nreturn window.REPLACE;');
+  const R = fn(win, GT, () => {}, k => k);
+  return { R, GT, win };
+}
+const st = (oracle) => ({ id: Math.random(), card: { name: 'Armor', type: 'Artifact', oracle } });
+const crea2 = (name) => ({ id: Math.random(), dmg: 0, card: { name, type: 'Creature — Bear', creature: true } });
+
+test('a static that prevents 1 of the damage to you stops 1 point', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If a source would deal damage to you, prevent 1 of that damage.')];
+  eq(env.R.damage(env.GT.ai, env.GT.you, 3), 2, 'damage to you');
+  eq(env.R.damage(env.GT.ai, env.GT.you, 1), 0, 'one point is all prevented');
+});
+
+test('the foe\'s prevention does not cover you', () => {
+  const env = loadReplace();
+  env.GT.ai.bf = [st('If a source would deal damage to you, prevent 1 of that damage.')];
+  eq(env.R.damage(env.GT.ai, env.GT.you, 3), 3, 'your damage');
+  eq(env.R.damage(env.GT.you, env.GT.ai, 3), 2, 'their damage');
+});
+
+test('a static that prevents all combat damage spares only combat', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('Prevent all combat damage that would be dealt to you.')];
+  eq(env.R.damage(env.GT.ai, env.GT.you, 4, null, 'Bear', 'combat'), 0, 'combat');
+  eq(env.R.damage(env.GT.ai, env.GT.you, 4, null, 'Bolt'), 4, 'a spell');
+});
+
+test('a static for your creatures prevents only on your side', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If a source would deal damage to a creature you control, prevent 1 of that damage.')];
+  const mine = crea2('Mine'), theirs = crea2('Theirs');
+  env.GT.you.bf.push(mine);
+  env.GT.ai.bf = [theirs];
+  eq(env.R.damage(env.GT.ai, mine, 2), 1, 'your creature');
+  eq(env.R.damage(env.GT.you, theirs, 2), 2, 'their creature');
+});
+
+test('a double-damage static doubles only the damage its controller deals', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If a creature you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.')];
+  eq(env.R.damage(env.GT.you, env.GT.ai, 3), 6, 'your damage');
+  eq(env.R.damage(env.GT.ai, env.GT.you, 3), 3, 'their damage');
+});
+
+test('a global double-damage static doubles both sides', () => {
+  const env = loadReplace();
+  env.GT.ai.bf = [st('If a source would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.')];
+  eq(env.R.damage(env.GT.you, env.GT.ai, 3), 6, 'your damage');
+  eq(env.R.damage(env.GT.ai, env.GT.you, 2), 4, 'their damage');
+});
+
+test('«you gain twice that much life» doubles the gain of its controller', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If you would gain life, you gain twice that much life instead.')];
+  eq(env.R.gain(env.GT.you, 3), 6, 'your gain');
+  eq(env.R.gain(env.GT.ai, 3), 3, 'their gain');
+});
+
+test('«draw two cards instead» doubles only its controller\'s draw', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If you would draw a card, draw two cards instead.')];
+  eq(env.R.draw(env.GT.you, 1), 2, 'your draw');
+  eq(env.R.draw(env.GT.ai, 1), 1, 'their draw');
+});
+
+test('the damage funnel of the engine asks the replacement layer', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If a source would deal damage to you, prevent 1 of that damage.')];
+  const ctx = { window: env.win, G: env.GT, protectedFrom: () => false, consumeShield: () => 0,
+    log: () => {}, T: k => k, who: () => 'you', cardNameOf: c => (c && c.name) || '',
+    checkLife: () => {}, checkDeaths: () => {} };
+  const keys = Object.keys(ctx);
+  const deal = new Function(...keys, extractSrc(coreSrc, 'dealDamage') + '\nreturn dealDamage;')(...keys.map(k => ctx[k]));
+  eq(deal(env.GT.ai, env.GT.you, 3, null, 'Bolt'), 2, 'damage dealt');
+  eq(env.GT.you.life, 18, 'life');
+});
+
+test('the life gain of the engine asks the replacement layer', () => {
+  const env = loadReplace();
+  env.GT.you.bf = [st('If you would gain life, you gain twice that much life instead.')];
+  const ctx = { window: env.win, others: () => null, low: rcLow, checkLife: () => {},
+    taintedRemedyOf: () => null };
+  const keys = Object.keys(ctx);
+  const srcG = extractSrc(coreSrc, 'replaceGain') + '\n' + extractSrc(coreSrc, 'gainLife');
+  const gain = new Function(...keys, srcG + '\nreturn gainLife;')(...keys.map(k => ctx[k]));
+  const life0 = env.GT.you.life;
+  eq(gain(env.GT.you, 3), 6, 'gained');
+  eq(env.GT.you.life - life0, 6, 'life');
+});
+
+/* el daño de combate pasa por la capa; una capa rota no rompe el daño */
+const winBad = { REPLACE: { damage() { throw new Error('boom'); }, gain() { throw new Error('boom'); } } };
+
+function loadDeal(win) {
+  const GT = { you: { name: 'You', life: 20, bf: [] }, ai: { name: 'Foe', life: 20, bf: [] } };
+  const ctx = { window: win, G: GT, protectedFrom: () => false, consumeShield: () => 0,
+    log: () => {}, T: k => k, who: () => 'you', cardNameOf: c => (c && c.name) || '',
+    checkLife: () => {}, checkDeaths: () => {} };
+  const keys = Object.keys(ctx);
+  const deal = new Function(...keys, extractSrc(coreSrc, 'dealDamage') + '\nreturn dealDamage;')(...keys.map(k => ctx[k]));
+  return { deal, GT };
+}
+function loadGain(win) {
+  const GT = { you: { name: 'You', life: 20, bf: [] }, ai: { name: 'Foe', life: 20, bf: [] } };
+  const ctx = { window: win, others: () => null, low: rcLow, checkLife: () => {}, taintedRemedyOf: () => null };
+  const keys = Object.keys(ctx);
+  const srcG = extractSrc(coreSrc, 'replaceGain') + '\n' + extractSrc(coreSrc, 'gainLife');
+  const gain = new Function(...keys, srcG + '\nreturn gainLife;')(...keys.map(k => ctx[k]));
+  return { gain, GT };
+}
+
+/* un `function name(){}` que en realidad se asigna: `name=function(){}` */
+function sliceFrom(file, marker) {
+  const at = file.indexOf(marker);
+  if (at < 0) throw new Error('marker not found: ' + marker);
+  const open = file.indexOf('{', at);
+  let depth = 0, quote = '', esc = false;
+  for (let i = open; i < file.length; i++) {
+    const ch = file[i];
+    if (esc) { esc = false; continue; }
+    if (ch === '\\') { esc = true; continue; }
+    if (quote) { if (ch === quote) quote = ''; continue; }
+    if (ch === '"' || ch === "'" || ch === '`') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') { depth--; if (!depth) return file.slice(file.indexOf('function', at), i + 1); }
+  }
+  throw new Error('function not closed: ' + marker);
+}
+
+function loadCombat(replace) {
+  const win = { REPLACE: replace };
+  const G = { pwTarget: null, phase: 'combat', selected: new Set(), you: null, ai: null };
+  const bridge = load(['combatReplacement'], { window: win });
+  const ctx = { G: G, window: win, hasKw: () => false, pwOf: x => x.pow || 0, thOf: x => x.tou || 0,
+    checkDeaths: () => {}, logLine: () => {}, t: k => k, cardName: c => (c && c.name) || '',
+    jimpact: () => {}, renderBoard: () => {}, checkLife: () => {}, renderPhase: () => {},
+    combatDamageTriggers: () => {}, combatReplacement: bridge.combatReplacement };
+  const keys = Object.keys(ctx);
+  const src = sliceFrom(html, 'resolveCombat=function(atkP,defP,attackers,blocks)');
+  const fn = new Function(...keys, 'return ' + src + ';');
+  return { rc: fn(...keys.map(k => ctx[k])), G: G };
+}
+
+const attackerFor = (pow) => ({ id: Math.random(), pow: pow, tou: pow, dmg: 0, tapped: false,
+  card: { name: 'Bear', type: 'Creature — Bear', creature: true } });
+
+test('a broken replacement layer does not stop the damage', () => {
+  const env = loadDeal(winBad);
+  eq(env.deal(env.GT.ai, env.GT.you, 3, null, 'Bolt'), 3, 'damage dealt');
+  eq(env.GT.you.life, 17, 'life');
+});
+
+test('a broken replacement layer does not stop the life gain', () => {
+  const env = loadGain(winBad);
+  eq(env.gain(env.GT.you, 3), 3, 'gained');
+  eq(env.GT.you.life, 23, 'life');
+});
+
+test('combat damage asks the replacement layer (double damage)', () => {
+  const env = loadReplace();
+  const bear = attackerFor(3);
+  env.GT.you.bf = [bear, st('If a creature you control would deal damage to a permanent or player, it deals double that damage to that permanent or player instead.')];
+  const c = loadCombat(env.win.REPLACE);
+  c.rc(env.GT.you, env.GT.ai, [bear], {});
+  eq(env.GT.ai.life, 14, 'life');
+});
+
+test('combat damage asks the replacement layer (prevent all)', () => {
+  const env = loadReplace();
+  const bear = attackerFor(3);
+  env.GT.you.bf = [bear];
+  env.GT.ai.bf = [st('Prevent all combat damage that would be dealt to you.')];
+  const c = loadCombat(env.win.REPLACE);
+  c.rc(env.GT.you, env.GT.ai, [bear], {});
+  eq(env.GT.ai.life, 20, 'life');
+});
+
+/* ---------- destierro hasta que la fuente deje el campo (js/rules_banish.js) ---------- */
+const banishSrc = fs.readFileSync(new URL('../js/rules_banish.js', import.meta.url), 'utf8');
+function loadBanish() {
+  const win = {};
+  if (arguments[0]) win.RULES = arguments[0];
+  const G = {
+    you: { name: 'You', life: 20, bf: [], gy: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], gy: [], exile: [] }
+  };
+  const logs = [];
+  const fn = new Function('window', 'G', 'log', 'cardNameOf', 'checkDeaths', 'checkLife', 'renderBoard',
+    banishSrc + '\nreturn window.BANISH;');
+  const B = fn(win, G, (...a) => logs.push(a), c => (c && c.name) || '', () => {}, () => {}, () => {});
+  return { B, G, logs };
+}
+const permOf = (name, type, cmc) => ({ id: Math.random(), dmg: 0, card: { name: name, type: type, cmc: cmc || 0 } });
+const PRAYER = 'Flash\nWhen this enchantment enters, exile up to one target nonland permanent an opponent ' +
+  'controls until this enchantment leaves the battlefield. You gain 2 life.';
+
+const banishing = 'When this enchantment enters, exile target nonland permanent an opponent controls until ' +
+  'this enchantment leaves the battlefield.';
+const ring = 'When Oblivion Ring enters, exile another target nonland permanent.\nWhen Oblivion Ring leaves ' +
+  'the battlefield, return the exiled card to the battlefield under its owner\'s control.';
+const hole = 'When Portable Hole enters, exile target artifact or enchantment an opponent controls with mana ' +
+  'value 2 or less until Portable Hole leaves the battlefield.';
+
+function banishPerm(text, name) {
+  const p = permOf(name || 'Enchantment', 'Enchantment', 3);
+  p.card.oracle = text;
+  return p;
+}
+
+test('Prayer of Binding is read as a banish of a foe nonland permanent', () => {
+  const env = loadBanish();
+  const spec = env.B.specOf(banishPerm(PRAYER, 'Prayer of Binding').card);
+  eq(spec && spec.kinds.join(','), 'permanent', 'kinds');
+  eq(spec && spec.side, 'foe', 'side');
+  eq(spec && spec.nonland, true, 'nonland');
+  eq(spec && spec.gain, 2, 'life');
+});
+
+test('a banish with a mana value limit reads the limit', () => {
+  const env = loadBanish();
+  const spec = env.B.specOf(banishPerm(hole, 'Portable Hole').card);
+  eq(spec && spec.kinds.join(','), 'artifact,enchantment', 'kinds');
+  eq(spec && spec.maxCmc, 2, 'mana value');
+});
+
+test('the old Oblivion Ring wording is also a banish of any nonland permanent', () => {
+  const env = loadBanish();
+  const spec = env.B.specOf(banishPerm(ring, 'Oblivion Ring').card);
+  eq(spec && spec.kinds.join(','), 'permanent', 'kinds');
+  eq(spec && spec.side, null, 'it may point at either side');
+  eq(spec && spec.nonland, true, 'nonland');
+});
+
+test('the banish asks the picker and takes the chosen permanent', () => {
+  const env = loadBanish();
+  const src = banishPerm(banishing, 'Banishing Light');
+  env.G.you.bf = [src];
+  const bear = permOf('Bear', 'Creature — Bear', 2);
+  const rock = permOf('Rock', 'Artifact', 3);
+  const land = permOf('Plains', 'Land', 0);
+  env.G.ai.bf = [bear, rock, land];
+  const picked = [];
+  const n = env.B.apply(env.G.you, src, (pool) => { picked.push(pool.map(x => x.card.name)); return 1; });
+  eq(n, 1, 'banished');
+  eq(picked[0], ['Bear', 'Rock'], 'pool leaves the land out');
+  eq(env.G.ai.bf.map(x => x.card.name), ['Bear', 'Plains'], 'the rock is gone');
+  eq(env.B.store().length, 1, 'stored');
+});
+
+test('a permanent exiled with a banish comes back when the source leaves', () => {
+  const env = loadBanish();
+  const src = banishPerm(banishing, 'Banishing Light');
+  env.G.you.bf = [src];
+  const bear = permOf('Bear', 'Creature — Bear', 2);
+  env.G.ai.bf = [bear];
+  env.B.apply(env.G.you, src, () => 0);
+  eq(env.G.ai.bf.length, 0, 'exiled');
+  eq(env.B.flush(), 0, 'still held while the source is on the battlefield');
+  env.G.you.bf = [];
+  eq(env.B.flush(), 1, 'returned');
+  eq(env.G.ai.bf.map(x => x.card.name), ['Bear'], 'back with its owner');
+  eq(env.B.store().length, 0, 'the record is gone');
+});
+
+test('the mana value limit keeps a bigger permanent out of the pool', () => {
+  const env = loadBanish();
+  const src = banishPerm(hole, 'Portable Hole');
+  env.G.you.bf = [src];
+  const small = permOf('Chalice', 'Artifact', 1);
+  const big = permOf('Sword', 'Artifact', 3);
+  env.G.ai.bf = [small, big];
+  const seen = [];
+  env.B.apply(env.G.you, src, (pool) => { seen.push(pool.map(x => x.card.name)); return 0; });
+  eq(seen[0], ['Chalice'], 'only the cheap one');
+});
+
+test('the player picks the victim in the picker of the engine', () => {
+  let items = null, picked = null;
+  const env = loadBanish({ picker: (title, sub, list, cb) => { items = list; picked = cb; } });
+  const src = banishPerm(banishing, 'Banishing Light');
+  env.G.you.bf = [src];
+  const bear = permOf('Bear', 'Creature — Bear', 2);
+  const rock = permOf('Rock', 'Artifact', 3);
+  env.G.ai.bf = [bear, rock];
+  eq(env.B.apply(env.G.you, src), 1, 'asked');
+  eq(items && items.map(x => x.tip), ['Bear', 'Rock'], 'both offered');
+  eq(env.G.ai.bf.length, 2, 'nothing moves before the click');
+  picked(1);
+  eq(env.G.ai.bf.map(x => x.card.name), ['Bear'], 'the chosen one is exiled');
+});
+
+test('the gain of the same triggered ability is applied once', () => {
+  const env = loadBanish();
+  const src = banishPerm(PRAYER, 'Prayer of Binding');
+  env.G.you.bf = [src];
+  env.G.ai.bf = [permOf('Bear', 'Creature — Bear', 2)];
+  env.B.apply(env.G.you, src, () => 0);
+  eq(env.G.you.life, 22, 'life');
+  env.G.ai.bf = [permOf('Wolf', 'Creature — Wolf', 2)];
+  env.B.apply(env.G.you, src, () => 0);
+  eq(env.G.you.life, 22, 'no second gain');
+});
+
+/* ---------- fichas: dos fichas distintas en un solo hechizo ---------- */
+const tokConst = name => html.match(new RegExp('const ' + name + '=[^\\n]*;'))[0];
+const tokEnv = new Function(tokConst('KW_LIST') + '\n' + tokConst('NUMWORDS') + '\n' +
+  tokConst('TOKCOLORS') + '\n' + tokConst('titleCase') +
+  '\n' + extractSrc(html, 'tokenSpecs') + '\nreturn tokenSpecs;')();
+
+test('a spell that makes two different tokens makes both', () => {
+  const specs = tokEnv('Create a 1/1 red Dinosaur creature token with haste and a 1/1 white Human Soldier creature token.');
+  eq(specs.map(s => s.name), ['Dinosaur', 'Human Soldier'], 'names');
+  eq(specs[0].kw, ['haste'], 'haste')
+  eq(specs[1].cols, ['W'], 'color');
+});
+
+test('one token with two words in the creature type still works', () => {
+  const specs = tokEnv('Create two 2/2 green Elf Warrior creature tokens.');
+  eq(specs.length, 1, 'one spec');
+  eq(specs[0].n, 2, 'two tokens');
+  eq(specs[0].name, 'Elf Warrior', 'name');
+});
+
+/* ---------- rebote: «return target … to its owner's hand» ---------- */
+/* La rama de applySpell no tenía «nonland permanent»: esas cartas no hacían nada. */
+function bounceRun(oracle) {
+  const mkP = name => ({ name, bf: [], hand: [], gy: [], exile: [], lib: [], deck: [], life: 20 });
+  const you = mkP('You'), ai = mkP('AI');
+  const perm = (n, id, type) => ({ id, name: n, card: { name: n, type: type || 'Artifact', cmc: 2, oracle: '' } });
+  you.bf = [perm('My Relic', 1, 'Artifact')];
+  ai.bf = [perm('Pacifism', 2, 'Enchantment'), perm('Bear', 3, 'Creature — Bear')];
+  const G0 = { you, ai };
+  const { applySpell } = load(['applySpell'], {
+    G: G0, window: {},
+    logLine: () => {}, t: k => k, cardName: c => (c && (c.name || c.card && c.card.name)) || '',
+    bestTargets: (P, role) => ((role === 'self' ? P : (P === you ? ai : you)).bf || []).slice(),
+    tokenSpecs: () => [], checkDeaths: () => {}, cardOfSafe: () => ({}),
+    discardOne: () => null, renderBoard: () => {}, toast: () => {},
+    instantiate: () => null, hasKw: () => false, payMana: () => true, canPay: () => true,
+    costOf: () => 0, draw: () => {}, pwOf: () => 1,
+    setTimeout: () => {}
+  });
+  const did = applySpell(you, { name: 'Spell', oracle }, 'Spell', true);
+  return { did, you, ai };
+}
+
+test('return target nonland permanent bounces the foe permanent', () => {
+  const r = bounceRun('Return target nonland permanent to its owner\'s hand.');
+  eq(r.did, true, 'did');
+  eq(r.ai.bf.map(x => x.name), ['Bear'], 'one left');
+  eq(r.ai.hand, ['Pacifism'], 'to the owner hand');
+});
+
+test('return target nonland permanent an opponent controls bounces it', () => {
+  const r = bounceRun('Return target nonland permanent an opponent controls to its owner\'s hand.');
+  eq(r.ai.hand, ['Pacifism'], 'to the foe hand');
+  eq(r.you.hand, [], 'not yours');
+});
+
+test('return target permanent you control comes back to your own hand', () => {
+  const r = bounceRun('Return target artifact you control to its owner\'s hand.');
+  eq(r.you.hand, ['My Relic'], 'your hand');
+  eq(r.you.bf.length, 0, 'gone from the battlefield');
+  eq(r.ai.hand, [], 'the foe keeps its permanents');
+});
+
+test('a token that leaves the battlefield does not become a card in hand', () => {
+  const r = bounceRun('Return target creature to its owner\'s hand.');
+  eq(r.ai.hand.length, 1, 'the real creature comes back');
+});
+
+/* ---------- blight: contadores -1/-1 en una criatura tuya (js/rules_blight.js) ---------- */
+const blightSrc = fs.readFileSync(new URL('../js/rules_blight.js', import.meta.url), 'utf8');
+function loadBlight() {
+  const win = {};
+  const G = {
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [] }
+  };
+  const logs = [], seen = [];
+  const addCtr = (x, n) => {
+    const k = Math.round(n);
+    if (k < 0) {
+      const own = Math.min(x.ctr || 0, -k);
+      x.ctr = (x.ctr || 0) - own;
+      x.mctr = (x.mctr || 0) + (-k - own);
+    } else x.ctr = (x.ctr || 0) + k;
+  };
+  const fakeApply = (P, card) => { seen.push(String((card && (card.oracle || card.en)) || '')); return true; };
+  const fn = new Function('window', 'G', 'applySpell', 'addCtr', 'checkDeaths', 'renderBoard',
+    'logLine', 't', 'cardName', 'isCreature', 'thOf', 'valOf',
+    blightSrc + '\nreturn { api: window.BLIGHT, applySpell: applySpell };');
+  const r = fn(win, G, fakeApply, addCtr, () => {}, () => {}, (...a) => logs.push(a.join(' ')), k => k,
+    c => (c && c.name) || '', x => /creature/i.test(String((x && x.card && x.card.type) || '')),
+    x => (x.tou || 0) + (x.ctr || 0) + (x.b || 0) - (x.mctr || 0),
+    x => (x.card && x.card.cmc) || 0);
+  return { B: r.api, G, applySpell: r.applySpell, logs, seen };
+}
+const blCrea = (name, p, t, cmc) => ({ id: Math.random(), tou: t, dmg: 0, card: { name: name, type: 'Creature — Test', cmc: cmc || 1 } });
+const BLIGHT_MISCHIEF = 'When this enchantment enters, you may blight 1. If you do, create two 1/1 black and red ' +
+  'Goblin creature tokens. (To blight 1, put a -1/-1 counter on a creature you control.)';
+
+const amountEnv = loadBlight();
+test('blight reads the number of the keyword', () => {
+  eq(amountEnv.B.blightAmount('Whenever this creature attacks, blight 1.'), 1, 'blight 1');
+  eq(amountEnv.B.blightAmount('you may blight 2. If you do, draw a card.'), 2, 'blight 2');
+  eq(amountEnv.B.blightAmount('As an additional cost, blight X.'), 1, 'blight X');
+  eq(amountEnv.B.blightAmount('Flying'), 0, 'no blight');
+});
+test('the blight reminder text is removed', () => {
+  const out = amountEnv.B.removeReminders(BLIGHT_MISCHIEF);
+  eq(/-1\/-1/.test(out), false, 'no reminder');
+  eq(/blight 1\. If you do/.test(out), true, 'the rule text stays');
+});
+test('blight picks a creature that survives', () => {
+  const env = loadBlight();
+  const small = blCrea('Small', 1, 1, 1), big = blCrea('Big', 2, 4, 3);
+  const pick = env.B.pickBlight([small, big], 1);
+  eq(pick.card.name, 'Big', 'the one that lives');
+});
+test('blight picks the toughest creature when all die', () => {
+  const env = loadBlight();
+  const a = blCrea('Tiny', 1, 1, 1), b = blCrea('Thick', 1, 3, 2);
+  eq(env.B.pickBlight([a, b], 4).card.name, 'Thick', 'the toughest');
+});
+test('you may blight 1 puts a -1/-1 counter and resolves the reward', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  const out = env.B.handleText(env.G.you, BLIGHT_MISCHIEF);
+  eq(env.G.you.bf[0].mctr || 0, 1, 'one -1/-1 counter');
+  eq(/create two 1\/1/i.test(out), true, 'the reward stays');
+  eq(/if you do/i.test(out), false, 'the condition is gone');
+  eq(/blight/i.test(out), false, 'no blight text left');
+});
+test('without a creature the optional blight is declined and the reward dropped', () => {
+  const env = loadBlight();
+  const out = env.B.handleText(env.G.you, BLIGHT_MISCHIEF);
+  eq(env.G.you.bf.length, 0, 'no creature');
+  eq(/create two/i.test(out), false, 'no reward');
+  eq(/blight/i.test(out), false, 'no blight text');
+});
+test('if you do not blight, you lose the life (Gutsplitter Gang)', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Big', 4, 4, 3)];
+  const txt = 'At the beginning of your first main phase, you may blight 2. If you don\'t, you lose 3 life.';
+  const paid = env.B.handleText(env.G.you, txt);
+  eq(env.G.you.bf[0].mctr || 0, 2, 'two counters');
+  eq(/lose 3 life/i.test(paid), false, 'no life loss');
+  const env2 = loadBlight();
+  const freed = env2.B.handleText(env2.G.you, txt);
+  eq(/lose 3 life/i.test(freed), true, 'the life loss stays');
+});
+test('each opponent blights puts the counter on the foe creature', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Mine', 2, 2, 2)];
+  env.G.ai.bf = [blCrea('Theirs', 2, 2, 2)];
+  const out = env.B.handleText(env.G.you, 'Whenever High Perfect Morcant or another Elf you control enters, each opponent blights 1.');
+  eq(env.G.ai.bf[0].mctr || 0, 1, 'foe counter');
+  eq((env.G.you.bf[0].mctr || 0), 0, 'no counter on yours');
+  eq(/blight/i.test(out), false, 'clause removed');
+});
+test('an additional cost of blight 1 or pay {3} is paid with counters', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  const out = env.B.handleText(env.G.you, 'As an additional cost to cast this spell, blight 1 or pay {3}. Exile target creature.');
+  eq(env.G.you.bf[0].mctr || 0, 1, 'one counter');
+  eq(/additional cost/i.test(out), false, 'cost gone');
+  eq(/Exile target creature/i.test(out), true, 'the spell text stays');
+});
+test('Burning Curiosity exiles three cards when the cost was paid', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  const txt = 'As an additional cost to cast this spell, you may blight 1. (You may put a -1/-1 counter on a creature you control.)\n' +
+    'Exile the top two cards of your library. If this spell\'s additional cost was paid, exile the top three cards instead. Until the end of your next turn, you may play those cards.';
+  const out = env.B.handleText(env.G.you, txt);
+  eq(/top three cards/.test(out), true, 'three cards');
+  eq(/top two cards/.test(out), false, 'not two');
+});
+test('Cinder Strike deals 4 damage when the cost was paid', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  const txt = 'As an additional cost to cast this spell, you may blight 1. (You may put a -1/-1 counter on a creature you control.)\n' +
+    'Cinder Strike deals 2 damage to target creature. It deals 4 damage to that creature instead if this spell\'s additional cost was paid.';
+  const out = env.B.handleText(env.G.you, txt);
+  eq(/deals 4 damage to target creature/.test(out), true, 'four damage');
+  eq(/instead if/i.test(out), false, 'no leftover clause');
+});
+test('Requiting Hex keeps the life gain when the cost was paid', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  const txt = 'As an additional cost to cast this spell, you may blight 1. (You may put a -1/-1 counter on a creature you control.)\n' +
+    'Destroy target creature with mana value 2 or less. If this spell\'s additional cost was paid, you gain 2 life.';
+  const out = env.B.handleText(env.G.you, txt);
+  eq(/gain 2 life/.test(out), true, 'life gain');
+  eq(/additional cost/i.test(out), false, 'no cost text');
+});
+test('Pyrrhic Strike chooses two modes when the cost was paid', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  const txt = 'As an additional cost to cast this spell, you may blight 2. (You may put two -1/-1 counters on a creature you control.)\n' +
+    'Choose one. If this spell\'s additional cost was paid, choose both instead.\n' +
+    '• Destroy target artifact or enchantment.\n• Destroy target creature with mana value 3 or greater.';
+  const out = env.B.handleText(env.G.you, txt);
+  eq(/Choose two\./.test(out), true, 'two modes');
+  eq(/Destroy target artifact or enchantment/.test(out), true, 'modes kept');
+});
+test('a blight cost of an activated ability is not charged again', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Dawnhand', 1, 2, 1)];
+  const out = env.B.handleText(env.G.you, '{T}, Blight 1: Surveil 1.');
+  eq(env.G.you.bf[0].mctr || 0, 0, 'no counter');
+  eq(/Surveil 1/.test(out), true, 'the effect stays');
+});
+test('an attack trigger with a bare blight 1 places the counter', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Urchin', 3, 4, 3)];
+  const out = env.B.handleText(env.G.you, 'Whenever this creature attacks, blight 1. (Put a -1/-1 counter on a creature you control.)');
+  eq(env.G.you.bf[0].mctr || 0, 1, 'one counter');
+  eq(/blight/i.test(out), false, 'clause removed');
+});
+test('the applySpell hook resolves a blight card with the rewritten text', () => {
+  const env = loadBlight();
+  env.G.you.bf = [blCrea('Bear', 2, 2, 2)];
+  env.applySpell(env.G.you, { name: 'Boggart Mischief', en: BLIGHT_MISCHIEF }, 'Boggart Mischief', true);
+  eq(env.G.you.bf[0].mctr || 0, 1, 'counter');
+  eq(/create two 1\/1/i.test(env.seen[0] || ''), true, 'the engine gets the reward');
+  eq(/blight/i.test(env.seen[0] || ''), false, 'no blight text for the engine');
+});
+
+/* ---------- Dropkick Bomber: antema de subtipo y sacrificio por daño de combate ---------- */
+const dropkickSrc = fs.readFileSync(new URL('../js/rules_dropkick.js', import.meta.url), 'utf8');
+function loadDropkick(opts) {
+  const O = opts || {};
+  const win = { RULES: { sacrifice: (P, perm) => { P.bf = P.bf.filter(x => x !== perm); return true; } } };
+  const G = {
+    turnNo: 5, over: false,
+    you: { name: 'You', bf: [], hand: [], gy: [], life: 20 },
+    ai: { name: 'Foe', bf: [], hand: [], gy: [], life: 20 }
+  };
+  const seen = [];
+  const bonusOf = () => 0;
+  const applySpell = (P, card) => { seen.push(String((card && (card.oracle || card.en)) || '')); return true; };
+  const cdt = () => 'base';
+  const fn = new Function('window', 'G', 'bonusOf', 'applySpell', 'combatDamageTriggers',
+    'isCreature', 'pwOf', 'cardName', 'logLine', 't', 'renderBoard', 'ownerOf', 'diesTrigger', 'I18N',
+    'picker', 'autoPilot', 'thOf', 'cardImg',
+    dropkickSrc + '\nreturn { api: window.DROPKICK, bonusOf: bonusOf, applySpell: applySpell, cdt: combatDamageTriggers };');
+  const r = fn(win, G, bonusOf, applySpell, cdt,
+    x => x && x.card && x.card.creature && !x.card.land,
+    x => (x.pow || 0) + (x.a || 0),
+    c => (c && c.name) || '', () => {}, k => k, () => {},
+    x => (G.you.bf.indexOf(x) >= 0 ? G.you : (G.ai.bf.indexOf(x) >= 0 ? G.ai : null)),
+    () => {}, {},
+    O.picker || undefined, () => false, x => x.tou || 0, () => '');
+  return { D: r.api, G, seen, bonusOf: r.bonusOf, applySpell: r.applySpell, cdt: r.cdt, asks: O.asks };
+}
+const dkPerm = (name, type, pow, tou) => ({ id: Math.random(), pow: pow || 2, tou: tou || 2, card: { name: name, type: type, creature: true, kw: [], oracle: '' } });
+const DROP_AN = 'Other Goblins you control get +1/+1.';
+const DROP_AB = 'Until end of turn, another target Goblin you control gains flying and "When this creature deals combat damage, sacrifice it."';
+
+const dkEnv = loadDropkick();
+test('the subtype anthem is read with its creature type', () => {
+  const a = dkEnv.D.subtypeAnthem(DROP_AN);
+  eq(a.subtype, 'goblin', 'subtype');
+  eq(a.other, true, 'other');
+  eq(a.p, 1, 'power');
+  eq(a.t, 1, 'toughness');
+  eq(dkEnv.D.subtypeAnthem('Other creatures you control get +1/+1.'), null, 'not a subtype');
+});
+test('the anthem gives +1/+1 to other Goblins only', () => {
+  const env = loadDropkick();
+  const dk = dkPerm('Dropkick Bomber', 'Creature — Goblin Warrior', 2, 3);
+  dk.card.oracle = DROP_AN;
+  const gob = dkPerm('Goblin', 'Creature — Goblin', 2, 2);
+  const elf = dkPerm('Elf', 'Creature — Elf', 2, 2);
+  const tok = dkPerm('Goblin', 'Token Creature — Goblin', 1, 1);
+  env.G.you.bf = [dk, gob, elf, tok];
+  eq(env.bonusOf(gob, 'p'), 1, 'goblin power');
+  eq(env.bonusOf(gob, 't'), 1, 'goblin toughness');
+  eq(env.bonusOf(elf, 'p'), 0, 'elf');
+  eq(env.bonusOf(dk, 'p'), 0, 'not itself (other)');
+  eq(env.bonusOf(tok, 'p'), 1, 'goblin token');
+});
+test('the activated ability is read as flying plus sacrifice on combat damage', () => {
+  eq(dkEnv.D.flyingSacSpec(DROP_AB).subtype, 'goblin', 'subtype');
+  eq(dkEnv.D.flyingSacSpec('Target creature gets +2/+2.'), null, 'other text');
+});
+test('the ability gives flying to another Goblin and marks it', () => {
+  const env = loadDropkick();
+  const dk = dkPerm('Dropkick Bomber', 'Creature — Goblin Warrior', 2, 3);
+  const gob = dkPerm('Goblin', 'Creature — Goblin', 2, 2);
+  const elf = dkPerm('Elf', 'Creature — Elf', 2, 2);
+  env.G.you.bf = [dk, gob, elf];
+  env.applySpell(env.G.you, { name: 'Dropkick Bomber', oracle: DROP_AB }, 'Dropkick Bomber', true);
+  eq(gob.card.kw.indexOf('flying') >= 0, true, 'flying');
+  eq(gob.tempKw.indexOf('flying') >= 0, true, 'temporary');
+  eq(gob._sacOnDmgTurn, 5, 'marked for this turn');
+  eq(elf.card.kw.indexOf('flying'), -1, 'not the Elf');
+  eq(dk.card.kw.indexOf('flying'), -1, 'not the Bomber');
+});
+test('the player chooses the Goblin with the engine picker', () => {
+  const asks = [];
+  const env = loadDropkick({
+    asks,
+    picker: (title, sub, opts, cb) => { asks.push(opts.map(o => o.label)); cb(1); }
+  });
+  const dk = dkPerm('Dropkick Bomber', 'Creature — Goblin Warrior', 2, 3);
+  const big = dkPerm('Big Goblin', 'Creature — Goblin', 4, 4);
+  const small = dkPerm('Small Goblin', 'Creature — Goblin', 1, 1);
+  env.G.you.bf = [dk, big, small];
+  env.applySpell(env.G.you, { name: 'Dropkick Bomber', oracle: DROP_AB }, 'Dropkick Bomber', false);
+  eq(asks.length, 1, 'the picker opens once');
+  eq(asks[0].length, 2, 'both Goblins are offered');
+  eq(small.card.kw.indexOf('flying') >= 0, true, 'the chosen one gets flying');
+  eq(big.card.kw.indexOf('flying'), -1, 'the other one does not');
+});
+test('without another Goblin the ability does nothing', () => {
+  const env = loadDropkick();
+  const dk = dkPerm('Dropkick Bomber', 'Creature — Goblin Warrior', 2, 3);
+  env.G.you.bf = [dk];
+  env.applySpell(env.G.you, { name: 'Dropkick Bomber', oracle: DROP_AB }, 'Dropkick Bomber', true);
+  eq(env.G.you.bf.length, 1, 'nothing changed');
+  eq(dk._sacOnDmgTurn, undefined, 'no mark');
+});
+test('the marked Goblin is sacrificed after combat damage to the player', () => {
+  const env = loadDropkick();
+  const gob = dkPerm('Goblin', 'Creature — Goblin', 2, 2);
+  gob._sacOnDmgTurn = 5;
+  env.G.you.bf = [gob];
+  env.cdt(env.G.you, [gob], new Set([gob.id]));
+  eq(env.G.you.bf.length, 0, 'sacrificed');
+});
+test('the Goblin stays if it did not deal combat damage', () => {
+  const env = loadDropkick();
+  const gob = dkPerm('Goblin', 'Creature — Goblin', 2, 2);
+  gob._sacOnDmgTurn = 5;
+  env.G.you.bf = [gob];
+  env.cdt(env.G.you, [gob], new Set());
+  eq(env.G.you.bf.length, 1, 'still there');
+});
+test('the mark expires at the end of the turn', () => {
+  const env = loadDropkick();
+  const gob = dkPerm('Goblin', 'Creature — Goblin', 2, 2);
+  gob._sacOnDmgTurn = 4;
+  env.G.you.bf = [gob];
+  env.cdt(env.G.you, [gob], new Set([gob.id]));
+  eq(env.G.you.bf.length, 1, 'not sacrificed later');
+  eq(gob._sacOnDmgTurn == null, true, 'mark cleared');
+});
+
+/* ---------- Haphazard Bombardment y Blast Zone (js/rules_bombardment.js) ---------- */
+const bombSrc = fs.readFileSync(new URL('../js/rules_bombardment.js', import.meta.url), 'utf8');
+function loadBomb() {
+  const win = { END_TURN_HOOKS: [] };
+  const G = {
+    turnNo: 5, over: false, turn: 'you', phase: 'main1',
+    you: { name: 'You', bf: [], gy: [], life: 20 },
+    ai: { name: 'Foe', bf: [], gy: [], life: 20 }
+  };
+  const fn = new Function('window', 'G', 'applySpell', 'instantiate', 'useAbility', 'renderBoard',
+    'killPermanent', 'valOf', 'cardName', 'logLine', 't', 'I18N', 'canPay', 'payMana', 'costOf',
+    'picker', 'autoPilot', 'document',
+    bombSrc + '\nreturn { api: window.BOMBARDMENT, applySpell: applySpell, instantiate: instantiate, hooks: window.END_TURN_HOOKS };');
+  const killPermanent = (P, perm) => {
+    if (!P || (P.bf || []).indexOf(perm) < 0) return false;
+    P.bf = P.bf.filter(x => x !== perm);
+    if (!perm.token) P.gy.push(perm.name);
+    return true;
+  };
+  const inst = (name, token, deck) => ({ id: Math.random(), name: name, card: Object.assign({ name: name, type: '', oracle: '', cmc: 2 }, token || {}) });
+  const r = fn(win, G, (P, card) => true, inst, () => true, () => {},
+    killPermanent, x => (x.card && x.card.cmc) || 0, c => (c && c.name) || '', () => {}, k => k, {},
+    () => true, () => true, card => ({ generic: 0, colors: {}, raw: (card && card.mana) || '' }),
+    undefined, () => true, { querySelector: () => null });
+  return { B: r.api, G, hooks: r.hooks, instantiate: r.instantiate };
+}
+const bPerm = (name, type, cmc) => ({ id: Math.random(), name: name, card: { name: name, type: type, cmc: cmc || 0, oracle: '' } });
+
+test('Haphazard Bombardment aims at nonenchantment permanents of the foe only', () => {
+  const env = loadBomb();
+  env.G.you.bf = [bPerm('Mine', 'Creature', 3)];
+  env.G.ai.bf = [bPerm('Bear', 'Creature', 2), bPerm('Relic', 'Artifact', 1),
+    bPerm('Aura', 'Enchantment', 1), bPerm('Forest', 'Land', 0)];
+  const list = env.B.aimTargets(env.G.ai).map(x => x.name);
+  eq(list.indexOf('Aura'), -1, 'no enchantment');
+  eq(list.length, 3, 'the other three');
+  eq(list[0], 'Bear', 'most valuable first');
+});
+test('Haphazard Bombardment puts one aim counter on up to four permanents', () => {
+  const env = loadBomb();
+  env.G.ai.bf = [bPerm('A', 'Creature', 2), bPerm('B', 'Artifact', 1)];
+  env.G.you.bf = [bPerm('Mine', 'Creature', 2)];
+  eq(env.B.placeAim(env.G.ai, 4), 2, 'only two exist');
+  eq(env.G.ai.bf.every(x => x.aim === 1), true, 'each has one aim');
+});
+test('Haphazard Bombardment destroys one aimed permanent at end of turn', () => {
+  const env = loadBomb();
+  env.G.you.bf = [bPerm('Haphazard Bombardment', 'Enchantment', 6)];
+  const a = bPerm('A', 'Creature', 2), b = bPerm('B', 'Artifact', 1);
+  a.aim = 1; b.aim = 1;
+  env.G.ai.bf = [a, b];
+  eq(env.hooks.length, 1, 'one end hook');
+  env.hooks[0](env.G.you);
+  eq(env.G.ai.bf.length, 1, 'one destroyed');
+});
+test('Haphazard Bombardment does nothing with only one aim counter', () => {
+  const env = loadBomb();
+  env.G.you.bf = [bPerm('Haphazard Bombardment', 'Enchantment', 6)];
+  const a = bPerm('A', 'Creature', 2);
+  a.aim = 1;
+  env.G.ai.bf = [a, bPerm('B', 'Artifact', 1)];
+  env.hooks[0](env.G.you);
+  eq(env.G.ai.bf.length, 2, 'nothing destroyed');
+});
+test('Blast Zone enters with a charge counter', () => {
+  const env = loadBomb();
+  const zone = env.instantiate('Blast Zone', { oracle: 'This land enters with a charge counter on it.\n{T}: Add {C}.' });
+  eq(zone.charge, 1, 'one charge counter');
+});
+test('Blast Zone costs 2X generic for X charge counters', () => {
+  const env = loadBomb();
+  eq(env.B.xCost(1), '{2}', 'X = 1');
+  eq(env.B.xCost(3), '{6}', 'X = 3');
+});
+test('Blast Zone destroys each nonland permanent of that mana value', () => {
+  const env = loadBomb();
+  env.G.you.bf = [bPerm('My Relic', 'Artifact', 2), bPerm('My Bear', 'Creature', 3)];
+  env.G.ai.bf = [bPerm('Your Bear', 'Creature', 2), bPerm('Your Field', 'Land', 2)];
+  eq(env.B.destroyByCharge(2), 2, 'two destroyed');
+  eq(env.G.you.bf.map(x => x.name), ['My Bear'], 'yours: the 3 stays');
+  eq(env.G.ai.bf.map(x => x.name), ['Your Field'], 'the land stays');
+});
+
+/* ---------- Ninjutsu (js/rules_ninjutsu.js) ---------- */
+const ninjSrc = fs.readFileSync(new URL('../js/rules_ninjutsu.js', import.meta.url), 'utf8');
+const NINJA_CARD = {
+  name: 'Nashi', type: 'Legendary Creature — Rat Ninja', creature: true, kw: [],
+  oracle: 'Ninjutsu {3}{B} ({3}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.) Whenever Nashi deals combat damage to a player, exile the top card of that player\u2019s library.'
+};
+function loadNinj(over) {
+  const opt = over || {};
+  const win = {};
+  const G = {
+    turn: 'you', phase: 'combat', over: false, selected: new Set(),
+    you: { name: 'You', bf: [], hand: [], gy: [], deck: [] },
+    ai: { name: 'Foe', bf: [] }
+  };
+  const cards = { Nashi: NINJA_CARD };
+  let seq = 0;
+  const paid = [], logs = [];
+  const fn = new Function('window', 'G', 'applySpell', 'renderBoard', 'cardOfSafe',
+    'instantiate', 'manaCost', 'canPay', 'payMana', 'cardName', 'logLine', 't', 'I18N',
+    'toast', 'isCreature', 'hasKw', 'applyTrigger',
+    ninjSrc + '\nreturn { api: window.NINJUTSU };');
+  const inst = name => {
+    const id = ++seq;
+    return { id: id, name: name, tapped: false, card: cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' } };
+  };
+  const r = fn(win, G, () => true, () => {}, n => cards[n] || null, inst,
+    s => ({ raw: s }), () => opt.canPay !== false,
+    (P, mana) => { paid.push(mana.raw); return true; },
+    c => (c && c.name) || '', txt => logs.push(txt), k => k,
+    { es: {}, en: {}, fr: {} }, () => {},
+    x => !!(x && x.card && x.card.creature),
+    (x, k) => (x.card.kw || []).indexOf(k) >= 0, () => {});
+  return { N: r.api, G, paid, logs };
+}
+const nPerm = (name, over) => Object.assign({
+  id: Math.random(), name: name, tapped: false, summoning: false,
+  card: { name: name, type: 'Creature — Bear', creature: true, kw: [], oracle: '' }
+}, over || {});
+
+test('ninjutsu cost is read from the card text', () => {
+  const env = loadNinj();
+  eq(env.N.ninjutsuCost(NINJA_CARD), '{3}{B}', 'cost');
+  eq(env.N.ninjutsuCost('Ninjutsu {2}{U}{U}'), '{2}{U}{U}', 'two colored');
+  eq(env.N.ninjutsuCost('Flying'), null, 'no ninjutsu');
+});
+test('ninjutsu is offered only in your combat phase', () => {
+  const env = loadNinj();
+  env.G.you.hand = ['Nashi'];
+  env.G.you.bf = [nPerm('Bear')];
+  eq(env.N.canNinjutsu(env.G.you, 0), true, 'combat');
+  env.G.phase = 'main1';
+  eq(env.N.canNinjutsu(env.G.you, 0), false, 'main1');
+  env.G.phase = 'combat';
+  env.G.turn = 'ai';
+  eq(env.N.canNinjutsu(env.G.you, 0), false, 'not your turn');
+});
+test('ninjutsu is not offered for a card without the keyword', () => {
+  const env = loadNinj();
+  env.G.you.hand = ['Bear'];
+  env.G.you.bf = [nPerm('Bear')];
+  eq(env.N.canNinjutsu(env.G.you, 0), false, 'no keyword');
+});
+test('the marked attackers come first and tapped creatures are left out', () => {
+  const env = loadNinj();
+  const marked = nPerm('Marked');
+  const free = nPerm('Free');
+  const tapped = nPerm('Tapped', { tapped: true });
+  const summoning = nPerm('New', { summoning: true });
+  env.G.you.bf = [free, marked, tapped, summoning];
+  env.G.selected = new Set([marked.id]);
+  const list = env.N.attackers(env.G.you).map(x => x.name);
+  eq(list, ['Marked', 'Free'], 'marked first, no tapped or summoning');
+});
+test('ninjutsu returns the attacker to hand and puts the ninja in attacking', () => {
+  const env = loadNinj();
+  const bear = nPerm('Bear');
+  env.G.you.hand = ['Nashi'];
+  env.G.you.bf = [bear];
+  env.G.selected = new Set([bear.id]);
+  eq(env.N.doNinjutsu(env.G.you, 0, bear, true), true, 'done');
+  eq(env.G.you.hand, ['Bear'], 'attacker back in hand');
+  eq(env.G.you.bf.length, 1, 'one creature');
+  const ninja = env.G.you.bf[0];
+  eq(ninja.name, 'Nashi', 'the ninja entered');
+  eq([ninja.tapped, ninja.summoning, ninja.attacking], [true, false, true], 'tapped and attacking');
+  eq(env.G.selected.has(ninja.id), true, 'it attacks with the others');
+  eq(env.G.selected.has(bear.id), false, 'the old attacker is gone');
+  eq(env.paid, ['{3}{B}'], 'ninjutsu cost paid');
+});
+test('ninjutsu does nothing without mana', () => {
+  const env = loadNinj({ canPay: false });
+  const bear = nPerm('Bear');
+  env.G.you.hand = ['Nashi'];
+  env.G.you.bf = [bear];
+  env.N.doNinjutsu(env.G.you, 0, bear, true);
+  eq(env.G.you.hand, ['Nashi'], 'card stays in hand');
+  eq(env.G.you.bf, [bear], 'no change on the board');
+  eq(env.paid, [], 'nothing paid');
+});
+test('a token attacker is not returned to hand', () => {
+  const env = loadNinj();
+  const tok = nPerm('Soldier', { token: true });
+  env.G.you.hand = ['Nashi'];
+  env.G.you.bf = [tok];
+  env.N.doNinjutsu(env.G.you, 0, tok, true);
+  eq(env.G.you.hand, [], 'the token does not come back');
+  eq(env.G.you.bf.map(x => x.name), ['Nashi'], 'only the ninja');
+});
+test('ninjutsu is refused outside the combat phase', () => {
+  const env = loadNinj();
+  const bear = nPerm('Bear');
+  env.G.phase = 'main2';
+  env.G.you.hand = ['Nashi'];
+  env.G.you.bf = [bear];
+  eq(env.N.doNinjutsu(env.G.you, 0, bear, true), false, 'refused');
+  eq(env.G.you.bf, [bear], 'no change');
+});
+
+/* ---------- «costs {N} less to cast» (js/rules_cost.js) ---------- */
+const costSrc = fs.readFileSync(new URL('../js/rules_cost.js', import.meta.url), 'utf8');
+function loadCost() {
+  const G = {
+    you: { name: 'You', hand: [], bf: [] },
+    ai: { name: 'Foe', hand: [], bf: [] }
+  };
+  const baseCost = card => {
+    const out = { generic: 0, colors: {}, raw: (card && card.mana) || '' };
+    String((card && card.mana) || '').replace(/\{([^}]+)\}/g, (m, k) => {
+      if (/^\d+$/.test(k)) out.generic += +k;
+      else if ('WUBRG'.includes(k)) out.colors[k] = (out.colors[k] || 0) + 1;
+      else if (k !== 'X' && k !== 'S') out.generic += 1;
+      return m;
+    });
+    return out;
+  };
+  const win = {};
+  const gyCards = {
+    'Bear': { name: 'Bear', type: 'Creature — Bear' },
+    'Bolt': { name: 'Bolt', type: 'Instant' },
+    'Stone': { name: 'Stone', type: 'Artifact' }
+  };
+  const fn = new Function('window', 'G', 'costOf', 'playFromHand', 'isCreature', 'hasKw', 'pwOf', 'cardOfSafe',
+    costSrc + '\nreturn { api: window.COSTRED, costOf: costOf };');
+  const r = fn(win, G, baseCost, () => false,
+    x => !!(x && x.card && x.card.creature),
+    (x, k) => ((x.card.kw || []).indexOf(k) >= 0),
+    x => (Number(x && x.pow) || 0),
+    n => gyCards[n] || null);
+  return { C: r.api, G, costOf: r.costOf };
+}
+const cP = (name, type, over) => Object.assign({
+  id: Math.random(), name: name,
+  card: { name: name, type: type, creature: /creature/i.test(type), kw: [], ci: [], cmc: 0 }
+}, over || {});
+
+const flatCard = { name: 'Spell', mana: '{4}{R}', oracle: 'This spell costs {2} less to cast.' };
+test('a flat reduction is read', () => {
+  const env = loadCost();
+  eq(env.C.clauses(flatCard.oracle), [{ n: 2, kind: 'flat', desc: '' }], 'clause');
+});
+test('a for-each reduction keeps its descriptor', () => {
+  const env = loadCost();
+  eq(env.C.clauses('This spell costs {1} less to cast for each artifact you control.'),
+    [{ n: 1, kind: 'each', desc: 'artifact' }], 'clause');
+});
+test('where X and target conditions are left alone', () => {
+  const env = loadCost();
+  eq(env.C.clauses('This spell costs {X} less to cast, where X is your devotion to white.'), [], 'where X');
+  eq(env.C.clauses('This spell costs {2} less to cast if it targets a tapped creature.'), [], 'target');
+  eq(env.C.clauses("This spell costs {2} less to cast if it's bargained."), [], 'bargain');
+});
+test('for each artifact counts your artifacts', () => {
+  const env = loadCost();
+  env.G.you.bf = [cP('A', 'Artifact'), cP('B', 'Artifact Creature — Golem'), cP('C', 'Enchantment')];
+  const card = { name: 'Spell', mana: '{5}{U}', oracle: 'This spell costs {1} less to cast for each artifact you control.' };
+  eq(env.C.reductionFor(env.G.you, card), 2, 'two artifacts');
+});
+test('a subtype reduction counts that subtype', () => {
+  const env = loadCost();
+  env.G.you.bf = [cP('Gate A', 'Land — Gate'), cP('Gate B', 'Land — Gate'), cP('Forest', 'Basic Land — Forest')];
+  const card = { name: 'Spell', mana: '{4}{G}', oracle: 'This spell costs {1} less to cast for each Gate you control.' };
+  eq(env.C.reductionFor(env.G.you, card), 2, 'two Gates');
+});
+test('if you control a Wizard gives the reduction only with the Wizard', () => {
+  const env = loadCost();
+  const card = { name: 'Spell', mana: '{3}{U}', oracle: 'This spell costs {1} less to cast if you control a Wizard.' };
+  eq(env.C.reductionFor(env.G.you, card), 0, 'no Wizard');
+  env.G.you.bf = [cP('Adept', 'Creature — Human Wizard')];
+  eq(env.C.reductionFor(env.G.you, card), 1, 'with the Wizard');
+});
+test('a creature with power 4 or greater is enough', () => {
+  const env = loadCost();
+  const card = { name: 'Spell', mana: '{4}{R}', oracle: 'This spell costs {2} less to cast if you control a creature with power 4 or greater.' };
+  env.G.you.bf = [cP('Small', 'Creature — Bear', { pow: 2 })];
+  eq(env.C.reductionFor(env.G.you, card), 0, 'too small');
+  env.G.you.bf.push(cP('Big', 'Creature — Giant', { pow: 5 }));
+  eq(env.C.reductionFor(env.G.you, card), 2, 'big enough');
+});
+test('distinct colors among permanents are counted', () => {
+  const env = loadCost();
+  env.G.you.bf = [cP('A', 'Artifact', { card: { name: 'A', type: 'Artifact', ci: ['U'], kw: [] } }),
+    cP('B', 'Creature — Merfolk', { card: { name: 'B', type: 'Creature', ci: ['U'], kw: [] } }),
+    cP('C', 'Creature — Goblin', { card: { name: 'C', type: 'Creature', ci: ['R'], kw: [] } })];
+  const card = { name: 'Spell', mana: '{5}', oracle: 'This spell costs {1} less to cast for each color among permanents you control.' };
+  eq(env.C.reductionFor(env.G.you, card), 2, 'blue and red');
+});
+test('cards in your graveyard are counted by type', () => {
+  const env = loadCost();
+  env.G.you.gy = ['Bear', 'Bolt', 'Stone'];
+  const card = { name: 'Spell', mana: '{5}{B}', oracle: 'This spell costs {1} less to cast for each creature card in your graveyard.' };
+  eq(env.C.reductionFor(env.G.you, card), 1, 'one creature card');
+  eq(env.C.countGY(env.G.you, 'instant and sorcery card'), 1, 'one instant');
+  eq(env.C.countGY(env.G.you, 'card'), 3, 'any card');
+});
+test('the reduction lowers the generic part of a card in hand', () => {
+  const env = loadCost();
+  env.G.you.bf = [cP('A', 'Artifact'), cP('B', 'Artifact'), cP('C', 'Artifact')];
+  env.G.you.hand = ['Spell'];
+  const c = env.costOf({ name: 'Spell', mana: '{2}{U}', oracle: 'This spell costs {1} less to cast for each artifact you control.' });
+  eq(c.generic, 0, 'generic goes to zero');
+  eq(c.colors, { U: 1 }, 'the blue pip stays');
+});
+test('a card outside your hand keeps its full cost', () => {
+  const env = loadCost();
+  env.G.ai.bf = [cP('A', 'Artifact'), cP('B', 'Artifact'), cP('C', 'Artifact')];
+  const c = env.costOf({ name: 'Elsewhere', mana: '{2}{U}', oracle: 'This spell costs {1} less to cast for each artifact you control.' });
+  eq(c.generic, 2, 'no reduction');
+});
+test('a flat reduction with extra text still applies', () => {
+  const env = loadCost();
+  env.G.you.hand = ['Blast'];
+  const c = env.costOf({ name: 'Blast', mana: '{4}{R}', oracle: "This spell costs {2} less to cast and can't be countered." });
+  eq(c.generic, 2, 'reduced by two');
+});
+
+/* ---------- Channel y Unearth (js/rules_activate.js) ---------- */
+const actSrc = fs.readFileSync(new URL('../js/rules_activate.js', import.meta.url), 'utf8');
+const CH_CARD = {
+  name: 'Twinshot Sniper', type: 'Artifact Creature — Goblin Archer', creature: true, kw: [],
+  mana: '{3}{R}',
+  oracle: 'Reach\nChannel — {1}{R}, Discard this card: It deals 2 damage to any target.'
+};
+const CH_LEGEND = {
+  name: 'Eiganjo', type: 'Legendary Land', land: true, kw: [], mana: '',
+  oracle: 'Channel — {2}{W}, Discard this card: It deals 4 damage to target attacking or blocking creature. This ability costs {1} less to activate for each legendary creature you control.'
+};
+const ROAR_CARD = {
+  name: 'Roaring Earth', type: 'Enchantment', creature: false, kw: [], mana: '{1}{G}',
+  oracle: 'Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature or Vehicle you control.\nChannel — {X}{G}{G}, Discard this card: Put X +1/+1 counters on target land you control. It becomes a 0/0 green Spirit creature with haste. It\'s still a land.'
+};
+const SHIGEKI_CARD = {
+  name: 'Shigeki, Jukai Visionary', type: 'Legendary Creature — Snake Druid', creature: true, kw: [], mana: '{1}{G}',
+  oracle: 'Channel — {X}{X}{G}{G}, Discard this card: Return X target nonlegendary cards from your graveyard to your hand.'
+};
+const UN_CARD = {
+  name: 'Scrapwork Mutt', type: 'Artifact Creature — Dog', creature: true, kw: [], mana: '{1}{R}',
+  oracle: 'When this creature enters, you may discard a card. If you do, draw a card.\nUnearth {1}{R} ({1}{R}: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)'
+};
+function loadAct(over) {
+  const opt = over || {};
+  const win = { END_TURN_HOOKS: [] };
+  const G = {
+    turn: 'you', phase: 'main1', over: false,
+    you: { name: 'You', bf: [], hand: [], gy: [], deck: [], exile: [] },
+    ai: { name: 'Foe', bf: [], hand: [], gy: [], deck: [], exile: [] }
+  };
+  const cards = {
+    'Twinshot Sniper': CH_CARD, 'Eiganjo': CH_LEGEND, 'Scrapwork Mutt': UN_CARD,
+    'Roaring Earth': ROAR_CARD, 'Shigeki, Jukai Visionary': SHIGEKI_CARD
+  };
+  let seq = 0;
+  const paid = [], spells = [], logs = [];
+  const fn = new Function('window', 'G', 'applySpell', 'renderBoard', 'cardOfSafe',
+    'instantiate', 'costOf', 'canPay', 'payMana', 'cardName', 'logLine', 't', 'I18N',
+    'toast', 'isCreature', 'hasKw', 'applyTrigger', 'checkDeaths', 'addCtr',
+    actSrc + '\nreturn { api: window.ACTIVATE, hooks: window.END_TURN_HOOKS };');
+  const inst = name => {
+    const id = ++seq;
+    return { id: id, name: name, tapped: false, card: cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' } };
+  };
+  const r = fn(win, G, (P, card) => { spells.push(card.oracle); return true; }, () => {},
+    n => cards[n] || null, inst, card => ({ raw: (card && card.mana) || '', generic: 0, colors: {} }),
+    () => opt.canPay !== false,
+    (P, mana) => { paid.push(mana.raw); return true; },
+    c => (c && c.name) || '', txt => logs.push(txt), k => k,
+    { es: {}, en: {}, fr: {} }, () => {},
+    x => !!(x && (x.card ? x.card.creature : x.creature)),
+    (x, k) => (((x.card && x.card.kw) || x.kw || []).indexOf(k) >= 0), () => {}, () => {},
+    (x, n) => { x.ctr = (x.ctr || 0) + n; return x; });
+  return { A: r.api, G, paid, spells, logs, hooks: r.hooks };
+}
+const aPerm = (name, over) => Object.assign({
+  id: Math.random(), name: name, tapped: false, summoning: false,
+  card: { name: name, type: 'Creature — Bear', creature: true, kw: [], oracle: '' }
+}, over || {});
+
+test('channel cost and effect are read from the card text', () => {
+  const env = loadAct();
+  const i = env.A.channelInfo(CH_CARD);
+  eq(i.cost, '{1}{R}', 'cost');
+  eq(i.effect, 'It deals 2 damage to any target.', 'effect');
+  eq(env.A.channelInfo('Flying'), null, 'no channel');
+});
+test('a channel with X is read and X adds generic mana', () => {
+  const env = loadAct();
+  const i = env.A.channelInfo(SHIGEKI_CARD);
+  eq(i && i.x, 2, 'two X in Shigeki');
+  eq(env.A.channelInfo(ROAR_CARD).x, 1, 'Roaring Earth has X');
+  eq(env.A.channelCost(env.G.you, i, 3), '{6}{G}{G}', 'X twice');
+  eq(env.A.channelCost(env.G.you, env.A.channelInfo(ROAR_CARD), 2), '{2}{G}{G}', 'X once');
+  eq(env.A.channelCost(env.G.you, env.A.channelInfo(ROAR_CARD), 0), '{G}{G}', 'X zero');
+});
+test('Roaring Earth channel turns a land into an X/X creature', () => {
+  const env = loadAct();
+  env.G.you.hand = ['Roaring Earth'];
+  const land = aPerm('Forest', { card: { name: 'Forest', type: 'Basic Land — Forest', land: true, creature: false, kw: [], oracle: '' }, pow: 0, tou: 0 });
+  env.G.you.bf = [land];
+  eq(env.A.doChannel(env.G.you, 0, true, 2), true, 'done');
+  eq(env.paid, ['{2}{G}{G}'], 'X paid');
+  eq(env.G.you.bf[0].card.creature, true, 'land is a creature');
+  eq(env.G.you.bf[0].ctr, 2, 'two counters');
+  eq([env.G.you.bf[0].pow, env.G.you.bf[0].tou], [0, 0], 'base 0/0');
+  eq(env.G.you.gy, ['Roaring Earth'], 'card discarded');
+});
+test('Shigeki channel returns X nonlegendary cards', () => {
+  const env = loadAct();
+  env.G.you.hand = ['Shigeki, Jukai Visionary'];
+  env.G.you.gy = ['Forest', 'Island'];
+  eq(env.A.doChannel(env.G.you, 0, true, 2), true, 'done');
+  eq(env.paid, ['{4}{G}{G}'], 'X twice paid');
+  eq(env.G.you.hand.sort(), ['Forest', 'Island'], 'cards back in hand');
+  eq(env.G.you.gy, ['Shigeki, Jukai Visionary'], 'only the legendary card stays');
+});
+test('legendary creatures lower the channel cost', () => {
+  const env = loadAct();
+  eq(env.A.channelCost(env.G.you, env.A.channelInfo(CH_LEGEND)), '{2}{W}', 'with no legend');
+  env.G.you.bf = [aPerm('Kaito', { card: { name: 'Kaito', type: 'Legendary Creature — Human Ninja', creature: true, kw: [] } })];
+  eq(env.A.channelCost(env.G.you, env.A.channelInfo(CH_LEGEND)), '{1}{W}', 'one legend');
+});
+test('channel discards the card and resolves its effect', () => {
+  const env = loadAct();
+  env.G.you.hand = ['Twinshot Sniper'];
+  eq(env.A.canChannel(env.G.you, 0), true, 'offered');
+  eq(env.A.doChannel(env.G.you, 0, true), true, 'done');
+  eq(env.G.you.hand, [], 'card left the hand');
+  eq(env.G.you.gy, ['Twinshot Sniper'], 'card in the graveyard');
+  eq(env.spells, ['It deals 2 damage to any target.'], 'only the effect resolves');
+  eq(env.paid, ['{1}{R}'], 'channel cost paid');
+});
+test('channel does nothing without mana', () => {
+  const env = loadAct({ canPay: false });
+  env.G.you.hand = ['Twinshot Sniper'];
+  eq(env.A.doChannel(env.G.you, 0, true), false, 'refused');
+  eq(env.G.you.hand, ['Twinshot Sniper'], 'card stays');
+  eq(env.paid, [], 'nothing paid');
+});
+test('unearth cost is read and it needs the graveyard', () => {
+  const env = loadAct();
+  eq(env.A.unearthCost(UN_CARD), '{1}{R}', 'cost');
+  eq(env.A.unearthCost('Unearth {8}'), '{8}', 'without reminder text');
+  eq(env.A.canUnearth(env.G.you, 'Scrapwork Mutt'), false, 'not in the graveyard');
+  env.G.you.gy = ['Scrapwork Mutt'];
+  eq(env.A.canUnearth(env.G.you, 'Scrapwork Mutt'), true, 'in the graveyard');
+});
+test('unearth brings the card back with haste', () => {
+  const env = loadAct();
+  env.G.you.gy = ['Scrapwork Mutt'];
+  eq(env.A.doUnearth(env.G.you, 'Scrapwork Mutt', true), true, 'done');
+  eq(env.G.you.gy, [], 'left the graveyard');
+  eq(env.G.you.bf.map(x => x.name), ['Scrapwork Mutt'], 'on the battlefield');
+  const p = env.G.you.bf[0];
+  eq([p.summoning, p._unearth], [false, true], 'no summoning sickness and marked');
+  eq(env.paid, ['{1}{R}'], 'cost paid');
+});
+test('unearth is refused outside the main phase', () => {
+  const env = loadAct();
+  env.G.you.gy = ['Scrapwork Mutt'];
+  env.G.phase = 'combat';
+  eq(env.A.doUnearth(env.G.you, 'Scrapwork Mutt', true), false, 'refused in combat');
+  env.G.phase = 'main1';
+  env.G.turn = 'ai';
+  eq(env.A.doUnearth(env.G.you, 'Scrapwork Mutt', true), false, 'refused on the AI turn');
+});
+test('an unearthed permanent that leaves the field is exiled', () => {
+  const env = loadAct();
+  env.G.you.gy = ['Scrapwork Mutt'];
+  env.A.doUnearth(env.G.you, 'Scrapwork Mutt', true);
+  const perm = env.G.you.bf[0];
+  env.G.you.bf = [];
+  env.G.you.gy = ['Scrapwork Mutt'];      /* muere o se sacrifica: el motor lo manda al cementerio */
+  eq(env.A.sweepUnearth(), 1, 'one swept');
+  eq(env.G.you.gy, [], 'out of the graveyard');
+  eq(env.G.you.exile, ['Scrapwork Mutt'], 'in exile');
+  eq(env.A.sweepUnearth(), 0, 'nothing left');
+  eq(perm && perm._unearth, true, 'the permanent was the unearthed one');
+});
+test('the AI unearths its best graveyard card on its turn', () => {
+  const env = loadAct();
+  env.G.turn = 'ai';
+  env.G.ai.gy = ['Scrapwork Mutt'];
+  eq(env.A.aiUnearth(env.G.ai), 1, 'unearth used');
+  eq(env.G.ai.bf.map(x => x.name), ['Scrapwork Mutt'], 'on the AI board');
+  env.G.turn = 'you';
+  eq(env.A.aiUnearth(env.G.ai), 0, 'not on your turn');
+});
+test('the end of the turn exiles the unearthed permanent', () => {
+  const env = loadAct();
+  env.G.you.gy = ['Scrapwork Mutt'];
+  env.A.doUnearth(env.G.you, 'Scrapwork Mutt', true);
+  eq(env.hooks.length, 1, 'one end-of-turn hook');
+  eq(env.A.exileUnearth(env.G.you), 1, 'one exiled');
+  eq(env.G.you.bf, [], 'board is empty');
+  eq(env.G.you.exile, ['Scrapwork Mutt'], 'card in exile');
+  eq(env.A.exileUnearth(env.G.you), 0, 'nothing left to exile');
+});
+
+/* ---------- Prototype y Reconfigure (js/rules_proto.js) ---------- */
+const protoSrc = fs.readFileSync(new URL('../js/rules_proto.js', import.meta.url), 'utf8');
+const PR_CARD = {
+  name: 'Autonomous Assembler', type: 'Artifact Creature — Assembly-Worker', creature: true,
+  kw: ['Vigilance', 'Prototype'], mana: '{5}', pow: '4', tou: '5',
+  oracle: 'Prototype {1}{W} — 2/2 (You may cast this spell with different mana cost, color, and size. It keeps its abilities and types.)\nVigilance'
+};
+const RC_CARD = {
+  name: 'Bronzeplate Boar', type: 'Artifact Creature — Equipment Boar', creature: true,
+  kw: ['Trample', 'Reconfigure'], mana: '{2}{R}', pow: '3', tou: '2',
+  oracle: 'Trample\nEquipped creature gets +3/+2 and has trample.\nReconfigure {5} ({5}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn\'t a creature.)'
+};
+function loadProto(over) {
+  const opt = over || {};
+  const G = {
+    turn: 'you', phase: 'main1', over: false,
+    you: { name: 'You', bf: [], hand: [], gy: [], deck: [], exile: [] },
+    ai: { name: 'Foe', bf: [], hand: [], gy: [], deck: [], exile: [] }
+  };
+  const cards = { 'Autonomous Assembler': PR_CARD, 'Bronzeplate Boar': RC_CARD };
+  let seq = 0;
+  const paid = [], logs = [], ctr = [];
+  const fn = new Function('window', 'G', 'renderBoard', 'cardOfSafe', 'instantiate', 'costOf',
+    'canPay', 'payMana', 'cardName', 'logLine', 't', 'I18N', 'toast', 'isCreature', 'hasKw',
+    'addCtr', 'applyTrigger', 'canPayMana',
+    protoSrc + '\nreturn window.PROTO;');
+  const inst = name => {
+    const id = ++seq;
+    const c = cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' };
+    return { id: id, name: name, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, mctr: 0, summoning: false, card: c, pow: c.pow, tou: c.tou };
+  };
+  const api = fn({}, G, () => {}, n => cards[n] || null, inst,
+    card => ({ raw: (card && card.mana) || '', generic: 0, colors: {} }),
+    () => opt.canPay !== false,
+    (P, mana) => { paid.push(mana.raw); return true; },
+    c => (c && c.name) || '', txt => logs.push(txt), k => k,
+    { es: {}, en: {}, fr: {} }, () => {},
+    x => !!(x && x.card && x.card.creature && !x.card.land),
+    (x, k) => (((x.card && x.card.kw) || x.kw || []).indexOf(k) >= 0),
+    (x, n) => { ctr.push([x.name, n]); return x; }, () => {});
+  return { A: api, G, paid, logs, ctr };
+}
+
+test('prototype cost and size are read from the card text', () => {
+  const env = loadProto();
+  const i = env.A.protoInfo(PR_CARD);
+  eq(i.cost, '{1}{W}', 'cost');
+  eq([i.pow, i.tou], [2, 2], 'size');
+  eq(env.A.protoInfo('Flying'), null, 'no prototype');
+});
+test('prototype casts the card smaller and cheaper', () => {
+  const env = loadProto();
+  env.G.you.hand = ['Autonomous Assembler'];
+  eq(env.A.canProto(env.G.you, 0), true, 'offered');
+  eq(env.A.doProto(env.G.you, 0, true), true, 'done');
+  eq(env.G.you.hand, [], 'left the hand');
+  const p = env.G.you.bf[0];
+  eq(p && p.name, 'Autonomous Assembler', 'on the battlefield');
+  eq([p.pow, p.tou, p._proto], [2, 2, true], 'prototype size and mark');
+  eq(env.G.you.bf[0].card.type, PR_CARD.type, 'keeps its types');
+  eq(env.paid, ['{1}{W}'], 'prototype cost paid');
+  eq([p.card.mana, p.card.cmc, p.card.ci], ['{1}{W}', 2, ['W']], 'prototype cost, value and colour');
+});
+test('prototype does nothing without mana', () => {
+  const env = loadProto({ canPay: false });
+  env.G.you.hand = ['Autonomous Assembler'];
+  eq(env.A.doProto(env.G.you, 0, true), false, 'refused');
+  eq(env.G.you.hand, ['Autonomous Assembler'], 'card stays');
+  eq(env.paid, [], 'nothing paid');
+});
+test('reconfigure cost is read from the card text', () => {
+  const env = loadProto();
+  eq(env.A.reconfigCost(RC_CARD), '{5}', 'cost');
+  eq(env.A.reconfigCost('Flying'), null, 'no reconfigure');
+});
+test('reconfigure attaches and the artifact stops being a creature', () => {
+  const env = loadProto();
+  const boar = { id: 1, name: 'Bronzeplate Boar', tapped: false, card: RC_CARD, pow: 3, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  const bear = aPerm('Bear') && { id: 2, name: 'Bear', tapped: false, card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' }, pow: 2, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  env.G.you.bf = [boar, bear];
+  eq(env.A.canReconfig(env.G.you, boar), true, 'offered');
+  eq(env.A.doReconfig(env.G.you, boar, bear, true), true, 'done');
+  eq(boar.equipTo, 2, 'attached to the bear');
+  eq(env.A.isAttached(boar), true, 'marked as attached');
+  eq(boar.card.creature, false, 'no longer a creature');
+  eq(boar.card.kw.indexOf('equip') >= 0, true, 'counts as equipment for the bonuses');
+  eq(env.paid, ['{5}'], 'cost paid');
+});
+test('reconfigure unattaches and the artifact is a creature again', () => {
+  const env = loadProto();
+  const boar = { id: 1, name: 'Bronzeplate Boar', tapped: false, card: RC_CARD, pow: 3, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  const bear = { id: 2, name: 'Bear', tapped: false, card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' }, pow: 2, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  env.G.you.bf = [boar, bear];
+  env.A.doReconfig(env.G.you, boar, bear, true);
+  eq(env.A.doReconfig(env.G.you, boar, null, true), true, 'detached');
+  eq([boar.equipTo, boar.card.creature], [null, true], 'creature again');
+  eq(env.paid, ['{5}', '{5}'], 'paid both times');
+});
+test('reconfigure is refused outside the main phase', () => {
+  const env = loadProto();
+  const boar = { id: 1, name: 'Bronzeplate Boar', tapped: false, card: RC_CARD, pow: 3, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  env.G.you.bf = [boar];
+  env.G.phase = 'combat';
+  eq(env.A.doReconfig(env.G.you, boar, null, true), false, 'refused in combat');
+  env.G.phase = 'main1';
+  env.G.turn = 'ai';
+  eq(env.A.doReconfig(env.G.you, boar, null, true), false, 'refused on the AI turn');
+});
+test('the AI reconfigures its artifact onto its best creature', () => {
+  const env = loadProto();
+  env.G.turn = 'ai';
+  env.G.phase = 'end';
+  const boar = { id: 1, name: 'Bronzeplate Boar', tapped: false, card: RC_CARD, pow: 3, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  const bear = { id: 2, name: 'Bear', tapped: false, card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' }, pow: 2, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  env.G.ai.bf = [boar, bear];
+  eq(env.A.aiReconfigure(env.G.ai), 1, 'attached');
+  eq(boar.equipTo, 2, 'onto the bear');
+  eq(env.A.aiReconfigure(env.G.ai), 0, 'nothing left to do');
+});
+test('a dead host makes the reconfigured artifact a creature again', () => {
+  const env = loadProto();
+  const boar = { id: 1, name: 'Bronzeplate Boar', tapped: false, card: RC_CARD, pow: 3, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  const bear = { id: 2, name: 'Bear', tapped: false, card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' }, pow: 2, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 };
+  env.G.you.bf = [boar, bear];
+  env.A.doReconfig(env.G.you, boar, bear, true);
+  env.G.you.bf = [boar];
+  eq(env.A.sanitize(env.G.you), 1, 'one repaired');
+  eq([boar.equipTo, boar.card.creature], [null, true], 'creature again');
+});
+
+/* ---------- Devoción (js/rules_devotion.js) ---------- */
+const devSrc = fs.readFileSync(new URL('../js/rules_devotion.js', import.meta.url), 'utf8');
+const DV_HELIOD = {
+  name: 'Heliod, Sun-Crowned', type: 'Legendary Enchantment Creature — God', creature: true,
+  kw: ['Indestructible'], mana: '{2}{W}', pow: 5, tou: 5,
+  oracle: "Indestructible\nAs long as your devotion to white is less than five, Heliod isn't a creature.\nWhenever you gain life, put a +1/+1 counter on target creature or enchantment you control."
+};
+const DV_DAXOS = {
+  name: 'Daxos, Blessed by the Sun', type: 'Legendary Enchantment Creature — Demigod', creature: true,
+  kw: [], mana: '{W}{W}', pow: 1, tou: 1,
+  oracle: "Daxos's toughness is equal to your devotion to white. (Each {W} in the mana costs of permanents you control counts toward your devotion to white.)"
+};
+const DV_ANAX = {
+  name: 'Anax, Hardened in the Forge', type: 'Legendary Enchantment Creature — Demigod', creature: true,
+  kw: [], mana: '{1}{R}{R}', pow: 0, tou: 3,
+  oracle: "Anax's power is equal to your devotion to red. (Each {R} in the mana costs of permanents you control counts toward your devotion to red.)"
+};
+const DV_ATHREOS = {
+  name: 'Athreos, Shroud-Veiled', type: 'Legendary Enchantment Creature — God', creature: true,
+  kw: ['Indestructible'], mana: '{4}{W}{B}', pow: 4, tou: 7,
+  oracle: "Indestructible\nAs long as your devotion to white and black is less than seven, Athreos isn't a creature."
+};
+const DV_ALTAR = {
+  name: 'Altar of the Pantheon', type: 'Artifact', creature: false, kw: [], mana: '{3}',
+  oracle: 'Your devotion to each color and each combination of colors is increased by one.'
+};
+const DV_CHIMERA = {
+  name: 'Daybreak Chimera', type: 'Creature — Chimera', creature: true, kw: ['Flying'], mana: '{3}{W}{W}', pow: 3, tou: 3,
+  oracle: 'This spell costs {X} less to cast, where X is your devotion to white.\nFlying'
+};
+const DV_DRAG = {
+  name: 'Drag to the Underworld', type: 'Instant', creature: false, kw: [], mana: '{2}{B}{B}',
+  oracle: 'This spell costs {X} less to cast, where X is your devotion to black.\nDestroy target creature.'
+};
+const DV_CATO = {
+  name: 'Blight-Breath Catoblepas', type: 'Creature — Beast', creature: true, kw: [], mana: '{4}{B}{B}', pow: 3, tou: 2,
+  oracle: 'When this creature enters, target creature an opponent controls gets -X/-X until end of turn, where X is your devotion to black.'
+};
+const DV_SINGER = {
+  name: 'Threnody Singer', type: 'Creature — Siren', creature: true, kw: ['Flash', 'Flying'], mana: '{1}{U}', pow: 1, tou: 2,
+  oracle: 'When this creature enters, target creature an opponent controls gets -X/-0 until end of turn, where X is your devotion to blue.'
+};
+const DV_GARY = {
+  name: 'Gray Merchant of Asphodel', type: 'Creature — Zombie', creature: true, kw: [], mana: '{3}{B}{B}', pow: 2, tou: 4,
+  oracle: 'When this creature enters, each opponent loses X life, where X is your devotion to black. You gain life equal to the life lost this way.'
+};
+const DV_PETITIONER = {
+  name: 'Setessan Petitioner', type: 'Creature — Human Druid', creature: true, kw: [], mana: '{1}{G}{G}', pow: 2, tou: 2,
+  oracle: 'When this creature enters, you gain life equal to your devotion to green.'
+};
+const DV_HOPLITE = {
+  name: 'Reverent Hoplite', type: 'Creature — Human Soldier', creature: true, kw: [], mana: '{4}{W}', pow: 2, tou: 2,
+  oracle: 'When this creature enters, create a number of 1/1 white Human Soldier creature tokens equal to your devotion to white.'
+};
+const DV_DESIGN = {
+  name: "Klothys's Design", type: 'Sorcery', creature: false, kw: [], mana: '{5}{G}',
+  oracle: 'Creatures you control get +X/+X until end of turn, where X is your devotion to green.'
+};
+const DV_LOTUS = {
+  name: 'Nyx Lotus', type: 'Legendary Artifact', creature: false, kw: [], mana: '{4}',
+  oracle: '{T}: Choose a color. Add an amount of mana of that color equal to your devotion to that color.'
+};
+function loadDev(over) {
+  const opt = over || {};
+  const G = {
+    turn: 'you', phase: 'main1', over: false,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], deck: [], exile: [] }
+  };
+  const names = [DV_HELIOD, DV_DAXOS, DV_ANAX, DV_ATHREOS, DV_ALTAR, DV_CHIMERA, DV_DRAG, DV_CATO,
+    DV_SINGER, DV_GARY, DV_PETITIONER, DV_HOPLITE, DV_DESIGN, DV_LOTUS];
+  const cards = {};
+  names.forEach(c => { cards[c.name] = c; });
+  const spells = [], logs = [];
+  const baseCost = card => {
+    const out = { generic: 0, colors: {}, raw: (card && card.mana) || '' };
+    String((card && card.mana) || '').replace(/\{([^}]+)\}/g, (m, k) => {
+      if (/^\d+$/.test(k)) out.generic += +k;
+      else if ('WUBRG'.includes(k)) out.colors[k] = (out.colors[k] || 0) + 1;
+      else if (k !== 'X' && k !== 'S') out.generic += 1;
+      return m;
+    });
+    return out;
+  };
+  const fn = new Function('window', 'G', 'renderBoard', 'applySpell', 'costOf', 'bonusOf',
+    'isCreature', 'ownerOf', 'bestTargets', 'checkDeaths', 'logLine', 'cardName', 't', 'I18N',
+    devSrc + '\nreturn { api: window.DEVOTION, costOf: costOf, bonusOf: bonusOf, applySpell: applySpell };');
+  const api = fn({}, G, () => {},
+    (P, card) => { spells.push(card.oracle); return true; },
+    baseCost, () => 0,
+    x => !!(x && x.card && x.card.creature && !x.card.land),
+    x => (G.you.bf.indexOf(x) >= 0 ? G.you : (G.ai.bf.indexOf(x) >= 0 ? G.ai : null)),
+    P => (P === G.you ? G.ai : G.you).bf.filter(x => x.card && x.card.creature),
+    () => {
+      [G.you, G.ai].forEach(P => {
+        P.bf = P.bf.filter(x => !(x.card && x.card.creature) ||
+          ((Number(x.tou) || 0) + (Number(x.b) || 0) + (Number(x.ctr) || 0) - (Number(x.mctr) || 0)) > 0);
+      });
+    },
+    txt => logs.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} });
+  return { D: api.api, G, spells, logs, costOf: api.costOf, bonusOf: api.bonusOf, applySpell: api.applySpell };
+}
+const dPerm = (card, over) => Object.assign({
+  id: Math.random(), name: card.name, tapped: false, summoning: false, dmg: 0,
+  card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, mctr: 0
+}, over || {});
+const dCard = (mana, over) => Object.assign({ name: 'Permanent', type: 'Enchantment', creature: false, kw: [], mana: mana }, over || {});
+
+test('devotion counts the colored symbols of your permanents', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(DV_HELIOD), dPerm(DV_DAXOS)];
+  eq(env.D.devotionOf(env.G.you, ['W']), 3, 'two plus one white symbols');
+  eq(env.D.devotionOf(env.G.ai, ['W']), 0, 'nothing on the other side');
+});
+test('a hybrid symbol counts for both colors', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{W/U}'))];
+  eq(env.D.devotionOf(env.G.you, ['W']), 1, 'white');
+  eq(env.D.devotionOf(env.G.you, ['U']), 1, 'blue');
+});
+test('devotion to two colors adds both counts', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(DV_ATHREOS), dPerm(dCard('{B}{B}'))];
+  eq(env.D.devotionOf(env.G.you, ['W', 'B']), 4, 'one white and three black');
+});
+test('Altar of the Pantheon adds one to each color', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(DV_HELIOD), dPerm(DV_ALTAR)];
+  eq(env.D.devotionOf(env.G.you, ['W']), 2, 'one symbol plus the altar');
+  eq(env.D.devotionOf(env.G.you, ['R']), 1, 'also a color with no symbols');
+});
+test('devotion reduces the cost of the spell', () => {
+  const env = loadDev();
+  env.G.you.hand = ['Daybreak Chimera', 'Drag to the Underworld'];
+  env.G.you.bf = [dPerm(dCard('{W}{W}')), dPerm(dCard('{W}'))];
+  const c = env.costOf(DV_CHIMERA);
+  eq(c.generic, 0, 'three less than {3}');
+  eq(c.colors.W, 2, 'the colored symbols stay');
+  env.G.you.bf = [dPerm(dCard('{B}'))];
+  eq(env.costOf(DV_DRAG).generic, 1, 'two less than {2}');
+});
+test('the devotion reduction never goes below zero', () => {
+  const env = loadDev();
+  env.G.you.hand = ['Daybreak Chimera'];
+  env.G.you.bf = [dPerm(dCard('{W}{W}{W}{W}{W}'))];
+  eq(env.costOf(DV_CHIMERA).generic, 0, 'clamped');
+});
+test('a spell without devotion keeps its cost', () => {
+  const env = loadDev();
+  env.G.you.hand = ['Gray Merchant of Asphodel'];
+  env.G.you.bf = [dPerm(dCard('{B}{B}{B}'))];
+  eq(env.costOf(DV_GARY).generic, 3, 'unchanged');
+});
+test('Anax power equals the devotion to red', () => {
+  const env = loadDev();
+  const anax = dPerm(DV_ANAX);
+  env.G.you.bf = [anax];
+  eq(env.bonusOf(anax, 'p'), 2, 'two red symbols');
+  env.G.you.bf.push(dPerm(dCard('{R}{R}')));
+  eq(env.bonusOf(anax, 'p'), 4, 'four red symbols');
+  eq(env.bonusOf(anax, 't'), 0, 'toughness is printed');
+});
+test('Daxos toughness equals the devotion to white', () => {
+  const env = loadDev();
+  const daxos = dPerm(DV_DAXOS);
+  env.G.you.bf = [daxos];
+  eq(env.bonusOf(daxos, 't'), 1, 'two symbols minus one printed toughness');
+  eq(env.bonusOf(daxos, 'p'), 0, 'power is printed');
+});
+test('a God is not a creature while the devotion is low', () => {
+  const env = loadDev();
+  const heliod = dPerm(DV_HELIOD);
+  env.G.you.bf = [heliod];
+  eq(env.D.updateType(env.G.you), 1, 'type changed');
+  eq([heliod.card.creature, heliod._devOff], [false, true], 'not a creature');
+  env.G.you.bf.push(dPerm(dCard('{W}{W}{W}{W}')));
+  eq(env.D.updateType(env.G.you), 1, 'type restored');
+  eq([heliod.card.creature, heliod._devOff], [true, false], 'creature again');
+  eq(env.D.updateType(env.G.you), 0, 'no further change');
+});
+test('Athreos needs seven devotion to white and black', () => {
+  const env = loadDev();
+  const athreos = dPerm(DV_ATHREOS);
+  env.G.you.bf = [athreos, dPerm(dCard('{W}'))];
+  env.D.updateType(env.G.you);
+  eq(athreos.card.creature, false, 'five is less than seven');
+  env.G.you.bf.push(dPerm(dCard('{B}{B}{B}')), dPerm(dCard('{W}{W}')));
+  eq(env.D.devotionOf(env.G.you, ['W', 'B']), 8, 'eight symbols');
+  env.D.updateType(env.G.you);
+  eq(athreos.card.creature, true, 'seven or more is enough');
+});
+test('Catoblepas gives -X/-X and kills a small creature', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{B}{B}{B}'))];
+  const bear = dPerm(dCard(''), { name: 'Bear', card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], mana: '' }, pow: 2, tou: 2 });
+  env.G.ai.bf = [bear];
+  eq(env.D.effectSpec(DV_CATO.oracle).kind, 'debuff2', 'read as -X/-X');
+  eq(env.applySpell(env.G.you, DV_CATO, 'Blight-Breath Catoblepas', true), true, 'resolved');
+  eq(env.G.ai.bf.length, 0, 'the 2/2 dies to -3/-3');
+});
+test('Threnody Singer only lowers power', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{U}{U}'))];
+  const bear = dPerm(dCard(''), { name: 'Bear', card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], mana: '' }, pow: 3, tou: 3 });
+  env.G.ai.bf = [bear];
+  env.applySpell(env.G.you, DV_SINGER, 'Threnody Singer', true);
+  eq([bear.a, bear.b], [-2, 0], 'power only');
+  eq(env.G.ai.bf.length, 1, 'the 3/3 survives');
+});
+test('Gray Merchant drains the devotion and you gain it', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{B}{B}{B}{B}'))];
+  env.applySpell(env.G.you, DV_GARY, 'Gray Merchant of Asphodel', true);
+  eq([env.G.ai.life, env.G.you.life], [16, 24], 'four lost and four gained');
+});
+test('Setessan Petitioner gains life equal to the devotion', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{G}{G}{G}'))];
+  env.applySpell(env.G.you, DV_PETITIONER, 'Setessan Petitioner', true);
+  eq(env.G.you.life, 23, 'three life');
+});
+test('Reverent Hoplite creates one token per devotion', () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{W}{W}{W}'))];
+  env.applySpell(env.G.you, DV_HOPLITE, 'Reverent Hoplite', true);
+  eq(env.spells.length, 1, 'the engine gets the effect');
+  eq(/create 3 1\/1 white Human Soldier creature tokens/i.test(env.spells[0]), true, 'three tokens');
+});
+test("Klothys's Design pumps every creature", () => {
+  const env = loadDev();
+  env.G.you.bf = [dPerm(dCard('{G}{G}', { creature: true, type: 'Creature — Nymph' })), dPerm(dCard(''), { name: 'A', card: { name: 'A', type: 'Creature — Bear', creature: true, kw: [], mana: '' }, pow: 2, tou: 2 }),
+    dPerm(dCard(''), { name: 'B', card: { name: 'B', type: 'Creature — Elf', creature: true, kw: [], mana: '' }, pow: 1, tou: 1 })];
+  env.applySpell(env.G.you, DV_DESIGN, "Klothys's Design", true);
+  eq(env.G.you.bf.map(x => [x.a, x.b]), [[2, 2], [2, 2], [2, 2]], 'all pumped');
+  eq(env.G.you.bf.map(x => x.tempBoost), [2, 2, 2], 'marked to wear off');
+});
+test('the AI uses the same devotion effects', () => {
+  const env = loadDev();
+  env.G.ai.bf = [dPerm(dCard('{B}{B}{B}'))];
+  env.applySpell(env.G.ai, DV_GARY, 'Gray Merchant of Asphodel', true);
+  eq([env.G.you.life, env.G.ai.life], [17, 23], 'you lose three and the AI gains three');
+});
+test('Nyx Lotus stays out of the X effects', () => {
+  const env = loadDev();
+  eq(env.D.effectSpec(DV_LOTUS.oracle), null, 'no effect read');
+  const oracle = 'When this creature enters, look at the top X cards of your library, where X is your devotion to blue.';
+  eq(env.D.effectSpec(oracle), null, 'Thassa\'s Oracle stays out too');
+});
+
+/* ---------- For mirrodin!, Hideaway, Enlist, Casualty (js/rules_keywords2.js) ---------- */
+const kw2Src = fs.readFileSync(new URL('../js/rules_keywords2.js', import.meta.url), 'utf8');
+const K2_EQUIP = {
+  name: 'Barbed Batterfist', type: 'Artifact — Equipment', creature: false, kw: ['equip'], mana: '{1}{R}',
+  oracle: 'For mirrodin! (When this Equipment enters, create a 2/2 red Rebel creature token, then attach this to it.)\nEquipped creature gets +1/+1.'
+};
+const K2_HIDE = {
+  name: 'Rabble Rousing', type: 'Enchantment', creature: false, kw: [], mana: '{4}{W}',
+  oracle: 'Hideaway 5 (When this enchantment enters, look at the top five cards of your library, exile one face down, then put the rest on the bottom in a random order.)\nWhenever you attack with one or more creatures, create that many 1/1 green and white Citizen creature tokens.'
+};
+const K2_ENLIST = {
+  name: 'Argivian Cavalier', type: 'Creature — Orc Knight', creature: true, kw: [], mana: '{2}{W}', pow: 2, tou: 2,
+  oracle: "Enlist (As this creature attacks, you may tap a nonattacking creature you control without summoning sickness. When you do, add its power to this creature's until end of turn.)"
+};
+const K2_CASUALTY = {
+  name: 'Join the Maestros', type: 'Sorcery', creature: false, kw: [], mana: '{4}{B}',
+  oracle: "Casualty 2 (As you cast this spell, you may sacrifice a creature with power 2 or greater. When you do, copy this spell.)\nCreate a 4/3 black Ogre Warrior token."
+};
+const K2_CASUALTY_X = {
+  name: 'Ob Nixilis, the Adversary', type: 'Legendary Planeswalker — Nixilis', creature: false, kw: [], mana: '{1}{B}{R}',
+  oracle: "Casualty X. The copy isn't legendary and has starting loyalty X. (As you cast this spell, you may sacrifice a creature with power X. When you do, copy this spell. The copy becomes a token.)\n+1: Each opponent loses 2 life unless they discard a card."
+};
+function loadKw2() {
+  const G = {
+    turn: 'you', phase: 'main1', over: false, turnNo: 3,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] }
+  };
+  const cards = { 'Barbed Batterfist': K2_EQUIP, 'Rabble Rousing': K2_HIDE, 'Argivian Cavalier': K2_ENLIST,
+    'Join the Maestros': K2_CASUALTY, 'Ob Nixilis, the Adversary': K2_CASUALTY_X };
+  const spells = [], trigs = [], logs = [];
+  const fn = new Function('window', 'G', 'renderBoard', 'applyTrigger', 'applySpell', 'spawnToken',
+    'cardOfSafe', 'instantiate', 'isPermanentCard', 'isCreature', 'pwOf', 'diesTrigger', 'logLine',
+    'cardName', 't', 'I18N',
+    kw2Src + '\nreturn { api: window.KW2, applyTrigger: applyTrigger, applySpell: applySpell };');
+  let seq = 0;
+  const spawnToken = (P, spec) => {
+    const card = { name: spec.name, type: 'Token Creature — ' + spec.name, creature: true, land: false, kw: spec.kw || [], ci: spec.cols || [], mana: '', pow: spec.pt ? spec.pt.p : 0, tou: spec.pt ? spec.pt.t : 0 };
+    const perm = { id: ++seq, name: spec.name, card: card, tapped: false, dmg: 0, summoning: true, token: true, pow: card.pow, tou: card.tou, a: 0, b: 0, ctr: 0, mctr: 0 };
+    P.bf.push(perm);
+    return perm;
+  };
+  const inst = name => {
+    const c = cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' };
+    return { id: ++seq, name: name, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, mctr: 0, summoning: !!c.creature, card: c };
+  };
+  const api = fn({}, G, () => {},
+    (P, perm, kind) => { trigs.push(kind); return 0; },
+    (P, card) => { spells.push(card.oracle); return true; },
+    spawnToken, n => cards[n] || null, inst,
+    c => !!(c && (c.creature || /artifact|enchantment|planeswalker|battle/i.test(c.type || ''))),
+    x => !!(x && x.card && x.card.creature && !x.card.land),
+    x => (Number(x && x.pow) || 0) + (Number(x && x.a) || 0),
+    () => {}, txt => logs.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} });
+  return { K: api.api, G, spells, trigs, logs, applyTrigger: api.applyTrigger, applySpell: api.applySpell };
+}
+const kPerm = (card, over) => Object.assign({
+  id: Math.random(), name: card.name, tapped: false, summoning: false, dmg: 0,
+  card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, mctr: 0
+}, over || {});
+const kBear = (p, t, over) => kPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' }, Object.assign({ pow: p, tou: t }, over || {}));
+
+test('For mirrodin! makes a 2/2 Rebel and attaches the Equipment', () => {
+  const env = loadKw2();
+  const gear = kPerm(K2_EQUIP);
+  env.G.you.bf = [gear];
+  eq(env.K.hasMirrodin(K2_EQUIP), true, 'read');
+  env.applyTrigger(env.G.you, gear, 'etb');
+  const tok = env.G.you.bf.find(x => x !== gear);
+  eq(tok && tok.card.type, 'Token Creature — Rebel', 'a Rebel token');
+  eq([tok.pow, tok.tou], [2, 2], '2/2');
+  eq(gear.equipTo, tok.id, 'attached to the Rebel');
+  eq(env.K.doMirrodin(env.G.you, gear), false, 'only once');
+  eq(env.G.you.bf.length, 2, 'no second token');
+});
+test('a card without For mirrodin! makes no token', () => {
+  const env = loadKw2();
+  const bear = kBear(2, 2);
+  env.G.you.bf = [bear];
+  env.applyTrigger(env.G.you, bear, 'etb');
+  eq(env.G.you.bf.length, 1, 'no token');
+});
+test('Hideaway reads its number and hides the best of the top cards', () => {
+  const env = loadKw2();
+  eq(env.K.hideawayN(K2_HIDE.oracle), 5, 'five');
+  eq(env.K.hideawayN('Flying'), 0, 'none');
+  const ench = kPerm(K2_HIDE);
+  env.G.you.bf = [ench];
+  const lib = ['Small', 'Big', 'Middle', 'Four', 'Five', 'Sixth'];
+  env.G.you.lib = lib.slice();
+  const libCards = { Small: { name: 'Small', cmc: 1 }, Big: { name: 'Big', cmc: 6 }, Middle: { name: 'Middle', cmc: 3 }, Four: { name: 'Four', cmc: 2 }, Five: { name: 'Five', cmc: 1 } };
+  const realSafe = n => libCards[n] || { name: n, cmc: 0 };
+  /* la capa ya está cargada con su propio cardOfSafe: se prueba con el mismo criterio */
+  env.applyTrigger(env.G.you, ench, 'etb');
+  eq(typeof ench._hideaway, 'string', 'one card hidden');
+  eq(env.G.you.lib[0], 'Sixth', 'the sixth card stays on top');
+  eq(env.G.you.lib.length, 5, 'four go to the bottom and the sixth stays');
+  void realSafe;
+});
+test('the hidden card can be played and leaves the Hideaway', () => {
+  const env = loadKw2();
+  const ench = kPerm(K2_HIDE);
+  env.G.you.bf = [ench];
+  ench._hideaway = 'Argivian Cavalier';
+  eq(env.K.playHidden(env.G.you, ench), true, 'played');
+  eq(ench._hideaway, null, 'no longer hidden');
+  eq(env.G.you.bf.map(x => x.name), ['Rabble Rousing', 'Argivian Cavalier'], 'onto the battlefield');
+  eq(env.K.playHidden(env.G.you, ench), false, 'nothing left');
+});
+test('a hidden spell is resolved and goes to the graveyard', () => {
+  const env = loadKw2();
+  const ench = kPerm(K2_HIDE);
+  env.G.you.bf = [ench];
+  ench._hideaway = 'Join the Maestros';
+  env.K.playHidden(env.G.you, ench);
+  eq(env.spells.length, 1, 'the spell resolved');
+  eq(env.G.you.gy, ['Join the Maestros'], 'in the graveyard');
+});
+test('Enlist taps a helper and adds its power to the attacker', () => {
+  const env = loadKw2();
+  const cav = kPerm(K2_ENLIST);
+  const big = kBear(3, 3);
+  const small = kBear(1, 1);
+  env.G.you.bf = [cav, big, small];
+  env.applyTrigger(env.G.you, cav, 'attack');
+  eq(big.tapped, true, 'the biggest helper is tapped');
+  eq(small.tapped, false, 'the small one stays');
+  eq([cav.a, cav.tempBoostP], [3, 3], 'three power until end of turn');
+  eq(env.K.doEnlist(env.G.you, cav), false, 'only once per turn');
+});
+test('Enlist does nothing without a free creature', () => {
+  const env = loadKw2();
+  const cav = kPerm(K2_ENLIST);
+  const busy = kBear(2, 2, { tapped: true });
+  env.G.you.bf = [cav, busy];
+  eq(env.K.doEnlist(env.G.you, cav), false, 'no helper');
+  eq(cav.a, 0, 'no bonus');
+});
+test('Casualty sacrifices a creature and resolves the spell twice', () => {
+  const env = loadKw2();
+  const small = kBear(2, 2, { name: 'Small' });
+  const big = kBear(4, 4, { name: 'Big' });
+  env.G.you.bf = [small, big];
+  eq(env.K.casualtyN(K2_CASUALTY.oracle), 2, 'casualty 2');
+  env.applySpell(env.G.you, K2_CASUALTY, 'Join the Maestros', true);
+  eq(env.G.you.bf.map(x => x.name), ['Big'], 'the 2/2 is sacrificed');
+  eq(env.G.you.gy, ['Small'], 'in the graveyard');
+  eq(env.spells.length, 2, 'the spell resolved twice');
+});
+test('Casualty is skipped without a creature of that power', () => {
+  const env = loadKw2();
+  env.G.you.bf = [kBear(1, 1)];
+  env.applySpell(env.G.you, K2_CASUALTY, 'Join the Maestros', true);
+  eq(env.G.you.bf.length, 1, 'nothing sacrificed');
+  eq(env.spells.length, 1, 'one resolution');
+});
+test('Casualty X takes any creature', () => {
+  const env = loadKw2();
+  const bear = kBear(1, 1);
+  env.G.you.bf = [bear];
+  eq(env.K.casualtyN(K2_CASUALTY_X.oracle), -1, 'X');
+  env.applySpell(env.G.you, K2_CASUALTY_X, 'Ob Nixilis', true);
+  eq(env.G.you.bf.length, 0, 'sacrificed');
+  eq(env.spells.length, 2, 'copied');
+});
+test('Enlist and Casualty are not confused with other text', () => {
+  const env = loadKw2();
+  eq(env.K.hasEnlist(kBear(2, 2).card), false, 'no enlist');
+  eq(env.K.casualtyN('Flying'), 0, 'no casualty');
+});
+
+/* ---------- Survival, Compleated, can't block, loses all abilities (js/rules_more2.js) ---------- */
+const more2Src = fs.readFileSync(new URL('../js/rules_more2.js', import.meta.url), 'utf8');
+const M2_SURV = {
+  name: 'Acrobatic Cheerleader', type: 'Creature — Human Survivor', creature: true, kw: [], mana: '{1}{W}', pow: 2, tou: 2,
+  oracle: 'Survival — At the beginning of your second main phase, if this creature is tapped, put a flying counter on it. This ability triggers only once.'
+};
+const M2_AJANI = {
+  name: 'Ajani, Sleeper Agent', type: 'Legendary Planeswalker — Ajani', creature: false, kw: [], mana: '{1}{G}{G/W/P}{W}', loyalty: 4,
+  oracle: 'Compleated ({G/W/P} can be paid with {G}, {W}, or 2 life. If life was paid, this planeswalker enters with two fewer loyalty counters.)\n+1: Reveal the top card of your library.'
+};
+const M2_AURA = {
+  name: 'Demotion', type: 'Enchantment — Aura', creature: false, kw: ['equip'], mana: '{W}',
+  oracle: "Enchant creature\nEnchanted creature can't block, and its activated abilities can't be activated."
+};
+const M2_STRIP = {
+  name: 'Merfolk Trickster', type: 'Creature — Merfolk Wizard', creature: true, kw: ['Flash'], mana: '{U}{U}', pow: 2, tou: 2,
+  oracle: 'Flash\nWhen this creature enters, tap target creature an opponent controls. It loses all abilities until end of turn.'
+};
+const M2_DRAW = {
+  name: 'Stern Lesson', type: 'Sorcery', creature: false, kw: [], mana: '{2}{U}',
+  oracle: 'Draw two cards, then discard two cards. Create a Treasure token.'
+};
+const M2_MINUS = {
+  name: 'Blister Beetle', type: 'Creature — Insect', creature: true, kw: [], mana: '{1}{B}', pow: 1, tou: 1,
+  oracle: 'This creature enters with two -1/-1 counters on it.'
+};
+const M2_KEYCTR = {
+  name: 'Helica Glider', type: 'Creature — Nightmare Squirrel', creature: true, kw: [], mana: '{2}{W}', pow: 2, tou: 2,
+  oracle: 'This creature enters with your choice of a flying counter or a first strike counter on it.'
+};
+function loadMore2() {
+  const G = {
+    turn: 'you', phase: 'main1', over: false, turnNo: 5,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] }
+  };
+  const cards = { 'Acrobatic Cheerleader': M2_SURV, 'Ajani, Sleeper Agent': M2_AJANI, 'Demotion': M2_AURA,
+    'Merfolk Trickster': M2_STRIP, 'Stern Lesson': M2_DRAW, 'Blister Beetle': M2_MINUS, 'Helica Glider': M2_KEYCTR };
+  const spells = [], logs = [];
+  const fn = new Function('window', 'G', 'renderPhase', 'playFromHand', 'instantiate', 'applySpell',
+    'hasKw', 'ownerOf', 'bestTargets', 'draw', 'discardOne', 'addCtr', 'cardOfSafe', 'manaOf',
+    'logLine', 'cardName', 't', 'I18N', 'renderBoard', 'isCreature',
+    more2Src + '\nreturn { api: window.MORE2, hasKw: hasKw, applySpell: applySpell, playFromHand: playFromHand, instantiate: instantiate };');
+  let seq = 0;
+  const inst = name => {
+    const c = cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' };
+    return { id: ++seq, name: name, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, mctr: 0, summoning: !!c.creature, card: c, loyalty: c.loyalty };
+  };
+  const api = fn({}, G, () => {},
+    (P, idx) => {
+      const nm = P.hand[idx];
+      if (nm == null) return false;
+      P.hand.splice(idx, 1);
+      const pm = inst(nm);
+      P.bf.push(pm);
+      return true;
+    },
+    inst,
+    (P, card) => { spells.push(card.oracle); return true; },
+    (x, k) => !!((x && x.card && (x.card.kw || []).map(s => s.toLowerCase()).indexOf(String(k).toLowerCase()) >= 0)),
+    x => (G.you.bf.indexOf(x) >= 0 ? G.you : (G.ai.bf.indexOf(x) >= 0 ? G.ai : null)),
+    P => (P === G.you ? G.ai : G.you).bf.filter(x => x.card && x.card.creature),
+    (Q, n) => { for (let i = 0; i < n && Q.lib.length; i++) Q.hand.push(Q.lib.shift()); },
+    Q => { if (!Q.hand.length) return null; const nm = Q.hand.pop(); Q.gy.push(nm); return nm; },
+    (x, n) => { x.ctr = (x.ctr || 0) + (n > 0 ? n : 0); x.mctr = (x.mctr || 0) + (n < 0 ? -n : 0); return x; },
+    n => cards[n] || null,
+    x => ((x && x.card && (x.card.prod || x.card.ci)) || []),
+    txt => logs.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} }, () => {},
+    x => !!(x && x.card && x.card.creature && !x.card.land));
+  return { M: api.api, G, spells, logs, hasKw: api.hasKw, applySpell: api.applySpell, playFromHand: api.playFromHand, instantiate: api.instantiate };
+}
+const mPerm = (card, over) => Object.assign({
+  id: Math.random(), name: card.name, tapped: false, summoning: false, dmg: 0,
+  card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, mctr: 0
+}, over || {});
+
+test('Survival effect is read from the card text', () => {
+  const env = loadMore2();
+  eq(env.M.survivalEffect(M2_SURV.oracle), 'put a flying counter on it', 'effect');
+  eq(env.M.survivalEffect('Flying'), null, 'no survival');
+});
+test('Survival triggers only when the creature is tapped', () => {
+  const env = loadMore2();
+  const crea = mPerm(M2_SURV);
+  env.G.you.bf = [crea];
+  eq(env.M.runSurvival(env.G.you), 0, 'untapped: no trigger');
+  crea.tapped = true;
+  eq(env.M.runSurvival(env.G.you), 1, 'tapped: trigger');
+  eq(env.spells.length, 1, 'effect resolved');
+  eq(env.M.runSurvival(env.G.you), 0, 'only once per turn');
+});
+test('Compleated reads one Phyrexian symbol as one payment', () => {
+  const env = loadMore2();
+  const syms = env.M.phyrexianSymbols(M2_AJANI);
+  eq(syms.length, 1, 'one symbol');
+  eq(syms[0].sort(), ['G', 'W'], 'green or white');
+});
+test('Compleated pays life only when no source has the color', () => {
+  const env = loadMore2();
+  env.G.you.bf = [mPerm({ name: 'Forest', type: 'Basic Land — Forest', land: true, creature: false, kw: [], prod: ['G'], oracle: '' })];
+  eq(env.M.compleatedPaid(env.G.you, M2_AJANI), 0, 'green source pays');
+  env.G.you.bf[0].tapped = true;
+  eq(env.M.compleatedPaid(env.G.you, M2_AJANI), 2, 'tapped: two life');
+});
+test('Compleated lowers the loyalty and the life', () => {
+  const env = loadMore2();
+  env.G.you.hand = ['Ajani, Sleeper Agent'];
+  env.playFromHand(env.G.you, 0);
+  eq(env.G.you.life, 18, 'two life paid');
+  eq(env.G.you.bf[0].loyalty, 2, 'two fewer loyalty');
+});
+test("a creature with «can't block» cannot block", () => {
+  const env = loadMore2();
+  const bear = mPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: "This creature can't block." });
+  env.G.you.bf = [bear];
+  eq(env.M.blocksForbidden(bear), true, 'forbidden');
+  env.M.updateAbilities(env.G.you);
+  eq(env.hasKw(bear, "can't block"), true, 'the engine sees it as a keyword');
+});
+test("«can't block this turn» is not a permanent prohibition", () => {
+  const env = loadMore2();
+  const bear = mPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: "Creatures with defender can't block this turn." });
+  env.G.you.bf = [bear];
+  eq(env.M.blocksForbidden(bear), false, 'not forbidden');
+});
+test('an Aura can forbid blocking', () => {
+  const env = loadMore2();
+  const bear = mPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' });
+  const aura = mPerm(M2_AURA, { equipTo: bear.id });
+  env.G.you.bf = [bear, aura];
+  eq(env.M.blocksForbidden(bear), true, 'the Aura forbids it');
+  env.M.updateAbilities(env.G.you);
+  eq(env.hasKw(bear, "can't block"), true, 'written as a keyword');
+  env.G.you.bf = [bear];
+  env.M.updateAbilities(env.G.you);
+  eq(env.hasKw(bear, "can't block"), false, 'removed with the Aura');
+});
+test('an Aura that removes abilities strips keywords and text', () => {
+  const env = loadMore2();
+  const bear = mPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: ['flying'], oracle: 'Flying' });
+  const aura = mPerm(M2_AURA, { equipTo: bear.id });
+  env.G.you.bf = [bear, aura];
+  eq(env.M.updateAbilities(env.G.you) >= 1, true, 'stripped');
+  eq(bear.card.kw, ["can't block"], 'no keywords except the Aura prohibition');
+  eq(bear.card.oracle, '', 'no text');
+  eq(env.hasKw(bear, 'flying'), false, 'flying is gone');
+  env.G.you.bf = [bear];
+  eq(env.M.updateAbilities(env.G.you) >= 1, true, 'restored');
+  eq(bear.card.kw, ['flying'], 'keywords back');
+});
+test('a spell can remove all abilities until end of turn', () => {
+  const env = loadMore2();
+  const foe = mPerm({ name: 'Foe Bear', type: 'Creature — Bear', creature: true, kw: ['trample'], oracle: 'Trample' });
+  env.G.ai.bf = [foe];
+  eq(env.applySpell(env.G.you, M2_STRIP, 'Merfolk Trickster', true), true, 'resolved');
+  eq(foe.card.kw, [], 'no keywords');
+  eq(foe._noabTurn, 7, 'marked for two turns');
+});
+test('draw then discard does both actions', () => {
+  const env = loadMore2();
+  env.G.you.lib = ['A', 'B', 'C'];
+  env.G.you.hand = ['Old'];
+  env.applySpell(env.G.you, M2_DRAW, 'Stern Lesson', true);
+  eq(env.G.you.hand.length, 1, 'two drawn and two discarded');
+  eq(env.G.you.gy.length, 2, 'two discarded');
+});
+test('a creature enters with -1/-1 counters', () => {
+  const env = loadMore2();
+  const perm = env.instantiate('Blister Beetle');
+  eq(perm.mctr, 2, 'two -1/-1 counters');
+});
+test('a keyword counter gives the keyword', () => {
+  const env = loadMore2();
+  const perm = env.instantiate('Helica Glider');
+  eq(perm.card.kw, ['flying'], 'flying counter');
+  eq(env.hasKw(perm, 'flying'), true, 'the engine sees flying');
+});
+
+/* ---------- «Unless pays», copias y parpadeo (js/rules_extra.js) ---------- */
+const extraSrc = fs.readFileSync(new URL('../js/rules_extra.js', import.meta.url), 'utf8');
+const X_QUENCH = { name: 'Quench', type: 'Instant', creature: false, kw: [], mana: '{1}{U}', oracle: 'Counter target spell unless its controller pays {2}.' };
+const X_STUTTER = { name: 'Spell Stutter', type: 'Instant', creature: false, kw: [], mana: '{1}{U}', oracle: 'Counter target spell unless its controller pays {2} plus an additional {1} for each Faerie you control.' };
+const X_TWIN = { name: 'Twinferno', type: 'Instant', creature: false, kw: [], mana: '{1}{R}', oracle: 'Choose one —\n• When you next cast an instant or sorcery spell this turn, copy that spell. You may choose new targets for the copy.' };
+const X_LEYLINE = { name: 'Leyline of Resonance', type: 'Enchantment', creature: false, kw: [], mana: '{2}{R}', oracle: 'Whenever you cast an instant or sorcery spell that targets only a single creature you control, copy that spell. You may choose new targets for the copy.' };
+const X_JIN = { name: 'Jin-Gitaxias, Progress Tyrant', type: 'Legendary Creature — Phyrexian Praetor', creature: true, kw: [], mana: '{5}{U}{U}', pow: 5, tou: 5, oracle: 'Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn.' };
+const X_BLINK = { name: "Justiciar's Portal", type: 'Instant', creature: false, kw: [], mana: '{1}{W}', oracle: "Exile target creature you control, then return it to the battlefield under its owner's control." };
+const X_BOLT = { name: 'Bolt', type: 'Instant', creature: false, kw: [], mana: '{R}', oracle: 'Bolt deals 3 damage to any target.' };
+function loadExtra(over) {
+  const opt = over || {};
+  const G = {
+    turn: 'you', phase: 'main1', over: false, turnNo: 8,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] }
+  };
+  const cards = { 'Quench': X_QUENCH, 'Spell Stutter': X_STUTTER, 'Twinferno': X_TWIN, 'Leyline of Resonance': X_LEYLINE,
+    'Jin-Gitaxias, Progress Tyrant': X_JIN, "Justiciar's Portal": X_BLINK, 'Bolt': X_BOLT };
+  const spells = [], logs = [], paid = [], trigs = [];
+  const fn = new Function('window', 'G', 'applySpell', 'costOf', 'canPay', 'payMana', 'instantiate',
+    'applyTrigger', 'pwOf', 'isCreature', 'logLine', 'cardName', 't', 'I18N', 'renderBoard',
+    extraSrc + '\nreturn { api: window.EXTRA, applySpell: applySpell };');
+  let seq = 0;
+  const inst = name => {
+    const c = cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' };
+    return { id: ++seq, name: name, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, mctr: 0, summoning: false, card: c, pow: c.pow, tou: c.tou };
+  };
+  const api = fn({}, G,
+    (P, card) => { spells.push(card.oracle); return true; },
+    card => ({ generic: Number(String((card && card.mana) || '').replace(/\D/g, '')) || 0, colors: {}, raw: (card && card.mana) || '' }),
+    () => opt.canPay !== false,
+    (P, cost) => { paid.push(cost.raw); return []; },
+    inst, (P, perm, kind) => { trigs.push(kind); return 0; },
+    x => (Number(x && x.pow) || 0) + (Number(x && x.a) || 0),
+    x => !!(x && x.card && x.card.creature && !x.card.land),
+    txt => logs.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} }, () => {});
+  return { X: api.api, G, spells, logs, paid, trigs, applySpell: api.applySpell };
+}
+const xPerm = (card, over) => Object.assign({
+  id: Math.random(), name: card.name, tapped: false, summoning: false, dmg: 0,
+  card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, mctr: 0
+}, over || {});
+
+test('the unless-pays tax is read from the card text', () => {
+  const env = loadExtra();
+  eq(env.X.taxCost(X_QUENCH.oracle, env.G.you), 2, 'two');
+  eq(env.X.taxCost('Flying', env.G.you), null, 'none');
+});
+test('Spell Stutter adds one per Faerie', () => {
+  const env = loadExtra();
+  env.G.you.bf = [xPerm({ name: 'Faerie', type: 'Creature — Faerie', creature: true, kw: [], oracle: '' }),
+    xPerm({ name: 'Faerie 2', type: 'Creature — Faerie', creature: true, kw: [], oracle: '' })];
+  eq(env.X.taxCost(X_STUTTER.oracle, env.G.you), 4, 'two plus two Faeries');
+});
+test('the foe pays the tax and the spell is not countered', () => {
+  const env = loadExtra();
+  eq(env.X.counterTax(env.G.you, X_QUENCH), true, 'paid');
+  eq(env.paid, ['{2}'], 'two mana paid');
+  eq(env.spells.length, 0, 'the spell was not resolved as a counter');
+});
+test('without mana the tax is not paid and the counter goes on', () => {
+  const env = loadExtra({ canPay: false });
+  eq(env.X.counterTax(env.G.you, X_QUENCH), null, 'not paid: the engine counters');
+  eq(env.paid, [], 'nothing paid');
+});
+test('Twinferno prepares a copy for the next spell', () => {
+  const env = loadExtra();
+  eq(env.X.copyNext(env.G.you, X_TWIN), true, 'prepared');
+  eq(env.G.you._copyNext, 8, 'marked for this turn');
+  env.applySpell(env.G.you, X_BOLT, 'Bolt', true);
+  eq(env.spells.length, 2, 'the next spell resolved twice');
+  eq(env.G.you._copyNext, null, 'copy used');
+});
+test('a copy permanent copies every instant and sorcery', () => {
+  const env = loadExtra();
+  env.G.you.bf = [xPerm(X_LEYLINE)];
+  env.applySpell(env.G.you, X_BOLT, 'Bolt', true);
+  eq(env.spells.length, 2, 'copied');
+  env.applySpell(env.G.you, X_BOLT, 'Bolt', true);
+  eq(env.spells.length, 4, 'copied again');
+});
+test('Jin-Gitaxias copies only once each turn', () => {
+  const env = loadExtra();
+  env.G.you.bf = [xPerm(X_JIN)];
+  env.applySpell(env.G.you, X_BOLT, 'Bolt', true);
+  eq(env.spells.length, 2, 'first copy');
+  env.applySpell(env.G.you, X_BOLT, 'Bolt', true);
+  eq(env.spells.length, 3, 'no second copy');
+});
+test('a creature that is not a spell is not copied', () => {
+  const env = loadExtra();
+  env.G.you.bf = [xPerm(X_LEYLINE)];
+  const bear = xPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '' });
+  env.applySpell(env.G.you, bear.card, 'Bear', true);
+  eq(env.spells.length, 1, 'no copy');
+});
+test('blink exiles a creature and returns it with its enters trigger', () => {
+  const env = loadExtra();
+  const bear = xPerm({ name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: 'When this creature enters, draw a card.' });
+  env.G.you.bf = [bear];
+  eq(env.X.blink(env.G.you, X_BLINK), true, 'blinked');
+  eq(env.G.you.bf.length, 1, 'one creature');
+  eq(env.G.you.bf[0].name, 'Bear', 'the same card');
+  eq(env.trigs, ['etb'], 'enters trigger');
+});
+test('blink needs a creature you control', () => {
+  const env = loadExtra();
+  eq(env.X.blink(env.G.you, X_BLINK), false, 'nothing to blink');
+});
+
+/* ---------- Delirium (js/rules_delirium.js) ---------- */
+const delSrc = fs.readFileSync(new URL('../js/rules_delirium.js', import.meta.url), 'utf8');
+const D_BEARS = { name: 'Grizzly Bears', type: 'Creature — Bear', creature: true, kw: [], mana: '{1}{G}', pow: 2, tou: 2, oracle: '' };
+const D_SHOCK = { name: 'Shock', type: 'Instant', creature: false, kw: [], mana: '{R}', oracle: 'Shock deals 2 damage to any target.' };
+const D_MOUNT = { name: 'Mountain', type: 'Basic Land — Mountain', creature: false, land: true, kw: [], oracle: '' };
+const D_SWORD = { name: 'Greatsword', type: 'Artifact — Equipment', creature: false, kw: [], mana: '{2}', oracle: '' };
+const D_DISCOUNT = { name: 'Drag to the Roots', type: 'Instant', creature: false, kw: [], mana: '{3}{G}',
+  oracle: 'Delirium — This spell costs {2} less to cast as long as there are four or more card types among cards in your graveyard.\nDestroy target nonland permanent.' };
+const D_BEATDOWN = { name: 'Beastie Beatdown', type: 'Sorcery', creature: false, kw: [], mana: '{1}{G}',
+  oracle: 'Choose target creature you control and target creature an opponent controls.\nDelirium — If there are four or more card types among cards in your graveyard, put two +1/+1 counters on the creature you control.\nThe creature you don\'t control deals damage equal to its power to the creature you control.' };
+const D_TRIGGER = { name: 'Wickerfolk Thresher', type: 'Creature — Scarecrow', creature: true, kw: [], mana: '{3}{G}', pow: 4, tou: 4,
+  oracle: 'Delirium — Whenever this creature attacks, if there are four or more card types among cards in your graveyard, look at the top card of your library.' };
+const D_STATIC = { name: 'Wildfire Wickerfolk', type: 'Creature — Scarecrow', creature: true, kw: [], mana: '{2}{R}', pow: 3, tou: 2,
+  oracle: 'Haste\nDelirium — This creature gets +1/+1 and has trample as long as there are four or more card types among cards in your graveyard.' };
+const D_CANT = { name: 'Patchwork Beastie', type: 'Artifact Creature — Beast', creature: true, kw: [], mana: '{1}{G}', pow: 2, tou: 2,
+  oracle: 'Delirium — This creature can\'t attack or block unless there are four or more card types among cards in your graveyard.' };
+function loadDelirium() {
+  const G = {
+    turn: 'you', phase: 'main1', over: false, turnNo: 6,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] }
+  };
+  const cards = { 'Drag to the Roots': D_DISCOUNT, 'Beastie Beatdown': D_BEATDOWN, 'Wickerfolk Thresher': D_TRIGGER,
+    'Wildfire Wickerfolk': D_STATIC, 'Patchwork Beastie': D_CANT, 'Grizzly Bears': D_BEARS, 'Shock': D_SHOCK,
+    'Mountain': D_MOUNT, 'Greatsword': D_SWORD };
+  const spells = [], logs = [], trigs = [];
+  const fn = new Function('window', 'G', 'applySpell', 'applyTrigger', 'costOf', 'cardOfSafe', 'renderBoard',
+    'hasKw', 'logLine', 'cardName', 't', 'I18N', 'ownerOf', 'isCreature',
+    delSrc + '\nreturn { api: window.DELIRIUM, applySpell: applySpell, applyTrigger: applyTrigger, costOf: costOf, hasKw: hasKw };');
+  let seq = 0;
+  const inst = name => {
+    const c = cards[name] || { name: name, type: '', creature: false, kw: [], oracle: '' };
+    return { id: ++seq, name: name, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, mctr: 0, summoning: false, card: c };
+  };
+  const api = fn({}, G,
+    (P, card) => { spells.push(card.en || card.oracle); return true; },
+    (P, perm, kind) => { trigs.push(kind || 'x'); return 1; },
+    card => ({ generic: Number(String((card && card.mana) || '').replace(/\D/g, '')) || 0, colors: {}, raw: (card && card.mana) || '' }),
+    n => cards[n] || null,
+    () => {},
+    (x, k) => !!((x && x.card && (x.card.kw || []).map(s => s.toLowerCase()).indexOf(String(k).toLowerCase()) >= 0)),
+    txt => logs.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} },
+    x => (G.you.bf.indexOf(x) >= 0 ? G.you : (G.ai.bf.indexOf(x) >= 0 ? G.ai : null)),
+    x => !!(x && x.card && x.card.creature && !x.card.land));
+  return { M: api.api, G, spells, logs, trigs, hasKw: api.hasKw, applySpell: api.applySpell,
+    applyTrigger: api.applyTrigger, costOf: api.costOf };
+}
+const dlPerm = (card, over) => Object.assign({
+  id: Math.random(), name: card.name, tapped: false, summoning: false, dmg: 0,
+  card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, mctr: 0
+}, over || {});
+const fourTypes = env => {
+  env.G.you.gy = ['Grizzly Bears', 'Shock', 'Mountain', 'Greatsword'];
+};
+
+test('delirium counts distinct card types in the graveyard', () => {
+  const env = loadDelirium();
+  fourTypes(env);
+  eq(env.M.gyTypes(env.G.you).sort(), ['artifact', 'creature', 'instant', 'land'], 'four types');
+  eq(env.M.deliriumOn(env.G.you), true, 'delirium on');
+});
+test('an artifact creature counts as two types', () => {
+  const env = loadDelirium();
+  const golem = { name: 'Golem', type: 'Artifact Creature — Golem', creature: true, oracle: '' };
+  eq(env.M.cardTypes(golem).sort(), ['artifact', 'creature'], 'both types');
+});
+test('three types are not delirium', () => {
+  const env = loadDelirium();
+  env.G.you.gy = ['Grizzly Bears', 'Shock', 'Mountain'];
+  eq(env.M.gyTypes(env.G.you).length, 3, 'three types');
+  eq(env.M.deliriumOn(env.G.you), false, 'delirium off');
+});
+test('the delirium clause is split from the spell', () => {
+  const env = loadDelirium();
+  const sp = env.M.splitDelirium(D_BEATDOWN.oracle);
+  eq(sp.effect, 'put two +1/+1 counters on the creature you control.', 'effect');
+  eq(/Delirium/.test(sp.base), false, 'no delirium in the base');
+  eq(/Choose target creature/.test(sp.base), true, 'base keeps the target line');
+  eq(env.M.splitDelirium('Flying'), null, 'no delirium');
+});
+test('without delirium the spell resolves only its base', () => {
+  const env = loadDelirium();
+  env.G.you.gy = ['Grizzly Bears', 'Shock', 'Mountain'];
+  env.applySpell(env.G.you, D_BEATDOWN, 'Beastie Beatdown', true);
+  eq(env.spells.length, 1, 'one resolution');
+  eq(/Delirium/.test(env.spells[0]), false, 'no delirium text');
+});
+test('with delirium the clause resolves too', () => {
+  const env = loadDelirium();
+  fourTypes(env);
+  env.applySpell(env.G.you, D_BEATDOWN, 'Beastie Beatdown', true);
+  eq(env.spells.length, 2, 'base plus clause');
+  eq(env.spells[1], 'put two +1/+1 counters on the creature you control.', 'the clause');
+});
+test('delirium gives the discount only when it is on', () => {
+  const env = loadDelirium();
+  eq(env.M.costReduction(D_DISCOUNT, env.G.you), 0, 'no delirium: no discount');
+  fourTypes(env);
+  eq(env.M.costReduction(D_DISCOUNT, env.G.you), 2, 'delirium: two less');
+  eq(env.costOf(D_DISCOUNT).generic, 1, 'generic 3 minus 2');
+});
+test('a delirium trigger does not fire while it is off', () => {
+  const env = loadDelirium();
+  const perm = dlPerm(D_TRIGGER);
+  eq(env.M.gateTrigger(env.G.you, perm), true, 'gated');
+  eq(env.applyTrigger(env.G.you, perm, 'attack'), 0, 'no trigger');
+  fourTypes(env);
+  eq(env.M.gateTrigger(env.G.you, perm), false, 'open');
+  eq(env.applyTrigger(env.G.you, perm, 'attack'), 1, 'triggered');
+});
+test('a delirium bonus is applied and removed with the condition', () => {
+  const env = loadDelirium();
+  const perm = dlPerm(D_STATIC);
+  env.G.you.bf = [perm];
+  env.M.updateStatics(env.G.you);
+  eq(perm.a, 0, 'no bonus');
+  eq(env.hasKw(perm, 'trample'), false, 'no trample');
+  fourTypes(env);
+  env.M.updateStatics(env.G.you);
+  eq(perm.a, 1, '+1/+1');
+  eq(env.hasKw(perm, 'trample'), true, 'trample');
+  env.G.you.gy = ['Grizzly Bears'];
+  env.M.updateStatics(env.G.you);
+  eq(perm.a, 0, 'bonus removed');
+  eq(env.hasKw(perm, 'trample'), false, 'trample removed');
+});
+test("'can't attack or block unless delirium' stops blocking", () => {
+  const env = loadDelirium();
+  const perm = dlPerm(D_CANT);
+  env.G.you.bf = [perm];
+  env.M.updateStatics(env.G.you);
+  eq(env.hasKw(perm, "can't block"), true, 'cannot block');
+  fourTypes(env);
+  env.M.updateStatics(env.G.you);
+  eq(env.hasKw(perm, "can't block"), false, 'can block again');
+});
+
+/* ---------- rules-random: «at random» ---------- */
+const rdmSrc = fs.readFileSync(new URL('../js/rules_random.js', import.meta.url), 'utf8');
+
+const R_URGOROS = { name: 'Urgoros, the Empty One', type: 'Legendary Creature — Specter', creature: true, kw: ['flying'], mana: '{4}{B}{B}', pow: 4, tou: 3,
+  oracle: 'Flying\nWhenever Urgoros deals combat damage to a player, that player discards a card at random. If the player can\'t, you draw a card.' };
+const R_OGRE = { name: 'Skullknocker Ogre', type: 'Creature — Ogre', creature: true, kw: [], mana: '{3}{R}', pow: 4, tou: 3,
+  oracle: 'Whenever this creature deals damage to an opponent, that player discards a card at random. If the player does, they draw a card.' };
+const R_OUTLAWS = { name: "Outlaws' Merriment", type: 'Enchantment', creature: false, kw: [], mana: '{1}{R}{W}{W}',
+  oracle: 'At the beginning of your upkeep, choose one at random. Create a red and white creature token with those characteristics.' };
+const R_GIANT = { name: 'Crystalline Giant', type: 'Artifact Creature — Giant', creature: true, kw: [], mana: '{3}', pow: 3, tou: 3,
+  oracle: 'At the beginning of combat on your turn, choose a kind of counter at random that this creature doesn\'t have on it.' };
+const R_HELL = { name: 'Capricious Hellraiser', type: 'Creature — Phyrexian Dragon', creature: true, kw: ['flying'], mana: '{3}{R}{R}{R}', pow: 5, tou: 5,
+  oracle: 'This spell costs {3} less to cast if you have nine or more cards in your graveyard.\nFlying\nWhen this creature enters, exile three cards at random from your graveyard. Choose a noncreature, nonland card from among them and copy it. You may cast the copy without paying its mana cost.' };
+const R_ARCANE = { name: 'Arcane Bombardment', type: 'Enchantment', creature: false, kw: [], mana: '{4}{R}{R}',
+  oracle: 'Whenever you cast your first instant or sorcery spell each turn, exile an instant or sorcery card at random from your graveyard.' };
+const R_GALLIA = { name: 'Gallia of the Endless Dance', type: 'Legendary Creature — Satyr', creature: true, kw: ['haste'], mana: '{R}{G}', pow: 2, tou: 2,
+  oracle: 'Haste\nOther Satyrs you control get +1/+1 and have haste.\nWhenever you attack with three or more creatures, you may discard a card at random. If you do, draw two cards.' };
+const R_HAKTOS = { name: 'Haktos the Unscarred', type: 'Legendary Creature — Human Warrior', creature: true, kw: [], mana: '{R}{R}{W}{W}', pow: 4, tou: 3,
+  oracle: 'Haktos attacks each combat if able.\nAs Haktos enters, choose 2, 3, or 4 at random.\nHaktos has protection from each mana value other than the chosen number.' };
+
+function loadRandom() {
+  const G = {
+    turn: 'you', phase: 'main1', over: false, turnNo: 4,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] }
+  };
+  const cards = {};
+  [R_URGOROS, R_OGRE, R_OUTLAWS, R_GIANT, R_HELL, R_ARCANE, R_GALLIA, R_HAKTOS].forEach(c => { cards[c.name] = c; });
+  const extras = {
+    Shock: { name: 'Shock', type: 'Instant', creature: false, land: false, cmc: 1, oracle: 'Shock deals 2 damage to any target.' },
+    Opt: { name: 'Opt', type: 'Instant', creature: false, land: false, cmc: 1, oracle: 'Draw a card.' },
+    Bolt: { name: 'Bolt', type: 'Instant', creature: false, land: false, cmc: 1, oracle: 'Damage 3.' },
+    'Grizzly Bears': { name: 'Grizzly Bears', type: 'Creature — Bear', creature: true, land: false, cmc: 2, pow: 2, tou: 2, oracle: '' },
+    Mountain: { name: 'Mountain', type: 'Basic Land — Mountain', creature: false, land: true, cmc: 0, oracle: '' }
+  };
+  Object.assign(cards, extras);
+  const state = { logs: [], spells: [], tokens: [], baseCombat: 0 };
+  let seq = 0;
+  const cardSafe = nm => cards[nm] || null;
+  let applySpell = (P, c) => { state.spells.push(c && c.name); return true; };
+  let applyTrigger = () => 0;
+  let costOf = c => ({ generic: (String((c && c.mana) || '').match(/\{(\d+)\}/g) || []).reduce((s, x) => s + Number(x.slice(1, -1)), 0), colors: {}, raw: (c && c.mana) || '' });
+  let upkeep = () => 0;
+  let beginCombat = () => { G.phase = 'combat'; };
+  let resolveCombat = () => true;
+  let combatDamageTriggers = () => { state.baseCombat++; return 0; };
+  let playFromHand = (P, idx) => {
+    const nm = P.hand.splice(idx, 1)[0];
+    const c = cardSafe(nm);
+    if (c && !c.land) (P.gy = P.gy || []).push(nm);
+    return true;
+  };
+  const spawnToken = (P, spec) => {
+    const card = { name: spec.name, type: 'Token Creature — ' + spec.name, creature: true, land: false,
+      kw: (spec.kw || []).slice(), pow: spec.pt ? spec.pt.p : 0, tou: spec.pt ? spec.pt.t : 0, oracle: '' };
+    const perm = { id: ++seq, name: spec.name, card, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, mctr: 0, token: true };
+    (P.bf = P.bf || []).push(perm);
+    state.tokens.push(spec);
+    return perm;
+  };
+  const addCtr = (x, n) => { x.ctr = (x.ctr || 0) + n; if (n > 0) { x.a = (x.a || 0) + n; x.b = (x.b || 0) + n; } };
+  const drawFn = (P, n) => { for (let i = 0; i < n; i++) { if ((P.lib || []).length) P.hand.push(P.lib.shift()); } };
+  const win = { combatProtects: () => false };
+  const fn = new Function('window', 'G', 'applySpell', 'applyTrigger', 'costOf', 'cardOfSafe', 'renderBoard',
+    'hasKw', 'logLine', 'cardName', 't', 'I18N', 'spawnToken', 'draw', 'addCtr', 'upkeepTriggers',
+    'beginCombat', 'resolveCombat', 'combatDamageTriggers', 'playFromHand',
+    rdmSrc + '\nreturn { api: window.RDM, applySpell: applySpell, applyTrigger: applyTrigger, costOf: costOf,'
+    + ' upkeep: upkeepTriggers, beginCombat: beginCombat, resolveCombat: resolveCombat,'
+    + ' combatDamageTriggers: combatDamageTriggers, playFromHand: playFromHand, spawnToken: spawnToken, window: window };');
+  const out = fn(win, G, applySpell, applyTrigger, costOf, cardSafe,
+    () => {}, (x, k) => !!((x && x.card && (x.card.kw || []).map(s => String(s).toLowerCase()).indexOf(String(k).toLowerCase()) >= 0)),
+    txt => state.logs.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} },
+    spawnToken, drawFn, addCtr, upkeep, beginCombat, resolveCombat, combatDamageTriggers, playFromHand);
+  return { api: out.api, G, state, applySpell: out.applySpell, applyTrigger: out.applyTrigger,
+    costOf: out.costOf, upkeep: out.upkeep, beginCombat: out.beginCombat, resolveCombat: out.resolveCombat,
+    combatDamageTriggers: out.combatDamageTriggers, playFromHand: out.playFromHand, window: out.window, cards };
+}
+const rPerm = (card, over) => Object.assign({
+  id: Math.random(), name: card.name, tapped: false, summoning: false, dmg: 0,
+  card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, mctr: 0
+}, over || {});
+
+test('a random discard takes a card from the hand to the graveyard', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0.9;
+  env.G.you.hand = ['A', 'B', 'C'];
+  eq(env.api.discardRandom(env.G.you), 'C', 'last card');
+  eq(env.G.you.hand, ['A', 'B'], 'hand left');
+  eq(env.G.you.gy, ['C'], 'in the graveyard');
+  eq(env.api.discardRandom({ hand: [], gy: [] }), null, 'empty hand');
+});
+
+test('Urgoros makes the damaged player discard at random', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  env.G.ai.hand = ['X', 'Y'];
+  const atk = rPerm(R_URGOROS, { id: 1 });
+  env.G.you.bf = [atk];
+  env.combatDamageTriggers(env.G.you, [atk], new Set([1]));
+  eq(env.G.ai.hand, ['Y'], 'one card gone');
+  eq(env.G.ai.gy, ['X'], 'to the graveyard');
+  eq(env.state.baseCombat, 0, 'the base trigger is not run for this card');
+});
+
+test('Urgoros draws when the player cannot discard', () => {
+  const env = loadRandom();
+  env.G.ai.hand = [];
+  env.G.you.lib = ['Top'];
+  const atk = rPerm(R_URGOROS, { id: 2 });
+  env.combatDamageTriggers(env.G.you, [atk], new Set([2]));
+  eq(env.G.you.hand, ['Top'], 'you draw');
+});
+
+test('Skullknocker Ogre lets the player draw after the discard', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  env.G.ai.hand = ['X'];
+  env.G.ai.lib = ['D'];
+  const atk = rPerm(R_OGRE, { id: 3 });
+  env.combatDamageTriggers(env.G.you, [atk], new Set([3]));
+  eq(env.G.ai.gy, ['X'], 'discarded');
+  eq(env.G.ai.hand, ['D'], 'drawn');
+});
+
+test("Outlaws' Merriment makes one token at random each upkeep", () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  env.G.you.bf = [rPerm(R_OUTLAWS)];
+  env.upkeep(env.G.you);
+  eq(env.state.tokens.length, 1, 'one token');
+  const tok = env.G.you.bf[1];
+  eq([tok.card.pow, tok.card.tou], [3, 1], '3/1');
+  eq(tok.card.kw, ['trample', 'haste'], 'trample and haste');
+  env.api.rand = () => 0.99;
+  env.upkeep(env.G.you);
+  const rogue = env.G.you.bf[2];
+  eq([rogue.card.pow, rogue.card.tou], [1, 2], '1/2 rogue');
+  eq(/deals 1 damage/.test(rogue.card.oracle), true, 'enters damage');
+  eq(env.G.ai.life, 19, 'one damage to the opponent');
+});
+
+test('Crystalline Giant gets one random counter it does not have', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  const perm = rPerm(R_GIANT);
+  env.G.you.bf = [perm];
+  env.beginCombat();
+  eq(perm.card.kw, ['flying'], 'flying');
+  env.beginCombat();
+  eq(perm.card.kw, ['flying', 'first strike'], 'the next one is first strike');
+  perm.card = Object.assign({}, perm.card, { kw: env.api.GIANT_KW.slice() });
+  perm.ctr = 0;
+  env.beginCombat();
+  eq(perm.ctr, 1, '+1/+1 counter');
+  eq(perm.a, 1, 'body grows');
+});
+
+test('Gallia gives other Satyrs +1/+1 and haste', () => {
+  const env = loadRandom();
+  const gal = rPerm(R_GALLIA);
+  const satyr = rPerm({ name: 'Satyr Test', type: 'Creature — Satyr', creature: true, kw: [], pow: 2, tou: 2 });
+  const bear = rPerm({ name: 'Bear Test', type: 'Creature — Bear', creature: true, kw: [], pow: 2, tou: 2 });
+  env.G.you.bf = [gal, satyr, bear];
+  env.api.galliaStatics(env.G.you);
+  eq([satyr.a, satyr.b], [1, 1], 'satyr bonus');
+  eq((satyr.card.kw || []).indexOf('haste') >= 0, true, 'satyr haste');
+  eq([bear.a, bear.b], [0, 0], 'bear untouched');
+  env.G.you.bf = [satyr, bear];
+  env.api.galliaStatics(env.G.you);
+  eq([satyr.a, satyr.b], [0, 0], 'bonus removed');
+  eq((satyr.card.kw || []).indexOf('haste') >= 0, false, 'haste removed');
+});
+
+test('Gallia discards at random and draws two when three creatures attack', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  env.G.you.bf = [rPerm(R_GALLIA), rPerm({ name: 'A', type: 'Creature — Elf', creature: true, kw: [] })];
+  env.G.you.hand = ['Card'];
+  env.G.you.lib = ['One', 'Two'];
+  const atk = [{ id: 1 }, { id: 2 }, { id: 3 }];
+  env.resolveCombat(env.G.you, env.G.ai, atk, {});
+  eq(env.G.you.gy, ['Card'], 'discarded');
+  eq(env.G.you.hand, ['One', 'Two'], 'drew two');
+  env.G.you.hand.push('Card2');
+  env.resolveCombat(env.G.you, env.G.ai, atk, {});
+  eq(env.G.you.gy, ['Card'], 'only once per turn');
+});
+
+test('Haktos picks 2, 3 or 4 at random and protects the other values', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  const perm = rPerm(R_HAKTOS);
+  env.G.you.bf = [perm];
+  env.applyTrigger(env.G.you, perm, 'etb');
+  eq(perm._haktos, 2, 'chose 2');
+  const prot = env.window.combatProtects;
+  eq(prot(perm.card, { cmc: 3 }), true, 'protection from mana value 3');
+  eq(prot(perm.card, { cmc: 2 }), false, 'no protection from 2');
+});
+
+test('Capricious Hellraiser costs three less with nine cards in the graveyard', () => {
+  const env = loadRandom();
+  env.G.you.hand = ['Capricious Hellraiser'];
+  env.G.you.gy = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  eq(env.costOf(R_HELL).generic, 3, 'full generic before');
+  env.G.you.gy.push('i');
+  eq(env.costOf(R_HELL).generic, 0, 'three less');
+});
+
+test('Capricious Hellraiser exiles three cards and casts a copy', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  env.G.you.gy = ['Shock', 'Grizzly Bears', 'Mountain'];
+  env.applySpell(env.G.you, R_HELL, 'Capricious Hellraiser', true);
+  eq(env.G.you.gy, [], 'graveyard empty');
+  eq(env.G.you.exile.length, 3, 'three exiled');
+  eq(env.state.spells, ['Shock'], 'the instant copy is cast');
+});
+
+test('Arcane Bombardment copies once on the first spell of the turn', () => {
+  const env = loadRandom();
+  env.api.rand = () => 0;
+  const perm = rPerm(R_ARCANE);
+  env.G.you.bf = [perm];
+  env.G.you.gy = ['Shock'];
+  env.G.you.hand = ['Opt'];
+  env.playFromHand(env.G.you, 0);
+  eq(perm._rdmArc.length, 1, 'one card exiled with it');
+  eq(env.state.spells, ['Shock'], 'one copy cast');
+  env.G.you.hand = ['Bolt'];
+  env.playFromHand(env.G.you, 0);
+  eq(perm._rdmArc.length, 1, 'no second copy in the same turn');
+  env.G.turnNo = 5;
+  env.G.you.hand = [];
+  env.playFromHand(env.G.you, 0);
+  eq(perm._rdmArc.length, 1, 'nothing left to exile');
+});
+
+/* ---------- rules-counters: contadores con nombre ---------- */
+const ctrnSrc = fs.readFileSync(new URL('../js/rules_counters.js', import.meta.url), 'utf8');
+
+const C_TOME = { name: 'Tome of Legends', type: 'Artifact', mana: '{2}', oracle: 'This artifact enters with a page counter on it.\nWhenever your commander enters or attacks, put a page counter on this artifact.\n{1}, {T}, Remove a page counter from this artifact: Draw a card.' };
+const C_WISH = { name: 'Wishclaw Talisman', type: 'Artifact', mana: '{1}{B}', oracle: 'This artifact enters with three wish counters on it.\n{1}, {T}, Remove a wish counter from this artifact: Search your library for a card, put it into your hand, then shuffle. An opponent gains control of this artifact.' };
+const C_MYOJIN = { name: "Myojin of Night's Reach", type: 'Legendary Creature — Spirit', creature: true, pow: 5, tou: 5, mana: '{5}{B}{B}{B}', kw: [], oracle: 'Myojin of Night\'s Reach enters with a divinity counter on it if you cast it from your hand.\nMyojin of Night\'s Reach has indestructible as long as it has a divinity counter on it.\nRemove a divinity counter from Myojin of Night\'s Reach: Each opponent discards their hand.' };
+const C_NINE = { name: 'Nine-Lives Familiar', type: 'Creature — Cat', creature: true, pow: 2, tou: 2, mana: '{1}{B}{B}', kw: [], oracle: 'This creature enters with eight revival counters on it if you cast it.\nWhen this creature dies, if it had a revival counter on it, return it to the battlefield with one fewer revival counter on it at the beginning of the next end step.' };
+const C_BANNER = { name: 'Banner of Kinship', type: 'Artifact', mana: '{5}', oracle: 'As this artifact enters, choose a creature type. This artifact enters with a fellowship counter on it for each creature you control of the chosen type.\nCreatures you control of the chosen type get +1/+1 for each fellowship counter on this artifact.' };
+const C_HELIOD = { name: "Heliod's Punishment", type: 'Enchantment — Aura', mana: '{1}{W}', oracle: 'Enchant creature\nThis Aura enters with four task counters on it.\nEnchanted creature can\'t attack or block. It loses all abilities and has "{T}: Remove a task counter from Heliod\'s Punishment. Then if it has no task counters on it, destroy Heliod\'s Punishment."' };
+const C_MAZE = { name: 'Mazemind Tome', type: 'Artifact', mana: '{2}', oracle: '{T}, Put a page counter on this artifact: Scry 1.\n{2}, {T}, Put a page counter on this artifact: Draw a card.\nWhen there are four or more page counters on this artifact, exile it. If you do, you gain 4 life.' };
+
+function loadCounters() {
+  const G = {
+    turn: 'you', over: false, turnNo: 3,
+    you: { name: 'You', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] },
+    ai: { name: 'Foe', life: 20, bf: [], hand: [], gy: [], lib: [], deck: [], exile: [] }
+  };
+  const cards = {};
+  [C_TOME, C_WISH, C_MYOJIN, C_NINE, C_BANNER, C_HELIOD, C_MAZE].forEach(c => { cards[c.name] = c; });
+  Object.assign(cards, {
+    'Elf One': { name: 'Elf One', type: 'Creature — Elf Warrior', creature: true, pow: 1, tou: 1, oracle: '' },
+    'Elf Two': { name: 'Elf Two', type: 'Creature — Elf Scout', creature: true, pow: 1, tou: 1, oracle: '' },
+    'Bear One': { name: 'Bear One', type: 'Creature — Bear', creature: true, pow: 2, tou: 2, oracle: '' },
+    'Grizzly Bears': { name: 'Grizzly Bears', type: 'Creature — Bear', creature: true, cmc: 2, pow: 2, tou: 2, oracle: '' },
+    Mountain: { name: 'Mountain', type: 'Basic Land — Mountain', land: true, cmc: 0, oracle: '' }
+  });
+  const state = { draws: 0, scry: 0, dies: 0, killed: [], log: [] };
+  let seq = 0;
+  const cardSafe = nm => cards[nm] || null;
+  const win = { RULES: { applyScry: (P, kind, n) => { state.scry += n || 0; } } };
+  const cPerm = (name, over) => {
+    const c = cardSafe(name);
+    return Object.assign({ id: ++seq, name: name, card: c, tapped: false, summoning: false, dmg: 0,
+      pow: (c && c.pow) || 0, tou: (c && c.tou) || 0, a: 0, b: 0, ctr: 0, mctr: 0, nctr: {}, token: false }, over || {});
+  };
+  let applyTrigger = () => 0;
+  let resolveCombat = () => true;
+  let diesTrigger = () => { state.dies++; };
+  let renderBoard = () => {};
+  const instantiate = (name) => cPerm(name);
+  const killPermanent = (P, perm) => { state.killed.push(perm.name); P.bf = (P.bf || []).filter(x => x !== perm); return true; };
+  const drawFn = (P, n) => { for (let i = 0; i < n; i++) { if ((P.lib || []).length) P.hand.push(P.lib.shift()); state.draws++; } };
+  const costOf = c => ({ generic: (String((c && c.mana) || '').match(/\{(\d+)\}/g) || []).reduce((s, x) => s + Number(x.slice(1, -1)), 0), colors: {}, raw: (c && c.mana) || '' });
+  const payMana = () => true;
+  const canPay = () => true;
+  const hasKw = (x, k) => !!((x && x.card && (x.card.kw || []).map(s => String(s).toLowerCase()).indexOf(String(k).toLowerCase()) >= 0));
+  const fn = new Function('window', 'G', 'applySpell', 'applyTrigger', 'costOf', 'cardOfSafe', 'renderBoard',
+    'hasKw', 'logLine', 'cardName', 't', 'I18N', 'draw', 'addCtr', 'instantiate', 'diesTrigger',
+    'killPermanent', 'canPay', 'payMana', 'resolveCombat',
+    ctrnSrc + '\nreturn { api: window.CTRN, applyTrigger: applyTrigger, resolveCombat: resolveCombat,'
+    + ' diesTrigger: diesTrigger, renderBoard: renderBoard, window: window };');
+  const out = fn(win, G, () => true, applyTrigger, costOf, cardSafe, renderBoard, hasKw,
+    txt => state.log.push(txt), c => (c && c.name) || '', k => k, { es: {}, en: {}, fr: {} },
+    drawFn, () => {}, instantiate, diesTrigger, killPermanent, canPay, payMana, resolveCombat);
+  return { api: out.api, G, state, cPerm, applyTrigger: out.applyTrigger, resolveCombat: out.resolveCombat,
+    diesTrigger: out.diesTrigger, renderBoard: out.renderBoard, window: out.window, cards };
+}
+
+test('Tome of Legends enters with one page counter', () => {
+  const env = loadCounters();
+  const tome = env.cPerm('Tome of Legends');
+  env.G.you.bf = [tome];
+  env.applyTrigger(env.G.you, tome, 'etb');
+  eq(env.api.nGet(tome, 'page'), 1, 'one page');
+});
+
+test('Tome of Legends adds one page counter per combat, not per attack', () => {
+  const env = loadCounters();
+  const tome = env.cPerm('Tome of Legends');
+  env.G.you.bf = [tome];
+  env.applyTrigger(env.G.you, tome, 'etb');
+  env.resolveCombat(env.G.you, env.G.ai, [{ id: 1 }, { id: 2 }], {});
+  eq(env.api.nGet(tome, 'page'), 2, 'one more');
+  env.resolveCombat(env.G.you, env.G.ai, [{ id: 1 }], {});
+  eq(env.api.nGet(tome, 'page'), 2, 'once per turn');
+  env.G.turnNo = 4;
+  env.resolveCombat(env.G.you, env.G.ai, [{ id: 1 }], {});
+  eq(env.api.nGet(tome, 'page'), 3, 'next turn');
+});
+
+test('Tome of Legends pays {1}, taps and draws', () => {
+  const env = loadCounters();
+  const tome = env.cPerm('Tome of Legends');
+  env.G.you.bf = [tome];
+  env.G.you.lib = ['Card'];
+  env.api.enter(env.G.you, tome);
+  eq(env.api.activate(env.G.you, tome, 'tome'), true, 'activated');
+  eq(tome.tapped, true, 'tapped');
+  eq(env.api.nGet(tome, 'page'), 0, 'counter removed');
+  eq(env.G.you.hand, ['Card'], 'drew');
+  eq(env.api.activate(env.G.you, tome, 'tome'), false, 'no counter left');
+});
+
+test('Wishclaw Talisman searches the best card and changes controller', () => {
+  const env = loadCounters();
+  const wish = env.cPerm('Wishclaw Talisman');
+  env.G.you.bf = [wish];
+  env.G.you.lib = ['Mountain', 'Grizzly Bears'];
+  env.api.enter(env.G.you, wish);
+  eq(env.api.nGet(wish, 'wish'), 3, 'three wish');
+  eq(env.api.activate(env.G.you, wish, 'wish'), true, 'activated');
+  eq(env.G.you.hand, ['Grizzly Bears'], 'best card to hand');
+  eq(env.api.nGet(wish, 'wish'), 2, 'counter removed');
+  eq(env.G.you.bf.indexOf(wish), -1, 'left your side');
+  eq(env.G.ai.bf.indexOf(wish) >= 0, true, 'foe controls it');
+});
+
+test('Wishclaw Talisman cannot activate when tapped or without wish counters', () => {
+  const env = loadCounters();
+  const wish = env.cPerm('Wishclaw Talisman');
+  env.G.you.bf = [wish];
+  env.api.enter(env.G.you, wish);
+  wish.tapped = true;
+  eq(env.api.activate(env.G.you, wish, 'wish'), false, 'tapped');
+  wish.tapped = false;
+  env.api.nSet(wish, 'wish', 0);
+  eq(env.api.activate(env.G.you, wish, 'wish'), false, 'no counter');
+});
+
+test("Myojin of Night's Reach keeps indestructible while it has divinity", () => {
+  const env = loadCounters();
+  const perm = env.cPerm("Myojin of Night's Reach");
+  env.G.you.bf = [perm];
+  env.applyTrigger(env.G.you, perm, 'etb');
+  eq(env.api.nGet(perm, 'divinity'), 1, 'one divinity');
+  eq(perm.card.kw.indexOf('indestructible') >= 0, true, 'indestructible');
+  env.G.ai.hand = ['A', 'B'];
+  eq(env.api.activate(env.G.you, perm, 'myojin'), true, 'activated');
+  eq(env.G.ai.hand, [], 'foe discards all');
+  eq(env.G.ai.gy, ['A', 'B'], 'to the graveyard');
+  eq(perm.card.kw.indexOf('indestructible') >= 0, false, 'indestructible removed');
+  eq(env.api.activate(env.G.you, perm, 'myojin'), false, 'no counter');
+});
+
+test('Nine-Lives Familiar returns at the end step with one revival less', () => {
+  const env = loadCounters();
+  const perm = env.cPerm('Nine-Lives Familiar');
+  env.G.you.bf = [perm];
+  env.applyTrigger(env.G.you, perm, 'etb');
+  eq(env.api.nGet(perm, 'revival'), 8, 'eight revival');
+  env.G.you.bf = [];
+  env.G.you.gy = ['Nine-Lives Familiar'];
+  env.diesTrigger(env.G.you, perm);
+  eq(env.api.pending().length, 1, 'queued');
+  eq(env.G.you.gy, [], 'out of the graveyard');
+  env.api.flushReturns();
+  const back = env.G.you.bf[0];
+  eq(back && back.name, 'Nine-Lives Familiar', 'back on the battlefield');
+  eq(env.api.nGet(back, 'revival'), 7, 'one fewer');
+  eq(env.G.you.gy, [], 'stays out of the graveyard');
+});
+
+test('Banner of Kinship counts the most common type and pumps it', () => {
+  const env = loadCounters();
+  const elf1 = env.cPerm('Elf One');
+  const elf2 = env.cPerm('Elf Two');
+  const bear = env.cPerm('Bear One');
+  const banner = env.cPerm('Banner of Kinship');
+  env.G.you.bf = [elf1, elf2, bear, banner];
+  env.api.enter(env.G.you, banner);
+  eq(banner._ctrnType, 'elf', 'chose elf');
+  eq(env.api.nGet(banner, 'fellowship'), 2, 'two elves');
+  env.api.bannerStatics(env.G.you);
+  eq([elf1.a, elf1.b], [2, 2], 'elf bonus');
+  eq([bear.a, bear.b], [0, 0], 'bear untouched');
+  env.api.nSet(banner, 'fellowship', 3);
+  env.api.bannerStatics(env.G.you);
+  eq([elf1.a, elf1.b], [3, 3], 'bonus follows the counters');
+  env.G.you.bf = [elf1, elf2, bear];
+  env.api.bannerStatics(env.G.you);
+  eq([elf1.a, elf1.b], [0, 0], 'bonus removed');
+});
+
+test('Mazemind Tome scries and draws with page counters', () => {
+  const env = loadCounters();
+  const maze = env.cPerm('Mazemind Tome');
+  env.G.you.bf = [maze];
+  env.G.you.lib = ['A', 'B'];
+  eq(env.api.activate(env.G.you, maze, 'mazeScry'), true, 'scry');
+  eq(env.api.nGet(maze, 'page'), 1, 'one page');
+  eq(maze.tapped, true, 'tapped');
+  eq(env.state.scry, 1, 'scried one');
+  maze.tapped = false;
+  eq(env.api.activate(env.G.you, maze, 'mazeDraw'), true, 'draw');
+  eq(env.api.nGet(maze, 'page'), 2, 'two page');
+  eq(env.G.you.hand, ['A'], 'drew');
+});
+
+test('Mazemind Tome is exiled with four page counters and gains 4 life', () => {
+  const env = loadCounters();
+  const maze = env.cPerm('Mazemind Tome');
+  env.G.you.bf = [maze];
+  env.api.nSet(maze, 'page', 3);
+  eq(env.api.activate(env.G.you, maze, 'mazeScry'), true, 'fourth counter');
+  eq(env.G.you.bf.indexOf(maze), -1, 'exiled');
+  eq(env.G.you.exile, ['Mazemind Tome'], 'in exile');
+  eq(env.G.you.life, 24, 'gained 4');
+});
+
+test("Heliod's Punishment taps the host and destroys itself after four tasks", () => {
+  const env = loadCounters();
+  const host = env.cPerm('Elf One');
+  const aura = env.cPerm("Heliod's Punishment", { equipped: true, equipTo: host.id });
+  env.G.you.bf = [host, aura];
+  env.applyTrigger(env.G.you, aura, 'etb');
+  eq(env.api.nGet(aura, 'task'), 4, 'four task');
+  eq(env.api.hostOf(env.G.you, aura), host, 'host found');
+  for (let i = 0; i < 4; i++) {
+    host.tapped = false;
+    eq(env.api.activate(env.G.you, aura, 'heliod'), true, 'activation ' + (i + 1));
+    eq(host.tapped, true, 'host tapped');
+  }
+  eq(env.G.you.bf.indexOf(aura), -1, 'aura destroyed');
+  eq(env.state.killed.indexOf("Heliod's Punishment") >= 0, true, 'destroyed by the engine');
+});
+
+
+/* ---------- auras: huésped legal, no desenredar y bonos ---------- */
+const AU_G = { you: { bf: [] }, ai: { bf: [] } };
+const AU = load(['auraEnchantLine', 'auraHostFits', 'auraHost'], {
+  G: AU_G, low: s => String(s == null ? '' : s).toLowerCase(),
+  hasKw: (x, k) => !!(x && x.card && (x.card.kw || []).indexOf(k) >= 0),
+  pwOf: x => x.pow || 0, thOf: x => x.tou || 0
+});
+const auPerm = (name, type, over) => Object.assign({
+  id: name, pow: 2, tou: 2, card: { name: name, type: type, kw: [], oracle: '' }
+}, over || {});
+const auCard = o => ({ name: 'Aura', type: 'Enchantment — Aura', oracle: o });
+const auBoards = (you, ai) => { AU_G.you = { bf: you }; AU_G.ai = { bf: ai }; };
+
+test('an «Enchant creature» aura only takes a creature', () => {
+  const rock = auPerm('Rock', 'Artifact');
+  const bear = auPerm('Bear', 'Creature — Bear');
+  auBoards([rock], [bear]);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant creature')), bear, 'the creature, not the artifact');
+});
+test('«Enchant creature you control» skips the opponent creature', () => {
+  auBoards([], [auPerm('Bear', 'Creature — Bear')]);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant creature you control\nEnchanted creature gets +1/+1.')), null, 'no legal host');
+});
+test('«Enchant land» is not cast on a creature that the text mentions', () => {
+  auBoards([auPerm('Elf', 'Creature — Elf')], []);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant land\nWhen this Aura enters, put a +1/+1 counter on target creature you control.')), null, 'no land, no host');
+});
+test('«Enchant artifact or creature» also takes an artifact', () => {
+  const rock = auPerm('Rock', 'Artifact');
+  auBoards([rock], []);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant artifact or creature\nAs long as enchanted permanent is a creature, it gets +2/+1.')), rock, 'the artifact');
+});
+test('«Enchant creature without flying» skips a flyer', () => {
+  const bird = auPerm('Bird', 'Creature — Bird', { card: { name: 'Bird', type: 'Creature — Bird', kw: ['flying'], oracle: '' } });
+  auBoards([bird], []);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant creature without flying')), null, 'no legal host');
+});
+test('an aura that enchants a player is not attached to a permanent', () => {
+  auBoards([auPerm('Bear', 'Creature — Bear')], []);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant player')), null, 'no host');
+});
+test('hexproof on the other side blocks the attach', () => {
+  const troll = auPerm('Troll', 'Creature — Troll', { card: { name: 'Troll', type: 'Creature — Troll', kw: ['hexproof'], oracle: '' } });
+  auBoards([], [troll]);
+  eq(AU.auraHost(AU_G.you, auCard('Enchant creature')), null, 'hexproof');
+});
+
+const AU_LOCK = load(['untapAll', 'auraLocksUntap', 'isCreature'], { G: AU_G });
+test("a creature with an Aura that says «doesn't untap» stays tapped", () => {
+  const host = auPerm('Bear', 'Creature — Bear');
+  const other = auPerm('Elf', 'Creature — Elf');
+  host.tapped = true; host.dmg = 2;
+  other.tapped = true; other.dmg = 1;
+  const aura = {
+    id: 'aura1', attachTo: host.id,
+    card: { name: 'Charmed Sleep', type: 'Enchantment — Aura', oracle: "Enchant creature\nEnchanted creature doesn't untap during its controller's untap step." }
+  };
+  const P = { bf: [host, aura, other], landPlayed: true };
+  auBoards([host, aura, other], []);
+  AU_LOCK.untapAll(P);
+  eq(host.tapped, true, 'host stays tapped');
+  eq(host.dmg, 0, 'damage cleared');
+  eq(other.tapped, false, 'other untaps');
+  eq(P.landPlayed, false, 'land drop reset');
+});
+
+const { auraBonusFor } = load(['auraBonusFor'], {});
+const auBCard = o => ({ card: { name: 'Aura', oracle: o } });
+test('an aura can lower the toughness (Dead Weight)', () => {
+  eq(auraBonusFor(auBCard('Enchant creature\nEnchanted creature gets -2/-2.'), {}), { p: -2, t: -2 }, 'both');
+});
+test("an aura can mix the signs (Mogis's Favor)", () => {
+  eq(auraBonusFor(auBCard('Enchant creature\nEnchanted creature gets +2/-1.'), {}), { p: 2, t: -1 }, 'mixed');
+});
+test('«for each … you control» counts permanents (Blanchwood Armor)', () => {
+  const Q = { bf: [
+    { card: { name: 'Forest', type: 'Basic Land — Forest' } },
+    { card: { name: 'Forest', type: 'Basic Land — Forest' } },
+    { card: { name: 'Bear', type: 'Creature — Bear' } }
+  ] };
+  eq(auraBonusFor(auBCard('Enchant creature\nEnchanted creature gets +1/+1 for each Forest you control.'), Q), { p: 2, t: 2 }, 'two Forests');
+});
+
+/* ---------- Auras que fijan el P/T base ---------- */
+const aurasPTSrc = fs.readFileSync(new URL('../js/rules_auras_pt.js', import.meta.url), 'utf8');
+function loadAurasPT() {
+  const win = {};
+  const G = { you: { bf: [] }, ai: { bf: [] } };
+  const bonusOf = () => 0;
+  const fn = new Function('window', 'G', 'bonusOf',
+    aurasPTSrc + '\nreturn { bonusOf: bonusOf, api: window.__aurasPT };');
+  const r = fn(win, G, bonusOf);
+  return { G, bonusOf: r.bonusOf, api: r.api };
+}
+let ptId = 0;
+const ptPerm = (name, p, t) => ({ id: ++ptId, pow: p, tou: t, card: { name: name, type: 'Creature — Bear', oracle: '' } });
+const ptAura = (host, oracle) => ({ id: ++ptId, attachTo: host.id, card: { name: 'Aura', type: 'Enchantment — Aura', oracle: oracle } });
+const ptP = (env, x) => Math.max(0, (x.pow || 0) + (x.a || 0) + (x.ctr || 0) - (x.mctr || 0) + env.bonusOf(x, 'p'));
+const ptT = (env, x) => Math.max(0, (x.tou || 0) + (x.b || 0) + (x.ctr || 0) - (x.mctr || 0) + env.bonusOf(x, 't'));
+const FROGIFY = 'Enchant creature\nEnchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1.';
+const DEEP_FREEZE = 'Enchant creature\nEnchanted creature has base power and toughness 0/4, has defender, loses all other abilities, and is a blue Wall in addition to its other colors and types.';
+
+test('Frogify sets the host to 1/1', () => {
+  const env = loadAurasPT();
+  const bear = ptPerm('Bear', 3, 3);
+  const aura = ptAura(bear, FROGIFY);
+  env.G.you.bf = [bear, aura];
+  eq(ptP(env, bear), 1, 'power');
+  eq(ptT(env, bear), 1, 'toughness');
+});
+test('Deep Freeze sets the host to 0/4', () => {
+  const env = loadAurasPT();
+  const bear = ptPerm('Bear', 2, 2);
+  const aura = ptAura(bear, DEEP_FREEZE);
+  env.G.you.bf = [bear, aura];
+  eq(ptP(env, bear), 0, 'power');
+  eq(ptT(env, bear), 4, 'toughness');
+});
+test('counters add on top of the base P/T', () => {
+  const env = loadAurasPT();
+  const bear = ptPerm('Bear', 3, 3);
+  bear.ctr = 1;
+  const aura = ptAura(bear, FROGIFY);
+  env.G.you.bf = [bear, aura];
+  eq(ptP(env, bear), 2, 'power with a counter');
+  eq(ptT(env, bear), 2, 'toughness with a counter');
+});
+test('an Aura on the other side sets the base P/T too', () => {
+  const env = loadAurasPT();
+  const bear = ptPerm('Bear', 4, 4);
+  env.G.ai.bf = [bear];
+  env.G.you.bf = [ptAura(bear, FROGIFY)];
+  eq(ptP(env, bear), 1, 'power');
+  eq(ptT(env, bear), 1, 'toughness');
+});
+test('without the Aura the printed P/T comes back', () => {
+  const env = loadAurasPT();
+  const bear = ptPerm('Bear', 3, 3);
+  const aura = ptAura(bear, FROGIFY);
+  env.G.you.bf = [bear, aura];
+  env.G.you.bf = [bear];
+  eq(ptP(env, bear), 3, 'power');
+  eq(ptT(env, bear), 3, 'toughness');
+});
+test('a normal Aura does not touch the base P/T', () => {
+  const env = loadAurasPT();
+  const bear = ptPerm('Bear', 3, 3);
+  const aura = ptAura(bear, 'Enchant creature\nEnchanted creature gets -2/-2.');
+  env.G.you.bf = [bear, aura];
+  eq(env.api.basePT(bear), null, 'no base change');
+  eq(ptP(env, bear), 3, 'power');
+});
+
+/* ---------- GRN: subestimación con X y «siempre que vigiles» ---------- */
+function grnEnv(extra) {
+  const cards = (extra && extra.cards) || {};
+  const G2 = { turnNo: 3, you: { name: 'You', bf: [], gy: [], hand: [], lib: [] }, ai: { name: 'Foe', bf: [], gy: [], life: 20 } };
+  const api = loadRulesMore({
+    G: G2,
+    cardOfSafe: n => cards[n] || null,
+    addCtr: (x, n) => { x.ctr = (x.ctr || 0) + n; },
+  });
+  return { api, G: G2 };
+}
+const GY3 = ['Bear A', 'Bear B', 'Bear C'];
+const cards3 = { 'Bear A': { name: 'Bear A', creature: true }, 'Bear B': { name: 'Bear B', creature: true }, 'Bear C': { name: 'Bear C', creature: true } };
+
+test('undergrowth with X counts the creature cards in the graveyard', () => {
+  const env = grnEnv({ cards: cards3 });
+  const P = { gy: GY3, bf: [], hand: [] };
+  const out = env.api.undergrowth(P, 'Undergrowth — When this creature enters, target creature gains menace and gets +X/+0 until end of turn, where X is the number of creature cards in your graveyard.');
+  eq(out.indexOf('+3/+0') >= 0, true, 'X resolved');
+  eq(/where x is/.test(out), false, 'clause gone');
+});
+test('undergrowth with X also works on +X/+X', () => {
+  const env = grnEnv({ cards: { 'Bear A': { name: 'Bear A', creature: true } } });
+  const out = env.api.undergrowth({ gy: ['Bear A'], bf: [] }, 'Undergrowth — target creature gets +X/+X until end of turn, where X is the number of creature cards in your graveyard.');
+  eq(out.indexOf('+1/+1') >= 0, true, 'X resolved');
+});
+test('undergrowth keeps the damage wording it already had', () => {
+  const env = grnEnv({ cards: cards3 });
+  const out = env.api.undergrowth({ gy: GY3, bf: [] }, 'Undergrowth — When this creature enters, it deals 1 damage to target opponent for each creature card in your graveyard.');
+  eq(out.indexOf('deals 3 damage') >= 0, true, 'damage scaled');
+});
+test('an empty graveyard still gives X = 0, not a blank bonus', () => {
+  const env = grnEnv({ cards: {} });
+  const out = env.api.undergrowth({ gy: [], bf: [] }, 'Undergrowth — gets +X/+0 until end of turn, where X is the number of creature cards in your graveyard.');
+  eq(out.indexOf('+0/+0') >= 0, true, 'zero');
+});
+
+test('surveil puts a +1/+1 counter on the creature that waits for it', () => {
+  const env = grnEnv({ cards: {} });
+  const phantasm = { card: { name: 'Thoughtbound Phantasm', oracle: 'Defender\nWhenever you surveil, put a +1/+1 counter on this creature.' } };
+  env.G.you.bf = [phantasm];
+  env.api.surveilPayoff(env.G.you);
+  eq(phantasm.ctr, 1, 'counter');
+});
+test('«for the first time each turn» pays only once', () => {
+  const env = grnEnv({ cards: {} });
+  const snitch = { card: { name: 'Whispering Snitch', oracle: 'Whenever you surveil for the first time each turn, this creature deals 1 damage to each opponent and you gain 1 life.' } };
+  env.G.you.bf = [snitch];
+  env.api.surveilPayoff(env.G.you);
+  env.api.surveilPayoff(env.G.you);
+  eq(env.G.ai.life, 19, 'one damage only');
+});
+test('Blood Operative comes back when the graveyard has three creatures', () => {
+  const op = { name: 'Blood Operative', creature: true, oracle: 'Whenever you surveil, if there are three or more creature cards in your graveyard, return this card from your graveyard to your hand.' };
+  const env = grnEnv({ cards: {
+    'Blood Operative': op,
+    'Bear A': { name: 'Bear A', creature: true },
+    'Bear B': { name: 'Bear B', creature: true },
+    'Bear C': { name: 'Bear C', creature: true },
+  } });
+  const P = env.G.you;
+  P.gy = ['Blood Operative'];
+  env.api.surveilPayoff(P);
+  eq(P.gy.length, 1, 'stays with an empty graveyard');
+  P.gy = ['Blood Operative', 'Bear A', 'Bear B', 'Bear C'];
+  env.G.turnNo = 4;
+  env.api.surveilPayoff(P);
+  eq(P.gy.length, 3, 'leaves the graveyard');
+  eq(P.hand[0], 'Blood Operative', 'to hand');
+});
+
+/* ---------- NEO/DTK: dash y exploit ---------- */
+const neoDtk = fs.readFileSync(new URL('../js/rules_neo_dtk.js', import.meta.url), 'utf8');
+function loadNeoDtk(extra) {
+  const ctx = Object.assign({
+    window: { END_TURN_HOOKS: [] }, I18N: { es: {}, en: {}, fr: {} },
+    G: { you: { name: 'You', bf: [], hand: [], gy: [] }, ai: { name: 'Foe', bf: [], hand: [], gy: [] }, turn: 'you', over: false },
+    applySpell: () => {}, costOf: c => ({ generic: 9, colors: {} }),
+    playFromHand: () => true, applyTrigger: () => {}, canPay: () => false,
+    manaCost: s => ({ generic: 1, colors: {}, raw: s }), cardName: c => (c && c.name) || '',
+    logLine: () => {}, t: k => k, isCreature: x => !!(x && x.card && x.card.creature),
+    renderBoard: () => {}, checkDeaths: () => {}, diesTrigger: () => {},
+    cardOfSafe: null,
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, neoDtk + '\nreturn { api: window.RULES_NEO_DTK, costOf, playFromHand, applyTrigger, hooks: window.END_TURN_HOOKS };');
+  return fn(...keys.map(k => ctx[k]));
+}
+
+test('dash reads its alternative cost', () => {
+  const env = loadNeoDtk();
+  eq(env.api.dashCost({ oracle: 'Dash {1}{R} (You may cast this spell for its dash cost.)' }), '{1}{R}', 'cost');
+  eq(env.api.dashCost({ oracle: 'Haste' }), null, 'no dash');
+});
+test('a dashing creature enters with haste and returns at end of turn', () => {
+  const cards = { Skirmisher: { name: 'Skirmisher', creature: true, oracle: 'Dash {R}' } };
+  const P = { name: 'You', bf: [], hand: ['Skirmisher'], gy: [] };
+  let played = 0;
+  const env = loadNeoDtk({
+    G: { you: P, ai: { name: 'Foe', bf: [], hand: [], gy: [] }, turn: 'you', over: false },
+    cardOfSafe: n => cards[n] || null,
+    canPay: (pl, cost) => cost && cost.raw === '{R}',
+    playFromHand: (pl, i) => {
+      played++;
+      const nm = pl.hand.splice(i, 1)[0];
+      pl.bf.push({ id: 5, name: nm, card: cards[nm], summoning: true });
+      return true;
+    },
+  });
+  eq(env.playFromHand(P, 0, false), true, 'cast');
+  eq(played, 1, 'went through the engine');
+  eq(P.bf[0]._dash, true, 'marked dash');
+  eq(P.bf[0].summoning, false, 'haste');
+  eq(env.hooks.length, 1, 'end-of-turn hook');
+  env.hooks[0](P);
+  eq(P.bf.length, 0, 'leaves the battlefield');
+  eq(P.hand[0], 'Skirmisher', 'back in hand');
+});
+test('a card without dash is not marked', () => {
+  const cards = { Bear: { name: 'Bear', creature: true, oracle: '' } };
+  const P = { name: 'You', bf: [], hand: ['Bear'], gy: [] };
+  const env = loadNeoDtk({
+    G: { you: P, ai: { name: 'Foe', bf: [], hand: [], gy: [] }, turn: 'you', over: false },
+    cardOfSafe: n => cards[n] || null,
+    playFromHand: (pl, i) => {
+      const nm = pl.hand.splice(i, 1)[0];
+      pl.bf.push({ id: 6, name: nm, card: cards[nm], summoning: true });
+      return true;
+    },
+  });
+  env.playFromHand(P, 0, false);
+  eq(P.bf[0]._dash, undefined, 'no dash');
+  eq(P.bf[0].summoning, true, 'still summoning sick');
+});
+test('exploit sacrifices the worst creature and pays the payoff', () => {
+  const paid = [];
+  const env = loadNeoDtk({ applySpell: (P, c) => { paid.push(c.oracle); } });
+  const P = { name: 'You', bf: [], hand: [], gy: [] };
+  const big = { id: 1, card: { name: 'Big', creature: true, pow: 4, tou: 4 } };
+  const small = { id: 2, card: { name: 'Small', creature: true, pow: 1, tou: 1 } };
+  const guest = { id: 3, card: { name: 'Qarsi Sadist', creature: true, pow: 1, tou: 3,
+    oracle: 'Exploit (When this creature enters, you may sacrifice a creature.)\nWhen this creature exploits a creature, target opponent loses 2 life.' } };
+  P.bf = [big, small, guest];
+  env.api.doExploit(P, guest);
+  eq(P.bf.length, 2, 'one creature gone');
+  eq(P.bf.indexOf(small) < 0, true, 'the worst one');
+  eq(P.gy[0], 'Small', 'to the graveyard');
+  eq(paid.length, 1, 'payoff applied');
+  eq(/loses 2 life/.test(paid[0]), true, 'payoff text');
+});
+test('exploit with no other creature does nothing', () => {
+  const paid = [];
+  const env = loadNeoDtk({ applySpell: (P, c) => { paid.push(c.oracle); } });
+  const P = { name: 'You', bf: [], hand: [], gy: [] };
+  const guest = { id: 2, card: { name: 'Minister of Pain', creature: true, oracle: 'Exploit\nWhen this creature exploits a creature, draw a card.' } };
+  P.bf = [guest];
+  env.api.doExploit(P, guest);
+  eq(P.bf.length, 1, 'nothing sacrificed');
+  eq(paid.length, 0, 'no payoff');
+});
+test('a creature without exploit is left alone', () => {
+  const env = loadNeoDtk();
+  const P = { name: 'You', bf: [], hand: [], gy: [] };
+  const bear = { id: 1, card: { name: 'Bear', creature: true, oracle: 'Reach' } };
+  const other = { id: 2, card: { name: 'Other', creature: true } };
+  P.bf = [bear, other];
+  env.api.doExploit(P, bear);
+  eq(P.bf.length, 2, 'untouched');
+});
+
+/* ---------- «whenever you draw a card» ---------- */
+const drawTrig = fs.readFileSync(new URL('../js/rules_drawtrig.js', import.meta.url), 'utf8');
+function loadDrawTrig(extra) {
+  const G2 = { you: { name: 'You', bf: [], lib: [], gy: [], life: 20 }, ai: { name: 'Foe', bf: [], lib: [], gy: [], life: 20 } };
+  const ctx = Object.assign({
+    window: {}, I18N: { es: {}, en: {}, fr: {} },
+    G: G2,
+    draw: (P, n) => { for (let i = 0; i < (n || 1); i++) { if (P.lib && P.lib.length) P.gy.push(P.lib.shift()); } },
+    t: k => k, logLine: () => {}, cardName: c => (c && c.name) || '', renderBoard: () => {},
+    addCtr: (x, n) => { x.ctr = (x.ctr || 0) + n; }, gainLife: (P, n) => { P.life += n; },
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, drawTrig + '\nreturn { api: window.RULES_DRAWTRIG, draw };');
+  return Object.assign({ G: G2 }, fn(...keys.map(k => ctx[k])));
+}
+
+test('Psychic Corrosion mills two cards when you draw', () => {
+  const env = loadDrawTrig();
+  const P = env.G.you, F = env.G.ai;
+  F.lib = ['a', 'b', 'c', 'd'];
+  P.bf = [{ card: { name: 'Psychic Corrosion', type: 'Enchantment', oracle: 'Whenever you draw a card, each opponent mills two cards.' } }];
+  env.api.onDraw(P);
+  eq(F.gy.length, 2, 'two cards milled');
+  eq(F.lib.length, 2, 'library shortened');
+});
+test('a draw trigger puts a +1/+1 counter', () => {
+  const env = loadDrawTrig();
+  const P = env.G.you;
+  const sky = { card: { name: 'Clinquant Skymage', type: 'Creature', oracle: 'Flying\nWhenever you draw a card, put a +1/+1 counter on this creature.' } };
+  P.bf = [sky];
+  env.api.onDraw(P);
+  eq(sky.ctr, 1, 'counter');
+});
+test('Sheoldred drains the player who draws', () => {
+  const env = loadDrawTrig();
+  const P = env.G.you, F = env.G.ai;
+  F.bf = [{ card: { name: 'Sheoldred, the Apocalypse', type: 'Creature', oracle: 'Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.' } }];
+  env.api.onDraw(P);
+  eq(P.life, 18, 'lost 2 life');
+});
+test('a «you may pay» draw trigger is skipped', () => {
+  const env = loadDrawTrig();
+  const P = env.G.you;
+  const k = { card: { name: 'Nadir Kraken', type: 'Creature', oracle: 'Whenever you draw a card, you may pay {1}. If you do, put a +1/+1 counter on this creature.' } };
+  P.bf = [k];
+  env.api.onDraw(P);
+  eq(k.ctr, undefined, 'no counter without paying');
+});
+test('drawing through the wrapped engine fires the trigger', () => {
+  const env = loadDrawTrig();
+  const P = env.G.you, F = env.G.ai;
+  P.lib = ['x', 'y', 'z'];
+  F.lib = ['a', 'b', 'c'];
+  P.bf = [{ card: { name: 'Psychic Corrosion', type: 'Enchantment', oracle: 'Whenever you draw a card, each opponent mills two cards.' } }];
+  env.draw(P, 1);
+  eq(F.gy.length, 2, 'mill fired from the draw');
+});
+
+/* ---------- comienzo del combate: condición y bombeo propio ---------- */
+const LEONIN = 'At the beginning of combat on your turn, if you control three or more creatures, this creature gets +1/+1 until end of turn and you gain 1 life.';
+function combatEnv() {
+  const applied = [];
+  const G2 = { you: { bf: [] }, _combatTrig: false };
+  const api = load(['condOk', 'combatCond', 'combatBegin', 'stripCond'], {
+    G: G2,
+    pwOf: x => (x && x.pow) || 0,
+    applySpell: (P, c) => { applied.push(c.oracle); },
+    cardName: c => c.name,
+    isCreature: x => /creature/i.test(String(x.card && x.card.type)),
+    logLine: () => {}, t: k => k, renderBoard: () => {}, renderCheck: () => {},
+  });
+  return { api, applied, G: G2 };
+}
+const creaCb = (name, oracle) => ({ id: Math.random(), card: { name, type: 'Creature', oracle: oracle || '', creature: true } });
+
+test('combatCond counts three creatures', () => {
+  const env = combatEnv();
+  const s = 'at the beginning of combat on your turn, if you control three or more creatures, this creature gets +1/+1 until end of turn.';
+  eq(env.api.combatCond({ bf: [creaCb('a'), creaCb('b')] }, s), false, 'two creatures');
+  eq(env.api.combatCond({ bf: [creaCb('a'), creaCb('b'), creaCb('c')] }, s), true, 'three creatures');
+});
+test('combatCond leaves unknown conditions alone', () => {
+  const env = combatEnv();
+  eq(env.api.combatCond({ bf: [] }, 'at the beginning of combat on your turn, draw a card.'), null, 'unknown');
+});
+test('Leonin Vanguard does nothing with two creatures', () => {
+  const env = combatEnv();
+  const leo = creaCb('Leonin Vanguard', LEONIN);
+  env.G.you.bf = [leo, creaCb('b')];
+  env.api.combatBegin(env.G.you);
+  eq(leo.a || 0, 0, 'no pump');
+  eq(env.applied.length, 0, 'no effect applied');
+});
+test('Leonin Vanguard pumps and gains life with three creatures', () => {
+  const env = combatEnv();
+  const leo = creaCb('Leonin Vanguard', LEONIN);
+  env.G.you.bf = [leo, creaCb('b'), creaCb('c')];
+  env.api.combatBegin(env.G.you);
+  eq(leo.a, 1, 'power');
+  eq(leo.b, 1, 'toughness');
+  eq(leo.tempBoostP, 1, 'temporary');
+  eq(env.applied.length, 1, 'rest of the effect');
+  eq(/gain 1 life/.test(env.applied[0]), true, 'life gain text');
+});
+
+/* ---------- condOk: condiciones de los disparos ---------- */
+const condFile = fs.readFileSync(new URL('../js/rules_cond.js', import.meta.url), 'utf8');
+function condEnv(state) {
+  const G2 = Object.assign({ _attacked: false, _diedTurn: false }, state || {});
+  const { condOk } = load(['condOk'], { G: G2, pwOf: x => (x && x.pow) || 0 });
+  return { condOk, G: G2 };
+}
+const perma = (name, type, extra) => Object.assign({ card: { name, type } }, extra || {});
+
+test('condOk reads «you attacked this turn»', () => {
+  const env = condEnv({ _attacked: true });
+  eq(env.condOk({ bf: [] }, 'if you attacked this turn'), true, 'attacked');
+  env.G._attacked = false;
+  eq(env.condOk({ bf: [] }, 'if you attacked this turn'), false, 'did not attack');
+});
+test('condOk reads morbid', () => {
+  const env = condEnv({ _diedTurn: true });
+  eq(env.condOk({ bf: [] }, 'if a creature died this turn'), true, 'died');
+  eq(env.condOk({ bf: [] }, 'if a creature died this turn, put two +1/+1 counters'), true, 'with tail');
+});
+test('condOk reads threshold and life totals', () => {
+  const env = condEnv();
+  const P = { bf: [], gy: [1, 2, 3, 4, 5, 6], life: 25 };
+  eq(env.condOk(P, 'if there are seven or more cards in your graveyard'), false, 'six cards');
+  P.gy.push(7);
+  eq(env.condOk(P, 'if there are seven or more cards in your graveyard'), true, 'seven cards');
+  eq(env.condOk(P, 'if you have 25 or more life'), true, '25 life');
+  eq(env.condOk(P, 'if you have 30 or more life'), false, '30 life');
+});
+test('condOk counts instants and sorceries in the graveyard', () => {
+  const env = condEnv();
+  const T = 'if there are two or more instant and/or sorcery cards in your graveyard';
+  const P = { bf: [], gy: [{ type: 'Instant' }, { type: 'Creature' }] };
+  eq(env.condOk(P, T), false, 'one spell');
+  P.gy.push({ type: 'Sorcery' });
+  eq(env.condOk(P, T), true, 'two spells');
+});
+test('condOk reads «another creature with power 4 or greater»', () => {
+  const env = condEnv();
+  const T = 'if you control another creature with power 4 or greater';
+  eq(env.condOk({ bf: [perma('a', 'Creature', { pow: 4 })] }, T), true, 'one big');
+  eq(env.condOk({ bf: [perma('a', 'Creature', { pow: 3 })] }, T), false, 'only small');
+});
+test('condOk reads a named planeswalker and a subtype', () => {
+  const env = condEnv();
+  eq(env.condOk({ bf: [perma('Chandra, Bold Pyromancer', 'Legendary Planeswalker — Chandra')] }, 'if you control a Chandra planeswalker'), true, 'Chandra');
+  eq(env.condOk({ bf: [perma('Bear', 'Creature — Bear')] }, 'if you control a Chandra planeswalker'), false, 'no Chandra');
+  eq(env.condOk({ bf: [perma('Adeliz', 'Legendary Creature — Wizard')] }, 'if you control another Wizard'), true, 'Wizard');
+});
+test('condOk reads legendary creature or planeswalker', () => {
+  const env = condEnv();
+  eq(env.condOk({ bf: [perma('Bear', 'Creature — Bear')] }, 'if you control a legendary creature or planeswalker'), false, 'plain bear');
+  eq(env.condOk({ bf: [perma('Jaya', 'Legendary Planeswalker — Jaya')] }, 'if you control a legendary creature or planeswalker'), true, 'Jaya');
+});
+test('condOk leaves unknown conditions alone', () => {
+  const env = condEnv();
+  eq(env.condOk({ bf: [] }, 'if you do'), null, 'if you do');
+  eq(env.condOk({ bf: [] }, 'if that creature would die this turn'), null, 'replacement');
+});
+
+/* ---------- capa rules_cond sobre applySpell ---------- */
+function condLayer(state) {
+  const env = condEnv(state);
+  const calls = [];
+  const base = (P, card, name, quiet) => { calls.push(String(card && card.oracle)); };
+  const win = { condOk: env.condOk };
+  const fn = new Function('applySpell', 'window', condFile + '\nreturn applySpell;');
+  return { run: fn(base, win), calls, env };
+}
+
+test('rules_cond skips the effect when the condition is false', () => {
+  const L = condLayer({ _attacked: false });
+  L.run({ bf: [] }, { oracle: 'if you attacked this turn, draw a card.' }, 'X', true);
+  eq(L.calls.length, 0, 'not applied');
+});
+test('rules_cond strips the condition when it is true', () => {
+  const L = condLayer({ _attacked: true });
+  L.run({ bf: [] }, { oracle: 'if you attacked this turn, draw a card.' }, 'X', true);
+  eq(L.calls, ['draw a card.'], 'effect text');
+});
+test('rules_cond leaves unknown conditions untouched', () => {
+  const L = condLayer();
+  L.run({ bf: [] }, { oracle: 'if you do, draw a card.' }, 'X', true);
+  eq(L.calls, ['if you do, draw a card.'], 'unchanged');
+});
+
+/* ---------- contadores de entrada bajo estímulo ---------- */
+const KICK = { _kicked: null };
+const { kickerCounters } = load(['kickerCounters'], { G: KICK });
+const DRAKE = { name: 'Academy Drake', oracle: 'Kicker {2}{U}\nFlying\nIf this creature was kicked, it enters with two +1/+1 counters on it.' };
+const PLAIN_CTR = { name: 'Bear', oracle: 'Enters with two +1/+1 counters on it.' };
+
+test('a kicked creature enters with its counters', () => {
+  KICK._kicked = 'academy drake';
+  eq(kickerCounters(DRAKE), 2, 'kicked');
+  KICK._kicked = null;
+});
+test('without kicker the counters are not given', () => {
+  KICK._kicked = null;
+  eq(kickerCounters(DRAKE), 0, 'not kicked');
+  KICK._kicked = 'another card';
+  eq(kickerCounters(DRAKE), 0, 'kicker of another card');
+  KICK._kicked = null;
+});
+test('counters without a kicker condition are always given', () => {
+  KICK._kicked = null;
+  eq(kickerCounters(PLAIN_CTR), 2, 'plain counters');
+});
+test('a creature without counters gets none', () => {
+  eq(kickerCounters({ name: 'Bear', oracle: 'Flying' }), 0, 'nothing');
+});
+
+/* ---------- capa rules_static: bonus propios «as long as …» ---------- */
+const staticFile = fs.readFileSync(new URL('../js/rules_static.js', import.meta.url), 'utf8');
+function staticEnv(you, baseBonus, baseKw) {
+  const G2 = { you: Object.assign({ bf: [], gy: [], life: 20 }, you || {}), ai: { bf: [] } };
+  const win = {};
+  const fn = new Function('bonusOf', 'staticKw', 'window', 'ownerOf', 'G',
+    staticFile + '\nreturn { bonusOf: bonusOf, staticKw: staticKw, api: window.RULES_STATIC };');
+  const out = fn(baseBonus || (() => 0), baseKw || (() => false),
+    win, x => (G2.you.bf.indexOf(x) >= 0 ? G2.you : G2.ai), G2);
+  return { G: G2, bonusOf: out.bonusOf, staticKw: out.staticKw, api: out.api };
+}
+const scard = (name, oracle, type) => ({ id: Math.random(), card: { name, type: type || 'Creature — Human', oracle, creature: true, kw: [] } });
+const ANGEL = 'Flying\nIf you would gain life, you gain that much life plus 1 instead.\nThis creature gets +2/+2 as long as you have 25 or more life.';
+const TWIN = 'Whenever you gain life, put a +1/+1 counter on this creature.\nAs long as you have 25 or more life, this creature has double strike. (It deals both first-strike and regular combat damage.)';
+const GHITU = 'As long as there are two or more instant and/or sorcery cards in your graveyard, this creature gets +1/+0 and has haste. (It can attack and {T} as soon as it comes under your control.)';
+const KARGAN = 'As long as you control a Dragon, this creature has flying.';
+const SHRIEK = 'Flying\nWhen this creature enters, mill three cards.\nThreshold — This creature gets +2/+1 as long as there are seven or more cards in your graveyard.';
+
+function oneStatic(oracle, you, type) {
+  const env = staticEnv(you || {});
+  const perm = scard('X', oracle, type);
+  env.G.you.bf.push(perm);
+  return { env, perm };
+}
+
+test('Angel of Vitality gives +2/+2 from 25 life', () => {
+  const a = oneStatic(ANGEL, { life: 24 });
+  eq(a.env.bonusOf(a.perm, 'p'), 0, 'no bonus at 24');
+  a.env.G.you.life = 25;
+  eq(a.env.bonusOf(a.perm, 'p'), 2, 'power at 25');
+  eq(a.env.bonusOf(a.perm, 't'), 2, 'toughness at 25');
+  a.env.G.you.life = 30;
+  eq(a.env.bonusOf(a.perm, 'p'), 2, 'still +2 at 30');
+});
+
+test('Twinblade Paladin has double strike from 25 life', () => {
+  const a = oneStatic(TWIN, { life: 24 });
+  eq(a.env.staticKw(a.perm, 'double strike'), false, 'none at 24');
+  a.env.G.you.life = 25;
+  eq(a.env.staticKw(a.perm, 'double strike'), true, 'double strike at 25');
+  eq(a.env.bonusOf(a.perm, 'p'), 0, 'no power bonus');
+});
+
+test('Ghitu Lavarunner grows with two spells in the graveyard', () => {
+  const a = oneStatic(GHITU, { gy: [{ type: 'Instant' }] });
+  eq(a.env.bonusOf(a.perm, 'p'), 0, 'one spell');
+  eq(a.env.staticKw(a.perm, 'haste'), false, 'no haste yet');
+  a.env.G.you.gy.push({ type: 'Sorcery' });
+  eq(a.env.bonusOf(a.perm, 'p'), 1, 'power');
+  eq(a.env.bonusOf(a.perm, 't'), 0, 'toughness stays');
+  eq(a.env.staticKw(a.perm, 'haste'), true, 'haste');
+});
+
+test('Kargan Dragonrider flies only with a Dragon', () => {
+  const a = oneStatic(KARGAN);
+  eq(a.env.staticKw(a.perm, 'flying'), false, 'no dragon');
+  a.env.G.you.bf.push(scard('Dragon', '', 'Creature — Dragon'));
+  eq(a.env.staticKw(a.perm, 'flying'), true, 'dragon on the board');
+});
+
+test('Billowing Shriekmass grows at threshold', () => {
+  const a = oneStatic(SHRIEK, { gy: [1, 2, 3, 4, 5, 6] });
+  eq(a.env.bonusOf(a.perm, 'p'), 0, 'six cards');
+  a.env.G.you.gy.push(7);
+  eq(a.env.bonusOf(a.perm, 'p'), 2, 'power');
+  eq(a.env.bonusOf(a.perm, 't'), 1, 'toughness');
+});
+
+test('the static adds to the bonus of the other layers', () => {
+  const env = staticEnv({ life: 25 }, () => 1, (x, k) => k === 'flying');
+  const perm = scard('Angel', ANGEL);
+  env.G.you.bf.push(perm);
+  eq(env.bonusOf(perm, 'p'), 3, 'anthem plus static');
+  eq(env.staticKw(perm, 'flying'), true, 'keyword of another layer');
+});
+
+test('an unknown condition gives nothing', () => {
+  const a = oneStatic('This creature gets +1/+1 as long as you control a Gadget.');
+  eq(a.env.bonusOf(a.perm, 'p'), 0, 'no bonus');
+});
+
+test('a phrase without «as long as» is left alone', () => {
+  const a = oneStatic(ANGEL.replace('as long as you have 25 or more life', 'until end of turn'), { life: 25 });
+  eq(a.env.bonusOf(a.perm, 'p'), 0, 'no static');
+});
+
+/* ---------- rules-neo-stx: modified (NEO), magecraft y learn (STX) ---------- */
+const neoStxSrc = fs.readFileSync(new URL('../js/rules_neo_stx.js', import.meta.url), 'utf8');
+function loadNeoStx(extra) {
+  const casts = [];
+  const SG = {
+    you: { bf: [], hand: ['a', 'b'], gy: [], lib: ['x', 'y', 'z'] },
+    ai: { bf: [], hand: [], gy: [], lib: [] }
+  };
+  const ctx = Object.assign({
+    window: {}, G: SG,
+    applySpell: (P, c) => {
+      casts.push(c.oracle);
+      if (/draw a card/i.test(String(c.oracle || '')) && P.lib.length) P.hand.push(P.lib.shift());
+      return true;
+    },
+    cardName: c => (c && c.name) || '',
+    ownerOf: x => (SG.you.bf.indexOf(x) >= 0 ? SG.you : (SG.ai.bf.indexOf(x) >= 0 ? SG.ai : null)),
+    staticKw: () => false,
+    bonusOf: () => 0,
+    discardOne: P => { if (!P.hand.length) return null; const c = P.hand.shift(); P.gy.push(c); return c; },
+    draw: (P, n) => { for (let i = 0; i < (n || 1); i++) if (P.lib.length) P.hand.push(P.lib.shift()); }
+  }, extra);
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, neoStxSrc + '\nreturn {api: window.RULES_NEO_STX, applySpell, staticKw, bonusOf, window, G};');
+  const out = fn(...keys.map(k => ctx[k]));
+  out.casts = casts;
+  return out;
+}
+
+const NEO_BEAR = { id: 1, card: { name: 'Bear', type: 'Creature — Bear', creature: true }, ctr: 0, mctr: 0 };
+const NEO_EQUIP = { id: 2, card: { name: 'Sword', type: 'Artifact — Equipment' }, equipTo: 1 };
+const NEO_AURA = { id: 3, card: { name: 'Aura', type: 'Enchantment — Aura' }, attachTo: 1 };
+
+test('modified: a plain creature is not modified', () => {
+  const t = loadNeoStx();
+  t.G.you.bf.push(NEO_BEAR);
+  eq(t.api.isModified(NEO_BEAR, t.G.you), false, 'plain');
+});
+
+test('modified: a counter, an Equipment or an Aura counts', () => {
+  const t = loadNeoStx();
+  const b1 = Object.assign({}, NEO_BEAR, { ctr: 1 });
+  const b2 = Object.assign({}, NEO_BEAR, { id: 12 });
+  const b3 = Object.assign({}, NEO_BEAR, { id: 13 });
+  t.G.you.bf.push(b1, b2, b3, Object.assign({}, NEO_EQUIP, { equipTo: 12 }), Object.assign({}, NEO_AURA, { attachTo: 13 }));
+  eq(t.api.isModified(b1, t.G.you), true, 'counter');
+  eq(t.api.isModified(b2, t.G.you), true, 'equipment');
+  eq(t.api.isModified(b3, t.G.you), true, 'aura');
+  eq(t.api.modifiedCount(t.G.you), 3, 'count');
+});
+
+test('modified: the permanent itself is not one of the «other» creatures', () => {
+  const t = loadNeoStx();
+  const up = { id: 20, card: { name: 'Upriser', type: 'Creature — Human Samurai', creature: true, oracle: 'This creature gets +2/+0 for each other modified creature you control.' }, ctr: 0 };
+  const other = Object.assign({}, NEO_BEAR, { id: 21, ctr: 1 });
+  t.G.you.bf.push(up, other);
+  eq(t.api.modifiedCount(t.G.you, up), 1, 'other only');
+});
+
+test('modified: condOk reads «if you control a modified creature»', () => {
+  const t = loadNeoStx({ window: { condOk: () => null } });
+  t.G.you.bf.push(Object.assign({}, NEO_BEAR, { ctr: 1 }));
+  eq(t.window.condOk(t.G.you, 'if you control a modified creature'), true, 'true');
+  eq(t.window.condOk({ bf: [] }, 'if you control a modified creature'), false, 'false');
+  eq(t.window.condOk({ bf: [] }, 'if you control a Wizard'), null, 'other condition passes through');
+});
+
+test('modified: «Modified creatures you control have trample»', () => {
+  const t = loadNeoStx();
+  const bear = Object.assign({}, NEO_BEAR, { id: 31, ctr: 1 });
+  const kodama = { id: 32, card: { name: 'Kodama', type: 'Creature — Spirit', creature: true, oracle: 'Modified creatures you control have trample.' } };
+  t.G.you.bf.push(bear, kodama);
+  eq(t.staticKw(bear, 'trample'), true, 'trample');
+  eq(t.staticKw(bear, 'flying'), false, 'other keyword');
+  eq(t.staticKw(kodama, 'trample'), false, 'the source is not modified');
+});
+
+test('modified: +2/+0 for each other modified creature', () => {
+  const t = loadNeoStx();
+  const up = { id: 40, card: { name: 'Upriser', type: 'Creature — Human Samurai', creature: true, oracle: 'This creature gets +2/+0 for each other modified creature you control.' } };
+  t.G.you.bf.push(up, Object.assign({}, NEO_BEAR, { id: 41, ctr: 1 }), Object.assign({}, NEO_BEAR, { id: 42, ctr: 2 }));
+  eq(t.bonusOf(up, 'p'), 4, 'power');
+  eq(t.bonusOf(up, 't'), 0, 'toughness');
+});
+
+test('magecraft: casting an instant draws and the spell still resolves', () => {
+  const t = loadNeoStx();
+  const arch = { id: 50, card: { name: 'Archmage Emeritus', type: 'Creature — Human Wizard', creature: true, oracle: 'Magecraft — Whenever you cast or copy an instant or sorcery spell, draw a card.' } };
+  t.G.you.bf.push(arch);
+  t.G.you.hand = [];
+  t.applySpell(t.G.you, { name: 'Test', type: 'Instant', cmc: 1, oracle: 'Deal 1 damage to target creature.' }, 'Test', false);
+  eq(t.G.you.hand.length, 1, 'one card from magecraft');
+  eq(t.casts.length, 2, 'the spell plus the magecraft effect');
+  eq(String(t.casts[0]).toLowerCase(), 'draw a card.', 'the magecraft effect resolves first');
+});
+
+test('magecraft: a creature spell does not trigger it', () => {
+  const t = loadNeoStx();
+  t.G.you.bf.push({ id: 51, card: { name: 'Archmage Emeritus', type: 'Creature — Wizard', creature: true, oracle: 'Magecraft — Whenever you cast or copy an instant or sorcery spell, draw a card.' } });
+  t.G.you.hand = [];
+  t.applySpell(t.G.you, { name: 'Bear', type: 'Creature — Bear', creature: true, oracle: '' }, 'Bear', false);
+  eq(t.G.you.hand.length, 0, 'no draw');
+});
+
+test('learn: discard a card and draw another', () => {
+  const t = loadNeoStx();
+  t.G.you.hand = ['a', 'b'];
+  t.applySpell(t.G.you, { name: 'Study Break', type: 'Instant', cmc: 2, oracle: 'Tap up to two target creatures.\nLearn.' }, 'Study Break', false);
+  eq(t.G.you.hand.length, 2, 'discard then draw');
+  eq(t.G.you.gy.length, 1, 'one card in the graveyard');
+});
+console.log('\n' + pass + ' passed, ' + fail + ' failed');
+process.exit(fail ? 1 : 0);

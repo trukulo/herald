@@ -33,6 +33,10 @@
   const who = P => (P && P === G.you ? 'you' : 'ai');
   const nameOf = x => { try { return cardName(x && x.card ? x.card : x); } catch (e) { return (x && (x.name || (x.card && x.card.name))) || ''; } };
   const other = P => (P === G.you ? G.ai : G.you);
+  /* nombre inglés de la carta, además del que se pinta en la mesa (que puede
+     estar traducido): con CLANG=es, `nameOf` da «Zona de explosión» */
+  const enName = x => String((x && (x.card ? x.card.name : x.name)) || '');
+  const named = (x, rx) => rx.test(enName(x)) || rx.test(nameOf(x));
 
   try {
     if (typeof I18N === 'object' && I18N) {
@@ -100,7 +104,7 @@
 
   /* final de tu turno: dos o más con mira en la mesa rival → una al azar */
   function endZap(P) {
-    if (!P || !(P.bf || []).some(x => x.card && BOMB.test(nameOf(x)))) return 0;
+    if (!P || !(P.bf || []).some(x => x.card && named(x, BOMB))) return 0;
     const foe = other(P);
     const pool = ((foe && foe.bf) || []).filter(x => x && (x.aim || 0) > 0);
     if (pool.length < 2) return 0;
@@ -153,14 +157,18 @@
     return pool.length;
   }
 
-  if (typeof useAbility === 'function') {
-    const useBase = useAbility;
-    useAbility = function (P, perm, a, quiet) {
-      const charge = (a && /charge counters on this (?:land|permanent)/i.test(a.eff || '')) ? (perm && perm.charge) || 0 : null;
-      if (charge != null) pendingCharge = charge;
-      try { return useBase.apply(this, arguments); }
-      finally { pendingCharge = null; }
-    };
+  /* La habilidad de {3} se sacrifica a sí misma, así que al resolver ya no
+     queda el permanente del que leer los contadores: se guardan al activarla,
+     por el gancho de habilidades del motor (`window.ABILITY_HOOKS`). */
+  if (typeof window !== 'undefined') {
+    (window.ABILITY_HOOKS = window.ABILITY_HOOKS || []).push((P, perm, a) => {
+      try {
+        if (!perm || !a) return;
+        if (named(perm, ZONE) && /charge counters on this (?:land|permanent)/i.test(String(a.eff || ''))) {
+          pendingCharge = (perm.charge || 0);
+        }
+      } catch (e) {}
+    });
   }
 
   /* ---------- gancho de texto ---------- */
@@ -179,7 +187,7 @@
 
     /* destrucción por contadores de carga (Blast Zone) */
     if (/destroy each nonland permanent with mana value equal to the number of charge counters/i.test(text)) {
-      const src = (P.bf || []).find(x => x && x.card && ZONE.test(nameOf(x)));
+      const src = (P.bf || []).find(x => x && x.card && named(x, ZONE));
       const n = src ? (src.charge || 0) : (pendingCharge || 0);
       destroyByCharge(n);
       return true;
@@ -190,9 +198,10 @@
 
   /* ---------- botón «{X}{X}, {T}: put X charge counters» ---------- */
   function chargeButton(P, perm) {
-    if (!perm || !perm.card || !ZONE.test(nameOf(perm)) || perm.tapped) return;
+    if (!perm || !perm.card || !named(perm, ZONE) || perm.tapped) return;
     if (!(G.turn === 'you' && (G.phase === 'main1' || G.phase === 'main2'))) return;
-    const el = document.querySelector(`#jYouBf .bcard[data-perm="${perm.id}"]`);
+    /* las tierras se pintan en `#jYouLand`, no en `#jYouBf` */
+    const el = document.querySelector(`#jYouBf .bcard[data-perm="${perm.id}"], #jYouLand .bcard[data-perm="${perm.id}"]`);
     if (!el || el.querySelector('.rules-charge')) return;
     const b = document.createElement('button');
     b.className = 'rules-charge';
@@ -219,8 +228,10 @@
         log(T('rbm.charge', { n: perm.charge }), who(P));
         try { renderBoard(); } catch (e) {}
       };
-      if (typeof picker === 'function' && P === G.you && !(typeof autoPilot === 'function' && autoPilot())) {
-        picker(T('rbm.xcost'), T('rbm.xsub'), opts, i => {
+      const pk = (window.RULES && typeof window.RULES.picker === 'function') ? window.RULES.picker
+        : (typeof picker === 'function' ? picker : null);
+      if (pk && P === G.you && !(typeof autoPilot === 'function' && autoPilot())) {
+        pk(T('rbm.xcost'), T('rbm.xsub'), opts, i => {
           const x = max - i;
           if (opts[i] && !opts[i].dis) useX(x);
         });

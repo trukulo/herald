@@ -647,7 +647,17 @@
     };
   }
 
+  /* el idioma de la web cambia sin recargar: el panel se rehace en el nuevo */
+  function followLang() {
+    var l = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
+    if (!TX[l]) l = 'es';
+    if (l === LG) return;
+    LG = l;
+    render();
+  }
+
   function boot() {
+    document.addEventListener('langchange', followLang);
     buildPanel();
     hook();
     var rb = document.getElementById('jRestart');

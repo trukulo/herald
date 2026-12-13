@@ -90,6 +90,15 @@
       if (window.__capColl && window.__capColl.copyCurrent) window.__capColl.copyCurrent();
     });
     act.appendChild(bCopy);
+    /* enlace para compartir: el mazo viaja en el ancla, sin servidor */
+    var bShare = document.createElement('button');
+    bShare.type = 'button'; bShare.className = 'btn sec sm'; bShare.id = 'ccShare';
+    bShare.textContent = ES ? '🔗 Enlace' : '🔗 Link';
+    bShare.title = ES ? 'Copia un enlace que abre esta colección en otro navegador (el mazo va dentro del enlace)' : 'Copies a link that opens this collection in another browser (the deck is inside the link)';
+    bShare.addEventListener('click', function () {
+      try { window.__heraldShare.copy(window.__capColl.current()); } catch (e) {}
+    });
+    act.appendChild(bShare);
 
     /* ajustes de la colección */
     var det = document.createElement('details');

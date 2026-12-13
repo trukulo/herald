@@ -89,6 +89,9 @@
       grpArtifact: 'Artefactos', grpPlaneswalker: 'Planeswalkers', grpLand: 'Tierras', grpOther: 'Otras',
       setsTitle: 'Colecciones jugables: expansiones principales desde 2015', setsHint: 'Solo expansiones principales (premier sets) desde 2015 y con al menos 12 cartas legales por color: 8 básicas completan el paquete.', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores, rarezas y tipos', setsFilter: 'Filtrar set…', notPremier: '«{s}» no es una expansión principal (premier set). Vale cualquier set de tipo expansión o core; no valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.', notPremierBadge: 'Set no principal',
       setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceNoTop3: 'Precio sin top 3',
+      setsStrength: 'Fuerza', setsStrengthNone: 'Sin datos',
+      setsStrengthTip: '{n} partidas simuladas entre las 10 parejas del set y las de los otros 15 ({d}).',
+      setsStrengthNote: 'Fuerza: estrellas según el porcentaje de victorias en simulaciones IA contra los otros 15 sets (5 ≥ 57 %, 4 ≥ 53 %, 3 ≥ 48 %, 2 ≥ 45 %, 1 < 45 %; media del campo 50 %).',
       diffTitle: 'Dificultad estimada para montar la colección según el mínimo de cartas legales por color.',
       diff1: 'Muy fácil', diff2: 'Fácil', diff3: 'Media', diff4: 'Difícil', diff5: 'Muy difícil',
       setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» suma todas las cartas; «Precio sin top 3» resta las tres cartas más caras del set, para ver lo que cuesta sin las bombas.',
@@ -144,6 +147,9 @@
       grpArtifact: 'Artifacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Lands', grpOther: 'Other',
       setsTitle: 'Playable collections: premier sets since 2015', setsHint: 'Only premier sets from 2015 on, with at least 12 legal cards per colour: 8 basics complete the pack.', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours, rarities and types', setsFilter: 'Filter set…', notPremier: '“{s}” is not a premier set. Any expansion or core set works; Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath do not.', notPremierBadge: 'Not a premier set',
       setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceNoTop3: 'Price without top 3',
+      setsStrength: 'Strength', setsStrengthNone: 'No data',
+      setsStrengthTip: '{n} games simulated between the set\u2019s 10 pairs and those of the other 15 sets ({d}).',
+      setsStrengthNote: 'Strength: stars from the win rate in AI simulations against the other 15 sets (5 ≥ 57 %, 4 ≥ 53 %, 3 ≥ 48 %, 2 ≥ 45 %, 1 < 45 %; the field averages 50 %).',
       diffTitle: 'Estimated difficulty for building the collection, based on the minimum legal cards per colour.',
       diff1: 'Very easy', diff2: 'Easy', diff3: 'Medium', diff4: 'Hard', diff5: 'Very hard',
       setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” adds every card; “Price without top 3” takes away the three most expensive cards, to show the set without its bombs.',
@@ -180,6 +186,9 @@
       grpArtifact: 'Artefacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Terrains', grpOther: 'Autres',
       setsTitle: 'Collections jouables : extensions principales depuis 2015', setsHint: 'Uniquement les extensions principales depuis 2015, avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet.', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs, raretés et types', setsFilter: 'Filtrer le set…', notPremier: '« {s} » n’est pas une extension principale. Tout set de type extension ou core convient ; Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.', notPremierBadge: 'Set non principal',
       setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceNoTop3: 'Prix sans top 3',
+      setsStrength: 'Force', setsStrengthNone: 'Sans données',
+      setsStrengthTip: '{n} parties simulées entre les 10 paires du set et celles des 15 autres sets ({d}).',
+      setsStrengthNote: 'Force : étoiles d\u2019après le taux de victoire en simulation IA contre les 15 autres sets (5 ≥ 57 %, 4 ≥ 53 %, 3 ≥ 48 %, 2 ≥ 45 %, 1 < 45 % ; moyenne du terrain 50 %).',
       diffTitle: 'Difficulté estimée pour monter la collection selon le minimum de cartes légales par couleur.',
       diff1: 'Très facile', diff2: 'Facile', diff3: 'Moyenne', diff4: 'Difficile', diff5: 'Très difficile',
       setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » additionne toutes les cartes ; « Prix sans top 3 » retire les trois cartes les plus chères, pour voir le set sans ses bombes.',
@@ -207,21 +216,27 @@
     undoDone: 'Cambio deshecho.', undoNone: 'No hay nada que deshacer.', dupDone: 'Duplicada como «{name}».',
     coachT: 'Avisos del sobre', coachInter: 'Falta interacción: ningún hechizo para quitar o frenar criaturas.', coachCurve: 'Curva alta: demasiadas criaturas de coste 4 o más.',
     coachLow: 'Pocas criaturas baratas: hacen falta al menos 3 de coste 2 o menos.', coachStar: 'Sin candidatas a heraldo: añade una criatura de coste 3 o más con habilidad.',
-    coachRare: 'Muchas raras o míticas: sube el precio y se parece poco a un sobre real.',     coachOk: 'Curva, interacción y heraldos en orden.' });
+    coachRare: 'Muchas raras o míticas: sube el precio y se parece poco a un sobre real.',     coachOk: 'Curva, interacción y heraldos en orden.',
+    bestT: 'La mejor carta para este sobre', bestScore: 'Nota', bestAdd: 'Añadir', bestWhy: 'Por qué',
+    bestTip: 'Mira lo que ya tienes: valor, sinergia con tus cartas, huecos de curva y de función.' });
   Object.assign(TX.en, { autoFill: 'Complete with criteria', autoFillTip: 'Fills what is missing using the generator’s criteria: curve, rarity, interaction and heralds; keeps what you already chose.',
     undo: 'Undo', dupBtn: 'Duplicate', copySuffix: 'copy', autoDone: 'Pack completed: {n} cards added.', autoNothing: 'Nothing to complete: the pack is already full.',
     copyList: 'Copy list', copyListDone: 'List copied: {n} names.', copyListEmpty: 'The collection has no cards.', copyListFail: 'Could not copy the list.', copyListTip: 'Copies the names by colour (“W - your language name — English name”), sorted by your language.',
     undoDone: 'Change undone.', undoNone: 'Nothing to undo.', dupDone: 'Duplicated as “{name}”.',
     coachT: 'Pack warnings', coachInter: 'No interaction: no spell to remove or slow creatures.', coachCurve: 'High curve: too many creatures costing 4 or more.',
     coachLow: 'Few cheap creatures: you need at least 3 costing 2 or less.', coachStar: 'No herald candidates: add a creature costing 3+ with an ability.',
-    coachRare: 'Many rares or mythics: it gets expensive and looks little like a real pack.',     coachOk: 'Curve, interaction and heralds look fine.' });
+    coachRare: 'Many rares or mythics: it gets expensive and looks little like a real pack.',     coachOk: 'Curve, interaction and heralds look fine.',
+    bestT: 'The best card for this pack', bestScore: 'Score', bestAdd: 'Add', bestWhy: 'Why',
+    bestTip: 'It reads what you already have: value, synergy with your cards, curve and role gaps.' });
   Object.assign(TX.fr, { autoFill: 'Compléter avec critères', autoFillTip: 'Remplit ce qui manque avec les critères du générateur : courbe, rareté, interaction et hérauts ; garde vos choix.',
     undo: 'Annuler', dupBtn: 'Dupliquer', copySuffix: 'copie', autoDone: 'Booster complété : {n} cartes ajoutées.', autoNothing: 'Rien à compléter : le booster est déjà plein.',
     copyList: 'Copier la liste', copyListDone: 'Liste copiée : {n} noms.', copyListEmpty: 'La collection n’a pas de cartes.', copyListFail: 'Impossible de copier la liste.', copyListTip: 'Copie les noms par couleur (« W - nom dans votre langue — nom en anglais »), triés par votre langue.',
     undoDone: 'Modification annulée.', undoNone: 'Rien à annuler.', dupDone: 'Dupliquée sous « {name} ».',
     coachT: 'Alertes du booster', coachInter: 'Pas d’interaction : aucun sort pour retirer ou ralentir des créatures.', coachCurve: 'Courbe haute : trop de créatures à coût 4 ou plus.',
     coachLow: 'Peu de créatures bon marché : il en faut au moins 3 à coût 2 ou moins.', coachStar: 'Aucun héraut possible : ajoutez une créature de coût 3+ avec une capacité.',
-    coachRare: 'Beaucoup de rares ou mythiques : le prix monte et ça ressemble peu à un vrai booster.',     coachOk: 'Courbe, interaction et hérauts en ordre.' });
+    coachRare: 'Beaucoup de rares ou mythiques : le prix monte et ça ressemble peu à un vrai booster.',     coachOk: 'Courbe, interaction et hérauts en ordre.',
+    bestT: 'La meilleure carte pour ce paquet', bestScore: 'Note', bestAdd: 'Ajouter', bestWhy: 'Pourquoi',
+    bestTip: 'Il regarde ce que vous avez : valeur, synergie avec vos cartes, trous de courbe et de rôle.' });
   function el(id) { return document.getElementById(id); }
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -757,6 +772,7 @@
       return '<button class="btn sec sm" type="button" data-addavail="' + esc(name) + '">+</button>';
     };
     if (view === 'cards') {
+      wrap.className = 'cardlist bcards';
       wrap.innerHTML = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;padding:4px">' +
         avail.slice(0, 200).map(function (c) {
           var img = cardThumb(c);
@@ -834,6 +850,37 @@
     return '<div class="hp-coach' + (ok ? ' ok' : '') + '"><b>' + esc(t('coachT')) + '</b><ul>' +
       (ok ? '<li>' + esc(t('coachOk')) + '</li>' : msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('')) + '</ul></div>';
   }
+  /* La mejor carta que queda para este sobre, con el motivo. Lee lo que ya
+     hay: valor, sinergia, huecos de curva y de función (`js/pack_ai.js`). */
+  function bestHtml(list) {
+    var AI = window.__packAI;
+    if (!AI || !S.poolSet) return '';
+    var cards = (S.pool || []).filter(function (c) { return (c.ci || [])[0] === S.color && !c.land; });
+    if (!cards.length) return '';
+    var real = (list || []).map(function (x) { return poolNamed(x.name); }).filter(Boolean);
+    var pick;
+    try { pick = AI.pickBest(cards, real); } catch (e) { return ''; }
+    if (!pick || !pick.card) return '';
+    var c = pick.card;
+    var img = c.img || c.sm || '';
+    return '<div class="panel flat" style="margin-top:10px">' +
+      '<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+        '<h3 style="margin:0">' + esc(t('bestT')) + '</h3>' +
+        '<span class="badge sm" title="' + esc(t('bestScore')) + '">' + pick.score.toFixed(1) + '/10</span>' +
+      '</div>' +
+      '<p class="mu xs" style="margin:4px 0 8px">' + esc(t('bestTip')) + '</p>' +
+      '<div class="row" style="align-items:flex-start;gap:10px;flex-wrap:wrap">' +
+        (img ? '<img src="' + esc(img) + '" alt="' + esc(displayName(c)) + '" loading="lazy" style="width:92px;border-radius:6px">' : '') +
+        '<div style="flex:1;min-width:180px">' +
+          '<div style="font-weight:700">' + esc(displayName(c)) + ' <span class="mu xs">' + esc(AI.brief(c)) + '</span></div>' +
+          '<ul class="mu xs" style="margin:6px 0 8px 16px;padding:0;line-height:1.45">' +
+            pick.reasons.map(function (r) { return '<li>' + esc(r) + '</li>'; }).join('') +
+          '</ul>' +
+          '<button class="btn sec sm" type="button" data-addavail="' + esc(c.name) + '">' + esc(t('bestAdd')) + '</button>' +
+        '</div>' +
+      '</div></div>';
+  }
+
   function renderAnalysis() {
     var wrap = el('ccAnalysis');
     if (!wrap) return;
@@ -889,7 +936,8 @@
       '<div class="mu xs" style="margin-bottom:4px;font-weight:600">' + esc(t('priceTotal')) + ': $' + priceTotal.toFixed(2) + '</div>' +
       coachHtml(list) +
       '</div>' +
-      tplHtml(basics, creatures, spells);
+      tplHtml(basics, creatures, spells) +
+      bestHtml(list);
   }
   /* Dificultad estimada: menos cartas legales por color = menos opciones para montar
      el sobre y, por tanto, más difícil. No mide complejidad de mecánicas. */
@@ -999,18 +1047,39 @@
     if (!wrap) return;
     /* Solo colecciones jugables: al menos 12 cartas legales por color
        (las 8 tierras básicas completan el paquete de 20). */
+    /* Fuerza medida en simulaciones IA (`js/set_ratings.js`). Se calcula antes
+       de ordenar: los sets medidos van primero. */
+    var RAT = null;
+    try { RAT = window.__setRatings ? window.__setRatings.report() : null; } catch (e) { RAT = null; }
+    var bySet = {};
+    if (RAT && RAT.rows) RAT.rows.forEach(function (r) { bySet[String(r.set).toUpperCase()] = r; });
     var list = SET_STATS.filter(function (s) {
       if (EXCLUDED_SETS[String(s.code || '').toUpperCase()]) return false;
       if (s.premier === false) return false;
       if (String(s.released || '').slice(0, 4) < '2015') return false;
       return ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
     }).sort(function (a, b) {
+      var ra = bySet[String(a.code || '').toUpperCase()] ? 1 : 0;
+      var rb = bySet[String(b.code || '').toUpperCase()] ? 1 : 0;
+      if (ra !== rb) return rb - ra;
+      if (ra && rb) return bySet[String(b.code).toUpperCase()].wr - bySet[String(a.code).toUpperCase()].wr;
       return String(b.released || '').localeCompare(String(a.released || ''));
     });
     var lastPrice = Object.keys(SET_PRICES).map(function (k) {
       return SET_PRICES[k] && SET_PRICES[k].updated;
     }).filter(Boolean).sort().pop() || '';
     var priceHint = t('setsPriceHint') + (lastPrice ? ' ' + t('setsPriceUpdated', { d: lastPrice }) : '');
+    function strengthCell(code) {
+      var r = bySet[String(code).toUpperCase()];
+      if (!r) return '<span class="mu xs">' + esc(t('setsStrengthNone')) + '</span>';
+      var stars = '';
+      for (var i = 0; i < 5; i++) stars += i < r.stars ? '★' : '☆';
+      var when = r.games && RAT.at ? new Date(RAT.at).toLocaleDateString() : '';
+      var tip = t('setsStrengthTip', { n: r.games, d: when });
+      var pc = (Math.round(r.wr * 1000) / 10).toFixed(1).replace('.', ',');
+      return '<span title="' + esc(tip) + '" style="white-space:nowrap"><b style="color:#f0c040;letter-spacing:1px">' + stars +
+        '</b><br><span class="mu xs">' + pc + ' %</span></span>';
+    }
     var html = '<div class="mu xs" style="margin-bottom:8px">' + esc(t('setsHint')) + '</div>' +
       '<div class="row tight" style="margin:0 0 8px;align-items:center">' +
         '<input id="ccSetFilter" autocomplete="off" placeholder="' + esc(t('setsFilter')) + '" style="flex:1;min-width:180px">' +
@@ -1018,7 +1087,7 @@
       '</div>' +
       '<div style="max-height:560px;overflow:auto;border:1px solid #ffffff12;border-radius:8px">' +
       '<table class="cc-sets" style="width:100%;border-collapse:collapse;font-size:12px">' +
-      '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th title="' + esc(t('setsPriceNoTop3')) + '">' + esc(t('setsPriceNoTop3')) + '</th></tr></thead>';
+      '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsStrength')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th title="' + esc(t('setsPriceNoTop3')) + '">' + esc(t('setsPriceNoTop3')) + '</th></tr></thead>';
     list.forEach(function (s) {
       var ok = ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
       var price = SET_PRICES[s.code] || null;
@@ -1036,18 +1105,20 @@
         '<td>' + s.total + '</td>' +
         '<td>' + s.colors.W + '</td><td>' + s.colors.U + '</td><td>' + s.colors.B + '</td><td>' + s.colors.R + '</td><td>' + s.colors.G + '</td>' +
         '<td>' + (ok ? esc(t('yes')) : esc(t('no'))) + '</td>' +
+        '<td style="text-align:center">' + strengthCell(s.code) + '</td>' +
         '<td style="text-align:center">' + diffHtml(setDifficulty(s)) + '</td>' +
         '<td style="text-align:right">' + moneyCell(price && price.set, price && price.updated) + '</td>' +
         '<td style="text-align:right" title="' + esc(noTop3Title) + '">' + (price && price.noTop3 != null ? '$' + Number(price.noTop3).toFixed(2) : '<span class="mu xs">—</span>') + '</td>' +
         '</tr>' +
-        '<tr><td colspan="11" style="padding:0 0 6px"><details><summary class="mu xs">' + esc(t('details')) + '</summary>' +
+        '<tr><td colspan="12" style="padding:0 0 6px"><details><summary class="mu xs">' + esc(t('details')) + '</summary>' +
         '<div class="mu xs" style="padding:4px 0">' + esc(det) + '</div>' +
         '<div class="mu xs" style="padding:0 0 4px">' + typeTxt + '</div>' +
         '</details></td></tr>' +
         '</tbody>';
     });
     html += '</table></div>' +
-      '<div class="mu xs" style="margin-top:6px">' + esc(priceHint) + '</div>';
+      '<div class="mu xs" style="margin-top:6px">' + esc(priceHint) + '</div>' +
+      '<div class="mu xs" style="margin-top:4px">' + esc(t('setsStrengthNote')) + '</div>';
     wrap.innerHTML = html;
     var filter = el('ccSetFilter'), count = el('ccSetCount');
     function applyFilter() {
@@ -1372,6 +1443,35 @@
     }).catch(function () { say(t('copyListFail'), true); });
   }
 
+  /* ---------- abrir una colección de fuera (enlace compartido o lista pegada) ----------
+     Llega con los nombres; las imágenes se resuelven del pool del set. */
+  function loadShared(data) {
+    var c = normCollection(data);
+    S.idx = -1;
+    S.name = c.name || (String(c.lang).slice(0, 2) === 'en' ? 'Shared deck' : 'Mazo compartido');
+    S.set = c.set || 'fdn';
+    S.lang = c.lang || 'es';
+    S.color = 'W';
+    S.packs = c.packs;
+    var code = String(S.set).toLowerCase();
+    S.pool = S.poolCache[code] || [];
+    S.poolSet = S.poolCache[code] ? code : '';
+    undoReset();
+    render();
+    return loadPool().then(function () {
+      COLORS.forEach(function (col) {
+        (S.packs[col] || []).forEach(function (x) {
+          if (x.img) return;
+          var p = poolNamed(x.name);
+          if (p) { x.img = p.img || ''; x.sm = p.sm || p.img || ''; }
+        });
+      });
+      hydrateMana();
+      render();
+      return true;
+    });
+  }
+
   /* ---------- construcción de la sección ---------- */
   function build() {
     var sec = document.getElementById('sobres');
@@ -1526,6 +1626,11 @@
       S.packs[S.color] = (S.packs[S.color] || []).filter(function (x) { return String(x && x.name || '').toLowerCase() !== nm3; });
       renderAll();
     });
+    /* la sugerencia vive en el análisis: el botón añade la carta como cualquier otra */
+    if (el('ccAnalysis')) el('ccAnalysis').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-addavail]');
+      if (b) addCard(String(b.getAttribute('data-addavail') || ''));
+    });
     if (el('ccAvail')) el('ccAvail').addEventListener('click', function (e) {
       var b = e.target.closest('[data-addavail]');
       if (b) { addCard(String(b.getAttribute('data-addavail') || '')); return; }
@@ -1614,6 +1719,7 @@
     render();
   }
 
+  var READY = null;   /* se resuelve cuando la lista de colecciones guardadas ya está leída */
   function boot() {
     if (!build()) return;
     var prevLang = window.onLangChange;
@@ -1631,7 +1737,7 @@
       return r;
     };
     newCollection();
-    readAll().then(function () {
+    READY = readAll().then(function () {
       if (S.list.length) pick(0); else render();
       if (typeof renderPrintInfo === 'function') renderPrintInfo();
     });
@@ -1695,7 +1801,8 @@
   }
   window.__capColl = { reload: reloadAll, printPacks: collectionPrintPacks, autoFill: autoFill, undo: undo,
       textFor: collectionText, namesFor: collectionNames, copyText: copyCollection, copyCurrent: copyCurrent,
-      current: currentCollection, list: listCollections,
+      current: currentCollection, list: listCollections, loadShared: loadShared, note: say,
+      ready: function () { return READY || Promise.resolve(); },
       canUndo: function () { return UNDO.stack.length > 0; }, duplicate: duplicateCollection, t: t };
     window.__captainPrintPacks = collectionPrintPacks;
   }

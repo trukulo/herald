@@ -106,6 +106,27 @@
     return payable(P, card);
   }
 
+  /* objetivo para el instantáneo: la mejor criatura del rival (o la propia,
+     si el texto pide «creature you control»). Sin objetivo, el hechizo se
+     resolvería sin efecto. */
+  function pickTarget(P, card) {
+    if (!P || !card) return null;
+    const t = low(EN(card));
+    if (!/target/.test(t)) return null;
+    const own = /creature you control/.test(t);
+    const foe = P === G.you ? G.ai : G.you;
+    const cre = x => !!(x && x.card && isCre(x.card) && x.id != null);
+    const nonLeg = /nonlegendary/.test(t);
+    const legal = x => !(nonLeg && x.card.legendary);
+    let list = (own ? (P.bf || []) : (foe.bf || [])).filter(cre).filter(legal);
+    if (!list.length) {
+      if (nonLeg) return null;            /* sin objetivo legal, no se lanza */
+      list = [].concat((foe.bf || []), (P.bf || [])).filter(cre);
+    }
+    const best = list.slice().sort((a, b) => (Number(b.card.cmc) || 0) - (Number(a.card.cmc) || 0))[0];
+    return best ? best.id : null;
+  }
+
   /* el mejor instantáneo de la mano: más interés y, a igualdad, el más caro */
   function chooseInstant(P) {
     if (!P || !Array.isArray(P.hand)) return null;
@@ -151,7 +172,7 @@
     if ((G._aiInstCount || 0) >= 2) return false;
     G._aiInstantFor = top.id;
     let ok = false;
-    try { ok = api.castAi(pick.idx, null); } catch (e) { ok = false; }
+    try { ok = api.castAi(pick.idx, pickTarget(P, pick.card)); } catch (e) { ok = false; }
     if (ok) {
       G._aiInstCount = (G._aiInstCount || 0) + 1;
       log(T('rsai.respond', { c: nameOf(pick.card) }), 'ai');
@@ -170,7 +191,7 @@
     const pick = chooseInstant(G.ai);
     if (!pick) return 0;
     let ok = false;
-    try { ok = api.castAi(pick.idx, null); } catch (e) { ok = false; }
+    try { ok = api.castAi(pick.idx, pickTarget(G.ai, pick.card)); } catch (e) { ok = false; }
     if (ok) log(T('rsai.end', { c: nameOf(pick.card) }), 'ai');
     return ok ? 1 : 0;
   }
@@ -190,6 +211,7 @@
       respond,
       endStepCast,
       chooseInstant,
+      pickTarget,
       playable,
       instantScore,
       isQuick,

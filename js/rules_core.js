@@ -499,6 +499,9 @@
       log(surveil ? T('r.surveilDone', { n: cards.length, k: keep.length, b: rest.length })
                   : T('r.scryDone', { n: cards.length, k: keep.length, b: rest.length }), who(P));
       try { renderBoard(); } catch (e) {}
+      /* «siempre que vigiles»: los permanentes que esperan la vigilancia cobran
+         aquí (`js/rules_more.js` pone el gancho). */
+      if (surveil) { try { if (typeof window.__surveilPayoff === 'function') window.__surveilPayoff(P); } catch (e) {} }
       /* el resto del hechizo («…, then draw two cards») espera a que las cartas
          vuelvan a la biblioteca: si no, se robaría de debajo de las miradas. */
       if (typeof done === 'function') { try { done(); } catch (e) {} }
@@ -618,7 +621,11 @@
   const aplBase = applySpell;
   applySpell = function rulesApplySpell(P, card, srcName, quiet) {
     if (!P || !card) return aplBase.apply(this, arguments);
-    let oracle = enText(card);
+    /* Se prefiere `oracle`: las capas y los modos pasan ahí el texto que toca
+       resolver, y `en` sigue siendo el de la carta entera. Con `en` primero, un
+       modo elegido volvía a leerse como «Choose two — • …» y se elegían modos
+       sin fin (Lorehold Command en el banco de partidas). */
+    let oracle = String(card.oracle || card.en || card.oracle_en || '');
     if (!oracle) return aplBase.apply(this, arguments);
     let changed=false;
     /* selector de UN objetivo, con la misma regla para jugador, IA y capas */
@@ -708,10 +715,10 @@
         const chosen = [];
         const run = () => {
           chosen.forEach(ix => {
-            try { rulesApplySpell.call(this, P, Object.assign({}, card, { oracle: md.modes[ix] }), srcName, quiet); } catch (e) {}
+            try { rulesApplySpell.call(this, P, Object.assign({}, card, { oracle: md.modes[ix], en: md.modes[ix] }), srcName, quiet); } catch (e) {}
           });
           if (md.before.trim()) {
-            try { aplBase.call(this, P, Object.assign({}, card, { oracle: md.before.trim() }), srcName, quiet); } catch (e) {}
+            try { aplBase.call(this, P, Object.assign({}, card, { oracle: md.before.trim(), en: md.before.trim() }), srcName, quiet); } catch (e) {}
           }
           try { checkDeaths(); renderBoard(); } catch (e) {}
         };
@@ -1502,13 +1509,22 @@
        control» puede ir una palabra que filtre (Intangible Virtue y similares) */
     const m = o.match(/((?:[a-z]+ )*?)creatures?((?: [a-z]+)*) you control gets? \+(\d+)\/\+(\d+)/);
     if (!m) return oracle;
-    const tail = o.slice(m.index + m[0].length, m.index + m[0].length + 40);
+    /* La cola puede llevar varias palabras clave («… and gain indestructible and
+       haste until end of turn»), así que se miran 90 caracteres y no 40. */
+    const tail = o.slice(m.index + m[0].length, m.index + m[0].length + 90);
     if (!/until end of turn/.test(tail)) return oracle;
     let q = (m[1] || '') + (m[2] || '');
     const cut = Math.max(q.lastIndexOf('.'), q.lastIndexOf(';'), q.lastIndexOf('\n'));
     if (cut >= 0) q = q.slice(cut + 1);
     q = q.trim();
     const dp = +m[3], dt = +m[4];
+    /* «… get +1/+0 and gain haste until end of turn»: las palabras clave del
+       mismo trozo se dan a los mismos bichos (si no, el trozo no se quitaba y
+       el motor decía «se resuelve sin efecto»). */
+    const seg = o.slice(m.index, m.index + 140);
+    const kwm = seg.match(/and gains? ([a-z ,]+?) until end of turn/);
+    const kws = kwm ? kwm[1].split(/,?\s*and\s+|\s*,\s*/).map(s => s.trim())
+      .filter(s => s && /^[a-z]+(?: [a-z]+)?$/.test(s)) : [];
     const COL = { white: 'w', blue: 'u', black: 'b', red: 'r', green: 'g' };
     const ok = x => {
       const t = low(x.card && x.card.type);
@@ -1536,10 +1552,15 @@
       x.b = (x.b || 0) + dt;
       x.tempBoostP = (x.tempBoostP || 0) + dp;
       x.tempBoostT = (x.tempBoostT || 0) + dt;
+      kws.forEach(w => {
+        const have = ((x.card && x.card.kw) || []).map(low);
+        if (have.indexOf(w) < 0) x.card = Object.assign({}, x.card, { kw: ((x.card && x.card.kw) || []).concat([w]) });
+        x.tempKw = (x.tempKw || []).concat([w]);
+      });
       try { log(T('game.pump', { c: srcName, t: cardNameOf(x.card), a: dp, b: dt }), who(P)); } catch (e) {}
     });
     try { renderBoard(); } catch (e) {}
-    return stripClause(oracle, /(?:[a-z]+ )*creatures?(?: [a-z]+)* you control gets? \+\d+\/\+\d+ until end of turn[^.]*\.?/i);
+    return stripClause(oracle, /(?:[a-z]+ )*creatures?(?: [a-z]+)* you control gets? \+\d+\/\+\d+(?: and gains? [^.]*?)? until end of turn[^.]*\.?/i);
   }
   /* «X fights Y» (Hunt the Weak). Forge: DB$ Fight | Defined$ ParentTarget |
      ValidTgts$ Creature.YouDontCtrl → cada una hace daño igual a su fuerza a
@@ -2203,14 +2224,26 @@
      (el motor no crea fichas de Comida y `upgradeToken` sí les da la habilidad
      una vez existen). */
   function undergrowthText(P, text) {
-    if (!/undergrowth/i.test(text) || !/for each creature card in your graveyard/i.test(text)) return text;
+    if (!/undergrowth/i.test(String(text))) return text;
     const n = (P.gy || []).filter(nm => {
       const c = (typeof cardOfSafe === 'function') ? cardOfSafe(nm) : null;
       return c && c.creature;
     }).length;
-    return text
-      .replace(/deals? (\d+) damage/gi, (m, d) => 'deals ' + (+d * Math.max(1, n)) + ' damage')
-      .replace(/for each creature card in your graveyard/gi, '');
+    let out = text;
+    if (/for each creature card in your graveyard/i.test(out)) {
+      out = String(out)
+        .replace(/deals? (\d+) damage/gi, (m, d) => 'deals ' + (+d * Math.max(1, n)) + ' damage')
+        .replace(/for each creature card in your graveyard/gi, '');
+    }
+    /* «… where X is the number of creature cards in your graveyard» */
+    if (/where x is the number of creature cards in your graveyard/i.test(out)) {
+      out = String(out)
+        .replace(/\+x\/\+x/gi, '+' + n + '/+' + n)
+        .replace(/\+x\/\+0/gi, '+' + n + '/+0')
+        .replace(/reveal the top x cards/gi, 'reveal the top ' + n + ' cards')
+        .replace(/,?\s*where x is the number of creature cards in your graveyard/gi, '');
+    }
+    return out;
   }
   if (typeof applySpell === 'function') {
     const tokSpell = applySpell;

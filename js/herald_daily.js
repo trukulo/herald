@@ -11,7 +11,46 @@
   var LS = 'herald_daily_v1';
   var COLORS = 'WUBRG';
   var BASIC = { W: 'Plains', U: 'Island', B: 'Swamp', R: 'Mountain', G: 'Forest' };
-  var NAME = { W: 'blanco', U: 'azul', B: 'negro', R: 'rojo', G: 'verde' };
+  var NAME = { es: { W: 'blanco', U: 'azul', B: 'negro', R: 'rojo', G: 'verde' },
+    en: { W: 'white', U: 'blue', B: 'black', R: 'red', G: 'green' },
+    fr: { W: 'blanc', U: 'bleu', B: 'noir', R: 'rouge', G: 'vert' } };
+
+  /* textos del panel en el idioma de la web */
+  var LG = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
+  if (!NAME[LG]) LG = 'es';
+  var TX = {
+    es: { best: 'mejor {n}', won: 'Hoy: ganado.', lost: 'Hoy: perdido.', idle: 'Hoy: sin jugar.',
+      won1: 'ganado', lost1: 'perdido', idle1: 'sin jugar',
+      meta: 'Hoy {d} · {s} · código {c}', collection: 'colección de {n} cartas',
+      you: 'tú', rival: 'rival', today: 'hoy {d}',
+      copied: 'Código copiado.', copyManual: 'Copia el código a mano: {c}',
+      preparing: 'Preparando la colección de {d}…', ready: 'Reparto listo.',
+      loadFail: 'No se pudo cargar: {e}', badCode: 'Ese código no vale. Revisa que sea HRLD-…',
+      codeOf: 'Código del {d}.', codeTap: 'Código del {d}. Pulsa «Jugar ese día».',
+      share: 'Heraldo · Desafío del día {d} · {c}' },
+    en: { best: 'best {n}', won: 'Today: won.', lost: 'Today: lost.', idle: 'Today: not played.',
+      won1: 'won', lost1: 'lost', idle1: 'not played',
+      meta: 'Today {d} · {s} · code {c}', collection: 'collection of {n} cards',
+      you: 'you', rival: 'rival', today: 'today {d}',
+      copied: 'Code copied.', copyManual: 'Copy the code by hand: {c}',
+      preparing: 'Preparing the collection for {d}…', ready: 'Draw ready.',
+      loadFail: 'Could not load: {e}', badCode: 'That code is not valid. Check it starts with HRLD-…',
+      codeOf: 'Code for {d}.', codeTap: 'Code for {d}. Press “Play that day”.',
+      share: 'Herald · Daily challenge {d} · {c}' },
+    fr: { best: 'meilleur {n}', won: 'Aujourd’hui : gagné.', lost: 'Aujourd’hui : perdu.', idle: 'Aujourd’hui : pas joué.',
+      won1: 'gagné', lost1: 'perdu', idle1: 'pas joué',
+      meta: 'Aujourd’hui {d} · {s} · code {c}', collection: 'collection de {n} cartes',
+      you: 'vous', rival: 'rival', today: 'aujourd’hui {d}',
+      copied: 'Code copié.', copyManual: 'Copiez le code à la main : {c}',
+      preparing: 'Préparation de la collection du {d}…', ready: 'Tirage prêt.',
+      loadFail: 'Impossible de charger : {e}', badCode: 'Ce code ne vaut pas. Vérifiez qu’il commence par HRLD-…',
+      codeOf: 'Code du {d}.', codeTap: 'Code du {d}. Appuyez sur « Jouer ce jour ».',
+      share: 'Héraut · Défi du jour {d} · {c}' }
+  };
+  function tr(k, v) {
+    var s = (TX[LG] || TX.es)[k] || (TX.es[k] || k);
+    return String(s).replace(/\{(\w+)\}/g, function (m, n) { return (v && v[n] != null) ? String(v[n]) : m; });
+  }
 
   /* ---------- fechas y azar con semilla ---------- */
 
@@ -324,7 +363,8 @@
   function setStatus(msg) { var el = q('jdStatus'); if (el) el.textContent = msg || ''; }
 
   function colorText(pair) {
-    return pair.map(function (c) { return NAME[c] || c; }).join(' + ');
+    var nm = NAME[LG] || NAME.es;
+    return pair.map(function (c) { return nm[c] || c; }).join(' + ');
   }
 
   function render() {
@@ -332,14 +372,14 @@
     var s = readStore();
     var st = q('jdStreak'), best = q('jdBest'), meta = q('jdMeta');
     if (st) st.textContent = String(displayStreak(s));
-    if (best) best.textContent = 'mejor ' + s.best;
+    if (best) best.textContent = tr('best', { n: s.best });
     var r = s.results[t];
-    var status = r === 'win' ? 'Hoy: ganado.' : r === 'loss' ? 'Hoy: perdido.' : 'Hoy: sin jugar.';
+    var status = r === 'win' ? tr('won') : r === 'loss' ? tr('lost') : tr('idle');
     var codeEl = q('jdCode');
     if (codeEl && !codeEl.value) codeEl.value = codeFor(t);
     if (meta && _days[t]) renderDay(_days[t]);
     else if (meta && !meta.textContent) {
-      meta.textContent = 'Hoy ' + t + ' · ' + status + ' · código ' + codeFor(t);
+      meta.textContent = tr('meta', { d: t, s: status, c: codeFor(t) });
     }
   }
 
@@ -348,11 +388,12 @@
     var t = today();
     var s = readStore();
     var st = s.results[day.date];
-    var status = st === 'win' ? 'ganado' : st === 'loss' ? 'perdido' : 'sin jugar';
+    var status = st === 'win' ? tr('won1') : st === 'loss' ? tr('lost1') : tr('idle1');
     if (meta) {
-      meta.innerHTML = '<b>' + esc(day.setCode) + ' · ' + esc(day.setName) + '</b> · colección de ' +
-        day.pool.length + ' cartas · tú: ' + esc(colorText(day.pairA)) + ' · rival: ' + esc(colorText(day.pairB)) +
-        ' · ' + (day.date === t ? 'hoy ' + day.date : day.date) + ' (' + status + ')';
+      meta.innerHTML = '<b>' + esc(day.setCode) + ' · ' + esc(day.setName) + '</b> · ' +
+        esc(tr('collection', { n: day.pool.length })) + ' · ' + esc(tr('you')) + ': ' + esc(colorText(day.pairA)) +
+        ' · ' + esc(tr('rival')) + ': ' + esc(colorText(day.pairB)) +
+        ' · ' + esc(day.date === t ? tr('today', { d: day.date }) : day.date) + ' (' + esc(status) + ')';
     }
   }
 
@@ -365,12 +406,12 @@
   function shareText(date) {
     var code = codeFor(date);
     var base = location.href.split('?')[0];
-    return 'Heraldo · Desafío del día ' + date + ' · ' + code + '\n' + base + '?daily=' + code;
+    return tr('share', { d: date, c: code }) + '\n' + base + '?daily=' + code;
   }
 
   function copyShare(date) {
     var text = shareText(date);
-    var done = function () { setStatus('Código copiado.'); };
+    var done = function () { setStatus(tr('copied')); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
     } else fallbackCopy(text, done);
@@ -386,19 +427,19 @@
       document.execCommand('copy');
       ta.remove();
       done();
-    } catch (e) { setStatus('Copia el código a mano: ' + text.split('\n')[0]); }
+    } catch (e) { setStatus(tr('copyManual', { c: text.split('\n')[0] })); }
   }
 
   function play(date) {
     var btn = q('jdPlay');
     if (btn) btn.disabled = true;
-    setStatus('Preparando la colección de ' + date + '…');
+    setStatus(tr('preparing', { d: date }));
     dayData(date).then(function (day) {
       renderDay(day);
-      setStatus('Reparto listo.');
+      setStatus(tr('ready'));
       startDaily(day);
     }).catch(function (e) {
-      setStatus('No se pudo cargar: ' + (e && e.message || e));
+      setStatus(tr('loadFail', { e: (e && e.message) || e }));
     }).then(function () {
       if (btn) btn.disabled = false;
     });
@@ -412,9 +453,9 @@
     if (shareBtn) shareBtn.addEventListener('click', function () { copyShare(today()); });
     if (loadBtn && codeEl) loadBtn.addEventListener('click', function () {
       var date = dateFromCode(codeEl.value);
-      if (!date) { setStatus('Ese código no vale. Revisa que sea HRLD-…'); return; }
+      if (!date) { setStatus(tr('badCode')); return; }
       codeEl.value = codeFor(date);
-      setStatus('Código del ' + date + '.');
+      setStatus(tr('codeOf', { d: date }));
       play(date);
     });
     if (codeEl) codeEl.addEventListener('keydown', function (e) {
@@ -427,7 +468,7 @@
       if (date && codeEl) {
         codeEl.value = codeFor(date);
         setTimeout(function () { try { go('jugar'); } catch (e) { } }, 600);
-        setStatus('Código del ' + date + '. Pulsa «Jugar ese día».');
+        setStatus(tr('codeTap', { d: date }));
       }
     }
 
@@ -437,6 +478,14 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
   else wire();
+  /* el idioma cambia sin recargar: se repinta el panel */
+  document.addEventListener('langchange', function () {
+    var l = String((typeof LANG !== 'undefined' && LANG) || 'es').slice(0, 2).toLowerCase();
+    if (!NAME[l]) l = 'es';
+    LG = l;
+    render();
+    if (_days[today()]) renderDay(_days[today()]);
+  });
 
   window.__heraldDaily = {
     today: today, codeFor: codeFor, dateFromCode: dateFromCode, dayData: dayData,

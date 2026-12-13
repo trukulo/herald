@@ -1,0 +1,58 @@
+/* ============================================================
+   v18 · editor de colecciones con aire de Arena
+
+   Pantalla completa: `#hp-main` venía con `max-width: 1280px`, así que
+   el editor dejaba dos franjas vacías a los lados. Mientras una de sus
+   pestañas está abierta, el ancho es el de la ventana.
+   Solo ordena lo que ya hay: barra del sobre fija, panel de
+   análisis pegado a la derecha y cartas que se levantan al pasar
+   el ratón. No cambia el fondo del jugador.
+   ============================================================ */
+
+/* pantalla completa: el editor no deja franjas vacías a los lados */
+#hp-main:has(.tabp.on) { max-width: none !important; }
+
+#t-coll.on,
+#t-editor.on { width: 100% !important; max-width: none !important; }
+
+#t-editor .grid {
+  grid-template-columns: minmax(0, 1fr) 300px !important;
+  align-items: start !important;
+  gap: 12px !important;
+}
+
+/* el análisis acompaña al hacer scroll por la lista de cartas */
+#t-editor .panel.flat {
+  position: sticky !important;
+  top: 10px !important;
+  align-self: start !important;
+}
+
+/* la barra del sobre (color, contador, acciones) se queda arriba */
+#t-editor #edBar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 8 !important;
+  background: linear-gradient(#0b0f14f2, #0b0f14d9) !important;
+  backdrop-filter: blur(6px) !important;
+  border-radius: 10px !important;
+  padding: 6px 8px !important;
+  margin: 0 0 8px !important;
+}
+
+/* cartas: se levantan al pasar el ratón, como en la mesa */
+#t-editor #edList { gap: 6px !important; }
+#t-editor #edList > * {
+  transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+}
+#t-editor #edList > *:hover {
+  transform: translateY(-4px) scale(1.03);
+  z-index: 6;
+  box-shadow: 0 14px 26px #000a;
+  filter: brightness(1.06);
+}
+
+@media (max-width: 900px) {
+  #t-editor .grid { grid-template-columns: minmax(0, 1fr) !important; }
+  #t-editor .panel.flat { position: static !important; }
+}
