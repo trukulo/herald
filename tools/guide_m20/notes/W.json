@@ -1,0 +1,293 @@
+{
+  "Glaring Aegis": {
+    "s": 3,
+    "t": "Aura",
+    "n": "+1/+3 for one and it taps a blocker. Cheap stats with a small trick."
+  },
+  "Gods Willing": {
+    "s": 4,
+    "t": "Trick",
+    "n": "Protection from any colour for one, plus a scry. The best way to save a creature."
+  },
+  "Loyal Pegasus": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/1 flier for one that cannot attack alone. The best cheap flier in white.",
+    "h": true
+  },
+  "Soulmender": {
+    "s": 2,
+    "t": "Utility",
+    "n": "A 1/1 that gains one life a turn. Slow, but it turns on the life payoffs."
+  },
+  "Yoked Ox": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 0/4 for one with no text. A wall that stops the ground."
+  },
+  "Ancestral Blade": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 1/1 Soldier and +1/+1 for two. Two bodies from one card."
+  },
+  "Angelic Gift": {
+    "s": 3,
+    "t": "Aura",
+    "n": "Flying and a card for two. Turns a small body into a flier and replaces itself."
+  },
+  "Apostle of Purifying Light": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/1 for two with protection from black that eats graveyards. Good against black."
+  },
+  "Bishop of Wings": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A 1/4 that gains four life with every Angel and leaves a flier. The Angel payoff."
+  },
+  "Brought Back": {
+    "s": 3,
+    "t": "Trick",
+    "n": "Two permanents back from the graveyard for two. Saves a body and a land."
+  },
+  "Concordia Pegasus": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 1/3 flier for two. A fair blocker in the air."
+  },
+  "Daybreak Chaplain": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 1/3 lifelink for two. A fair blocker that gains a little life."
+  },
+  "Devout Decree": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Exiles a black or red creature for two, plus a scry. Good against two colours."
+  },
+  "Disenchant": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Kills an artifact or an Aura for two. The cheapest answer in white."
+  },
+  "Eternal Isolation": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Puts a big creature on the bottom of the library for two. Answers a 4/4."
+  },
+  "Fencing Ace": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 1/1 with double strike for two. With any Aura it hits for four."
+  },
+  "Impassioned Orator": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "A 2/2 that gains a life with every creature. Cheap, and it turns on the life payoffs."
+  },
+  "Moment of Heroism": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+2/+2 and lifelink for two. Wins a combat and races."
+  },
+  "Moorland Inquisitor": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/2 for two that gains first strike for three. Fair stats, expensive trick."
+  },
+  "Pacifism": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Stops one creature from attacking or blocking for two. Answers a big body."
+  },
+  "Prowling Caracal": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/1 for two with no text. The best stats per mana in white."
+  },
+  "Raise the Alarm": {
+    "s": 3,
+    "t": "Token",
+    "n": "Two 1/1s for two at instant speed. Two bodies from one card."
+  },
+  "Savannah Sage": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/2 for two that gains two life. Fair stats with a small bonus."
+  },
+  "Show of Valor": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+2/+4 for two. Wins any block and saves a creature from damage."
+  },
+  "Starfield Mystic": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A 2/2 that discounts the Auras and grows when they die. The Aura payoff."
+  },
+  "Take Vengeance": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Destroys a tapped creature for two. Good after a block or a tap effect."
+  },
+  "Aerial Assault": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Kills a tapped creature for three and gains life per flier. Good in a flier pack."
+  },
+  "Angel of Vitality": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 2/2 flier that gains one extra life and becomes a 4/4 at 25. The best cheap Angel."
+  },
+  "Bastion Enforcer": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/2 for three with no text. Fair stats, no plan."
+  },
+  "Battalion Foot Soldier": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/2 that finds other copies. Only good with four copies."
+  },
+  "Gauntlets of Light": {
+    "s": 3,
+    "t": "Aura",
+    "n": "+0/+2 and damage from toughness for three. Good on a 0/4 or a big blocker."
+  },
+  "Griffin Sentinel": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 1/3 flier with vigilance for three. A blocker that also attacks."
+  },
+  "Haazda Officer": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/2 for three that pumps a creature on entry. Good tempo."
+  },
+  "Hanged Executioner": {
+    "s": 4,
+    "t": "Removal",
+    "n": "Two 1/1 fliers for three, and an exile for four more. Two cards from one slot."
+  },
+  "Rule of Law": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "One spell per turn for three. Slows a fast pack and helps a slow one."
+  },
+  "Steadfast Sentry": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/2 vigilant for three that leaves a counter. Two bodies of value."
+  },
+  "Trusted Pegasus": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/2 flier for three that gives flying to an attacker. Turns a big body into a flier."
+  },
+  "Ajani, Strength of the Pride": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "Life every turn, a growing Cat, and a one-sided sweeper at 15 life over. The best card in white."
+  },
+  "Griffin Protector": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/3 flier for four that grows with every creature. Good in a wide pack."
+  },
+  "Imperial Outrider": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 1/5 for four with no text. A wall that does nothing else."
+  },
+  "Inspired Charge": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+2/+1 to the team for four. Wins a race with four or more creatures."
+  },
+  "Inspiring Captain": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/3 for four that pumps the team on entry. Good in a wide pack."
+  },
+  "Ironclad Krovod": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/5 for four with no text. A wall with no plan."
+  },
+  "Leyline of Sanctity": {
+    "s": 3,
+    "t": "Utility",
+    "n": "Hexproof for you, free from the opening hand. Answers discard and burn."
+  },
+  "Master Splicer": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 1/1 that makes a 3/3 Golem and pumps the Golems. Two bodies for four."
+  },
+  "Twinblade Paladin": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 3/3 that grows with life gain and gains double strike at 25. The life payoff."
+  },
+  "Cavalier of Dawn": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "A 4/6 vigilant for five that kills a permanent and returns an Aura when it dies. The best five-drop."
+  },
+  "Dawning Angel": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/2 flier for five that gains four life. A fair clock with a bonus."
+  },
+  "Goldmane Griffin": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/2 flier that finds an Ajani. Good in a planeswalker pack."
+  },
+  "Siege Mastodon": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 3/5 for five with no text. Fair stats, no plan."
+  },
+  "Squad Captain": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/2 vigilant for five that enters with a counter per creature. Good in a wide pack."
+  },
+  "Ajani, Inspiring Leader": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "Life and counters every turn, and an exile. Good in a life pack."
+  },
+  "Angelic Guardian": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "A 5/5 flier that makes the team indestructible when it attacks. The best top end in white."
+  },
+  "Herald of the Sun": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 4/4 flier for six that grows a flier. A fair clock."
+  },
+  "Loxodon Lifechanter": {
+    "s": 3,
+    "t": "Finisher",
+    "n": "A 4/6 that sets your life to your toughness total. Big with three or four bodies."
+  },
+  "Planar Cleansing": {
+    "s": 4,
+    "t": "Sweeper",
+    "n": "Destroys every nonland permanent for six. The best reset in white."
+  },
+  "Serra's Guardian": {
+    "s": 3,
+    "t": "Finisher",
+    "n": "A 5/5 flier that gives vigilance to the team. A fair top end."
+  },
+  "Sephara, Sky's Blade": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "A 7/7 flier for four fliers, and the fliers become indestructible. The best finisher in white."
+  }
+}

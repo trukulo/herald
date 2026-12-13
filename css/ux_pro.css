@@ -1,0 +1,379 @@
+/* Heraldo · capa UX profesional (13 dic 2026). Se carga la última.
+   Solo cambia la presentación (no hay texto nuevo ni se mueve nada en el DOM):
+     · contenedor único y escala tipográfica legible
+     · cabecera clara en escritorio; barra inferior con iconos en móvil; idioma accesible en móvil
+     · botones flotantes ordenados, objetivos táctiles de 44 px, foco visible, más contraste
+     · rejillas responsivas en portada, reglas, constructor, sets, jugar, imprimir
+   La mesa de juego (body.playing, #jTable, .jmain) queda fuera a propósito.
+   Para desactivarla basta quitar su <link> al final de index.html. */
+
+html.fmt-captain{
+  --ux-max:1240px;
+  --ux-gut:clamp(16px,3.4vw,40px);
+  --ux-r:10px;
+  --ux-r-sm:7px;
+  --ux-line:#ffffff1f;
+  --ux-line-gold:#d2ab5e59;
+  --ux-surface:#101013;
+  --ux-surface-2:#15151a;
+  --ux-nav-h:0px;
+  --mu:#b9b2a4;               /* más contraste sobre el negro (≈9:1) */
+  --ux-focus:#f3d489;
+  scroll-padding-top:84px;
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+html.fmt-captain body{font-size:16.5px;line-height:1.6;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+html.fmt-captain :is(button,.btn,select,a,summary,label,input[type=checkbox],input[type=radio]){touch-action:manipulation}
+html.fmt-captain img,html.fmt-captain video,html.fmt-captain iframe{max-width:100%}
+html.fmt-captain :is(h1,h2,h3){text-wrap:balance}
+html.fmt-captain :is(p,li){text-wrap:pretty}
+html.fmt-captain ::selection{background:#d2ab5e55;color:#fff}
+
+/* ---------- foco visible y coherente ---------- */
+html.fmt-captain :is(a,button,summary,select,input,textarea,[tabindex]):focus-visible{
+  outline:3px solid var(--ux-focus)!important;outline-offset:2px!important;border-radius:4px;
+  box-shadow:0 0 0 5px #000a}
+html.fmt-captain :is(input,select,textarea):focus-visible{border-color:var(--au)!important}
+html.fmt-captain :is(a,button,summary,select,input,textarea):focus:not(:focus-visible){outline:none}
+
+/* ---------- contenedor único (la mesa de juego conserva el suyo) ---------- */
+html.fmt-captain body:not(.playing) main{max-width:none!important;padding:clamp(18px,3vw,34px) 0 96px!important}
+html.fmt-captain body:not(.playing) main>section:not(.playing){
+  width:100%;max-width:var(--ux-max);margin-inline:auto;padding-inline:var(--ux-gut)!important;box-sizing:border-box}
+html.fmt-captain body:not(.playing) main>section#sobres{max-width:1400px}
+html.fmt-captain body:not(.playing) main>section>*{min-width:0}
+
+/* ---------- cabecera (escritorio) ---------- */
+html.fmt-captain header{
+  min-height:64px;padding:8px var(--ux-gut)!important;gap:14px 20px!important;flex-wrap:nowrap;
+  background:#060607f5!important;border-bottom:1px solid var(--ux-line-gold)!important;
+  box-shadow:0 8px 28px #0007}
+html.fmt-captain .logo{flex:0 0 auto;min-height:44px;display:flex;align-items:center;gap:10px;
+  font:700 14px/1 'Hanken Grotesk',system-ui,sans-serif!important;letter-spacing:.22em}
+html.fmt-captain .logo svg{width:28px;height:28px}
+html.fmt-captain #nav{flex:1 1 auto;min-width:0;margin-left:auto;flex-wrap:nowrap;justify-content:flex-end;gap:2px;
+  overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+html.fmt-captain #nav::-webkit-scrollbar{display:none}
+html.fmt-captain #nav button,html.fmt-captain #nav .navportal{
+  flex:0 0 auto;min-height:44px;white-space:nowrap;
+  font:600 14px/1 'Hanken Grotesk',system-ui,sans-serif!important;letter-spacing:.01em!important;text-transform:none!important;
+  padding:0 12px!important;border-radius:var(--ux-r-sm)!important;color:var(--mu);
+  display:inline-flex;align-items:center;gap:8px;position:relative}
+html.fmt-captain #nav button:hover{color:var(--tx);background:#ffffff0d;box-shadow:none}
+html.fmt-captain #nav button.on{color:#fff!important;background:#d2ab5e1f!important;box-shadow:none!important}
+html.fmt-captain #nav button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:2px;border-radius:2px;background:var(--au)}
+html.fmt-captain #nav button::before{content:none}               /* los iconos solo salen en móvil */
+html.fmt-captain :is(.langsw,.langsel){flex:0 0 auto;border-radius:var(--ux-r-sm)!important;min-height:44px;align-items:center}
+html.fmt-captain .langsw button{min-width:40px;min-height:38px;display:grid;place-items:center;border-radius:5px!important}
+html.fmt-captain .langsw button.on{box-shadow:0 0 0 2px var(--au) inset}
+html.fmt-captain .langsel select{min-height:38px;font-size:12.5px!important;letter-spacing:.02em;text-transform:none!important;color:var(--tx)}
+html.fmt-captain .fmtpick:empty{display:none}
+
+/* ---------- tipografía de lectura ---------- */
+html.fmt-captain main h1{font-size:clamp(38px,5.6vw,72px);line-height:1.04;font-weight:650}
+html.fmt-captain main h2{font-size:clamp(26px,3.2vw,38px);line-height:1.12;font-weight:650}
+html.fmt-captain main h3{font-size:clamp(19px,1.8vw,22px);line-height:1.2}
+html.fmt-captain main :is(.lede,.hero .lede){font-size:clamp(17px,1.6vw,19.5px);line-height:1.65;color:var(--mu);max-width:60ch}
+html.fmt-captain main :is(.mu.xs,.xs){font-size:13px;line-height:1.5}
+html.fmt-captain main :is(.mu.sm,.sm){font-size:15px;line-height:1.55}
+html.fmt-captain main p{max-width:75ch}
+html.fmt-captain .eyebrow{font-size:12px!important;letter-spacing:.14em!important;padding:7px 12px!important;border-radius:var(--ux-r-sm)!important}
+html.fmt-captain main section>:is(h1,h2){margin-top:.35em}
+html.fmt-captain main section>.eyebrow{margin-bottom:12px}
+html.fmt-captain main section>:is(h2){margin-top:clamp(34px,5vw,60px);margin-bottom:10px}
+html.fmt-captain main section>:is(h1)+p,html.fmt-captain main section>h2+p{margin-top:12px}
+
+/* ---------- superficies y botones ---------- */
+html.fmt-captain main .panel{
+  background:linear-gradient(180deg,var(--ux-surface-2),var(--ux-surface))!important;
+  border:1px solid var(--ux-line)!important;border-radius:var(--ux-r)!important;padding:clamp(16px,2.2vw,26px)!important;
+  box-shadow:0 14px 34px #0005}
+html.fmt-captain main .panel.flat{background:var(--ux-surface)!important;box-shadow:none}
+html.fmt-captain main section>.panel+.panel,html.fmt-captain main section>.panel+div{margin-top:clamp(14px,2vw,22px)}
+html.fmt-captain main :is(.btn,button.btn){
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;
+  border-radius:var(--ux-r-sm)!important;font-size:12.5px!important;letter-spacing:.08em!important;line-height:1.15!important;
+  padding:11px 18px!important;transition:background .15s,border-color .15s,transform .1s,color .15s}
+html.fmt-captain main .btn:active{transform:translateY(1px)}
+html.fmt-captain main :is(.btn.sm){min-height:40px;padding:8px 13px!important;font-size:12px!important}
+html.fmt-captain main .btn[disabled],html.fmt-captain main .btn:disabled{opacity:.45;cursor:not-allowed}
+html.fmt-captain main :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){
+  min-height:44px;font-size:16px;border-radius:var(--ux-r-sm)!important;max-width:100%}
+html.fmt-captain main :is(input[type=checkbox],input[type=radio]){width:20px;height:20px;accent-color:var(--au);flex:0 0 auto}
+html.fmt-captain main input[type=file]{max-width:100%;font-size:14px}
+html.fmt-captain main label{font-size:12.5px;line-height:1.35}
+html.fmt-captain main :is(.hgen-check,label:has(>input[type=checkbox])){display:flex;align-items:center;gap:10px;min-height:36px;font-size:14.5px;text-transform:none;letter-spacing:0;opacity:1}
+html.fmt-captain main ::placeholder{color:#8f8a7e;opacity:1}
+
+/* ---------- portada ---------- */
+html.fmt-captain #inicio .home-cover{border-radius:var(--ux-r)!important;overflow:hidden;margin-bottom:clamp(8px,2vw,20px);
+  background:linear-gradient(135deg,#17140d,#0a0a0c)}
+html.fmt-captain #inicio .home-cover img{width:100%;height:clamp(110px,13vw,190px);object-fit:cover;display:block}
+html.fmt-captain #inicio .hero{padding:clamp(22px,4vw,56px) 0 clamp(20px,3vw,34px)!important;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+html.fmt-captain #inicio .hero h1{margin:16px 0 20px!important}
+html.fmt-captain #inicio .hero .lede{margin:0 0 26px!important}
+html.fmt-captain #inicio .hero .row{margin-top:6px;gap:12px}
+html.fmt-captain #inicio .hero .row .btn{min-height:50px;padding-inline:24px!important}
+html.fmt-captain #inicio #homeStatus{margin-top:14px;color:var(--mu)}
+html.fmt-captain #inicio .fan{max-width:100%;justify-content:center;overflow:visible}
+html.fmt-captain #inicio .grid.g4{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:clamp(12px,2vw,24px)}
+html.fmt-captain .feature{border-radius:var(--ux-r)!important;padding:clamp(16px,2vw,22px)!important;gap:8px;height:100%}
+html.fmt-captain .feature b,html.fmt-captain .feature h3{font:600 clamp(17px,1.6vw,19px)/1.25 Fraunces,Georgia,serif;color:var(--tx)}
+html.fmt-captain .feature p{font-size:15px;line-height:1.55;color:var(--mu);margin:0}
+html.fmt-captain .feature .ico{width:48px;height:48px;font-size:22px;border-radius:50%}
+html.fmt-captain #inicio .panel h3{margin-bottom:14px}
+html.fmt-captain #inicio .panel .grid.g2{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px}
+html.fmt-captain #inicio .home-video{max-width:980px;margin-inline:auto}
+html.fmt-captain #inicio .home-video :is(iframe,video){width:100%;aspect-ratio:16/9;height:auto;border:0;border-radius:var(--ux-r-sm)}
+
+/* ---------- reglas del formato ---------- */
+html.fmt-captain main .rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:clamp(16px,2.4vw,28px) 0!important}
+html.fmt-captain main .rules>.rule{border-radius:var(--ux-r)!important;padding:16px 18px!important;
+  background:var(--ux-surface)!important;border:1px solid var(--ux-line)!important;border-left:3px solid var(--au)!important;
+  display:flex;flex-direction:column;gap:6px;height:100%}
+html.fmt-captain main .rules>.rule :is(h3,h4,b,strong):first-child{font-size:clamp(18px,1.6vw,20px);line-height:1.2;padding-right:34px}
+html.fmt-captain main .rules>.rule :is(p,div,span){font-size:15px;line-height:1.55}
+html.fmt-captain main .rules>.rule::after{color:#d2ab5e66!important}
+html.fmt-captain #formato>.rules .rule{border-radius:var(--ux-r)!important}
+html.fmt-captain #formato .warn,html.fmt-captain #formato .tip{border-radius:var(--ux-r-sm);padding:14px 16px;line-height:1.55}
+html.fmt-captain main table{border-collapse:collapse;font-variant-numeric:tabular-nums}
+html.fmt-captain #formato table{width:100%}
+html.fmt-captain #formato :is(th,td){padding:10px 12px;font-size:14.5px}
+
+/* ---------- por qué ---------- */
+html.fmt-captain #porque .hw-stats{border-radius:var(--ux-r);overflow:hidden;margin:clamp(18px,3vw,34px) 0}
+html.fmt-captain #porque .hw-worlds{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+html.fmt-captain #porque .hw-world{border-radius:var(--ux-r)!important;overflow:hidden;min-height:0}
+html.fmt-captain #porque .hw-cols{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+html.fmt-captain #porque .grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+html.fmt-captain #porque .row{gap:12px;margin-top:6px}
+
+/* ---------- mazos / constructor ---------- */
+html.fmt-captain #sobres>.row.cc-keep{align-items:flex-end;justify-content:space-between;gap:14px 20px;margin-bottom:clamp(14px,2vw,22px)}
+html.fmt-captain #sobres>.row.cc-keep h1{margin:10px 0 0;line-height:1.05}
+html.fmt-captain #sobres>.row.cc-keep>.row{justify-content:flex-end;gap:8px}
+html.fmt-captain #sobres .badge{min-height:30px;display:inline-flex;align-items:center;font-size:12.5px}
+html.fmt-captain #sobres :is(.cmtools,.hgen-row,.hp-bar){display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+html.fmt-captain #sobres .cmtools>:is(input,select){flex:1 1 170px;min-width:0}
+html.fmt-captain #sobres .cmtools>input[type=search],html.fmt-captain #sobres .cmtools>input[type=text]{flex:2 1 240px}
+html.fmt-captain #sobres :is(.tabs,#ccColors,.colortabs){display:flex;flex-wrap:wrap;gap:8px}
+html.fmt-captain #sobres .tabs button{min-height:44px;padding:0 16px;border-radius:var(--ux-r-sm)!important;font-size:12.5px!important}
+html.fmt-captain #sobres #t-coll select{min-width:0;max-width:100%;text-overflow:ellipsis}
+html.fmt-captain #sobres details>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:13px}
+html.fmt-captain #sobres .packgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+
+/* ---------- sets ---------- */
+html.fmt-captain #sets>.row{align-items:flex-end;margin-bottom:6px}
+html.fmt-captain #sets #ccSets>div{max-width:100%}
+html.fmt-captain #sets #ccSets :is(.tblwrap,div):has(>table){overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  border:1px solid var(--ux-line);border-radius:var(--ux-r-sm)}
+html.fmt-captain #sets table{width:100%;min-width:760px;font-size:14px}
+html.fmt-captain #sets thead th{position:sticky;top:0;z-index:2;background:#111116;padding:12px 10px;font-size:12px;letter-spacing:.06em;white-space:nowrap}
+html.fmt-captain #sets tbody tr:nth-child(4n+1),html.fmt-captain #sets tbody tr:nth-child(4n+2){background:#ffffff05}
+html.fmt-captain #sets tbody td{padding:10px;vertical-align:middle}
+html.fmt-captain #sets tbody tr:hover{background:#d2ab5e0d}
+html.fmt-captain #sets summary{cursor:pointer;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mu)}
+html.fmt-captain #sets .hclist,html.fmt-captain #sets .study{font-size:15px}
+
+/* ---------- jugar (centro de partidas; la mesa queda intacta) ---------- */
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px);grid-template-rows:auto 1fr auto auto;align-items:start;max-width:var(--ux-max)!important}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>*{grid-column:1/-1;margin:0!important;max-width:none!important;width:auto!important}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>#jDaily{grid-column:1;grid-row:1}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>#jSetup{grid-column:1;grid-row:2}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>#jCampaign{grid-column:2;grid-row:1/span 2}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>#jHistory{grid-column:1;grid-row:3}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>#jMeta{grid-column:2;grid-row:3}
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>#jHorde{grid-row:4}
+html.fmt-captain #jCampaign #cmList{padding-left:1.4em;display:grid;gap:4px;font-size:14.5px;line-height:1.45}
+html.fmt-captain #jDaily :is(input,.code){min-width:0}
+
+/* ---------- imprimir, documento, generador ---------- */
+html.fmt-captain #imprimir>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px);align-items:start}
+html.fmt-captain #imprimir .proxygrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+html.fmt-captain #imprimir label:has(input[type=checkbox]){padding:6px 0}
+html.fmt-captain :is(#documento,#generador){max-width:var(--ux-max)}
+html.fmt-captain #documento .hdoc-wrap,html.fmt-captain #generador .hgen-panel{max-width:100%}
+html.fmt-captain #documento .hdoc-body{font-size:17px;line-height:1.75;max-width:72ch}
+html.fmt-captain #generador .hgen-panel{border-radius:var(--ux-r)!important;padding:clamp(16px,2.2vw,26px)}
+html.fmt-captain #generador .hgen-field{min-width:0}
+html.fmt-captain #generador .hgen-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+
+/* ---------- pie ---------- */
+html.fmt-captain footer{max-width:var(--ux-max);margin:clamp(30px,5vw,64px) auto 0!important;padding:22px var(--ux-gut) calc(26px + env(safe-area-inset-bottom))!important;
+  gap:14px 18px!important;align-items:center;font-size:14px!important;border-top:1px solid var(--ux-line)}
+html.fmt-captain footer :is(.btn,button){min-height:40px}
+
+/* ---------- elementos flotantes (escritorio) ---------- */
+html.fmt-captain #kHint{right:68px!important;bottom:20px!important;font-size:12px;padding:7px 11px;border-radius:var(--ux-r-sm);opacity:.8;min-height:34px;display:flex;align-items:center}
+html.fmt-captain #kHint:hover{opacity:1}
+html.fmt-captain #hpTop{border-radius:var(--ux-r-sm)!important;width:46px;height:46px;right:16px;bottom:16px}
+html.fmt-captain #sfxToggle,html.fmt-captain #hpHelpBtn{width:42px!important;height:42px!important;bottom:16px!important}
+html.fmt-captain #sfxToggle{left:16px!important;z-index:60!important}
+html.fmt-captain #hpHelpBtn{left:66px!important}
+html.fmt-captain body.playing #sfxToggle{z-index:999999!important}
+
+/* ---------- tabletas ---------- */
+@media (max-width:1100px){
+  html.fmt-captain #nav button,html.fmt-captain #nav .navportal{padding:0 9px!important;font-size:13.5px!important}
+  html.fmt-captain #inicio .grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.fmt-captain main .rules,html.fmt-captain #porque .hw-worlds,html.fmt-captain #porque .hw-cols,
+  html.fmt-captain #porque .grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:900px){
+  html.fmt-captain header{flex-wrap:wrap;row-gap:4px}
+  html.fmt-captain #nav{order:3;flex:1 1 100%;justify-content:flex-start;margin-left:0;
+    -webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
+  html.fmt-captain .langsw{margin-left:auto}
+  html.fmt-captain{scroll-padding-top:120px}
+  html.fmt-captain #inicio .hero{grid-template-columns:1fr!important}
+  html.fmt-captain #inicio .fan{transform:scale(.86);transform-origin:center top;margin-bottom:-30px}
+  html.fmt-captain body:not(.playing) #jugar.on:not(.playing){grid-template-columns:1fr}
+  html.fmt-captain body:not(.playing) #jugar.on:not(.playing)>*{grid-column:1!important;grid-row:auto!important}
+  html.fmt-captain #imprimir>.grid{grid-template-columns:1fr}
+}
+
+/* ---------- móvil: barra inferior con iconos ---------- */
+@media (max-width:720px){
+  html.fmt-captain{--ux-nav-h:calc(64px + env(safe-area-inset-bottom,0px));scroll-padding-top:70px}
+  html.fmt-captain body:not(.playing) main{padding-bottom:calc(var(--ux-nav-h) + 56px)!important}
+  html.fmt-captain header{min-height:56px;flex-wrap:nowrap;padding:6px 14px!important;gap:8px!important}
+  html.fmt-captain .logo{font-size:13px!important;letter-spacing:.18em;margin-right:auto}
+  html.fmt-captain .logo svg{width:26px;height:26px}
+  /* el idioma vuelve a la cabecera (board.css lo ocultaba) */
+  html.fmt-captain header :is(.langsw,.langsel){display:flex!important}
+  html.fmt-captain .langsw{margin-left:0}
+  html.fmt-captain .langsw button{min-width:38px}
+  html.fmt-captain .langsel select{max-width:92px;font-size:12px!important;padding-inline:2px}
+  html.fmt-captain #nav{
+    position:fixed!important;left:0;right:0;bottom:0;top:auto;z-index:70;margin:0!important;width:100%;order:0;
+    display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:0;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:12px;
+    padding:0 6px env(safe-area-inset-bottom,0px)!important;height:var(--ux-nav-h);
+    background:#060607f7!important;border-top:1px solid var(--ux-line-gold)!important;box-shadow:0 -10px 30px #000a;
+    -webkit-mask-image:none;mask-image:none;overscroll-behavior-x:contain}
+  html.fmt-captain #nav button,html.fmt-captain #nav .navportal{
+    flex:0 0 auto!important;min-width:70px;height:64px;min-height:64px;padding:8px 6px!important;
+    flex-direction:column;justify-content:center;gap:5px;font-size:11.5px!important;font-weight:600;letter-spacing:0!important;
+    scroll-snap-align:center;border:0!important;background:none!important;border-radius:var(--ux-r-sm)!important}
+  html.fmt-captain #nav .navportal{display:none!important}
+  html.fmt-captain #nav button.on{background:#d2ab5e1c!important;color:var(--au2)!important}
+  html.fmt-captain #nav button.on::after{left:22%;right:22%;top:3px;bottom:auto}
+  html.fmt-captain #nav button::before{
+    content:"";display:block;width:24px;height:24px;background:currentColor;
+    -webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}
+  html.fmt-captain #nav button[data-go=inicio]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h5v-6h4v6h5V10'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=formato]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z'/%3E%3Cpath d='M8 9h8M8 13h6'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=porque]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.6 5.6 6 .7-4.4 4.1 1.2 6L12 16.5 6.6 19.4l1.2-6L3.4 9.3l6-.7z'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=sobres]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='13' height='17' rx='2'/%3E%3Cpath d='M4 7v13a1 1 0 001 1h11'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=sets]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='3' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='3' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3Crect x='13.5' y='13.5' width='7.5' height='7.5' rx='1.5'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=documento]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l5 5v13H6z'/%3E%3Cpath d='M14 3v5h5M9 13h7M9 17h7'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=generador]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 19L16 8'/%3E%3Cpath d='M14 6l4 4'/%3E%3Cpath d='M18 3v3M16.5 4.5h3M6 5v2M5 6h2'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=jugar]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4l13 8-13 8z'/%3E%3C/svg%3E")}
+  html.fmt-captain #nav button[data-go=imprimir]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9V3h10v6'/%3E%3Crect x='3' y='9' width='18' height='8' rx='2'/%3E%3Cpath d='M7 14h10v7H7z'/%3E%3C/svg%3E")}
+
+  /* flotantes por encima de la barra */
+  html.fmt-captain #hdocPager{bottom:var(--ux-nav-h)!important;z-index:69}
+  html.fmt-captain body:not(.playing) #documento{padding-bottom:84px}
+  html.fmt-captain :is(#hpTop,#sfxToggle,#hpHelpBtn){bottom:calc(var(--ux-nav-h) + 12px)!important}
+  html.fmt-captain #hpTop{right:12px}
+  html.fmt-captain #sfxToggle{left:12px!important}
+  html.fmt-captain #hpCompactBtn{bottom:calc(var(--ux-nav-h) + 12px)!important}
+  html.fmt-captain :is(.ha-tab){bottom:calc(var(--ux-nav-h) + 62px)!important}
+  html.fmt-captain :is(.ha-panel){bottom:calc(var(--ux-nav-h) + 102px)!important}
+  html.fmt-captain .toast{bottom:calc(var(--ux-nav-h) + 12px)!important}
+
+  /* una columna y bloques más compactos */
+  html.fmt-captain main :is(.rules,#porque .hw-worlds,#porque .hw-cols,#porque .grid.g3){grid-template-columns:1fr!important}
+  html.fmt-captain #inicio .grid.g4{grid-template-columns:1fr}
+  html.fmt-captain #inicio .panel .grid.g2{grid-template-columns:1fr}
+  html.fmt-captain #inicio .hero .row{flex-direction:column;align-items:stretch}
+  html.fmt-captain #inicio .hero .row .btn,html.fmt-captain #porque .row .btn{width:100%}
+  html.fmt-captain #inicio .fan{transform:scale(.72);margin-bottom:-70px;margin-top:-20px}
+  html.fmt-captain #porque .hw-stats{grid-template-columns:repeat(2,1fr)}
+  html.fmt-captain #sobres>.row.cc-keep{flex-direction:column;align-items:stretch}
+  html.fmt-captain #sobres>.row.cc-keep>.row{justify-content:flex-start}
+  html.fmt-captain #sobres .cmtools>:is(input,select){flex:1 1 100%}
+  html.fmt-captain #sobres .panel{padding:14px!important}
+  html.fmt-captain #generador .hgen-row>:is(.btn,label,button){flex:1 1 100%}
+  html.fmt-captain main section .row>.btn{flex:1 1 auto}
+  html.fmt-captain footer{flex-direction:column;align-items:flex-start;padding-bottom:calc(var(--ux-nav-h) + 12px)!important}
+  html.fmt-captain #documento .hdoc-body{font-size:16.5px}
+  html.fmt-captain #documento .hdoc-toc{max-height:min(240px,34dvh);overflow-y:auto;overscroll-behavior:contain}
+}
+@media (max-width:380px){
+  html.fmt-captain #nav button{min-width:64px}
+  html.fmt-captain .langsel select{max-width:76px}
+  html.fmt-captain .logo span{display:none}
+}
+
+/* ---------- preferencias del usuario ---------- */
+@media (hover:none) and (pointer:coarse){
+  html.fmt-captain main :is(select,input:not([type=checkbox]):not([type=radio])){font-size:16px}  /* iOS no hace zoom al enfocar */
+}
+@media (prefers-contrast:more){
+  html.fmt-captain{--mu:#d6d0c3;--ux-line:#ffffff55;--ux-line-gold:#d2ab5e}
+  html.fmt-captain main .rules>.rule::after{color:#d2ab5e}
+}
+@media (prefers-reduced-motion:reduce){
+  html.fmt-captain,html.fmt-captain *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media print{
+  html.fmt-captain :is(header,nav,#hpTop,#sfxToggle,#hpHelpBtn,#kHint,footer){display:none!important}
+}
+
+/* ---------- ajustes de la segunda pasada ---------- */
+html.fmt-captain #sobres>.row.cc-keep>div{text-align:left;align-self:flex-start}
+html.fmt-captain #sobres>.row.cc-keep .eyebrow{display:inline-flex}
+html.fmt-captain #sobres :is(.row.tight,.hp-tools)>:is(input,select){flex:1 1 150px;min-width:0}
+html.fmt-captain #sobres .field{flex:1 1 150px;min-width:0}
+html.fmt-captain #sobres .field :is(input,select){width:100%}
+html.fmt-captain #sobres .hp-meta>.row.tight{flex-wrap:wrap;gap:12px}
+html.fmt-captain #sobres .hp-meta>.row.tight>.field:first-child{flex:3 1 260px}
+html.fmt-captain #sobres .hp-meta :is(.row.tight){align-items:flex-end}
+html.fmt-captain #sobres .hp-act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
+html.fmt-captain #sobres #ccColors .btn{flex:1 1 110px}
+html.fmt-captain #sobres :is(.hp-tools,.row.tight){flex-wrap:wrap}
+html.fmt-captain #sets #ccSets>div:has(>table){
+  background:
+    linear-gradient(90deg,#101013 30%,#10101300) 0 0/28px 100% no-repeat local,
+    linear-gradient(270deg,#101013 30%,#10101300) 100% 0/28px 100% no-repeat local,
+    linear-gradient(90deg,#0009,#0000) 0 0/12px 100% no-repeat scroll,
+    linear-gradient(270deg,#0009,#0000) 100% 0/12px 100% no-repeat scroll;
+  overflow:auto;border:1px solid var(--ux-line);border-radius:var(--ux-r-sm)}
+html.fmt-captain #sets tbody summary{justify-content:flex-start;padding-left:10px}
+@media (max-width:720px){
+  html.fmt-captain #kHint{display:none!important}
+  html.fmt-captain #sfxToggle,html.fmt-captain #hpHelpBtn{width:38px!important;height:38px!important;opacity:.9}
+  html.fmt-captain #sobres .hp-act{justify-content:flex-start}
+  html.fmt-captain #sobres .hp-act>.btn{flex:1 1 140px}
+}
+
+/* anchos mínimos del constructor (las reglas previas fijaban flex:1 sin base) */
+html.fmt-captain #sobres #t-coll :is(.row.tight,.hp-tools)>:is(input,select){flex:1 1 150px!important;min-width:min(150px,100%)!important}
+html.fmt-captain #sobres #t-coll :is(.row.tight,.hp-tools)>input[type=search],
+html.fmt-captain #sobres #t-coll :is(.row.tight,.hp-tools)>input:not([type]),
+html.fmt-captain #sobres #t-coll :is(.row.tight,.hp-tools)>input[type=text]{flex:3 1 220px!important}
+html.fmt-captain #sobres #t-coll .row.tight>.field{flex:1 1 150px!important;min-width:min(150px,100%)!important}
+html.fmt-captain #sobres #t-coll .hp-meta>.row.tight>.field:first-child{flex:3 1 260px!important}
+html.fmt-captain #sobres #t-coll .row.tight>.field :is(input,select){width:100%!important}
+
+/* portada: paneles alineados */
+html.fmt-captain #inicio .home-video{max-width:none!important;margin-inline:0!important}
+html.fmt-captain #inicio .home-video :is(iframe,video){max-width:980px;display:block}
+html.fmt-captain #inicio .panel>:is(h2,h3){margin:0 0 16px!important}
+html.fmt-captain #inicio .panel .grid.g2>*{padding-block:4px}
+html.fmt-captain main .rules>.rule>:first-child{padding-right:48px!important}
+html.fmt-captain #sobres #t-coll .row.tight>:is(span,label)+select{flex:0 1 260px!important}
+
+/* indicador de desplegable (los summary en flex perdían el triángulo nativo) */
+html.fmt-captain :is(#sets,#sobres) summary{list-style:none;gap:8px}
+html.fmt-captain :is(#sets,#sobres) summary::-webkit-details-marker{display:none}
+html.fmt-captain :is(#sets,#sobres) summary::before{
+  content:"";flex:0 0 auto;width:8px;height:8px;border-right:2px solid var(--au);border-bottom:2px solid var(--au);
+  transform:rotate(-45deg);transition:transform .15s;margin-right:4px}
+html.fmt-captain :is(#sets,#sobres) details[open]>summary::before{transform:rotate(45deg)}
+html.fmt-captain #sets tbody summary{min-height:32px}

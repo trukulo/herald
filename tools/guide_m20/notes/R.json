@@ -1,0 +1,273 @@
+{
+  "Infuriate": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+3/+2 for one. Wins any combat and any race."
+  },
+  "Reckless Air Strike": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Three damage to a flier, or an artifact killed, for one. Two answers in one card."
+  },
+  "Scorch Spitter": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 1/1 for one that pings with every attack. Cheap pressure.",
+    "h": true
+  },
+  "Shock": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Two damage for one. Kills a small creature or finishes a big one."
+  },
+  "Chandra's Embercat": {
+    "s": 3,
+    "t": "Utility",
+    "n": "A 2/2 for two that makes red mana for Elementals. Ramp on a body."
+  },
+  "Chandra's Regulator": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "Copies a Chandra ability for one and loots. Good in a Chandra pack."
+  },
+  "Ember Hauler": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 2/2 for two that throws two damage when it dies. Two cards from one slot."
+  },
+  "Fry": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Five damage to a white or blue creature for two, uncounterable. Good against two colours."
+  },
+  "Goblin Assailant": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/2 for two with no text. Fair stats, no plan."
+  },
+  "Goblin Bird-Grabber": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/1 for two that flies with another flier. Weak without one."
+  },
+  "Maniacal Rage": {
+    "s": 3,
+    "t": "Aura",
+    "n": "+2/+2 for two, and the creature cannot block. Cheap pressure."
+  },
+  "Marauding Raptor": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A 2/3 for two that discounts the creatures and pings them. The best cheap body in red."
+  },
+  "Mask of Immolation": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 1/1 Elemental and a ping for two. Two bodies from one card."
+  },
+  "Pack Mastiff": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/2 for two that pumps other copies. Only good with four copies."
+  },
+  "Thunderkin Awakener": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A 1/2 hasty for two that returns an Elemental with every attack. The Elemental payoff."
+  },
+  "Unchained Berserker": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 1/1 with protection from white that attacks as a 3/1. Good against white."
+  },
+  "Act of Treason": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Steals a creature for a turn for three. Removal that also attacks."
+  },
+  "Chandra's Spitfire": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A 1/3 flier that becomes a 4/3 with every noncombat damage. The burn payoff."
+  },
+  "Chandra, Acolyte of Flame": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "Two Elementals every turn and a spell from the graveyard. The best cheap planeswalker."
+  },
+  "Destructive Digger": {
+    "s": 3,
+    "t": "Draw",
+    "n": "A 3/2 for three that turns a land into a card. Good in a pack with spare lands."
+  },
+  "Fearless Halberdier": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 3/2 for three with no text. Fair stats, no plan."
+  },
+  "Flame Sweep": {
+    "s": 3,
+    "t": "Sweeper",
+    "n": "Two damage to every creature except your fliers for three. A one-sided sweeper."
+  },
+  "Glint-Horn Buccaneer": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A 2/4 hasty for three that pings with every discard. The discard payoff."
+  },
+  "Goblin Smuggler": {
+    "s": 3,
+    "t": "Utility",
+    "n": "A 2/2 hasty for three that makes a small creature unblockable. Clears the way."
+  },
+  "Nimble Birdsticker": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 2/3 with reach for three. A fair blocker against fliers."
+  },
+  "Uncaged Fury": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+1/+1 and double strike for three. Doubles any pump."
+  },
+  "Chandra's Outrage": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Four damage and two to them for four. Kills most creatures."
+  },
+  "Chandra, Novice Pyromancer": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "Pumps the Elementals and adds two mana. Good in an Elemental pack."
+  },
+  "Daggersail Aeronaut": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/2 for four that flies on your turn. Attacks in the air."
+  },
+  "Engulfing Eruption": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Five damage for four. Kills almost anything."
+  },
+  "Goblin Ringleader": {
+    "s": 3,
+    "t": "Draw",
+    "n": "A 2/2 hasty that finds the Goblins in the top four. Good in a Goblin pack."
+  },
+  "Hostile Minotaur": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/3 with haste for four. Attacks the turn it arrives."
+  },
+  "Keldon Raider": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 4/3 for four that loots on entry. Good stats with a card."
+  },
+  "Lavakin Brawler": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/4 that grows with every Elemental. Good in an Elemental pack."
+  },
+  "Leyline of Combustion": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "Two damage for every target, free from the opening hand. Good against removal."
+  },
+  "Repeated Reverberation": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "Copies the next spell twice for four. Doubles a removal spell."
+  },
+  "Scampering Scorcher": {
+    "s": 4,
+    "t": "Token",
+    "n": "Three 1/1 Elementals for four with haste. Three bodies from one card."
+  },
+  "Tectonic Rift": {
+    "s": 2,
+    "t": "Removal",
+    "n": "Kills a land for four and opens the ground. Only for a land pack."
+  },
+  "Wildfire Elemental": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "A 3/3 that pumps the team with noncombat damage. Good with burn."
+  },
+  "Cavalier of Flame": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "A 6/5 for five that loots and burns on death. The best five-drop in red."
+  },
+  "Chandra's Flame Wave": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Two damage to them and their board for five, and it finds a Chandra. Good in a Chandra pack."
+  },
+  "Fire Elemental": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 5/4 for five with no text. Fair stats, no plan."
+  },
+  "Pyroclastic Elemental": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 5/4 for five that pings for three mana. Real pressure with a small trick."
+  },
+  "Rapacious Dragon": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/3 flier for five that makes two Treasures. A body and two mana."
+  },
+  "Reduce to Ashes": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Five damage for five, and it exiles. Answers a returning creature."
+  },
+  "Rubblebelt Recluse": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 6/5 for five that must attack. Big pressure with a real cost."
+  },
+  "Chandra, Awakened Inferno": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "Uncounterable, and it burns them every turn. The best card in red."
+  },
+  "Chandra, Flame's Fury": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "Two damage every turn and four to a creature. Good in a burn pack."
+  },
+  "Immortal Phoenix": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 5/3 flier for six that returns to hand. A clock that never stays dead."
+  },
+  "Ripscale Predator": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 6/5 with menace for six. Hard to block and cheap for the stats."
+  },
+  "Shivan Dragon": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 5/5 flier for six that pumps for one. A fair clock."
+  },
+  "Volcanic Dragon": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 4/4 flier with haste for six. Attacks the turn it arrives."
+  },
+  "Dragon Mage": {
+    "s": 3,
+    "t": "Draw",
+    "n": "A 5/5 flier for seven that refills every hand. Good in a fast pack."
+  },
+  "Drakuseth, Maw of Flames": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "A 7/7 flier for seven that deals four and three with every attack. The best finisher in red."
+  }
+}

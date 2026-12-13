@@ -1,0 +1,271 @@
+{
+  "Elvish Reclaimer": {
+    "s": 4,
+    "t": "Utility",
+    "n": "A 1/2 for one that grows with three lands in the graveyard and finds a land. The best one-drop.",
+    "h": true
+  },
+  "Frilled Sandwalla": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 1/1 for one that pumps for two. Small pressure with a cost."
+  },
+  "Healer of the Glade": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 1/2 for one that gains three life. A cheap blocker with a bonus."
+  },
+  "Might of the Masses": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+1/+1 per creature for one. Wins a race with four or more creatures."
+  },
+  "Sedge Scorpion": {
+    "s": 3,
+    "t": "Threat",
+    "h": true,
+    "n": "A 1/1 deathtouch for one. Trades with any attacker, so the herald tax never matters."
+  },
+  "Veil of Summer": {
+    "s": 4,
+    "t": "Trick",
+    "n": "Hexproof from blue and black and a card for one. The best protection in green."
+  },
+  "Barkhide Troll": {
+    "s": 3,
+    "t": "Threat",
+    "h": true,
+    "n": "A 2/2 for two with a counter and hexproof. The best cheap body in green."
+  },
+  "Canopy Spider": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 1/3 with reach for two. A fair blocker against fliers."
+  },
+  "Greenwood Sentinel": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/2 vigilant for two. Attacks and still blocks."
+  },
+  "Growth Cycle": {
+    "s": 2,
+    "t": "Trick",
+    "n": "+3/+3 for two at instant speed. Good with copies in the graveyard."
+  },
+  "Leafkin Druid": {
+    "s": 3,
+    "t": "Utility",
+    "n": "A 0/3 that ramps, or ramps twice with four creatures. A wall that pays."
+  },
+  "Plummet": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Kills a flier for two. Answers the air, which green cannot block."
+  },
+  "Rabid Bite": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Your creature bites theirs for two. Best with a big body."
+  },
+  "Season of Growth": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "A scry with every creature and a card with every pump. The best Aura payoff."
+  },
+  "Titanic Growth": {
+    "s": 3,
+    "t": "Trick",
+    "n": "+4/+4 for two. Wins any combat and any race."
+  },
+  "Voracious Hydra": {
+    "s": 5,
+    "t": "Threat",
+    "n": "X counters for X mana, or double and a fight. The best card in green."
+  },
+  "Woodland Champion": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "A 2/2 that grows with every token. Good in a token pack."
+  },
+  "Woodland Mystic": {
+    "s": 3,
+    "t": "Utility",
+    "h": true,
+    "n": "One mana of ramp for two. Cheap, and it blocks."
+  },
+  "Centaur Courser": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/3 for three with no text. The best stats per mana in green."
+  },
+  "Feral Invocation": {
+    "s": 3,
+    "t": "Aura",
+    "n": "+2/+2 with flash for three. Saves a creature and wins a block."
+  },
+  "Ferocious Pup": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 0/1 for three that makes a 2/2 Wolf. Two bodies from one card."
+  },
+  "Gift of Paradise": {
+    "s": 3,
+    "t": "Utility",
+    "n": "Two mana of any colour and three life for three. The best ramp in green."
+  },
+  "Loaming Shaman": {
+    "s": 3,
+    "t": "Utility",
+    "n": "A 3/2 for three that shuffles a graveyard back. Answers a reanimation pack."
+  },
+  "Natural End": {
+    "s": 3,
+    "t": "Removal",
+    "n": "Kills an artifact or an Aura for three and gains three life. Fair and useful."
+  },
+  "Netcaster Spider": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/3 with reach for three that grows when it blocks fliers. Good defence."
+  },
+  "Oakenform": {
+    "s": 3,
+    "t": "Aura",
+    "n": "+3/+3 for three. The best cheap Aura in green."
+  },
+  "Overgrowth Elemental": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "A 3/2 for three that grows another Elemental and gains life. Good in an Elemental pack."
+  },
+  "Pulse of Murasa": {
+    "s": 3,
+    "t": "Draw",
+    "n": "A card back and six life for three. Saves a creature and races."
+  },
+  "Thrashing Brontodon": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 3/4 for three that kills an artifact later. Good stats with an answer."
+  },
+  "Vivien's Crocodile": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 3/3 for three that grows with a Vivien. Weak without one."
+  },
+  "Brightwood Tracker": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/4 for four that finds a creature. A blocker with a card."
+  },
+  "Bristling Boar": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 4/3 for four that cannot be blocked by more than one. Hard to stop."
+  },
+  "Gnarlback Rhino": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 4/4 trampler for four that draws with every pump. The best Aura body."
+  },
+  "Leyline of Abundance": {
+    "s": 4,
+    "t": "Payoff",
+    "n": "Extra green mana with every creature tap, free from the opening hand. The best leyline in green."
+  },
+  "Nightpack Ambusher": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 4/4 with flash that makes a Wolf every quiet turn. Two bodies in one card."
+  },
+  "Prized Unicorn": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/2 for four that forces every block. Good with a big body behind it."
+  },
+  "Shifting Ceratops": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 5/4 for four with protection from blue. The best body against blue."
+  },
+  "Thicket Crasher": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 4/3 trampler for four that gives the Elementals trample. Good in an Elemental pack."
+  },
+  "Vivien, Arkbow Ranger": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "Counters every turn and a fight. The best planeswalker in green."
+  },
+  "Wolfrider's Saddle": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 2/2 Wolf and +1/+1 for four. Two bodies from one card."
+  },
+  "Cavalier of Thorns": {
+    "s": 5,
+    "t": "Finisher",
+    "n": "A 5/6 with reach for five that ramps and returns a card. The best five-drop in green."
+  },
+  "Ethereal Elk": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/3 trampler for five that finds a Vivien. Good in a planeswalker pack."
+  },
+  "Mammoth Spider": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 3/5 with reach for five. The best blocker against fliers."
+  },
+  "Overcome": {
+    "s": 4,
+    "t": "Trick",
+    "n": "+2/+2 and trample to the team for five. Wins the game with five creatures."
+  },
+  "Shared Summons": {
+    "s": 4,
+    "t": "Draw",
+    "n": "Two creatures with different names for five. Two cards from one slot."
+  },
+  "Silverback Shaman": {
+    "s": 3,
+    "t": "Threat",
+    "n": "A 5/4 trampler for five that draws when it dies. Two cards from one slot."
+  },
+  "Wolfkin Bond": {
+    "s": 3,
+    "t": "Aura",
+    "n": "+2/+2 and a 2/2 Wolf for five. Two bodies from one card."
+  },
+  "Aggressive Mammoth": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "An 8/8 trampler for six that gives the team trample. The best top end in green."
+  },
+  "Gargos, Vicious Watcher": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "An 8/7 vigilant for six that discounts the Hydras and fights. A big body and an answer."
+  },
+  "Vivien, Nature's Avenger": {
+    "s": 4,
+    "t": "Finisher",
+    "n": "Three counters every turn and +10/+10 at six. Good in a big-body pack."
+  },
+  "Vorstclaw": {
+    "s": 2,
+    "t": "Threat",
+    "n": "A 7/7 for six with no text. Big stats, no plan."
+  },
+  "Wakeroot Elemental": {
+    "s": 3,
+    "t": "Payoff",
+    "n": "A 5/5 for six that turns lands into 5/5s. A big board from lands."
+  },
+  "Howling Giant": {
+    "s": 4,
+    "t": "Threat",
+    "n": "A 5/5 with reach for seven that makes two Wolves. Three bodies from one card."
+  }
+}

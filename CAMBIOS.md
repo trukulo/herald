@@ -2,6 +2,22 @@
 
 Todo lo nuevo vive en archivos propios, enlazados al final de `index.html`; se puede desactivar quitando su línea.
 
+
+## Mejora de usabilidad, accesibilidad y diseño adaptable (13/12/2026)
+
+Solo cambia la presentación: no se ha tocado ningún texto ni la mesa de juego. Archivos nuevos: `css/ux_pro.css` (se carga la última) y `js/ux_pro.js`, enlazados al final de `index.html`; se desactivan quitando esas dos líneas.
+
+- **Móvil que funciona de verdad:** faltaba `<meta name="viewport">`, así que los teléfonos renderizaban la página a 980 px. Añadida.
+- **Barra de navegación inferior en móvil** con iconos y etiquetas legibles; la sección activa se mantiene a la vista.
+- **Idioma accesible en móvil:** `board.css` ocultaba el selector de idioma y de cartas por debajo de 700 px; vuelven a verse en la cabecera.
+- **Contenedor único (1240 px):** una regla pensada para el constructor (`#hp-main:has(.tabp.on)`) dejaba todas las secciones a todo el ancho. Ahora cada sección se centra y comparte márgenes.
+- **Cabecera de escritorio** en minúsculas, 14 px, con objetivos de 44 px; en tabletas la navegación pasa a una segunda fila deslizable.
+- **Legibilidad:** texto base 16,5 px, más contraste en el gris secundario, etiquetas mínimas de 12 px, medida de lectura limitada.
+- **Accesibilidad:** foco visible de 3 px en todo, controles de al menos 44 px en táctil, campos a 16 px (iOS no hace zoom), `prefers-contrast` y `prefers-reduced-motion`.
+- **Botones flotantes** (sonido, ayuda, atajos, subir, accesibilidad, paginador del documento) reubicados para no taparse entre sí ni con la barra inferior.
+- **Rejillas responsivas:** portada, reglas (3, 2 o 1 columnas), «Por qué», constructor de mazos (los campos ya no se aplastan), tabla de Sets (con sombras de desplazamiento y cabecera fija), Jugar (dos columnas, lo principal arriba) e Imprimir.
+- `sw.js` sube a la versión 128 y cachea los dos archivos nuevos.
+
 ## Campaña: capítulo 11, el jefe final (13/12/2026)
 
 Tras los diez gremios llega **Nicol Bolas**. El capítulo 11 (`js/herald_campaign.js`) usa un mazo de **War of the Spark** en Grixis (azul, negro y rojo) y su heraldo es **Nicol Bolas, Dragon-God**, un planeswalker: el único rival multicolor de la campaña.
