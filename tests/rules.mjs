@@ -5315,5 +5315,226 @@ test('learn: discard a card and draw another', () => {
   eq(t.G.you.hand.length, 2, 'discard then draw');
   eq(t.G.you.gy.length, 1, 'one card in the graveyard');
 });
+
+/* ---------- 13/12/2026 · revisión de reglas: vida, tablas, bloqueos, efectos masivos ---------- */
+function lifeEnv(seats, alive) {
+  const calls = { ended: null, drew: 0 };
+  const G = { over: false, seats, alive, you: seats[0], ai: seats[1] };
+  const stub = { textContent: '', classList: { add() {}, remove() {} } };
+  const env = {
+    G, window: {}, t: k => k, logLine() {}, $: () => stub,
+    endGame: w => { if (!G.over) { G.over = true; calls.ended = w; } },
+  };
+  const fns = load(['endDraw', 'checkLife'], env);
+  return { G, calls, ...fns };
+}
+const P = life => ({ life });
+test('checkLife duelo: ambos a 0 a la vez es empate (CR 104.4a), no derrota', () => {
+  const e = lifeEnv([P(0), P(-2)], [true, true]);
+  e.checkLife();
+  eq(e.G.over, true, 'termina'); eq(e.calls.ended, null, 'sin ganador');
+});
+test('checkLife duelo: solo tú a 0 pierdes; solo el rival a 0 ganas', () => {
+  let e = lifeEnv([P(0), P(5)], [true, true]); e.checkLife(); eq(e.calls.ended, 'ai', 'pierdes');
+  e = lifeEnv([P(5), P(-1)], [true, true]); e.checkLife(); eq(e.calls.ended, 'you', 'ganas');
+});
+test('checkLife mesa de 4: nadie en positivo son tablas', () => {
+  const e = lifeEnv([P(-1), P(0), P(-5), P(-9)], [true, true, true, true]);
+  e.checkLife();
+  eq(e.G.over, true, 'termina'); eq(e.calls.ended, null, 'sin ganador');
+});
+test('checkLife mesa de 4: gana el único con vidas positivas', () => {
+  const e = lifeEnv([P(4), P(-2), P(0), P(-9)], [true, true, true, true]);
+  e.checkLife(); eq(e.calls.ended, 'you', 'gana el asiento 0');
+});
+test('checkLife mesa de 4: no se elimina a nadie por tener 0 o menos mientras haya dos en positivo', () => {
+  const e = lifeEnv([P(4), P(-2), P(3), P(-9)], [true, true, true, true]);
+  e.checkLife(); eq(e.G.over, false, 'sigue la partida');
+});
+test('checkLife mesa de 4: un eliminado con vidas positivas no cuenta', () => {
+  const e = lifeEnv([P(5), P(-1), P(7), P(-4)], [true, true, false, true]);
+  e.checkLife(); eq(e.calls.ended, 'you', 'el último en positivo entre los que siguen');
+});
+test('checkLife: «no puedes perder» evita que el empate se declare', () => {
+  const e = lifeEnv([P(0), P(0)], [true, true]);
+  e.G.you.cant = true;
+  const env2 = { G: e.G, window: { RULES: { cannotLose: p => !!p.cant } }, t: k => k, logLine() {}, $: () => ({ textContent: '', classList: { add() {}, remove() {} } }), endGame: w => { e.calls.ended = w; e.G.over = true; } };
+  const f = load(['endDraw', 'checkLife'], env2); f.checkLife();
+  eq(e.calls.ended, 'you', 'pierde solo quien puede perder');
+});
+
+const { readBlockSelects } = load(['readBlockSelects'], { t: k => k, toast: () => { readBlockSelects.dropped = true; } });
+const sel = (blk, value, multi) => ({ dataset: Object.assign({ blk: String(blk) }, multi ? { multi } : {}), value: String(value || '') });
+test('bloqueos: dos bloqueadores en un atacante se leen como lista', () => {
+  eq(readBlockSelects([sel(10, 21, '21,22')], []), { 10: [21, 22] });
+});
+test('bloqueos: un bloqueador sencillo sigue siendo un número', () => {
+  eq(readBlockSelects([sel(10, 21)], []), { 10: 21 });
+});
+test('bloqueos: amenaza con un solo bloqueador es ilegal y se descarta', () => {
+  readBlockSelects.dropped = false;
+  eq(readBlockSelects([sel(10, 21)], [10]), {});
+  eq(readBlockSelects.dropped, true, 'avisa al jugador');
+});
+test('bloqueos: amenaza con dos bloqueadores es legal', () => {
+  eq(readBlockSelects([sel(10, 21, '21,22')], [10]), { 10: [21, 22] });
+});
+test('bloqueos: sin bloqueador no hay entrada', () => {
+  eq(readBlockSelects([sel(10, '')], []), {});
+});
+
+/* efectos masivos con filtros (js/herald_mass.js) */
+function massEnv() {
+  const log = [];
+  const mk = (name, o) => Object.assign({ id: Math.floor(Math.random() * 1e9), name, card: { name, creature: true, type: 'Creature', power: 2, toughness: 2, cmc: 2 }, a: 0, b: 0 }, o || {});
+  const you = { bf: [], gy: [], exile: [], hand: [], lib: [] }, ai = { bf: [], gy: [], exile: [], hand: [], lib: [] };
+  const G = { you, ai, seats: [you, ai] };
+  const killed = [];
+  const env = {
+    window: { addEventListener() {} }, document: { readyState: 'complete', addEventListener() {} }, G,
+    killPermanent: (owner, x) => { owner.bf = owner.bf.filter(y => y !== x); if (!x.token && !x._cmd) owner.gy.push(x.name); killed.push(x.name); return true; },
+    checkDeaths() {}, renderBoard() {}, logLine: t => log.push(t), cardName: c => c.name,
+    hasKw: (x, k) => String((x.card.oracle || '')).toLowerCase().includes(k),
+    pwOf: x => (x.card.power || 0) + (x.a || 0), thOf: x => (x.card.toughness || 0) + (x.b || 0),
+    applySpell: () => true, LANG: 'en', shuffle: a => a.slice().reverse(),
+  };
+  const code = fs.readFileSync(new URL('../js/herald_mass.js', import.meta.url), 'utf8');
+  const keys = Object.keys(env);
+  new Function(...keys, code).apply(null, keys.map(k => env[k]));
+  return { you, ai, G, mk, killed, mass: env.window.__heraldMass };
+}
+test('masivo: «destroy all creatures with power 4 or greater» solo destruye las que cumplen', () => {
+  const e = massEnv();
+  e.you.bf.push(e.mk('Big', { card: { name: 'Big', creature: true, type: 'Creature', power: 5, toughness: 5 } }), e.mk('Small'));
+  e.ai.bf.push(e.mk('Giant', { card: { name: 'Giant', creature: true, type: 'Creature', power: 4, toughness: 4 } }));
+  const rest = e.mass.handle(e.you, 'Destroy all creatures with power 4 or greater.', 'Rout');
+  eq(e.killed.sort(), ['Big', 'Giant'], 'solo fuerza >= 4'); eq(e.you.bf.map(x => x.name), ['Small'], 'sobrevive la pequeña'); eq(rest, '', 'cláusula consumida');
+});
+test('masivo: «creatures you control» no toca al rival', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('Mine')); e.ai.bf.push(e.mk('Theirs'));
+  e.mass.handle(e.you, 'Destroy all creatures you control.', 'X');
+  eq(e.killed, ['Mine']);
+});
+test('masivo: «exile all creatures» exilia, no destruye, y las fichas desaparecen', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('Bear'), e.mk('Spirit', { token: true }));
+  e.mass.handle(e.ai, 'Exile all creatures.', 'Settle');
+  eq(e.you.exile, ['Bear'], 'la ficha no va al exilio'); eq(e.you.bf, [], 'campo vacío'); eq(e.you.gy, [], 'no es destruir');
+});
+test('masivo: un heraldo exiliado no deja copia en ninguna zona', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('Herald', { _cmd: true }));
+  e.mass.handle(e.ai, 'Exile all creatures.', 'Settle');
+  eq([e.you.exile, e.you.gy, e.you.hand, e.you.lib], [[], [], [], []]); eq(e.you.bf, [], 'ya no está en el campo');
+});
+test('masivo: «return all creatures to their owners\' hands» las devuelve a su dueño', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('A')); e.ai.bf.push(e.mk('B'));
+  e.mass.handle(e.you, 'Return all creatures to their owners\' hands.', 'Evacuation');
+  eq([e.you.hand, e.ai.hand], [['A'], ['B']]);
+});
+test('masivo: «put all creatures on the bottom» las pone al fondo (final del array)', () => {
+  const e = massEnv(); e.you.lib = ['x']; e.you.bf.push(e.mk('A'));
+  e.mass.handle(e.you, 'Put all creatures on the bottom of their owners\' libraries.', 'Terminus');
+  eq(e.you.lib, ['x', 'A']);
+});
+test('masivo: solo artefactos, o solo giradas', () => {
+  let e = massEnv(); e.you.bf.push(e.mk('Rock', { card: { name: 'Rock', type: 'Artifact', creature: false } }), e.mk('Bear'));
+  e.mass.handle(e.ai, 'Destroy all artifacts. They can\'t be regenerated.', 'Shatterstorm'); eq(e.killed, ['Rock']);
+  e = massEnv(); e.you.bf.push(e.mk('Tap', { tapped: true }), e.mk('Up'));
+  e.mass.handle(e.ai, 'Destroy all tapped creatures.', 'X'); eq(e.killed, ['Tap']);
+});
+test('masivo: una palabra que no conoce deja el texto intacto (no destruye de más)', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('Bear'));
+  eq(e.mass.handle(e.ai, 'Destroy all creatures that were dealt damage this turn.', 'X'), null);
+  eq(e.killed, []);
+});
+test('masivo: «each creature gets -3/-3 until end of turn» afecta a todas, no a un objetivo', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('A'), e.mk('B')); e.ai.bf.push(e.mk('C'));
+  const rest = e.mass.handleMassPump(e.you, 'Each creature gets -3/-3 until end of turn.', 'Pestilence');
+  eq([e.you.bf[0].b, e.you.bf[1].b, e.ai.bf[0].b], [-3, -3, -3], 'toughness'); eq(rest, '', 'cláusula consumida');
+  eq([e.you.bf[0].tempBoostT, e.ai.bf[0].tempBoostP], [-3, -3], 'se anota como temporal (caduca al fin de turno)');
+});
+test('masivo: «creatures your opponents control get -2/-2 until end of turn» solo al rival', () => {
+  const e = massEnv(); e.you.bf.push(e.mk('A')); e.ai.bf.push(e.mk('C'));
+  e.mass.handleMassPump(e.you, 'Creatures your opponents control get -2/-2 until end of turn.', 'Shrivel');
+  eq([e.you.bf[0].b, e.ai.bf[0].b], [0, -2]);
+});
+
+/* un solo objetivo → biblioteca */
+function libCase(text, setup) {
+  const e = massEnv();
+  e.ai.lib = ['L1', 'L2', 'L3'];
+  setup(e);
+  const rest = e.mass.handleLibTarget(e.you, text, 'Spell', { name: 'Spell' });
+  return { e, rest };
+}
+test('biblioteca: «put target creature on top of its owner\'s library»', () => {
+  const { e, rest } = libCase('Put target creature on top of its owner\'s library.', e => e.ai.bf.push(e.mk('Bear')));
+  eq(e.ai.lib, ['Bear', 'L1', 'L2', 'L3']); eq(e.ai.bf, []); eq(rest, '');
+});
+test('biblioteca: «… on the bottom of its owner\'s library»', () => {
+  const { e } = libCase('Put target creature on the bottom of its owner\'s library.', e => e.ai.bf.push(e.mk('Bear')));
+  eq(e.ai.lib, ['L1', 'L2', 'L3', 'Bear']);
+});
+test('biblioteca: «… into its owner\'s library second from the top»', () => {
+  const { e } = libCase('Put target creature into its owner\'s library second from the top.', e => e.ai.bf.push(e.mk('Bear')));
+  eq(e.ai.lib, ['L1', 'Bear', 'L2', 'L3']);
+});
+test('biblioteca: «the owner of target creature shuffles it into their library»', () => {
+  const { e } = libCase('The owner of target creature shuffles it into their library.', e => e.ai.bf.push(e.mk('Bear')));
+  eq(e.ai.lib.slice().sort(), ['Bear', 'L1', 'L2', 'L3']); eq(e.ai.bf, []);
+});
+test('biblioteca: un heraldo no deja copia en la biblioteca (vuelve a la zona de mando)', () => {
+  const { e } = libCase('Put target creature on top of its owner\'s library.', e => e.ai.bf.push(e.mk('Herald', { _cmd: true })));
+  eq(e.ai.lib, ['L1', 'L2', 'L3']); eq(e.ai.bf, []);
+});
+test('biblioteca: una ficha desaparece', () => {
+  const { e } = libCase('Put target creature on top of its owner\'s library.', e => e.ai.bf.push(e.mk('Spirit', { token: true })));
+  eq(e.ai.lib, ['L1', 'L2', 'L3']);
+});
+test('biblioteca: no se puede apuntar a una criatura con hexproof', () => {
+  const { e } = libCase('Put target creature on top of its owner\'s library.', e => e.ai.bf.push(e.mk('Elf', { card: { name: 'Elf', creature: true, type: 'Creature', power: 1, toughness: 1, oracle: 'Hexproof' } })));
+  eq(e.ai.bf.length, 1, 'sigue en el campo');
+});
+test('biblioteca: elige a la criatura rival más valiosa', () => {
+  const { e } = libCase('Put target creature on top of its owner\'s library.', e => e.ai.bf.push(e.mk('Small'), e.mk('Big', { card: { name: 'Big', creature: true, type: 'Creature', power: 6, toughness: 6, cmc: 6 } })));
+  eq(e.ai.lib[0], 'Big');
+});
+test('biblioteca: «attacking creature» (Condemn) se deja a su plantilla propia', () => {
+  const { rest } = libCase('Put target attacking creature on the bottom of its owner\'s library.', e => e.ai.bf.push(e.mk('Bear')));
+  eq(rest, null);
+});
+
+/* comprobaciones sobre el código (funciones dentro de cierres o async) */
+const rulesCoreSrc = fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8');
+test('clampLives no recorta la vida negativa en mesa de 3-4 (regla «puntos negativos»)', () => {
+  const at = rulesCoreSrc.indexOf('function clampLives()');
+  const body = rulesCoreSrc.slice(at, at + 700);
+  if (!/G\.seats && G\.seats\.length > 2\) return/.test(body)) throw new Error('falta la salida temprana en mesas de más de 2');
+});
+test('aiTurnForSeat respeta _skipFirstDraw (quien empieza un duelo no roba)', () => {
+  const at = html.indexOf('async function aiTurnForSeat(seatIdx)');
+  const body = html.slice(at, at + 2500);
+  if (!/_skipFirstDraw===seatIdx/.test(body)) throw new Error('aiTurnForSeat roba siempre');
+});
+test('sacrificio forzado: el selector no se puede cerrar con «×» (no se evita el efecto)', () => {
+  const at = rulesCoreSrc.indexOf("picker(T('r.sacPick'), T('r.sacPickSub', { c: srcName }),");
+  const body = rulesCoreSrc.slice(at, at + 700);
+  if (!/undefined, true\)/.test(body)) throw new Error('el selector de sacrificio forzado admite cerrarse');
+});
+const rulesFixSrc = fs.readFileSync(new URL('../js/herald_rules_fix.js', import.meta.url), 'utf8');
+test('paso de limpieza: el daño y los efectos «hasta fin de turno» caducan al terminar cada turno', () => {
+  if (!/advanceTurn=function\(\)\{\s*try\{if\(ok\(\)\)cleanupAll\(\)\}/.test(rulesFixSrc)) throw new Error('advanceTurn no limpia');
+  if (!/x\.dmg=0/.test(rulesFixSrc.slice(rulesFixSrc.indexOf('function cleanupAll'), rulesFixSrc.indexOf('function cleanupAll') + 300))) throw new Error('cleanupAll no borra el daño');
+});
+const aiUpSrc = fs.readFileSync(new URL('../js/ai_upgrade.js', import.meta.url), 'utf8');
+test('la IA no hace bloqueos sueltos contra amenaza (solo en pareja)', () => {
+  const at = aiUpSrc.indexOf('function planBlocks');
+  const body = aiUpSrc.slice(at, at + 2200);
+  if (!/menace && legal\.length < 2\) return/.test(body)) throw new Error('falta el descarte');
+  if (!/if \(!menace\) legal\.forEach/.test(body)) throw new Error('aún evalúa bloqueos sueltos contra amenaza');
+});
+test('sacrificio forzado reconoce «target opponent sacrifices»', () => {
+  if (!/\(target\|that\|its controller\|defending\) \(\?:player\|opponent\) sacrifices/.test(rulesCoreSrc)) throw new Error('solo reconoce player');
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

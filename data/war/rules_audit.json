@@ -1,0 +1,4949 @@
+{
+ "note": "A mechanic is 'covered' when the engine code mentions it. This is a code check, not a play test: a covered rule can still be wrong on an unusual card.",
+ "mechanics": {
+  "flying": true,
+  "deathtouch": true,
+  "lifelink": true,
+  "first strike": true,
+  "double strike": true,
+  "trample": true,
+  "vigilance": true,
+  "haste": true,
+  "menace": true,
+  "reach": true,
+  "flash": true,
+  "hexproof": true,
+  "indestructible": true,
+  "ward": true,
+  "prowess": true,
+  "renown": true,
+  "spell mastery": true,
+  "scry": true,
+  "surveil": true,
+  "mill": true,
+  "fight": true,
+  "explore": true,
+  "convoke": true,
+  "delve": false,
+  "kicker": true,
+  "flashback": true,
+  "escape": true,
+  "mutate": true,
+  "ninjutsu": true,
+  "reconfigure": true,
+  "channel": true,
+  "blight": true,
+  "offspring": true,
+  "gift": true,
+  "plot": true,
+  "disguise": true,
+  "cloak": true,
+  "morph": true,
+  "disturb": true,
+  "casualty": true,
+  "enlist": true,
+  "hideaway": true,
+  "prototype": true,
+  "unearth": true,
+  "devotion": true,
+  "delirium": true,
+  "toxic": true,
+  "oil counter": true,
+  "shield counter": true,
+  "role token": true,
+  "case": true,
+  "room": true,
+  "battle": true,
+  "daybound": true,
+  "venture": true,
+  "energy": false,
+  "treasure": true,
+  "food": true,
+  "clue": true,
+  "blood": true,
+  "monarch": true,
+  "amass": true,
+  "proliferate": true,
+  "adapt": true,
+  "afterlife": true,
+  "spectacle": true,
+  "affinity": true,
+  "cycling": true,
+  "undergrowth": true,
+  "mentor": true,
+  "riot": true,
+  "evolve": true,
+  "undying": true,
+  "bolster": true,
+  "support": true,
+  "connive": true,
+  "melee": false,
+  "bushido": true,
+  "exalted": true,
+  "cascade": true,
+  "foretell": true,
+  "learn": true,
+  "magecraft": true,
+  "impending": true,
+  "bargain": true
+ },
+ "uncovered": [
+  "delve",
+  "energy",
+  "melee"
+ ],
+ "sets": {
+  "blb": {
+   "Flowerfoot Swordmaster": {
+    "mechanics": [
+     "offspring"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Seasoned Warrenguard": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Beza, the Bounding Spring": {
+    "mechanics": [
+     "treasure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Salvation Swan": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Warren Warleader": {
+    "mechanics": [
+     "offspring"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Serra Redeemer": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pileated Provisioner": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Essence Channeler": {
+    "mechanics": [
+     "flying",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Season of the Burrow": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Parting Gust": {
+    "mechanics": [
+     "gift"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Dawn's Truce": {
+    "mechanics": [
+     "hexproof",
+     "indestructible",
+     "gift"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Crumb and Get It": {
+    "mechanics": [
+     "indestructible",
+     "gift",
+     "food"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Kitsa, Otterball Elite": {
+    "mechanics": [
+     "vigilance",
+     "prowess"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mockingbird": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Waterspout Warden": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Finch Formation": {
+    "mechanics": [
+     "flying",
+     "offspring"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Long River Lurker": {
+    "mechanics": [
+     "ward"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Knightfisher": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Skyskipper Duo": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Plumecreed Escort": {
+    "mechanics": [
+     "flying",
+     "flash",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Into the Flood Maw": {
+    "mechanics": [
+     "gift"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Splash Portal": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Season of Weaving": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Otterball Antics": {
+    "mechanics": [
+     "prowess",
+     "flashback"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Iridescent Vinelasher": {
+    "mechanics": [
+     "offspring"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Osteomancer Adept": {
+    "mechanics": [
+     "deathtouch",
+     "food"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Darkstar Augur": {
+    "mechanics": [
+     "flying",
+     "offspring"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Moonstone Harbinger": {
+    "mechanics": [
+     "flying",
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Downwind Ambusher": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Maha, Its Feathers Night": {
+    "mechanics": [
+     "flying",
+     "trample",
+     "ward"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Rottenmouth Viper": {
+    "mechanics": [
+     "blight"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Valley Rotcaller": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Season of Loss": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Feed the Cycle": {
+    "mechanics": [
+     "food"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Cruelclaw's Heist": {
+    "mechanics": [
+     "gift"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Scales of Shale": {
+    "mechanics": [
+     "lifelink",
+     "indestructible",
+     "affinity"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Hired Claw": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Manifold Mouse": {
+    "mechanics": [
+     "double strike",
+     "trample",
+     "offspring"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Byway Barterer": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sunspine Lynx": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hearthborn Battler": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dragonhawk, Fate's Tempest": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Quaketusk Boar": {
+    "mechanics": [
+     "trample",
+     "haste",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Emberheart Challenger": {
+    "mechanics": [
+     "haste",
+     "prowess"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blooming Blast": {
+    "mechanics": [
+     "gift",
+     "treasure"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Playful Shove": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Artist's Talent": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Blacksmith's Talent": {
+    "mechanics": [
+     "double strike",
+     "haste"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Mistbreath Elder": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pawpatch Recruit": {
+    "mechanics": [
+     "trample",
+     "offspring"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Scrapshooter": {
+    "mechanics": [
+     "reach",
+     "gift"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Brambleguard Veteran": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hazardroot Herbalist": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fecund Greenshell": {
+    "mechanics": [
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Galewind Moose": {
+    "mechanics": [
+     "trample",
+     "vigilance",
+     "reach",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Keen-Eyed Curator": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pawpatch Formation": {
+    "mechanics": [
+     "flying",
+     "food"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Wear Down": {
+    "mechanics": [
+     "gift"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Hunter's Talent": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Overprotect": {
+    "mechanics": [
+     "trample",
+     "hexproof",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "eld": {
+   "Giant Killer // Chop Down": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hushbringer": {
+    "mechanics": [
+     "flying",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Linden, the Steadfast Queen": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Acclaimed Contender": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mysterious Pathlighter": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Harmonious Archon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Realm-Cloaked Giant // Cast Off": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Venerable Knight": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Glass Casket": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "True Love's Kiss": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "The Circle of Loyalty": {
+    "mechanics": [
+     "vigilance",
+     "affinity"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "All That Glitters": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Vantress Gargoyle": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Merfolk Secretkeeper // Venture Deeper": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gadwick, the Wizened": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Oko's Accomplices": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Brazen Borrower // Petty Theft": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Shimmer Dragon": {
+    "mechanics": [
+     "flying",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Faerie Formation": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Overwhelmed Apprentice": {
+    "mechanics": [
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Stolen by the Fae": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Turn into a Pumpkin": {
+    "mechanics": [
+     "food"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "The Magic Mirror": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Mantle of Tides": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Blacklance Paragon": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Piper of the Swarm": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Rankle, Master of Pranks": {
+    "mechanics": [
+     "flying",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ayara, First of Locthwain": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Belle of the Brawl": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Clackbridge Troll": {
+    "mechanics": [
+     "trample",
+     "haste"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Bog Naughty": {
+    "mechanics": [
+     "flying",
+     "food"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Eye Collector": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Epic Downfall": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Reave Soul": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Forever Young": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Lash of Thorns": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Robber of the Rich": {
+    "mechanics": [
+     "haste",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fervent Champion": {
+    "mechanics": [
+     "first strike",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Embereth Skyblazer": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Opportunistic Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Bonecrusher Giant // Stomp": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Rowan's Stalwarts": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Burning-Yard Trainer": {
+    "mechanics": [
+     "trample",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Irencrag Pyromancer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Redcap Melee": {
+    "mechanics": [
+     "melee"
+    ],
+    "missing": [
+     "melee"
+    ],
+    "role": "removal"
+   },
+   "Slaying Fire": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Thrill of Possibility": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Embercleave": {
+    "mechanics": [
+     "double strike",
+     "trample",
+     "flash"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Wildborn Preserver": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gilded Goose": {
+    "mechanics": [
+     "flying",
+     "food"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Lovestruck Beast // Heart's Desire": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Questing Beast": {
+    "mechanics": [
+     "deathtouch",
+     "vigilance",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Wicked Wolf": {
+    "mechanics": [
+     "indestructible",
+     "food"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Feasting Troll King": {
+    "mechanics": [
+     "trample",
+     "vigilance",
+     "food"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thorn Mammoth": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Flaxen Intruder // Welcome Home": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fell the Pheasant": {
+    "mechanics": [
+     "flying",
+     "food"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Return to Nature": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "The Great Henge": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Return of the Wildspeaker": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "dom": {
+   "Dauntless Bodyguard": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Knight of Grace": {
+    "mechanics": [
+     "first strike",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Daring Archaeologist": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Benalish Marshal": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Teshar, Ancestor's Apostle": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Lyra Dawnbringer": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "first strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Serra Angel": {
+    "mechanics": [
+     "flying",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Danitha Capashen, Paragon": {
+    "mechanics": [
+     "lifelink",
+     "first strike",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Seal Away": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Gideon's Reproach": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "History of Benalia": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "On Serra's Wings": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Artificer's Assistant": {
+    "mechanics": [
+     "flying",
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Merfolk Trickster": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Naru Meha, Master Wizard": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Tempest Djinn": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Academy Drake": {
+    "mechanics": [
+     "flying",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Zahid, Djinn of the Lamp": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Slinn Voda, the Rising Deep": {
+    "mechanics": [
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cloudreader Sphinx": {
+    "mechanics": [
+     "flying",
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Rescue": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Blink of an Eye": {
+    "mechanics": [
+     "kicker"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Opt": {
+    "mechanics": [
+     "scry"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Curator's Ward": {
+    "mechanics": [
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Knight of Malice": {
+    "mechanics": [
+     "first strike",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Stronghold Confessor": {
+    "mechanics": [
+     "menace",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Josu Vess, Lich Knight": {
+    "mechanics": [
+     "menace",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dread Shade": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thallid Soothsayer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Demonlord Belzenlok": {
+    "mechanics": [
+     "flying",
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Torgaar, Famine Incarnate": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Urgoros, the Empty One": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cast Down": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Fungal Infection": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Blessing of Belzenlok": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Demonic Vigor": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Ghitu Lavarunner": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Keldon Warcaller": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Verix Bladewing": {
+    "mechanics": [
+     "flying",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Two-Headed Giant": {
+    "mechanics": [
+     "double strike",
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goblin Chainwhirler": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Siege-Gang Commander": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Fire Elemental": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Skizzik": {
+    "mechanics": [
+     "trample",
+     "haste",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Chandra, Bold Pyromancer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Chandra's Outburst": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Warlord's Fury": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Fervent Strike": {
+    "mechanics": [
+     "first strike",
+     "haste"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Untamed Kavu": {
+    "mechanics": [
+     "trample",
+     "vigilance",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sporecrown Thallid": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Steel Leaf Champion": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Territorial Allosaurus": {
+    "mechanics": [
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Baloth Gorger": {
+    "mechanics": [
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Grunn, the Lonely King": {
+    "mechanics": [
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mammoth Spider": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Verdant Force": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pierce the Sky": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Broken Bond": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Fungal Plots": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Gift of Growth": {
+    "mechanics": [
+     "kicker"
+    ],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "neo": {
+   "Selfless Samurai": {
+    "mechanics": [
+     "lifelink",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hotshot Mechanic": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cloudsteel Kirin": {
+    "mechanics": [
+     "flying",
+     "reconfigure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Norika Yamazaki, the Poet": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blade-Blizzard Kitsune": {
+    "mechanics": [
+     "double strike",
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ao, the Dawn Sky": {
+    "mechanics": [
+     "flying",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sky-Blessed Samurai": {
+    "mechanics": [
+     "flying",
+     "affinity"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Light-Paws, Emperor's Voice": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "The Wandering Emperor": {
+    "mechanics": [
+     "first strike",
+     "vigilance",
+     "flash"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "March of Otherworldly Light": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "When We Were Young": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Born to Drive": {
+    "mechanics": [
+     "channel"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Thousand-Faced Shadow": {
+    "mechanics": [
+     "flying",
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Go-Shintai of Lost Wisdom": {
+    "mechanics": [
+     "flying",
+     "mill"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Skyswimmer Koi": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Guardians of Oboro": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Moonfolk Puzzlemaker": {
+    "mechanics": [
+     "flying",
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kairi, the Swirling Sky": {
+    "mechanics": [
+     "flying",
+     "ward",
+     "mill"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Replication Specialist": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Network Disruptor": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Planar Incision": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Tezzeret, Betrayer of Flesh": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Short Circuit": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Essence Capture": {
+    "mechanics": [],
+    "missing": [],
+    "role": "counter"
+   },
+   "Dockside Chef": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Nezumi Prowler": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink",
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Biting-Palm Ninja": {
+    "mechanics": [
+     "menace",
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gravelighter": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Nashi, Moon Sage's Scion": {
+    "mechanics": [
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Junji, the Midnight Sky": {
+    "mechanics": [
+     "flying",
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dokuchi Shadow-Walker": {
+    "mechanics": [
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blade of the Oni": {
+    "mechanics": [
+     "menace",
+     "reconfigure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Soul Transfer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Invoke Despair": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Reckoner's Bargain": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Return to Action": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Reinforced Ronin": {
+    "mechanics": [
+     "haste",
+     "channel"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goro-Goro, Disciple of Ryusei": {
+    "mechanics": [
+     "flying",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Atsushi, the Blazing Sky": {
+    "mechanics": [
+     "flying",
+     "trample",
+     "treasure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thundering Raiju": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Scrap Welder": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kami of Industry": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ironhoof Boar": {
+    "mechanics": [
+     "trample",
+     "haste",
+     "channel"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ogre-Head Helm": {
+    "mechanics": [
+     "reconfigure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Explosive Singularity": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Seismic Wave": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Ambitious Assault": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Kindled Fury": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Bamboo Grove Archer": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "channel"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kappa Tech-Wrecker": {
+    "mechanics": [
+     "deathtouch",
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Kodama of the West Tree": {
+    "mechanics": [
+     "trample",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Heir of the Ancient Fang": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Bearer of Memory": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kura, the Boundless Sky": {
+    "mechanics": [
+     "flying",
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Spring-Leaf Avenger": {
+    "mechanics": [
+     "ninjutsu"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kami of Transience": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fade into Antiquity": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Boon of Boseiju": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Historian's Wisdom": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Invoke the Ancients": {
+    "mechanics": [
+     "trample",
+     "vigilance",
+     "reach"
+    ],
+    "missing": [],
+    "role": "utility"
+   }
+  },
+  "rav": {
+   "Courier Hawk": {
+    "mechanics": [
+     "flying",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Caregiver": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hunted Lammasu": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Twilight Drover": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Loxodon Gatekeeper": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blazing Archon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Divebomber Griffin": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ghosts of the Innocent": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Devouring Light": {
+    "mechanics": [
+     "convoke"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Leave No Trace": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Festival of the Guildpact": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Wojek Siren": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Drake Familiar": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Surveilling Sprite": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hunted Phantasm": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Drift of Phantasms": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Snapping Drake": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cerulean Sphinx": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Grozoth": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Belltower Sphinx": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dizzy Spell": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Quickchange": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Followed Footsteps": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Remand": {
+    "mechanics": [],
+    "missing": [],
+    "role": "counter"
+   },
+   "Hunted Horror": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dark Confidant": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Keening Banshee": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Stinkweed Imp": {
+    "mechanics": [
+     "flying",
+     "mill"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Necroplasm": {
+    "mechanics": [
+     "mill"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Woebringer Demon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Helldozer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vindictive Mob": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Blood Funnel": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Darkblast": {
+    "mechanics": [
+     "mill"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Nightmare Void": {
+    "mechanics": [
+     "mill"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Clinging Darkness": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Torpid Moloch": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Frenzied Goblin": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Indentured Oaf": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Viashino Fangtail": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Wojek Embermage": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hunted Dragon": {
+    "mechanics": [
+     "flying",
+     "first strike",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hammerfist Giant": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Excruciator": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Char": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Flame Fusillade": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Reroute": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Galvanic Arc": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Elvish Skysweeper": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Birds of Paradise": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hunted Troll": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Trophy Hunter": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Carven Caryatid": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goliath Spider": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Primordial Sage": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vinelasher Kudzu": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Perilous Forays": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Sundering Vitae": {
+    "mechanics": [
+     "convoke"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Life from the Loam": {
+    "mechanics": [
+     "mill"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Gather Courage": {
+    "mechanics": [
+     "convoke"
+    ],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "grn": {
+   "Healer's Hawk": {
+    "mechanics": [
+     "flying",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Bounty Agent": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Parhelion Patrol": {
+    "mechanics": [
+     "flying",
+     "vigilance",
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Roc Charger": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blade Instructor": {
+    "mechanics": [
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Light of the Legion": {
+    "mechanics": [
+     "flying",
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Venerated Loxodon": {
+    "mechanics": [
+     "convoke"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sunhome Stalwart": {
+    "mechanics": [
+     "first strike",
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Righteous Blow": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Conclave Tribunal": {
+    "mechanics": [
+     "convoke"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Dawn of Hope": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Take Heart": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Thoughtbound Phantasm": {
+    "mechanics": [
+     "surveil"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Nightveil Sprite": {
+    "mechanics": [
+     "flying",
+     "surveil"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Murmuring Mystic": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Muse Drake": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Leapfrog": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dream Eater": {
+    "mechanics": [
+     "flying",
+     "flash",
+     "surveil"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Citywatch Sphinx": {
+    "mechanics": [
+     "flying",
+     "surveil"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Narcomoeba": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ral's Dispersal": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Dazzling Lights": {
+    "mechanics": [
+     "surveil"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Guild Summit": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Maximize Altitude": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Barrier of Bones": {
+    "mechanics": [
+     "surveil"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pilfering Imp": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blood Operative": {
+    "mechanics": [
+     "lifelink",
+     "surveil"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Midnight Reaper": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Plaguecrafter": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Doom Whisperer": {
+    "mechanics": [
+     "flying",
+     "trample",
+     "surveil"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Lotleth Giant": {
+    "mechanics": [
+     "undergrowth"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Hired Poisoner": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Necrotic Wound": {
+    "mechanics": [
+     "undergrowth"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Price of Fame": {
+    "mechanics": [
+     "surveil"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Dead Weight": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Mausoleum Secrets": {
+    "mechanics": [
+     "undergrowth"
+    ],
+    "missing": [],
+    "role": "utility"
+   },
+   "Goblin Banneret": {
+    "mechanics": [
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goblin Cratermaker": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Arclight Phoenix": {
+    "mechanics": [
+     "flying",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Erratic Cyclops": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Legion Warboss": {
+    "mechanics": [
+     "haste",
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hellkite Whelp": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Book Devourer": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Wojek Bodyguard": {
+    "mechanics": [
+     "mentor"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Lava Coil": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Direct Current": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Risk Factor": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Maximize Velocity": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Kraul Harpooner": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "fight",
+     "undergrowth"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Portcullis Vine": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Nullhide Ferox": {
+    "mechanics": [
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Beast Whisperer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "District Guide": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Impervious Greatwurm": {
+    "mechanics": [
+     "indestructible",
+     "convoke"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hatchery Spider": {
+    "mechanics": [
+     "reach",
+     "undergrowth"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pelt Collector": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Crushing Canopy": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Sprouting Renewal": {
+    "mechanics": [
+     "vigilance",
+     "convoke"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Might of the Masses": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Urban Utopia": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   }
+  },
+  "ecl": {
+   "Encumbered Reejerey": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Burdened Stoneback": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Adept Watershaper": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Moonlit Lamenter": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Champion of the Clachan": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Curious Colossus": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Slumbering Walker": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kinscaer Sentry": {
+    "mechanics": [
+     "lifelink",
+     "first strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ajani, Outland Chaperone": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Personify": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Kinbinding": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Evershrike's Gift": {
+    "mechanics": [
+     "flying",
+     "blight"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Loch Mare": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Flitterwing Nuisance": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Glen Elendra Guardian": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Champions of the Shoal": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Glamermite": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sunderflock": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Illusion Spinners": {
+    "mechanics": [
+     "flying",
+     "flash",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Glamer Gifter": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Harmonized Crescendo": {
+    "mechanics": [
+     "convoke"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Lofty Dreams": {
+    "mechanics": [
+     "flying",
+     "convoke"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Spell Snare": {
+    "mechanics": [],
+    "missing": [],
+    "role": "counter"
+   },
+   "Glen Elendra's Answer": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "utility"
+   },
+   "Moonshadow": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Creakwood Safewright": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gutsplitter Gang": {
+    "mechanics": [
+     "blight"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gnarlbark Elm": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Champion of the Weird": {
+    "mechanics": [
+     "blight"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Blighted Blackthorn": {
+    "mechanics": [
+     "blight"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gloom Ripper": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dawnhand Dissident": {
+    "mechanics": [
+     "surveil",
+     "blight"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Requiting Hex": {
+    "mechanics": [
+     "blight"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Auntie's Sentence": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Nameless Inversion": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Scarblade's Malice": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "utility"
+   },
+   "Soulbright Seeker": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Scuzzback Scrounger": {
+    "mechanics": [
+     "blight",
+     "treasure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Champion of the Path": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Brambleback Brute": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goliath Daydreamer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Spinerock Tyrant": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Boldwyr Aggressor": {
+    "mechanics": [
+     "double strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hexing Squelcher": {
+    "mechanics": [
+     "ward"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Boulder Dash": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Giantfall": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Impolite Entrance": {
+    "mechanics": [
+     "trample",
+     "haste"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Goatnap": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Bristlebane Battler": {
+    "mechanics": [
+     "trample",
+     "ward"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Virulent Emissary": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Champions of the Perfect": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Formidable Speaker": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Luminollusk": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Aurora Awakener": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Selfless Safewright": {
+    "mechanics": [
+     "flash",
+     "hexproof",
+     "indestructible",
+     "convoke"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pummeler for Hire": {
+    "mechanics": [
+     "vigilance",
+     "reach",
+     "ward"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Unforgiving Aim": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Thoughtweft Charge": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Spry and Mighty": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Gilt-Leaf's Embrace": {
+    "mechanics": [
+     "trample",
+     "flash",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "aura"
+   }
+  },
+  "ori": {
+   "Yoked Ox": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Knight of the White Orchid": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Archangel of Tithes": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kytheon's Irregulars": {
+    "mechanics": [
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Stalwart Aven": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Aegis Angel": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Patron of the Valiant": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Relic Seeker": {
+    "mechanics": [
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Swift Reckoning": {
+    "mechanics": [
+     "flash",
+     "spell mastery"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Divine Verdict": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Hallowed Moonlight": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Mighty Leap": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Harbinger of the Tides": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Faerie Miscreant": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mizzium Meddler": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Scrapskin Drake": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Tower Geist": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mahamoti Djinn": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Alhammarret, High Arbiter": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Soulblade Djinn": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Disperse": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Thopter Spy Network": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Stratus Walk": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Clash of Wills": {
+    "mechanics": [],
+    "missing": [],
+    "role": "counter"
+   },
+   "Thornbow Archer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fetid Imp": {
+    "mechanics": [
+     "flying",
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Erebos's Titan": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Graveblade Marauder": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fleshbag Marauder": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Kothophed, Soul Hoarder": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sengir Vampire": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gilt-Leaf Winnower": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Demonic Pact": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Tormented Thoughts": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Dark Dabbling": {
+    "mechanics": [
+     "spell mastery"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Touch of Moonglove": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Goblin Glory Chaser": {
+    "mechanics": [
+     "menace",
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Abbot of Keral Keep": {
+    "mechanics": [
+     "prowess"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Avaricious Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pia and Kiran Nalaar": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Skyraker Giant": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Shivan Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Seismic Elemental": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thopter Engineer": {
+    "mechanics": [
+     "flying",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Molten Vortex": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Exquisite Firecraft": {
+    "mechanics": [
+     "spell mastery"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Magmatic Insight": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Titan's Strength": {
+    "mechanics": [
+     "scry"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Honored Hierarch": {
+    "mechanics": [
+     "vigilance",
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Undercity Troll": {
+    "mechanics": [
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dwynen, Gilt-Leaf Daen": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Valeron Wardens": {
+    "mechanics": [
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pharika's Disciple": {
+    "mechanics": [
+     "deathtouch",
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Terra Stomper": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Outland Colossus": {
+    "mechanics": [
+     "renown"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Skysnare Spider": {
+    "mechanics": [
+     "flying",
+     "vigilance",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Evolutionary Leap": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Plummet": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Elemental Bond": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Might of the Masses": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "m19": {
+   "Novice Knight": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Rustwing Falcon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Resplendent Angel": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Leonin Warleader": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Valiant Knight": {
+    "mechanics": [
+     "double strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Serra's Guardian": {
+    "mechanics": [
+     "flying",
+     "vigilance",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Herald of Faith": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Suncleanser": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Isolate": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Hieromancer's Cage": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Revitalize": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Ajani, Wise Counselor": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Supreme Phantom": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Surge Mare": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sai, Master Thopterist": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Snapping Drake": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Exclusion Mage": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Riddlemaster Sphinx": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Djinn of Wishes": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Windreader Sphinx": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Disperse": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Befuddle": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Tezzeret, Artifice Master": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Metamorphic Alteration": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Diregraf Ghoul": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Graveyard Marshal": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Demon of Catastrophes": {
+    "mechanics": [
+     "flying",
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Phylactery Lich": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Isareth the Awakener": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Bone Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gravewaker": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vampire Neonate": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Liliana, Untouched by Death": {
+    "mechanics": [
+     "mill"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Infernal Reckoning": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Liliana's Contract": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Abnormal Endurance": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Dismissive Pyromancer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dark-Dweller Oracle": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Inferno Hellion": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sarkhan's Whelp": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goblin Trashmaster": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Demanding Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Lathliss, Dragon Queen": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Shivan Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sarkhan, Dragonsoul": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Spit Flame": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Sarkhan, Fireblood": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Sure Strike": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Wall of Vines": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thorn Lieutenant": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Runic Armasaur": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goreclaw, Terror of Qal Sisma": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vivien's Jaguar": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gigantosaurus": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Aggressive Mammoth": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pelakka Wurm": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vivien Reid": {
+    "mechanics": [
+     "flying",
+     "trample",
+     "vigilance",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Plummet": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Colossal Majesty": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Vivien of the Arkbow": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "m20": {
+   "Bishop of Wings": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Loyal Pegasus": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hanged Executioner": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Twinblade Paladin": {
+    "mechanics": [
+     "double strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Trusted Pegasus": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sephara, Sky's Blade": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Angelic Guardian": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Yoked Ox": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ajani, Inspiring Leader": {
+    "mechanics": [
+     "flying",
+     "double strike"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Aerial Assault": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Ancestral Blade": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Angelic Gift": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Spectral Sailor": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Faerie Miscreant": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dungeon Geists": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Yarok's Wavecrasher": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cloudkin Seer": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cavalier of Gales": {
+    "mechanics": [
+     "flying",
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Riddlemaster Sphinx": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Atemsis, All-Seeing": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mu Yanling, Sky Dancer": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Mu Yanling, Celestial Wind": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Winged Words": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Hard Cover": {
+    "mechanics": [],
+    "missing": [],
+    "role": "aura"
+   },
+   "Knight of the Ebon Legion": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vampire of the Dire Moon": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Rotting Regisaur": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dread Presence": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Bloodthirsty Aerialist": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cavalier of Night": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Vilis, Broker of Blood": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gravewaker": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sorin, Imperious Bloodlord": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Legion's End": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Bladebrand": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Dark Remedy": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   },
+   "Marauding Raptor": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thunderkin Awakener": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Glint-Horn Buccaneer": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Nimble Birdsticker": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Chandra's Spitfire": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Drakuseth, Maw of Flames": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cavalier of Flame": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Shivan Dragon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Chandra, Flame's Fury": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Reckless Air Strike": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Chandra's Regulator": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Uncaged Fury": {
+    "mechanics": [
+     "double strike"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Elvish Reclaimer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Healer of the Glade": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Shifting Ceratops": {
+    "mechanics": [
+     "trample",
+     "haste",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Nightpack Ambusher": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gnarlback Rhino": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Cavalier of Thorns": {
+    "mechanics": [
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Aggressive Mammoth": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gargos, Vicious Watcher": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Plummet": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Pulse of Murasa": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Veil of Summer": {
+    "mechanics": [
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Vivien, Nature's Avenger": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "m21": {
+   "Speaker of the Heavens": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Staunch Shieldmate": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mangara, the Diplomat": {
+    "mechanics": [
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Basri's Lieutenant": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Falconer Adept": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Baneslayer Angel": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "first strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Aven Gagglemaster": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pack Leader": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Angelic Ascension": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Swift Response": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Defiant Strike": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Basri, Devoted Paladin": {
+    "mechanics": [
+     "flying",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Wall of Runes": {
+    "mechanics": [
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Shacklegeist": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Barrin, Tolarian Archmage": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Tide Skimmer": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Mistral Singer": {
+    "mechanics": [
+     "flying",
+     "prowess"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Stormwing Entity": {
+    "mechanics": [
+     "flying",
+     "prowess",
+     "scry"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Pursued Whale": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ghostly Pilferer": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Unsubstantiate": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Rookie Mistake": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Teferi, Master of Time": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Rousing Read": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Archfiend's Vessel": {
+    "mechanics": [
+     "flying",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thieves' Guild Enforcer": {
+    "mechanics": [
+     "deathtouch",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hooded Blightfang": {
+    "mechanics": [
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Crypt Lurker": {
+    "mechanics": [],
+    "missing": [],
+    "role": "answer"
+   },
+   "Liliana's Standard Bearer": {
+    "mechanics": [
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Goremand": {
+    "mechanics": [
+     "flying",
+     "trample"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Massacre Wurm": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Liliana's Steward": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Liliana, Waker of the Dead": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Liliana, Death Mage": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Bad Deal": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Alchemist's Gift": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Chandra's Pyreling": {
+    "mechanics": [
+     "double strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Conspicuous Snoop": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gadrak, the Crown-Scourge": {
+    "mechanics": [
+     "flying",
+     "treasure"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Subira, Tulzidi Caravanner": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Turret Ogre": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Terror of the Peaks": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Chandra's Incinerator": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Hellkite Punisher": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Chandra, Heart of Fire": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Transmogrify": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Crash Through": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Sure Strike": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Skyway Sniper": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Portcullis Vine": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Garruk's Harbinger": {
+    "mechanics": [
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Thrashing Brontodon": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sporeweb Weaver": {
+    "mechanics": [
+     "reach",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Elder Gargaroth": {
+    "mechanics": [
+     "trample",
+     "vigilance",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Garruk's Warsteed": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Scavenging Ooze": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Run Afoul": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Return to Nature": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Garruk's Uprising": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Garruk, Unleashed": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "trick"
+   }
+  },
+  "fdn": {
+   "Giada, Font of Hope": {
+    "mechanics": [
+     "flying",
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Youthful Valkyrie": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Exemplar of Light": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Angel of Finality": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "answer"
+   },
+   "Linden, the Steadfast Queen": {
+    "mechanics": [
+     "vigilance"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Lyra Dawnbringer": {
+    "mechanics": [
+     "flying",
+     "lifelink",
+     "first strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Zetalpa, Primal Dawn": {
+    "mechanics": [
+     "flying",
+     "double strike",
+     "trample",
+     "vigilance",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Herald of Eternal Dawn": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Valorous Stance": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Elspeth's Smite": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Celestial Armor": {
+    "mechanics": [
+     "flying",
+     "flash",
+     "hexproof",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Angelic Destiny": {
+    "mechanics": [
+     "flying",
+     "first strike"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Aegis Turtle": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Drake Hatcher": {
+    "mechanics": [
+     "flying",
+     "vigilance",
+     "prowess"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sphinx of Forgotten Lore": {
+    "mechanics": [
+     "flying",
+     "flash",
+     "flashback"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Kiora, the Rising Tide": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "High Fae Trickster": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Sphinx of the Final Word": {
+    "mechanics": [
+     "flying",
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Curator of Destinies": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Spectral Sailor": {
+    "mechanics": [
+     "flying",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Fleeting Distraction": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Unsummon": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Kaito, Cunning Infiltrator": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Dive Down": {
+    "mechanics": [
+     "hexproof"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Diregraf Ghoul": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Nullpriest of Oblivion": {
+    "mechanics": [
+     "lifelink",
+     "menace",
+     "kicker"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Desecration Demon": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vampire Nighthawk": {
+    "mechanics": [
+     "flying",
+     "deathtouch",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Midnight Reaper": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Bloodthirsty Conqueror": {
+    "mechanics": [
+     "flying",
+     "deathtouch"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "High-Society Hunter": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Crossway Troublemakers": {
+    "mechanics": [
+     "deathtouch",
+     "lifelink"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Demonic Pact": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Deathmark": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Liliana, Dreadhorde General": {
+    "mechanics": [],
+    "missing": [],
+    "role": "draw"
+   },
+   "Untamed Hunger": {
+    "mechanics": [
+     "menace"
+    ],
+    "missing": [],
+    "role": "aura"
+   },
+   "Kellan, Planar Trailblazer": {
+    "mechanics": [
+     "double strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dragonmaster Outcast": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Ball Lightning": {
+    "mechanics": [
+     "trample",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dropkick Bomber": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Flamewake Phoenix": {
+    "mechanics": [
+     "flying",
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Drakuseth, Maw of Flames": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Terror of Mount Velus": {
+    "mechanics": [
+     "flying",
+     "double strike"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Lathliss, Dragon Queen": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Abrade": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Obliterating Bolt": {
+    "mechanics": [],
+    "missing": [],
+    "role": "removal"
+   },
+   "Crash Through": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Kindled Fury": {
+    "mechanics": [
+     "first strike"
+    ],
+    "missing": [],
+    "role": "trick"
+   },
+   "Wildborn Preserver": {
+    "mechanics": [
+     "flying",
+     "reach",
+     "flash"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Scavenging Ooze": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Dwynen, Gilt-Leaf Daen": {
+    "mechanics": [
+     "flying",
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Surrak, the Hunt Caller": {
+    "mechanics": [
+     "haste"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Spinner of Souls": {
+    "mechanics": [
+     "reach"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Gigantosaurus": {
+    "mechanics": [],
+    "missing": [],
+    "role": "threat"
+   },
+   "Quilled Greatwurm": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Aggressive Mammoth": {
+    "mechanics": [
+     "trample"
+    ],
+    "missing": [],
+    "role": "threat"
+   },
+   "Vivien Reid": {
+    "mechanics": [
+     "flying",
+     "trample",
+     "vigilance",
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Broken Wings": {
+    "mechanics": [
+     "flying"
+    ],
+    "missing": [],
+    "role": "removal"
+   },
+   "Inspiring Call": {
+    "mechanics": [
+     "indestructible"
+    ],
+    "missing": [],
+    "role": "draw"
+   },
+   "Primal Might": {
+    "mechanics": [],
+    "missing": [],
+    "role": "trick"
+   }
+  }
+ }
+}

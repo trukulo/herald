@@ -148,7 +148,9 @@
     const on=el.classList.contains('on');
     if(on && !lastOver){
       const txt=(el.textContent||'').toLowerCase();
-      if(/gan|win|vict|ganado/.test(txt)) SFX.play('win'); else SFX.play('lose');
+      const ttl=((document.getElementById('jOverT')||{}).textContent||'').trim().toLowerCase();
+      if(/^(tablas|draw|égalité)/.test(ttl)) { /* empate: sin jingle de victoria ni de derrota */ }
+      else if(/gan|win|vict|ganado/.test(txt)) SFX.play('win'); else SFX.play('lose');
     }
     lastOver=on;
   }

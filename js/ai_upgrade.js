@@ -191,22 +191,25 @@
       var open = free.filter(function(b){ return !taken[b.id]; });
       var legal = legalFor(a, open);
       if (!legal.length) return;
+      /* Amenaza (CR 702.110): solo puede bloquearlo un grupo de dos o más; un bloqueador suelto es ilegal */
+      var menace = typeof hasKw === 'function' && hasKw(a, 'menace');
+      if (menace && legal.length < 2) return;
 
       /* una sola criatura */
       var best = null;
-      legal.forEach(function(b){
+      if (!menace) legal.forEach(function(b){
         var s = blockValue(a, [b], life);
         if (!best || s > best.s) best = { s: s, bs: [b] };
       });
 
-      /* dos, cuando una no lo mata y su daño duele */
+      /* dos, cuando una no lo mata y su daño duele (contra amenaza, siempre en pareja) */
       var dangerous = pow(a) >= 3 || pow(a) >= life;
-      if (dangerous && legal.length >= 2 && !(best && fight(a, best.bs).attackerDied)){
+      if ((dangerous || menace) && legal.length >= 2 && !(best && fight(a, best.bs).attackerDied)){
         for (var i = 0; i < legal.length && !(best && best.dbl); i++){
           for (var j = i + 1; j < legal.length; j++){
             var pair = [legal[i], legal[j]];
             var killed = fight(a, pair).attackerDied;
-            if (!killed) continue;
+            if (!killed && !(menace && pow(a) >= life)) continue;   /* amenaza letal: se bloquea aunque no lo mate */
             var s2 = blockValue(a, pair, life);
             if (!best || s2 > best.s) best = { s: s2, bs: pair, dbl: true };
             break;

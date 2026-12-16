@@ -1,0 +1,931 @@
+html, body { height: 100%; overflow: hidden; margin: 0; }
+/* War of the Worlds: broadcast layout for the Herald tournament video. */
+:root {
+  --ink: #0a0e18;
+  --ink2: #111728;
+  --line: rgba(201, 162, 39, .32);
+  --gold: #c9a227;
+  --gold-l: #e8c574;
+  --cream: #fff8e7;
+  --dim: #a99f8b;
+  --a: #c9a227;
+  --b: #4aa3c7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(201, 162, 39, .13), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(74, 163, 199, .12), transparent 60%),
+    var(--ink);
+  color: var(--cream);
+  font-family: "Segoe UI", Bahnschrift, system-ui, sans-serif;
+  min-height: 100vh;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1;
+  background: url('../img/mesa-madera.jpg') center center / cover no-repeat;
+  opacity: .22; pointer-events: none;
+  filter: saturate(.85) brightness(.7);
+}
+
+h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
+
+.ww-top {
+  display: flex; gap: 24px; align-items: flex-end; justify-content: space-between;
+  padding: 26px 34px 20px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10, 14, 24, .4), rgba(10, 14, 24, .9));
+}
+.ww-kicker { font-size: 11px; letter-spacing: .34em; color: var(--gold); }
+.ww-brand h1 { font-size: 44px; line-height: 1; margin: 8px 0 6px; }
+.ww-brand p { margin: 0; color: var(--dim); font-size: 14px; max-width: 640px; }
+
+.ww-controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.ww-btn {
+  background: rgba(255, 248, 231, .06); color: var(--cream); border: 1px solid var(--line);
+  padding: 10px 18px; border-radius: 999px; font-size: 14px; cursor: pointer;
+  letter-spacing: .04em;
+}
+.ww-btn:hover { background: rgba(255, 248, 231, .12); }
+.ww-btn.primary { background: var(--gold); color: #10131c; border-color: transparent; font-weight: 600; }
+.ww-vol, .ww-speed { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dim); }
+.ww-vol input { width: 92px; accent-color: var(--gold); }
+.ww-select, .ww-speed select {
+  background: var(--ink2); color: var(--cream); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px; max-width: 320px;
+}
+
+.ww-grid {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr) 340px;
+  gap: 12px; padding: 10px; height: 100vh; overflow: hidden;
+}
+
+.ww-side h2, .ww-feed h2 {
+  font-size: 12px; letter-spacing: .26em; text-transform: uppercase;
+  color: var(--gold); margin: 18px 0 10px;
+}
+.ww-side h2:first-child { margin-top: 0; }
+
+.ww-table { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.ww-table li {
+  display: grid; grid-template-columns: 20px 1fr 34px; gap: 8px; align-items: center;
+  padding: 7px 8px; border-radius: 8px; margin-bottom: 3px;
+  background: rgba(255, 248, 231, .03);
+}
+.ww-table li.live { background: rgba(201, 162, 39, .16); outline: 1px solid var(--line); }
+.ww-table .pos { color: var(--dim); font-variant-numeric: tabular-nums; }
+.ww-table .pts { text-align: right; color: var(--gold-l); font-variant-numeric: tabular-nums; }
+.ww-table .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ww-table .st { display: block; font-size: 11px; color: var(--dim); }
+
+.ww-bracket { display: grid; gap: 8px; font-size: 12px; }
+.ww-bracket .row {
+  border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px;
+  background: rgba(255, 248, 231, .03);
+}
+.ww-bracket .row b { color: var(--gold-l); font-weight: 600; }
+
+.ww-stage {
+  display: grid; gap: 16px; align-content: start;
+  border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+  background: linear-gradient(180deg, rgba(17, 23, 40, .85), rgba(10, 14, 24, .92));
+}
+.ww-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ww-stage-name { font-size: 12px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+
+.ww-arena { display: grid; gap: 10px; }
+.ww-seat {
+  display: flex; align-items: center; gap: 16px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: linear-gradient(180deg, rgba(23, 31, 52, .55), rgba(10, 14, 24, .6));
+}
+.ww-fighter { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 10px; border-radius: 12px; flex: 0 0 auto; }
+.ww-fighter.turn { background: rgba(201, 162, 39, .09); outline: 1px solid var(--line); }
+.ww-ava svg { display: block; width: 72px; height: 72px; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .55)); }
+.ww-portrait {
+  display: block; border-radius: 50%; object-fit: cover;
+  background: radial-gradient(circle at 50% 35%, #1b2338, #0b0f19);
+  border: 2px solid var(--gold);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .55));
+}
+.ww-ava .ww-portrait { width: 72px; height: 72px; }
+.ww-world .ww-portrait { border-width: 1px; }
+.ww-name { text-align: left; font-size: 13px; }
+.ww-name b { display: block; font-size: 15px; }
+.ww-name span { color: var(--dim); font-size: 12px; }
+.ww-life {
+  font-size: 34px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
+  color: var(--gold-l); padding: 0 6px;
+}
+.ww-life.low { color: #e2685a; }
+.ww-board { font-size: 11px; color: var(--dim); min-width: 96px; }
+.ww-seat .ww-board { grid-column: auto; }
+
+.ww-hand-side { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; }
+.ww-hand-tag {
+  font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--dim);
+  white-space: nowrap; flex: 0 0 auto;
+}
+.ww-hand-tag b { color: var(--gold-l); font-size: 13px; }
+.ww-hand {
+  flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 5px;
+  overflow-x: auto; padding: 12px 4px 6px 2px; min-height: 76px;
+}
+.ww-hcard {
+  position: relative; flex: 0 0 auto; width: 46px; border-radius: 4px; overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .55); transition: transform .16s ease, box-shadow .16s ease;
+  animation: none;
+}
+.ww-hcard:hover { transform: translateY(-8px) scale(1.45); z-index: 30; box-shadow: 0 14px 26px rgba(0, 0, 0, .7); }
+.ww-hcard img { display: block; width: 100%; height: auto; pointer-events: none; }
+.ww-hcard.enter { animation: wwHandIn .3s ease-out; }
+@keyframes wwHandIn { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ww-hcard.land {
+  width: 38px; height: 54px; display: grid; place-items: center; gap: 2px;
+  background: var(--land-bg, #3f7fb5); color: var(--land-ink, #fff);
+  border: 1px solid rgba(255, 255, 255, .22); font-size: 8px; line-height: 1.05; text-align: center;
+  padding: 2px;
+}
+.ww-hcard.land i { font-style: normal; font-weight: 700; font-size: 15px; }
+.ww-hcard.land span { letter-spacing: .02em; }
+
+.ww-sub {
+  position: relative; border-radius: 14px; padding: 16px 18px 22px;
+  background: rgba(0, 0, 0, .42); border: 1px solid var(--line);
+}
+.ww-who { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.ww-who span { font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.ww-who em { font-style: normal; font-size: 11px; color: var(--dim); }
+#wwLine { margin: 0; font-size: 21px; line-height: 1.35; min-height: 58px; }
+.ww-sub.spicy #wwLine { color: var(--gold-l); }
+.ww-progress { position: absolute; left: 18px; right: 18px; bottom: 10px; height: 3px;
+  background: rgba(255, 248, 231, .1); border-radius: 3px; overflow: hidden; }
+.ww-progress i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .18s linear; }
+
+.ww-log { max-height: 190px; overflow: auto; font-size: 13px; display: grid; gap: 4px; }
+.ww-log p { margin: 0; color: var(--dim); }
+.ww-log p b { color: var(--cream); font-weight: 600; }
+.ww-log p.now { color: var(--cream); }
+
+.ww-worlds { display: grid; gap: 8px; }
+.ww-world {
+  display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: center;
+  padding: 6px 8px; border-radius: 10px; background: rgba(255, 248, 231, .03);
+  border: 1px solid transparent; font-size: 12px;
+}
+.ww-world.out { opacity: .45; }
+.ww-world.champ { border-color: var(--gold); background: rgba(201, 162, 39, .14); }
+.ww-world .ww-ava svg { width: 40px; height: 40px; }
+.ww-world b { display: block; font-size: 12px; color: var(--cream); }
+.ww-world span { color: var(--dim); }
+
+.ww-head-right { display: flex; gap: 10px; align-items: center; }
+.ww-btn.small { padding: 6px 12px; font-size: 12px; }
+
+.ww-veto { display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
+.ww-veto span {
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  background: rgba(255, 248, 231, .04);
+}
+.ww-veto b { color: var(--gold-l); font-weight: 600; }
+
+.ww-table-area { display: grid; gap: 8px; }
+.ww-field { position: relative;
+  position: relative; min-height: 112px; border-radius: 12px; padding: 10px 12px 18px;
+  border: 1px dashed rgba(201, 162, 39, .22);
+  background: radial-gradient(120% 140% at 50% 0%, rgba(30, 40, 62, .55), rgba(8, 11, 20, .65));
+  display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; overflow: visible;
+}
+.ww-land {
+  flex: 0 0 auto; width: 46px; height: 64px; border-radius: 5px;
+  background: var(--land-bg, #3f7fb5); color: var(--land-ink, #fff);
+  border: 1px solid rgba(255, 255, 255, .22); box-shadow: 0 6px 12px rgba(0, 0, 0, .5);
+  display: grid; place-items: center; align-content: center; gap: 2px; font-size: 8px;
+  text-align: center; line-height: 1.05; padding: 2px;
+  animation: wwDrop .28s ease-out;
+}
+.ww-land i { font-style: normal; font-weight: 700; font-size: 17px; }
+.ww-land span { opacity: .9; letter-spacing: .02em; }
+.ww-field.shake { animation: wwShake .32s ease-in-out; }
+@keyframes wwShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.ww-field-tag {
+  position: absolute; right: 10px; bottom: 6px; font-size: 10px; letter-spacing: .2em;
+  text-transform: uppercase; color: rgba(169, 159, 139, .5);
+}
+.ww-card {
+  position: relative; width: 130px; border-radius: 6px; overflow: hidden;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, .55); cursor: grab; touch-action: none;
+  transition: transform .25s ease, outline-color .2s;
+}
+.ww-card.enter { animation: wwDrop .28s ease-out; }
+.ww-card img { display: block; width: 100%; height: auto; pointer-events: none; }
+.ww-card-fallback {
+  display: grid; place-items: center; min-height: 108px; padding: 6px; font-size: 10px;
+  text-align: center; background: #1b2338; color: var(--cream);
+}
+.ww-pt {
+  position: absolute; right: 3px; bottom: 3px; padding: 1px 5px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: rgba(10, 14, 24, .88); color: var(--gold-l); border: 1px solid var(--line);
+}
+#wwFieldA .ww-card.atk { transform: translateY(-12px); outline: 2px solid #e2685a; }
+#wwFieldB .ww-card.atk { transform: translateY(12px); outline: 2px solid #e2685a; }
+.ww-card.atk { box-shadow: 0 0 0 3px rgba(226, 104, 90, .35), 0 12px 22px rgba(0, 0, 0, .65); }
+.ww-card.blk { outline: 2px solid #4aa3c7; box-shadow: 0 0 0 3px rgba(74, 163, 199, .3); }
+
+.ww-explain {
+  display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px;
+  border: 1px solid var(--gold); border-radius: 14px; padding: 14px 16px;
+  background: linear-gradient(180deg, rgba(17, 23, 40, .96), rgba(8, 11, 20, .97));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .55);
+}
+.ww-explain[hidden] { display: none; }
+.ww-explain.flash { animation: wwExplain .4s ease; }
+@keyframes wwExplain { from { transform: translateY(8px); opacity: .35; } to { transform: none; opacity: 1; } }
+.ww-ex-card img { display: block; width: 100%; border-radius: 10px; box-shadow: 0 12px 24px rgba(0, 0, 0, .6); }
+.ww-ex-body { min-width: 0; }
+.ww-ex-kick { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: var(--gold); }
+.ww-ex-body h3 { margin: 4px 0 2px; font-size: 22px; line-height: 1.1; }
+.ww-ex-meta { margin: 0 0 8px; font-size: 12px; color: var(--dim); }
+.ww-ex-act { margin: 0 0 8px; font-size: 13px; color: var(--gold-l); }
+.ww-ex-text {
+  margin: 0 0 10px; font-size: 13px; line-height: 1.4; color: var(--cream);
+  max-height: 112px; overflow: auto; background: rgba(0, 0, 0, .32);
+  border: 1px solid rgba(255, 248, 231, .08); border-radius: 8px; padding: 8px 10px;
+}
+.ww-ex-say { margin: 0; font-size: 14px; line-height: 1.35; }
+.ww-ex-say b { color: var(--gold); }
+.ww-card.dragging { cursor: grabbing; z-index: 40; box-shadow: 0 18px 30px rgba(0, 0, 0, .7); }
+.ww-card.dying { animation: wwDie .4s ease-in forwards; }
+@keyframes wwDrop {
+  from { transform: translateY(-26px) scale(.8) rotate(-6deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes wwDie {
+  to { transform: translateY(18px) scale(.7) rotate(8deg); opacity: 0; }
+}
+
+.ww-bubble {
+  position: absolute; top: 6px; left: 50%; transform: translate(-50%, -6px) scale(.9);
+  max-width: 210px; padding: 8px 12px; border-radius: 12px; font-size: 12px; line-height: 1.25;
+  background: var(--cream); color: #14181f; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 20;
+}
+.ww-bubble.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.ww-bubble::after {
+  content: ''; position: absolute; bottom: -7px; left: 50%; margin-left: -7px;
+  border: 7px solid transparent; border-top-color: var(--cream); border-bottom: 0;
+}
+.ww-fighter { position: relative; }
+
+.ww-rules {
+  border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
+  background: rgba(8, 11, 20, .92);
+}
+.ww-rules-head { display: flex; justify-content: space-between; align-items: center; }
+.ww-rules-head h3 { margin: 0; font-size: 15px; letter-spacing: .04em; }
+.ww-rules-note { color: var(--dim); font-size: 12px; margin: 8px 0 12px; }
+.ww-rules-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 12px; }
+.ww-rules-cols h4 { margin: 0 0 6px; font-size: 13px; color: var(--gold-l); }
+.ww-rules-cols ul { margin: 0; padding-left: 16px; color: var(--dim); }
+.ww-rules-cols li { margin-bottom: 3px; }
+.ww-rules-cols .ok { color: #7ec98a; }
+.ww-rules-cols .bad { color: #e2685a; }
+
+.ww-foot {
+  padding: 14px 34px 26px; border-top: 1px solid var(--line);
+  color: var(--dim); font-size: 12px;
+}
+.ww-foot p { margin: 0; max-width: 980px; }
+
+@media (max-width: 1180px) {
+  .ww-grid { grid-template-columns: 1fr; }
+  .ww-side .ww-table { max-height: 260px; overflow: auto; }
+  .ww-feed .ww-worlds { grid-template-columns: 1fr 1fr; }
+  .ww-brand h1 { font-size: 34px; }
+}
+
+/* Land cards: shown like real cards, one per land played. */
+.ww-land {
+  width: 78px; height: 110px; border-radius: 6px;
+  background: var(--land-bg, #3f7fb5); color: var(--land-ink, #fff);
+  display: grid; place-items: center; align-content: center; gap: 4px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, .55); font-size: 10px; text-align: center;
+  line-height: 1.1; padding: 6px;
+  animation: wwDrop .28s ease-out;
+}
+.ww-land img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; pointer-events: none; }
+.ww-land i { position: absolute; right: 4px; bottom: 4px; font-style: normal; font-weight: 700; font-size: 16px; background: rgba(10,14,24,.75); color: var(--land-ink, #fff); padding: 1px 5px; border-radius: 4px; }
+.ww-land { position: relative; }
+.ww-land span { letter-spacing: .04em; opacity: .9; }
+.ww-hcard.land {
+  width: 56px; height: 80px; display: grid; place-items: center; gap: 2px;
+  background: var(--land-bg, #3f7fb5); color: var(--land-ink, #fff);
+  font-size: 9px; line-height: 1.05; text-align: center; padding: 4px;
+}
+.ww-hcard.land img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; pointer-events: none; }
+.ww-hcard.land i { position: absolute; right: 2px; bottom: 2px; font-style: normal; font-weight: 700; font-size: 11px; background: rgba(10,14,24,.75); color: var(--land-ink, #fff); padding: 0 3px; border-radius: 3px; }
+.ww-hcard.land { position: relative; }
+
+/* First-play zoom: a large card with commentary and quick analysis. */
+.ww-zoom {
+  position: fixed; inset: 0; z-index: 60; display: grid;
+  pointer-events: none;
+  place-items: center; gap: 0; padding: 40px;
+  background: radial-gradient(ellipse at center, rgba(10, 14, 24, .35), rgba(4, 6, 14, .88));
+  backdrop-filter: blur(3px);
+}
+.ww-zoom[hidden] { display: none; }
+.ww-zoom.flash { animation: wwExplain .35s ease; }
+.ww-zoom-card {
+  position: absolute; left: 8%; top: 50%; transform: translateY(-50%);
+}
+.ww-zoom-card img {
+  width: 360px; border-radius: 16px; display: block;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .75), 0 0 0 2px var(--gold);
+  animation: wwZoomIn .35s ease-out;
+}
+@keyframes wwZoomIn { from { transform: scale(.7) rotate(-4deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.ww-zoom-body {
+  position: absolute; right: 6%; top: 50%; transform: translateY(-50%);
+  width: 46%; max-width: 720px;
+  background: linear-gradient(180deg, rgba(17, 23, 40, .96), rgba(8, 11, 20, .97));
+  border: 1px solid var(--gold); border-radius: 16px; padding: 24px 28px;
+  box-shadow: 0 24px 50px rgba(0, 0, 0, .6);
+}
+.ww-zoom-kick { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+.ww-zoom-body h3 { margin: 6px 0 4px; font-size: 40px; line-height: 1.05; }
+.ww-zoom-meta { margin: 0 0 12px; font-size: 15px; color: var(--dim); }
+.ww-zoom-quick {
+  margin: 0 0 12px; font-size: 18px; color: var(--gold-l); font-weight: 600;
+  padding: 10px 14px; background: rgba(201, 162, 39, .1); border-radius: 10px;
+  border: 1px solid var(--line);
+}
+.ww-zoom-text {
+  margin: 0 0 14px; font-size: 15px; line-height: 1.45; color: var(--cream);
+  max-height: 180px; overflow: auto; background: rgba(0, 0, 0, .32);
+  border: 1px solid rgba(255, 248, 231, .08); border-radius: 8px; padding: 10px 12px;
+}
+.ww-zoom-say { margin: 0; font-size: 18px; line-height: 1.35; }
+.ww-zoom-say b { color: var(--gold); }
+
+
+.ww-zones { display: flex; flex-direction: row; gap: 6px; flex: 0 0 auto; align-items: flex-end; flex-wrap: wrap; }
+.ww-command { display: flex; flex-direction: row; gap: 4px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 4px 0; }
+.ww-command .ww-land { width: 34px; height: 48px; }
+.ww-command .ww-herald { width: 46px; height: 64px; border-radius: 4px; object-fit: cover; box-shadow: 0 4px 8px rgba(0,0,0,.5); }
+.ww-zone { display: grid; gap: 2px; justify-items: center; }
+.ww-zone-tag { font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+.ww-zone-card {
+  width: 46px; height: 64px; border-radius: 4px; overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, .5); position: relative;
+  background: rgba(255, 248, 231, .04); border: 1px dashed var(--line);
+}
+.ww-zone-card.lib {
+  background: linear-gradient(135deg, #1b2338, #0b0f19); border: 1px solid var(--line);
+  display: grid; place-items: center;
+}
+.ww-zone-card.lib::after {
+  content: 'HERALD'; font-size: 8px; letter-spacing: .2em; color: rgba(201,162,39,.35);
+  transform: rotate(-90deg); white-space: nowrap;
+}
+.ww-zone-card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ww-zone-card.empty { opacity: .55; }
+
+/* Battlefield lanes: lands left, creatures center, other permanents right. */
+.ww-lanes { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: flex-end; width: 100%; }
+.ww-lane { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; min-height: 40px; }
+.ww-lane-creatures { justify-content: center; }
+.ww-lane-lands { justify-content: flex-start; }
+.ww-lane-others { justify-content: flex-end; }
+.ww-zone-count { font-size: 11px; color: var(--gold-l); font-variant-numeric: tabular-nums; }
+
+
+
+
+
+/* Attack / block movement of battlefield cards. */
+.ww-card.atk-move { animation: wwAtkMove 1.2s ease-in-out; }
+.ww-card.blk-move { animation: wwBlkMove 1.2s ease-in-out; }
+@keyframes wwAtkMove {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translateY(-140px) scale(1.1); }
+}
+@keyframes wwBlkMove {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translateY(140px) scale(1.1); }
+}
+
+/* Arrow above attacking cards, below blocking cards. */
+.ww-card.att-arrow, .ww-card.blk-arrow { overflow: visible; }
+.ww-card.att-arrow::after {
+  content: '↑';
+  position: absolute; top: -24px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 28px; color: var(--gold-l);
+  text-shadow: 0 0 4px rgba(0,0,0,.9);
+  pointer-events: none;
+}
+.ww-card.blk-arrow::after {
+  content: '↓';
+  position: absolute; bottom: -24px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 28px; color: var(--gold-l);
+  text-shadow: 0 0 4px rgba(0,0,0,.9);
+  pointer-events: none;
+}
+/* Attack / block markers on the battlefield. */
+.ww-attack-arrow, .ww-block-arrow {
+  position: absolute; left: 50%; top: 6px;
+  transform: translateX(-50%);
+  font-size: 18px; color: var(--gold-l);
+  text-shadow: 0 0 6px rgba(0,0,0,.8);
+  pointer-events: none;
+  animation: wwMarkUp .95s ease-out forwards;
+  z-index: 5;
+}
+@keyframes wwMarkUp {
+  0% { opacity: 0; transform: translateX(-50%) translateY(6px) scale(.6); }
+  20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.25); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-16px) scale(.95); }
+}
+.ww-field.shake { animation: wwShake .34s ease; }
+@keyframes wwShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-3px); }
+}
+
+
+.ww-right { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; overflow: hidden; }
+.ww-registry { display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto; }
+.ww-registry h2 { margin: 0 0 4px; font-size: 13px; color: var(--gold-l); letter-spacing: .14em; text-transform: uppercase; }
+.ww-reg-row { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Land stacking: same-colour lands overlap 80%. */
+.ww-land-stack { display: inline-flex; align-items: flex-end; flex: 0 0 auto; }
+.ww-land-stack .ww-land + .ww-land { margin-left: -62px; }
+
+/* Hide standings and twelve worlds during play; show at start and end. */
+body.playing .ww-side,
+body.playing .ww-feed { display: none; }
+body.playing .ww-grid { grid-template-columns: minmax(0, 1fr) 340px; }
+
+/* media query override for stacking */
+
+.ww-analysis { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: rgba(11, 17, 24, .85); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: 1 1 auto; min-height: 0; }
+.ww-analysis-card { display: grid; place-items: center; min-height: 0; max-height: 300px; overflow: hidden; }
+.ww-analysis-card img { max-width: 100%; max-height: 300px; border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,.5); }
+.ww-analysis-text h3 { margin: 0 0 4px; font-size: 28px; color: var(--gold-l); }
+.ww-analysis-text p { margin: 0 0 6px; font-size: 12px; line-height: 1.4; }
+.ww-explain, .ww-analysis-text { max-height: 180px; overflow: hidden; }
+.ww-analysis-text .qa { color: var(--cream); }
+.ww-analysis-text .comment { color: var(--dim); font-style: italic; }
+
+/* 1920x1080: use the full screen. */
+@media (min-width: 1600px) {
+  .ww-grid { grid-template-columns: 300px minmax(0, 1fr) 340px; gap: 28px; padding: 24px 40px 32px; }
+  .ww-brand h1 { font-size: 52px; }
+  .ww-brand p { font-size: 15px; }
+  .ww-top { padding: 28px 40px 22px; }
+  .ww-foot { padding: 16px 40px 28px; }
+  .ww-ava svg { width: 92px; height: 92px; }
+  .ww-ava .ww-portrait { width: 92px; height: 92px; }
+  .ww-name b { font-size: 18px; }
+  .ww-life { font-size: 42px; }
+  .ww-board { font-size: 12px; min-width: 110px; }
+  .ww-hand { min-height: 92px; padding: 14px 4px 6px 2px; }
+  .ww-hcard { width: 58px; }
+  .ww-hcard.land { width: 46px; height: 66px; }
+  .ww-card { width: 150px; }
+  .ww-land { width: 96px; height: 134px; font-size: 11px; }
+  .ww-land i { font-size: 30px; }
+  .ww-field { position: relative; min-height: 132px; padding: 12px 14px 20px; }
+  .ww-land-stack .ww-land + .ww-land { margin-left: -77px; }
+  .ww-pt { font-size: 11px; padding: 2px 6px; }
+  #wwLine { font-size: 26px; min-height: 70px; }
+  .ww-log { max-height: 230px; font-size: 14px; }
+  .ww-sub { padding: 20px 22px 26px; }
+  .ww-bubble { max-width: 260px; font-size: 13px; }
+  .ww-seat { padding: 12px 18px; }
+}
+
+/* =====================================================================
+   Herald table theme: warm wood, book-gold frames, green felt board.
+   Inspired by a classic card-game table; improved for a 16:9 broadcast.
+   ===================================================================== */
+:root {
+  --gold-frame: #8c6a22;
+  --gold-bright: #e8c574;
+  --parchment: #f3e6c4;
+  --wood-1: #3a2414;
+  --wood-2: #1d120a;
+}
+
+body { background: #120d09; }
+body::before {
+  opacity: .62;
+  filter: saturate(.95) brightness(.62) contrast(1.06);
+}
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(120% 85% at 50% 45%, rgba(38, 84, 62, .30), transparent 62%),
+    radial-gradient(ellipse at center, transparent 52%, rgba(0, 0, 0, .66) 100%);
+}
+
+h1, h2 { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
+
+/* Wooden side panels */
+.ww-side, .ww-feed {
+  background: linear-gradient(180deg, rgba(52, 33, 19, .88), rgba(20, 12, 7, .93));
+  border: 1px solid var(--gold-frame);
+  border-radius: 12px;
+  padding: 10px 12px;
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .22), 0 12px 30px rgba(0, 0, 0, .5);
+  overflow: auto;
+}
+.ww-side h2, .ww-feed h2 {
+  font-family: Georgia, serif;
+  color: var(--gold-bright);
+  border-bottom: 1px solid rgba(232, 197, 116, .28);
+  padding-bottom: 5px;
+  letter-spacing: .16em;
+}
+
+/* The table: green felt inside an engraved gold frame */
+.ww-stage {
+  position: relative;
+  border: 2px solid var(--gold-frame);
+  border-radius: 16px;
+  padding: 18px 20px;
+  background:
+    radial-gradient(120% 100% at 50% 0%, #275342 0%, #1a3a2c 45%, #0e2119 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(232, 197, 116, .35),
+    inset 0 30px 60px rgba(0, 0, 0, .35),
+    0 0 0 5px rgba(26, 16, 10, .9),
+    0 24px 60px rgba(0, 0, 0, .68);
+}
+.ww-stage::before {
+  content: ''; position: absolute; inset: 6px; pointer-events: none;
+  border: 1px solid rgba(232, 197, 116, .28);
+  border-radius: 11px;
+}
+
+/* Player plaques */
+.ww-seat {
+  border: 1px solid var(--gold-frame);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(62, 40, 23, .88), rgba(28, 17, 10, .93));
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .22), 0 10px 24px rgba(0, 0, 0, .45);
+}
+.ww-fighter.turn {
+  background: rgba(201, 162, 39, .13);
+  outline: 1px solid rgba(232, 197, 116, .65);
+  box-shadow: 0 0 24px rgba(232, 197, 116, .22);
+}
+.ww-name b {
+  font-family: Georgia, serif;
+  color: var(--parchment);
+  letter-spacing: .02em;
+}
+.ww-name span { color: #c9b992; }
+.ww-ava .ww-portrait, .ww-ava svg {
+  border: 3px solid #c9a227;
+  box-shadow: 0 0 0 2px rgba(20, 12, 7, .9), 0 10px 20px rgba(0, 0, 0, .6);
+}
+.ww-life {
+  font-family: Georgia, serif;
+  font-size: 28px;
+  color: #fff;
+  background: radial-gradient(circle at 35% 28%, #c0392b, #7a1d16 72%);
+  border: 2px solid var(--gold-bright);
+  border-radius: 999px;
+  padding: 5px 16px;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, .55), inset 0 1px 2px rgba(255, 255, 255, .25);
+}
+.ww-life.low {
+  color: #fff;
+  background: radial-gradient(circle at 35% 28%, #ec7a6b, #8e2117 72%);
+  border-color: #fff;
+}
+.ww-board { color: #c9b992; }
+
+/* Hands: real cards with a cream edge */
+.ww-hand-tag { color: #d8c8a2; }
+.ww-hcard {
+  border: 1px solid rgba(232, 197, 116, .45);
+  border-radius: 6px;
+  background: #120d09;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .6);
+}
+.ww-hcard:hover { box-shadow: 0 16px 30px rgba(0, 0, 0, .75), 0 0 0 1px var(--gold-bright); }
+
+/* Bids and score as gold plaques */
+.ww-veto span {
+  background: linear-gradient(180deg, rgba(68, 44, 25, .9), rgba(30, 18, 10, .92));
+  border: 1px solid var(--gold-frame);
+  color: #e9dcc0;
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .22);
+}
+.ww-veto b { color: var(--gold-bright); }
+
+/* Battlefields on the felt */
+.ww-field {
+  border: 1px solid rgba(232, 197, 116, .32);
+  border-radius: 12px;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(42, 92, 68, .55), rgba(10, 28, 21, .75));
+  box-shadow: inset 0 2px 16px rgba(0, 0, 0, .45);
+}
+.ww-field-tag { color: rgba(232, 197, 116, .45); }
+
+/* Ornamental divider between the two fields */
+.ww-divider {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  margin: 2px 0;
+  font-family: Georgia, serif; font-size: 11px; letter-spacing: .32em;
+  text-transform: uppercase; color: var(--parchment);
+}
+.ww-divider::before, .ww-divider::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold-frame), transparent);
+}
+.ww-divider span {
+  border: 1px solid var(--gold-frame);
+  background: linear-gradient(180deg, #3a2414, #1d120a);
+  padding: 3px 20px; border-radius: 999px;
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .32);
+}
+
+/* Cards on the field */
+.ww-card {
+  border: 1px solid rgba(232, 197, 116, .4);
+  border-radius: 8px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, .65), 0 0 0 1px rgba(0, 0, 0, .55);
+}
+.ww-pt {
+  background: rgba(18, 12, 7, .92);
+  border: 1px solid var(--gold-frame);
+  color: var(--gold-bright);
+}
+
+/* Commentary card (center) */
+.ww-explain {
+  border: 1px solid var(--gold-frame);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(48, 30, 17, .95), rgba(22, 13, 8, .97));
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .25), 0 14px 32px rgba(0, 0, 0, .58);
+}
+
+/* Right column: analysis + registry like a ledger */
+.ww-analysis, .ww-registry {
+  background: linear-gradient(180deg, rgba(48, 30, 17, .92), rgba(22, 13, 8, .95));
+  border: 1px solid var(--gold-frame);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .2), 0 10px 26px rgba(0, 0, 0, .5);
+}
+.ww-analysis { padding: 10px 12px; }
+.ww-registry { padding: 10px 12px; }
+.ww-registry h2 {
+  font-family: Georgia, serif;
+  color: var(--parchment);
+  border-bottom: 1px solid rgba(232, 197, 116, .3);
+  padding-bottom: 5px;
+}
+.ww-zone-tag { color: #cdbd96; }
+.ww-zone-card {
+  background: rgba(0, 0, 0, .3);
+  border: 1px solid rgba(232, 197, 116, .28);
+}
+.ww-zone-card.lib {
+  background: linear-gradient(135deg, #2f1d11, #140d08);
+  border: 1px solid var(--gold-frame);
+}
+.ww-zone-count { color: var(--gold-bright); }
+
+/* Log and rules */
+.ww-log {
+  background: rgba(0, 0, 0, .28);
+  border: 1px solid rgba(232, 197, 116, .2);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.ww-rules { border: 1px solid var(--gold-frame); background: rgba(14, 9, 6, .95); }
+.ww-log::-webkit-scrollbar, .ww-side::-webkit-scrollbar, .ww-feed::-webkit-scrollbar,
+.ww-hand::-webkit-scrollbar, .ww-ex-text::-webkit-scrollbar { width: 8px; height: 8px; }
+.ww-log::-webkit-scrollbar-thumb, .ww-side::-webkit-scrollbar-thumb, .ww-feed::-webkit-scrollbar-thumb,
+.ww-hand::-webkit-scrollbar-thumb, .ww-ex-text::-webkit-scrollbar-thumb {
+  background: var(--gold-frame); border-radius: 999px;
+}
+.ww-log::-webkit-scrollbar-track, .ww-side::-webkit-scrollbar-track, .ww-feed::-webkit-scrollbar-track,
+.ww-hand::-webkit-scrollbar-track, .ww-ex-text::-webkit-scrollbar-track { background: rgba(255, 255, 255, .04); }
+
+.ww-foot { display: none; }
+
+@media (min-width: 1600px) {
+  .ww-hcard { width: 68px; }
+  .ww-hcard.land { width: 50px; height: 72px; }
+  .ww-life { font-size: 32px; padding: 6px 18px; }
+  .ww-name b { font-size: 19px; }
+}
+
+/* Let the felt fill the screen: arena stretches, fields sit centered. */
+.ww-stage { grid-template-rows: auto minmax(0, 1fr) auto auto auto; align-content: stretch; }
+.ww-arena { grid-template-rows: auto minmax(0, 1fr) auto; align-content: stretch; min-height: 0; }
+.ww-table-area { align-content: center; }
+
+/* Commentary sits between the two battlefields, compact. */
+.ww-explain { grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 8px 12px; max-height: 168px; overflow: hidden; }
+.ww-ex-card img { max-height: 140px; width: auto; max-width: 100%; margin: 0 auto; }
+.ww-ex-body h3 { font-size: 18px; }
+
+/* Clear attack / block markers: red ATTACK badge and blue BLOCK badge with
+   an arrow toward the opponent. Direction depends on the seat. */
+.ww-card.atk, .ww-card.blk { overflow: visible; }
+#wwFieldA .ww-card.atk, #wwFieldB .ww-card.atk,
+#wwFieldA .ww-card.blk, #wwFieldB .ww-card.blk { transform: none; }
+.ww-card.atk {
+  outline: 3px solid #e2685a;
+  box-shadow: 0 0 0 4px rgba(226, 104, 90, .35), 0 0 26px rgba(226, 104, 90, .75), 0 12px 24px rgba(0, 0, 0, .65);
+}
+.ww-card.blk {
+  outline: 3px solid #4aa3c7;
+  box-shadow: 0 0 0 4px rgba(74, 163, 199, .3), 0 0 26px rgba(74, 163, 199, .75), 0 12px 24px rgba(0, 0, 0, .65);
+}
+.ww-card.atk::before, .ww-card.blk::before {
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  letter-spacing: .08em; white-space: nowrap; z-index: 6;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .6); pointer-events: none;
+}
+#wwFieldA .ww-card.atk::before { content: 'ATTACK ▲'; background: linear-gradient(180deg, #e2685a, #8e2117); color: #fff; }
+#wwFieldB .ww-card.atk::before { content: 'ATTACK ▼'; background: linear-gradient(180deg, #e2685a, #8e2117); color: #fff; }
+#wwFieldA .ww-card.blk::before { content: 'BLOCK ▲'; background: linear-gradient(180deg, #4aa3c7, #1d566f); color: #fff; }
+#wwFieldB .ww-card.blk::before { content: 'BLOCK ▼'; background: linear-gradient(180deg, #4aa3c7, #1d566f); color: #fff; }
+#wwFieldA .ww-card.atk::before, #wwFieldA .ww-card.blk::before { top: auto; bottom: -26px; }
+
+/* Lunge animations toward the opponent, by seat. */
+#wwFieldA .ww-card.atk-move { animation: wwAtkUp .95s cubic-bezier(.3, .7, .3, 1); }
+#wwFieldB .ww-card.atk-move { animation: wwAtkDown .95s cubic-bezier(.3, .7, .3, 1); }
+#wwFieldA .ww-card.blk-move { animation: wwBlkUp .95s cubic-bezier(.3, .7, .3, 1); }
+#wwFieldB .ww-card.blk-move { animation: wwBlkDown .95s cubic-bezier(.3, .7, .3, 1); }
+@keyframes wwAtkUp { 0%, 100% { transform: none; } 45% { transform: translateY(-70px) scale(1.06); } 65% { transform: translateY(-58px); } }
+@keyframes wwAtkDown { 0%, 100% { transform: none; } 45% { transform: translateY(70px) scale(1.06); } 65% { transform: translateY(58px); } }
+@keyframes wwBlkUp { 0%, 100% { transform: none; } 45% { transform: translateY(-54px) scale(1.05); } 65% { transform: translateY(-44px); } }
+@keyframes wwBlkDown { 0%, 100% { transform: none; } 45% { transform: translateY(54px) scale(1.05); } 65% { transform: translateY(44px); } }
+
+/* No "0 creatures · 5 lands" text. */
+.ww-board { display: none; }
+
+/* Basic lands: no letter, no border, larger. */
+.ww-land { border: none; border-radius: 8px; }
+.ww-land i { display: none; }
+.ww-land img { border-radius: 8px; }
+.ww-hcard.land { border: none; border-radius: 5px; }
+.ww-hcard.land i { display: none; }
+@media (min-width: 1600px) {
+  .ww-land { width: 128px; height: 176px; }
+  .ww-land-stack .ww-land + .ww-land { margin-left: -102px; }
+  .ww-hcard.land { width: 62px; height: 90px; }
+}
+
+/* Keep the table inside the 16:9 frame and cap the event log. */
+.ww-grid { grid-template-rows: minmax(0, 1fr); }
+.ww-stage { min-height: 0; overflow: hidden; }
+@media (min-width: 1600px) {
+  .ww-land { width: 118px; height: 162px; }
+  .ww-land-stack .ww-land + .ww-land { margin-left: -94px; }
+  .ww-hcard.land { width: 58px; height: 84px; }
+  .ww-log { max-height: 140px; }
+}
+
+/* Right column order: bans/score on top, A zones, analysis, Registry. */
+.ww-right .ww-veto { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 0 auto; font-size: 11px; }
+.ww-right .ww-veto span { padding: 3px 9px; }
+.ww-right .ww-row-a { flex: 0 0 auto; }
+.ww-right .ww-analysis { flex: 1 1 auto; min-height: 0; }
+.ww-right .ww-registry { flex: 0 0 auto; }
+
+/* Basic lands: no border, no shadow, 50% larger. Game cards 50% larger. */
+.ww-land, .ww-hcard.land {
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.ww-land img, .ww-hcard.land img { border: 0 !important; box-shadow: none !important; }
+.ww-land { width: 117px; height: 161px; }
+.ww-land-stack .ww-land + .ww-land { margin-left: -93px; }
+@media (min-width: 1600px) {
+  .ww-land { width: 176px; height: 242px; }
+  .ww-land-stack .ww-land + .ww-land { margin-left: -141px; }
+  .ww-card { width: 225px; }
+  .ww-field { padding: 8px 12px 6px; min-height: 0; }
+  .ww-seat { padding: 8px 14px; }
+  .ww-hand { min-height: 70px; padding: 8px 4px 4px 2px; }
+}
+
+/* Stage now has only the arena; let it fill the whole table. */
+.ww-stage { grid-template-rows: minmax(0, 1fr); }
+
+/* Hand cards 30% larger; command zone cards match hand cards. */
+.ww-hcard { width: 60px; }
+.ww-hcard.land { width: 73px; height: 104px; }
+.ww-command .ww-land { width: 73px; height: 104px; }
+.ww-command .ww-herald { width: 60px; height: 84px; }
+@media (min-width: 1600px) {
+  .ww-hcard { width: 76px; }
+  .ww-hcard.land { width: 75px; height: 109px; }
+  .ww-command .ww-land { width: 75px; height: 109px; }
+  .ww-command .ww-herald { width: 76px; height: 106px; }
+}
+
+/* Tapped cards turn 25% (22.5 deg of a 90 deg tap). */
+.ww-card.atk { rotate: 22.5deg; }
+
+/* Tighten vertical spacing so bigger hands still fit the 16:9 frame. */
+.ww-arena { gap: 4px; }
+.ww-table-area { gap: 4px; }
+.ww-seat { padding-top: 4px; padding-bottom: 4px; }
+.ww-hand { padding-top: 2px; padding-bottom: 2px; min-height: 0; }
+.ww-command { padding: 0; }
+.ww-field { padding-top: 4px; padding-bottom: 4px; }
+
+/* Field cards and lands 5% smaller; smooth tap / untap rotation. */
+.ww-card { width: 185px; }
+.ww-land { width: 111px; height: 153px; }
+.ww-land-stack .ww-land + .ww-land { margin-left: -89px; }
+.ww-card { transition: transform .25s ease, outline-color .2s, rotate .3s ease; }
+@media (min-width: 1600px) {
+  .ww-card { width: 214px; }
+  .ww-land { width: 167px; height: 230px; }
+  .ww-land-stack .ww-land + .ww-land { margin-left: -134px; }
+}
+
+/* Keyword tags on battlefield cards. */
+.ww-tags {
+  position: absolute; left: 4px; top: 4px; z-index: 4;
+  display: flex; flex-direction: column; gap: 3px; align-items: flex-start;
+  max-width: 92%; pointer-events: none;
+}
+.ww-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: .04em; line-height: 1.35;
+  text-transform: uppercase; white-space: nowrap;
+  padding: 1px 6px; border-radius: 999px;
+  background: rgba(15, 12, 8, .88); color: #f3e6c4;
+  border: 1px solid rgba(232, 197, 116, .5);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .6);
+}
+.ww-tag.kw-flying { background: linear-gradient(180deg, #3f7fb5, #1d4666); color: #eaf4ff; border-color: #8fd0ff; }
+.ww-tag.kw-ll { background: linear-gradient(180deg, #3f8f57, #1d5a34); color: #e9ffef; border-color: #8fe0a4; }
+.ww-tag.kw-dt, .ww-tag.kw-hx, .ww-tag.kw-ward, .ww-tag.kw-ind { background: linear-gradient(180deg, #5a3d7a, #2f1d44); border-color: #c09be0; }
+.ww-tag.kw-tr, .ww-tag.kw-fs, .ww-tag.kw-ds { background: linear-gradient(180deg, #a8442f, #6a2618); border-color: #f0a58f; }
+
+/* Life total: green flash on gain, red flash on loss. */
+.ww-life { position: relative; }
+.ww-life.life-gain { animation: wwLifeGain .9s ease; }
+.ww-life.life-loss { animation: wwLifeLoss .9s ease; }
+@keyframes wwLifeGain {
+  0% { transform: scale(1); }
+  25% { transform: scale(1.22); background: radial-gradient(circle at 35% 28%, #5fd37a, #1d6b33 72%);
+        box-shadow: 0 0 0 6px rgba(95, 211, 122, .3), 0 0 30px rgba(95, 211, 122, .9); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+@keyframes wwLifeLoss {
+  0% { transform: scale(1); }
+  25% { transform: scale(.85); background: radial-gradient(circle at 35% 28%, #8e1b1b, #3a0808 72%);
+        box-shadow: 0 0 0 6px rgba(226, 60, 60, .35), 0 0 30px rgba(226, 60, 60, .95); }
+  60% { transform: scale(1.06); }
+  100% { transform: scale(1); }
+}
+.life-delta {
+  position: absolute; left: 50%; top: -22px; transform: translateX(-50%);
+  font-size: 20px; font-weight: 800; text-shadow: 0 2px 6px rgba(0, 0, 0, .8);
+  pointer-events: none; animation: wwDelta .9s ease forwards;
+}
+.life-delta.gain { color: #6dff8f; }
+.life-delta.loss { color: #ff6b5e; }
+@keyframes wwDelta {
+  0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); }
+  25% { opacity: 1; transform: translate(-50%, -2px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -18px) scale(1); }
+}
+
+/* Open battlefield: no boxes, use the full central space. Top cards near the
+   top edge, bottom cards near the bottom edge (10px). */
+.ww-field {
+  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  border-radius: 0; padding: 10px 8px !important;
+}
+.ww-field-tag { display: none !important; }
+.ww-table-area { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); align-content: stretch; gap: 0; }
+#wwFieldB { align-items: flex-start; }
+#wwFieldA { align-items: flex-end; }

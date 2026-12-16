@@ -758,7 +758,7 @@
 
 <script id="gamepad-support" src="js/gamepad_support.js?v=20261128f"></script>
 
-<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261206a"></script>
+<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261215b"></script>
 <script id="battle-test" src="js/battle_test.js?v=20261212e"></script>
 
 <script id="bracket-rules" src="js/bracket_rules.js?v=20261129a"></script>
@@ -2594,7 +2594,7 @@ const I18N={
 
     'game.gyYou':'Tu cementerio','game.gyAi':'Cementerio rival','game.exYou':'Tu exilio','game.exAi':'Exilio rival','game.pileClose':'clic para cerrar','game.emptyPile':'No hay cartas aquí','game.gyBack':'{c} vuelve al campo de batalla desde el cementerio.','game.gyBackHand':'{c} vuelve a la mano desde el cementerio.','game.gyAct':'clic para devolverlo al campo','game.gyHint':'clic en las cartas marcadas para devolverlas',
 
-    'game.youWin':'Has ganado','game.youLose':'Has perdido','game.winP':'La IA se quedó sin vidas.','game.loseP':'Te quedaste sin vidas.',
+    'game.youWin':'Has ganado','game.youLose':'Has perdido','game.winP':'La IA se quedó sin vidas.','game.loseP':'Te quedaste sin vidas.','game.drawT':'Tablas','game.drawP':'Los dos os quedasteis sin vidas a la vez: nadie gana.','game.drawPmp':'Nadie quedó con vidas positivas: tablas. Se vuelve a jugar con los mismos mazos.',
 
     'game.deckOut':'{s} no puede robar: pierde la partida.','game.start':'Partida iniciada. Tú llevas {a} y la IA {b}.',
 
@@ -2815,7 +2815,7 @@ const I18N={
 
     'game.gyYou':'Your graveyard','game.gyAi':'Opponent graveyard','game.exYou':'Your exile','game.exAi':'Opponent exile','game.pileClose':'click to close','game.emptyPile':'No cards here','game.gyBack':'{c} returns from the graveyard to the battlefield.','game.gyBackHand':'{c} returns from the graveyard to your hand.','game.gyAct':'click to return it to the battlefield','game.gyHint':'click the outlined cards to return them',
 
-    'game.youWin':'You win','game.youLose':'You lose','game.winP':'The AI ran out of life.','game.loseP':'You ran out of life.',
+    'game.youWin':'You win','game.youLose':'You lose','game.winP':'The AI ran out of life.','game.loseP':'You ran out of life.','game.drawT':'Draw','game.drawP':'Both players ran out of life at the same time: nobody wins.','game.drawPmp':'Nobody has positive life: it is a draw. Play again with the same decks.',
 
     'game.deckOut':'{s} cannot draw: loses the game.','game.start':'Game on. You play {a}, the AI plays {b}.',
 
@@ -3036,7 +3036,7 @@ const I18N={
 
     'game.gyYou':'Votre cimetière','game.gyAi':'Cimetière adverse','game.exYou':'Votre exil','game.exAi':'Exil adverse','game.pileClose':'cliquez pour fermer','game.emptyPile':'Aucune carte ici','game.gyBack':'{c} revient du cimetière sur le champ de bataille.','game.gyBackHand':'{c} revient du cimetière dans votre main.','game.gyAct':'cliquez pour le renvoyer sur le champ de bataille','game.gyHint':'cliquez les cartes encadrées pour les renvoyer',
 
-    'game.youWin':'Vous gagnez','game.youLose':'Vous perdez','game.winP':'L’IA n’a plus de points de vie.','game.loseP':'Vous n’avez plus de points de vie.',
+    'game.youWin':'Vous gagnez','game.youLose':'Vous perdez','game.winP':'L’IA n’a plus de points de vie.','game.loseP':'Vous n’avez plus de points de vie.','game.drawT':'Égalité','game.drawP':'Les deux joueurs sont tombés à zéro en même temps : personne ne gagne.','game.drawPmp':'Personne n’a de points de vie positifs : égalité. On rejoue avec les mêmes decks.',
 
     'game.deckOut':'{s} ne peut pas piocher : perd la partie.','game.start':'Partie lancée. Vous jouez {a}, l’IA joue {b}.',
 
@@ -4722,7 +4722,7 @@ I18N.es['of.countAllPlain']='Todos';I18N.en['of.countAllPlain']='All';I18N.fr['o
 
 I18N.es['game.drawTurn']='{p} roba una carta al empezar su turno.';I18N.en['game.drawTurn']='{p} draws a card at the start of their turn.';I18N.fr['game.drawTurn']='{p} pioche une carte au début de son tour.';
 
-I18N.es['game.menaceNote']='Menaza: no puede bloquearlo una sola criatura.';I18N.en['game.menaceNote']='Menace: a single creature cannot block it.';I18N.fr['game.menaceNote']='Menace : une seule créature ne peut pas le bloquer.';
+I18N.es['game.menaceNote']='Amenaza: hacen falta dos o más bloqueadores.';I18N.es['game.menaceDrop']='Amenaza: un solo bloqueador no basta; ese bloqueo no se hace.';I18N.en['game.menaceDrop']='Menace: one blocker is not enough; that block was not made.';I18N.fr['game.menaceDrop']='Menace : un seul bloqueur ne suffit pas ; ce blocage n’a pas lieu.';I18N.en['game.menaceNote']='Menace: it needs two or more blockers.';I18N.fr['game.menaceNote']='Menace : il faut au moins deux bloqueurs.';
 
 I18N.es['game.flyNote']='Vuela: necesitas otra criatura con volar o alcance.';I18N.en['game.flyNote']='Flying: you need another creature with flying or reach.';I18N.fr['game.flyNote']='Vol : il faut une autre créature avec vol ou portée.';
 
@@ -15184,6 +15184,7 @@ async function aiTurn(){
 
   await sleep(700);
 
+  const seatIdx=G.seats?G.seats.indexOf(P):1;
   if(G._skipFirstDraw===seatIdx){G._skipFirstDraw=null}else{draw(P,1)}
   renderBoard();await sleep(900);
 
@@ -15225,7 +15226,9 @@ async function aiTurnForSeat(seatIdx){
 
   await sleep(700);
 
-  draw(P,1);renderBoard();await sleep(900);
+  /* 1 contra 1: quien empieza no roba en su primer turno (regla del formato) */
+  if(G._skipFirstDraw===seatIdx){G._skipFirstDraw=null}else{draw(P,1)}
+  renderBoard();await sleep(900);
 
   if(aiPlayLand(P)){renderBoard();await sleep(1000)}
 
@@ -15696,27 +15699,43 @@ function endGame(winner){
 
 }
 
-function checkLife(){
-
+/* Tablas (CR 104.4a y regla «puntos negativos» 6 del formato): nadie gana ni pierde.
+   No pasa por endGame, así la campaña, el desafío diario y los logros no lo cuentan como derrota. */
+function endDraw(){
   if(G.over)return;
-
-  if(G.seats&&G.seats.length>2){
-
-    /* multijugador: nadie se elimina por tener 0 o menos vidas. Gana quien deja
-       a todos los demás en 0 o menos y es el único con vidas positivas. */
-    const positive=[];
-    for(let i=0;i<G.seats.length;i++)if(G.seats[i].life>0)positive.push(i);
-    if(positive.length===1)endGame(positive[0]===0?'you':'ai');
-    return;
-
-  }
-
-  if(G.you.life<=0)endGame('ai');
-
-  else if(G.ai.life<=0)endGame('you');
-
+  G.over=true;
+  try{
+    $('#jOverT').textContent=t('game.drawT');
+    $('#jOverP').textContent=t((G.seats&&G.seats.length>2)?'game.drawPmp':'game.drawP');
+    $('#jOver').classList.add('on');
+    const c=$('#jCoach');if(c)c.classList.remove('on');
+  }catch(e){}
+  logLine(t('game.drawT'),'sys');
 }
-
+function checkLife(){
+  if(G.over)return;
+  /* «no puedes perder la partida» (Platinum Angel…): quien lo tiene no cuenta como derrotado */
+  const cl=p=>{try{return !!(window.RULES&&window.RULES.cannotLose&&window.RULES.cannotLose(p))}catch(e){return false}};
+  if(G.seats&&G.seats.length>2){
+    /* Multijugador: nadie se elimina por tener 0 o menos vidas. Gana quien es el único con vidas
+       positivas ENTRE LOS QUE SIGUEN EN LA MESA (un jugador eliminado por biblioteca, veneno, etc.
+       ya no está en la partida, aunque conserve vidas). Si nadie queda en positivo, tablas. */
+    const positive=[];let inGame=0;
+    for(let i=0;i<G.seats.length;i++){
+      if(G.alive&&G.alive[i]===false)continue;
+      inGame++;
+      if(G.seats[i].life>0||cl(G.seats[i]))positive.push(i);
+    }
+    if(positive.length===1)endGame(positive[0]===0?'you':'ai');
+    else if(!positive.length&&inGame>0)endDraw();
+    return;
+  }
+  /* Duelo: si los dos llegan a 0 o menos a la vez, es empate (CR 104.4a), no derrota tuya. */
+  const yl=G.you.life<=0&&!cl(G.you), al=G.ai.life<=0&&!cl(G.ai);
+  if(yl&&al){endDraw();return}
+  if(yl)endGame('ai');
+  else if(al)endGame('you');
+}
 function eliminateSeat(idx){
 
   if(!G.alive[idx])return;
@@ -16858,6 +16877,22 @@ function showCardPreview(card){
 
 
 
+/* Lee los desplegables de bloqueo. Un atacante puede tener varios bloqueadores (data-multi="id,id"),
+   y uno con amenaza solo puede ser bloqueado por dos o más criaturas (CR 702.110): si queda uno solo,
+   ese bloqueo es ilegal y se descarta. */
+function readBlockSelects(sels,menaceIds){
+  const blocks={};let dropped=0;
+  (sels||[]).forEach(sel=>{
+    const aid=+sel.dataset.blk;
+    let ids=sel.dataset.multi?sel.dataset.multi.split(',').map(Number).filter(Boolean):(sel.value?[+sel.value]:[]);
+    ids=ids.filter((v,i)=>ids.indexOf(v)===i);
+    if(!ids.length)return;
+    if((menaceIds||[]).indexOf(aid)>=0&&ids.length<2){dropped++;return}
+    blocks[aid]=ids.length>1?ids:ids[0];
+  });
+  if(dropped){try{toast(t('game.menaceDrop'))}catch(e){}}
+  return blocks;
+}
 /* ---------- bloqueos manuales ---------- */
 
 function startBlocks(attackers){
@@ -16874,7 +16909,7 @@ function startBlocks(attackers){
 
     const menace=hasKw(a,'menace'),fly=hasKw(a,'flying');
 
-    const opts=menace?[]:all.filter(o=>!(fly&&!(hasKw(o,'flying')||hasKw(o,'reach'))));
+    const opts=all.filter(o=>!(fly&&!(hasKw(o,'flying')||hasKw(o,'reach'))));
 
     const note=menace?`<span class="mu xs">${t('game.menaceNote')}</span>`:(fly&&!opts.length?`<span class="mu xs">${t('game.flyNote')}</span>`:'');
 
@@ -16892,7 +16927,7 @@ function startBlocks(attackers){
 
     const blocks={};
 
-    $$('#jBlockList select').forEach(s=>{if(s.value)blocks[+s.dataset.blk]=+s.value});
+    Object.assign(blocks,readBlockSelects($$('#jBlockList select'),attackers.filter(a=>hasKw(a,'menace')).map(a=>a.id)));
 
     wrap.style.display='none';
 
@@ -25862,13 +25897,15 @@ paintAudit();
 
     (attackers||[]).forEach(a=>{
 
+      /* «conecta» = su daño de combate llega al jugador. El bloqueo puede ser de varios (lista de ids). */
       const bid=blocks&&blocks[a.id];
-
-      const b=bid?defP.bf.find(x=>x.id===bid):null;
-
-      if(!b||hasKw(a,'menace'))conn.add(a.id);
-
-      else if(hasKw(a,'trample')&&pwOf(a)>(hasKw(a,'deathtouch')?1:thOf(b)))conn.add(a.id);
+      const bl=[].concat(bid==null?[]:bid).map(i=>defP.bf.find(x=>x.id===i)).filter(Boolean);
+      /* amenaza con menos de dos bloqueadores = bloqueo ilegal: cuenta como no bloqueado */
+      if(!bl.length||(hasKw(a,'menace')&&bl.length<2))conn.add(a.id);
+      else if(hasKw(a,'trample')){
+        const lethal=bl.reduce((n,b)=>n+(hasKw(a,'deathtouch')?1:Math.max(0,thOf(b)-(b.dmg||0))),0);
+        if(pwOf(a)>lethal)conn.add(a.id);
+      }
 
     });
 
@@ -29047,7 +29084,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
       var menace = !!a.menace, fly = !!a.flying;
 
-      var opts = menace ? [] : mine.filter(function (o) { return !(fly && !(hasKw(o, 'flying') || hasKw(o, 'reach'))); });
+      var opts = mine.filter(function (o) { return !(fly && !(hasKw(o, 'flying') || hasKw(o, 'reach'))); });
 
       return '<div class="row" style="margin:4px 0;align-items:center;font-size:13px">' +
 
@@ -29069,7 +29106,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
       var blocks = {};
 
-      Array.prototype.forEach.call(box.querySelectorAll('select'), function (s) { if (s.value) blocks[+s.dataset.blk] = +s.value; });
+      blocks = readBlockSelects(Array.prototype.slice.call(box.querySelectorAll('select')), list.filter(function (a) { return a.menace; }).map(function (a) { return a.id; }));
 
       wrap.style.display = 'none';
 
@@ -30789,7 +30826,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <style id="block-arena-css">@import url("css/block_arena.css?v=20261127j");</style>
 
-<script id="block-arena" src="js/block_arena.js?v=20261212a"></script>
+<script id="block-arena" src="js/block_arena.js?v=20261215a"></script>
 
 <style id="deck-search-css">@import url("css/deck_search.css?v=20261127o");</style>
 
@@ -32559,11 +32596,11 @@ body.playing #soloBar{display:flex}
 
 <style id="rules-core-css">@import url("css/rules_core.css?v=20261130h");</style>
 
-<script id="rules-core" src="js/rules_core.js?v=20261213a"></script>
+<script id="rules-core" src="js/rules_core.js?v=20261215b"></script>
 
 <script src="js/print_sheet.js?v=20261201a"></script>
 
-<script src="js/sfx.js?v=20261211a"></script>
+<script src="js/sfx.js?v=20261215a"></script>
 
 <script id="aura-rules">
 
@@ -35137,7 +35174,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="herald-skin-css">@import url("css/herald_skin.css?v=20261203e");</style>
 <style id="herald-polish-css">@import url("css/herald_polish.css?v=20261211a");</style>
 <script src="js/herald_polish.js?v=20261206d"></script>
-<script src="js/herald_rules_fix.js?v=20261206b"></script>
+<script src="js/herald_rules_fix.js?v=20261215b"></script>
 <script src="js/rules_sets.js?v=20261210a"></script>
 <script src="js/rules_sets2.js?v=20261210a"></script>
 <script src="js/rules_sets3.js?v=20261210b"></script>
@@ -35210,10 +35247,11 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="herald-cards-css">@import url("css/herald_cards.css?v=20261213a");</style>
 <script id="herald-cards" src="js/herald_cards.js?v=20261213c"></script>
 <style id="herald-history-css">@import url("css/herald_history.css?v=20261213a");</style>
-<script id="herald-history" src="js/herald_history.js?v=20261213e"></script>
+<script id="herald-history" src="js/herald_history.js?v=20261215a"></script>
 <style id="herald-meta-css">@import url("css/herald_meta.css?v=20261213b");</style>
 <script id="herald-meta" src="js/herald_meta.js?v=20261213b"></script>
 <style id="herald-gallery-css">@import url("css/herald_gallery.css?v=20261213b");</style>
 <script id="herald-gallery" src="js/herald_gallery.js?v=20261213c"></script>
+<script id="herald-mass" src="js/herald_mass.js?v=20261215b"></script>
 <style id="ux-pro-css">@import url("css/ux_pro.css?v=20261213a");</style>
 <script id="ux-pro" src="js/ux_pro.js?v=20261213a"></script>

@@ -134,7 +134,11 @@
   function winnerOf() {
     try {
       var el = document.getElementById('jOverT');
-      if (el && typeof t === 'function') return el.textContent.trim() === t('game.youWin').trim() ? 'you' : 'ai';
+      if (el && typeof t === 'function') {
+        var tx = el.textContent.trim();
+        if (tx === t('game.drawT').trim()) return 'draw';       /* tablas: no es ni victoria ni derrota */
+        return tx === t('game.youWin').trim() ? 'you' : 'ai';
+      }
     } catch (e) {}
     var s = g();
     if (s && s.you && s.ai) return (s.you.life > 0 && s.ai.life <= 0) ? 'you' : 'ai';
@@ -210,7 +214,7 @@
       if (ov.classList.contains('on')) {
         if (recorded) return;
         recorded = true;
-        setTimeout(function () { try { snap(winnerOf()); } catch (e) {} }, 0);
+        setTimeout(function () { try { var w = winnerOf(); if (w !== 'draw') snap(w); } catch (e) {} }, 0);
       } else {
         recorded = false;   /* partida nueva: el diálogo se apaga */
       }

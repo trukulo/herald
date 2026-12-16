@@ -247,5 +247,19 @@
       return bu.apply(this,arguments);
     };
   }
-  window.__heraldRulesFix={installLate:installLate,sweepCmd:sweepCmd,legendPass:legendPass,clearAllTemp:clearAllTemp,pickDiscard:pickDiscard};
+  /* ---------- paso de limpieza: al terminar CUALQUIER turno ----------
+     El daño y los efectos «hasta fin de turno» caducan en el paso de limpieza de cada turno (CR 514.2),
+     no cuando su dueño desengancha en el turno siguiente. */
+  function cleanupAll(){
+    clearAllTemp();
+    seats().forEach(function(Q){if(Q&&Q.bf)Q.bf.forEach(function(x){if(x)x.dmg=0})});
+  }
+  if(typeof advanceTurn==='function'){
+    var baseAdvance=advanceTurn;
+    advanceTurn=function(){
+      try{if(ok())cleanupAll()}catch(e){}
+      return baseAdvance.apply(this,arguments);
+    };
+  }
+  window.__heraldRulesFix={cleanupAll:cleanupAll,installLate:installLate,sweepCmd:sweepCmd,legendPass:legendPass,clearAllTemp:clearAllTemp,pickDiscard:pickDiscard};
 })();

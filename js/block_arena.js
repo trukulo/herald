@@ -12,9 +12,9 @@
   window.__blockArena = true;
 
   var TX = {
-    es: { title: 'Declara bloqueos', hint: 'Toca una criatura tuya y luego el atacante. Toca la flecha para quitarla.', confirm: 'Aceptar bloqueos', none: 'sin bloquear', all: 'todas bloqueadas', blocked: 'bloqueados', clear: 'Quitar todo', atkRow: 'Atacantes', blkRow: 'Tus criaturas', remove: 'Quitar bloqueo', no: 'No puede bloquear', blockedBy: 'Bloquea a', pick: 'Elige bloqueador' },
-    en: { title: 'Declare blockers', hint: 'Tap one of your creatures, then the attacker. Tap the arrow to remove it.', confirm: 'Confirm blocks', none: 'unblocked', all: 'all blocked', blocked: 'blocked', clear: 'Clear all', atkRow: 'Attackers', blkRow: 'Your creatures', remove: 'Remove block', no: 'Cannot block', blockedBy: 'Blocks', pick: 'Pick a blocker' },
-    fr: { title: 'Déclarer les bloqueurs', hint: 'Touchez une de vos créatures, puis l’attaquant. Touchez la flèche pour l’enlever.', confirm: 'Confirmer les blocages', none: 'sans blocage', all: 'tous bloqués', blocked: 'bloqués', clear: 'Tout effacer', atkRow: 'Attaquants', blkRow: 'Vos créatures', remove: 'Retirer le blocage', no: 'Ne peut pas bloquer', blockedBy: 'Bloque', pick: 'Choisir un bloqueur' }
+    es: { menaceWarn: 'Amenaza: necesita 2 bloqueadores', title: 'Declara bloqueos', hint: 'Toca una criatura tuya y luego el atacante. Toca la flecha para quitarla.', confirm: 'Aceptar bloqueos', none: 'sin bloquear', all: 'todas bloqueadas', blocked: 'bloqueados', clear: 'Quitar todo', atkRow: 'Atacantes', blkRow: 'Tus criaturas', remove: 'Quitar bloqueo', no: 'No puede bloquear', blockedBy: 'Bloquea a', pick: 'Elige bloqueador' },
+    en: { menaceWarn: 'Menace: needs 2 blockers', title: 'Declare blockers', hint: 'Tap one of your creatures, then the attacker. Tap the arrow to remove it.', confirm: 'Confirm blocks', none: 'unblocked', all: 'all blocked', blocked: 'blocked', clear: 'Clear all', atkRow: 'Attackers', blkRow: 'Your creatures', remove: 'Remove block', no: 'Cannot block', blockedBy: 'Blocks', pick: 'Pick a blocker' },
+    fr: { menaceWarn: 'Menace : 2 bloqueurs requis', title: 'Déclarer les bloqueurs', hint: 'Touchez une de vos créatures, puis l’attaquant. Touchez la flèche pour l’enlever.', confirm: 'Confirmer les blocages', none: 'sans blocage', all: 'tous bloqués', blocked: 'bloqués', clear: 'Tout effacer', atkRow: 'Attaquants', blkRow: 'Vos créatures', remove: 'Retirer le blocage', no: 'Ne peut pas bloquer', blockedBy: 'Bloque', pick: 'Choisir un bloqueur' }
   };
 
   function lang() {
@@ -28,7 +28,7 @@
 
   var wrap = null, box = null, okBtn = null;
   var homeParent = null, homeNext = null;
-  var assign = {};          /* attackerId -> blockerId */
+  var assign = {};          /* attackerId -> [blockerId, ...] (varios bloqueadores por atacante) */
   var selected = null;      /* blocker perm id */
   var lastKey = '';
   var built = null;
@@ -100,8 +100,7 @@
     svg.setAttribute('width', rb.width);
     svg.setAttribute('height', rb.height);
     var html = '<defs><marker id="baArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>';
-    Object.keys(assign).forEach(function (aid) {
-      var bid = assign[aid];
+    Object.keys(assign).forEach(function (aid) { assign[aid].forEach(function (bid) {
       var bEl = built.querySelector('.ba-blkcard[data-id="' + bid + '"]');
       var aEl = built.querySelector('.ba-atkcard[data-id="' + aid + '"]');
       if (!bEl || !aEl) return;
@@ -112,14 +111,16 @@
       /* codo en el hueco entre bandas: la flecha nunca cruza una carta */
       var my = (y1 + y2) / 2, xm = (x1 + x2) / 2;
       html += '<path class="ba-line" d="M' + x1 + ',' + y1 + ' V' + my + ' H' + x2 + ' V' + y2 + '" marker-end="url(#baArrow)"/>';
-      html += '<circle class="ba-kill" data-kill="' + aid + '" cx="' + xm + '" cy="' + my + '" r="9"><title>' + esc(tx('remove')) + '</title></circle>';
+      html += '<circle class="ba-kill" data-kill="' + aid + ':' + bid + '" cx="' + xm + '" cy="' + my + '" r="9"><title>' + esc(tx('remove')) + '</title></circle>';
       html += '<text class="ba-killx" x="' + xm + '" y="' + (my + 3.6) + '" text-anchor="middle">×</text>';
-    });
+    }); });
     svg.innerHTML = html;
     Array.prototype.forEach.call(svg.querySelectorAll('[data-kill]'), function (c) {
       c.addEventListener('click', function (ev) {
         ev.stopPropagation();
-        delete assign[c.dataset.kill];
+        var parts = String(c.dataset.kill).split(':');
+        assign[parts[0]] = (assign[parts[0]] || []).filter(function (x) { return +x !== +parts[1]; });
+        if (!assign[parts[0]].length) delete assign[parts[0]];
         sync();
       });
     });
@@ -130,22 +131,28 @@
     var atk = selects().length;
     var done = Object.keys(assign).length;
     var un = atk - done;
+    var warn = 0, pp = perms();
+    Object.keys(assign).forEach(function (aid) {
+      var ap = permById(+aid, pp.ai) || permById(+aid, pp.you);
+      if (assign[aid].length < 2 && ap && typeof hasKw === 'function' && hasKw(ap, 'menace')) warn++;
+    });
     built.querySelector('.ba-status').textContent = done + '/' + atk + ' ' + tx('blocked') +
-      (un ? ' · ' + un + ' ' + tx('none') : ' · ' + tx('all'));
+      (un ? ' · ' + un + ' ' + tx('none') : ' · ' + tx('all')) + (warn ? ' · ⚠ ' + tx('menaceWarn') : '');
     var clearBtn = built.querySelector('.ba-clear');
     if (clearBtn) clearBtn.disabled = !done;
   }
 
   function sync() {
     selects().forEach(function (s) {
-      var v = assign[s.dataset.blk];
-      s.value = v ? String(v) : '';
+      var v = assign[s.dataset.blk] || [];
+      s.value = v.length ? String(v[0]) : '';
+      if (v.length > 1) s.dataset.multi = v.join(','); else delete s.dataset.multi;
     });
     if (!built) return;
     built.classList.toggle('ba-aim', selected != null);
     Array.prototype.forEach.call(built.querySelectorAll('.ba-blkcard'), function (el) {
       var id = +el.dataset.id;
-      var used = Object.keys(assign).some(function (a) { return +assign[a] === id; });
+      var used = Object.keys(assign).some(function (a) { return assign[a].indexOf(id) >= 0; });
       el.classList.toggle('ba-used', used);
       el.classList.toggle('ba-sel', selected === id);
     });
@@ -172,8 +179,11 @@
           return;
         }
         /* un bloqueador solo puede bloquear un atacante */
-        Object.keys(assign).forEach(function (a) { if (+assign[a] === +selected) delete assign[a]; });
-        assign[id] = selected;
+        Object.keys(assign).forEach(function (a) {
+          assign[a] = assign[a].filter(function (x) { return +x !== +selected; });
+          if (!assign[a].length) delete assign[a];
+        });
+        (assign[id] = assign[id] || []).push(selected);   /* varios bloqueadores por atacante */
         selected = null;
         sync();
         return;
@@ -213,7 +223,9 @@
     /* asignaciones previas que sigan siendo legales */
     var next = {};
     selects().forEach(function (s) {
-      if (s.value && canPair(s, +s.value)) next[+s.dataset.blk] = +s.value;
+      var ids = s.dataset.multi ? s.dataset.multi.split(',').map(Number) : (s.value ? [+s.value] : []);
+      ids = ids.filter(function (x) { return canPair(s, x); });
+      if (ids.length) next[+s.dataset.blk] = ids;
     });
     assign = next;
     selected = null;
@@ -250,8 +262,9 @@
     el.querySelector('.ba-ok').addEventListener('click', function (ev) {
       ev.preventDefault();
       selects().forEach(function (s) {
-        var v = assign[s.dataset.blk];
-        s.value = v ? String(v) : '';
+        var v = assign[s.dataset.blk] || [];
+        s.value = v.length ? String(v[0]) : '';
+        if (v.length > 1) s.dataset.multi = v.join(','); else delete s.dataset.multi;
       });
       assign = {};
       lastKey = '';

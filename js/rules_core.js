@@ -305,7 +305,7 @@
           const target = pool[i] || victim;
           if (target && sacrifice(P, target)) { try { checkDeaths(); renderBoard(); } catch (e) {} }
           rest();
-        });
+        }, undefined, true);          /* sacrificio forzado: sin «×», no se puede evitar cerrando el selector */
       return victim;
     }
     sacrifice(P, victim);
@@ -362,10 +362,10 @@
     }
 
     /* «target player sacrifices» / «that player sacrifices» / «its controller sacrifices» */
-    if (/(target|that|its controller|defending) player sacrifices?/.test(o)) {
-      const tm = o.match(/(?:target|that|its controller|defending) player sacrifices? (a|an|one|two|three|four|\d+) ([a-z]+)/);
+    if (/(target|that|its controller|defending) (?:player|opponent) sacrifices?/.test(o)) {
+      const tm = o.match(/(?:target|that|its controller|defending) (?:player|opponent) sacrifices? (a|an|one|two|three|four|\d+) ([a-z]+)/);
       run(tm ? tm[2] : 'creature', 'foe', !quiet, tm ? CNT(tm[1]) : 1);
-      return stripClause(oracle, /(?:target|that|its controller|defending) player sacrifices?[^.]*\.?/i);
+      return stripClause(oracle, /(?:target|that|its controller|defending) (?:player|opponent) sacrifices?[^.]*\.?/i);
     }
     /* «sacrifice this creature» / «sacrifice it» (efecto, no coste) */
     if (/sacrifice (this creature|this permanent|this artifact|this enchantment|it)\b/.test(o) && !COST_LINE.test(o)) {
@@ -3005,6 +3005,9 @@
   /* con la partida cerrada (o con la vida a 0) el marcador se queda en 0 */
   function clampLives() {
     if (typeof G === 'undefined' || !G || !G.you || !G.ai) return;
+    /* Mesa de 3-4: la vida negativa se conserva tal cual (regla «puntos negativos»:
+       -3, -7, -12; ganar vida te devuelve a positivo desde donde estabas). */
+    if (G.seats && G.seats.length > 2) return;
     if (!Number.isFinite(G.you.life) || !Number.isFinite(G.ai.life)) return;
     if (G.over || G.you.life <= 0) G.you.life = Math.max(0, G.you.life);
     if (G.over || G.ai.life <= 0) G.ai.life = Math.max(0, G.ai.life);
@@ -3045,7 +3048,7 @@
   /* ---------- API para el banco de pruebas ---------- */
   window.RULES = {
     version: VERSION,
-    sacrifice, sacrificeFor, pickVictim, poolFor,
+    sacrifice, sacrificeFor, pickVictim, poolFor, picker,
     applyScry, sacAbilities, generalAbilities, allAbilities, canUse, use, prowessPump, prowessClear, handleSacrifice,
     unblockable, canItBlock, handleCounters, handleExile, upgradeToken,
     landwalkOf, landwalkBlocked,
