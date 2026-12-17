@@ -221,7 +221,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 .ww-card {
   position: relative; width: 130px; border-radius: 6px; overflow: hidden;
   box-shadow: 0 8px 16px rgba(0, 0, 0, .55); cursor: grab; touch-action: none;
-  transition: transform .25s ease, outline-color .2s;
+  transition: transform .25s ease, outline-color .2s, rotate .25s ease;
 }
 .ww-card.enter { animation: wwDrop .28s ease-out; }
 .ww-card img { display: block; width: 100%; height: auto; pointer-events: none; }
@@ -238,6 +238,8 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
 #wwFieldB .ww-card.atk { transform: translateY(12px); outline: 2px solid #e2685a; }
 .ww-card.atk { box-shadow: 0 0 0 3px rgba(226, 104, 90, .35), 0 12px 22px rgba(0, 0, 0, .65); }
 .ww-card.blk { outline: 2px solid #4aa3c7; box-shadow: 0 0 0 3px rgba(74, 163, 199, .3); }
+.ww-card.tapped { rotate: 90deg; margin: 0 28px; }
+@media (min-width: 1600px) { .ww-card.tapped { margin: 0 34px; } }
 
 .ww-explain {
   display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 16px;
@@ -481,8 +483,8 @@ body.playing .ww-grid { grid-template-columns: minmax(0, 1fr) 340px; }
 /* media query override for stacking */
 
 .ww-analysis { display: flex; flex-direction: column; gap: 8px; padding: 10px; background: rgba(11, 17, 24, .85); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; flex: 1 1 auto; min-height: 0; }
-.ww-analysis-card { display: grid; place-items: center; min-height: 0; max-height: 300px; overflow: hidden; }
-.ww-analysis-card img { max-width: 100%; max-height: 300px; border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,.5); }
+.ww-analysis-card { display: grid; place-items: center; min-height: 0; max-height: 360px; overflow: hidden; }
+.ww-analysis-card img { max-width: 100%; max-height: 360px; border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,.5); }
 .ww-analysis-text h3 { margin: 0 0 4px; font-size: 28px; color: var(--gold-l); }
 .ww-analysis-text p { margin: 0 0 6px; font-size: 12px; line-height: 1.4; }
 .ww-explain, .ww-analysis-text { max-height: 180px; overflow: hidden; }
@@ -847,8 +849,8 @@ h1, h2 { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
   .ww-command .ww-herald { width: 76px; height: 106px; }
 }
 
-/* Tapped cards turn 25% (22.5 deg of a 90 deg tap). */
-.ww-card.atk { rotate: 22.5deg; }
+/* Attacking creatures that become tapped stay fully turned (90 deg). */
+.ww-card.atk.tapped { rotate: 90deg; }
 
 /* Tighten vertical spacing so bigger hands still fit the 16:9 frame. */
 .ww-arena { gap: 4px; }
@@ -929,3 +931,32 @@ h1, h2 { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
 .ww-table-area { grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr); align-content: stretch; gap: 0; }
 #wwFieldB { align-items: flex-start; }
 #wwFieldA { align-items: flex-end; }
+
+/* Tapped lands: turn sideways when mana is spent. */
+.ww-land { transition: rotate .3s ease; }
+.ww-land.tapped { rotate: 90deg; z-index: 4; margin: 0 22px; }
+@media (min-width: 1600px) { .ww-land.tapped { margin: 0 32px; } }
+
+/* Right analysis panel: card fills the full width of the column. */
+.ww-analysis { padding-left: 0; padding-right: 0; }
+.ww-analysis-card { width: 100%; max-height: none; margin: 0; }
+.ww-analysis-card img { width: 100%; max-width: none; max-height: none; height: auto; border-radius: 10px 10px 0 0; }
+.ww-analysis-text { max-height: none !important; overflow: auto; flex: 1 1 auto; min-height: 0; padding: 0 12px 10px; }
+.ww-analysis-text h3 { font-size: 24px; }
+.ww-analysis-text .ww-zoom-help { color: var(--gold-l); margin: 0 0 4px; }
+
+/* +1/+1 counters and temporary pumps on battlefield cards. */
+.ww-counter, .ww-temp {
+  position: absolute; left: 3px; display: inline-block; padding: 1px 5px; border-radius: 4px;
+  font-size: 11px; font-weight: 800; line-height: 1.2; letter-spacing: .01em;
+  font-variant-numeric: tabular-nums; pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .65);
+}
+.ww-counter {
+  bottom: 22px; background: #145c34; color: #eafff0; border: 1px solid #6dff8f;
+}
+.ww-temp {
+  bottom: 3px; background: #5a3d0a; color: #fff3cf; border: 1px solid #e8c574;
+}
+.ww-pt.buffed { color: #8dff9e; border-color: #6dff8f; background: rgba(10, 40, 20, .92); }
+.ww-pt.debuffed { color: #ff9b8f; border-color: #ff6b5e; background: rgba(45, 12, 10, .92); }

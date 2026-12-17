@@ -6561,7 +6561,7 @@ function zoomText(el,c){
 
   const pt=perm&&typeof pwOf==='function'&&isCreature(perm)?pwOf(perm)+'/'+thOf(perm):(card.pow!=null?card.pow+'/'+card.tou:'');
 
-  info.innerHTML='<div class="czi-hd">'+esc(nm)+'</div>'+(ty?'<div class="czi-ty">'+esc(ty)+'</div>':'')+(tx?'<div class="czi-tx">'+esc(tx)+'</div>':'')+(pt?'<div class="czi-pt">'+esc(pt)+'</div>':'');
+  info.innerHTML='<div class="czi-hd">'+esc(nm)+'</div>'+(ty?'<div class="czi-ty">'+esc(ty)+'</div>':'')+(tx?'<div class="czi-tx">'+esc(tx)+'</div>':'')+(pt?'<div class="czi-pt">'+esc(pt)+'</div>'+(perm&&window.__ptTags?window.__ptTags.html(perm):''):'');
 
   clearTimeout(_zT);_zT=null;_zEl=el;
 
@@ -35252,6 +35252,9 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script id="herald-meta" src="js/herald_meta.js?v=20261213b"></script>
 <style id="herald-gallery-css">@import url("css/herald_gallery.css?v=20261213b");</style>
 <script id="herald-gallery" src="js/herald_gallery.js?v=20261213c"></script>
+<style id="pt-tags-css">@import url("css/pt_tags.css?v=20261215a");</style>
+<script id="pt-tags" src="js/pt_tags.js?v=20261215a"></script>
 <script id="herald-mass" src="js/herald_mass.js?v=20261215b"></script>
+<script id="rules-mono" src="js/rules_mono.js?v=20261217a"></script>
 <style id="ux-pro-css">@import url("css/ux_pro.css?v=20261213a");</style>
 <script id="ux-pro" src="js/ux_pro.js?v=20261213a"></script>

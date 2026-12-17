@@ -1,0 +1,21 @@
+{
+ "ok": true,
+ "summary": {
+  "matches": 33,
+  "turns": 823,
+  "lands": 1134,
+  "casts": 1377,
+  "creatures": 953,
+  "attacks": 931,
+  "deaths": 507,
+  "removed": 97,
+  "tokens": 76,
+  "games": 82,
+  "games_ok": 82,
+  "spells": 22,
+  "errors": 0,
+  "warnings": 0
+ },
+ "errors": [],
+ "warnings": []
+}

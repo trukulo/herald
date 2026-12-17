@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '20261215a';
+  var VERSION = '20261216a';
   var DATA_URL = 'data/war/worlds.json';
   var BASE_MS = 2600;
 
@@ -40,7 +40,8 @@
     gameIndex: -1,
     zoomTimer: null,
     bubbleAt: 0,
-    life: { a: 20, b: 20 }
+    life: { a: 20, b: 20 },
+    tappedLands: { a: {}, b: {} }
   };
 
   var HERALD_IMG = 'https://cards.scryfall.io/normal/front/c/9/c9fdfebf-98e0-4718-bac3-6eee1cd0623d.jpg?1783909125';
@@ -379,6 +380,18 @@
       state.block = null;
       state.animAtk = null;
       state.animBlk = null;
+      // Creatures untap at the start of their controller's turn.
+      if (line.turnOf && state.tapped) {
+        var untapSide = sideOf(line.turnOf);
+        state.tapped[untapSide] = {};
+        // This player's lands untap at the start of their turn.
+        state.tappedLands[untapSide] = {};
+      }
+      // +1/+1 until end of turn effects expire when the next turn begins.
+      ['a', 'b'].forEach(function (sd) {
+        var ss = state.sides && state.sides[sd];
+        if (ss) ss.field.forEach(function (c) { c.tempP = 0; c.tempT = 0; });
+      });
     }
     var qLine = $('#wwLine'); if (qLine) qLine.textContent = line.text;
     var qWho = $('#wwWho'); if (qWho) qWho.textContent = line.who;
@@ -462,7 +475,15 @@
 
   function cardInfo(name, fallback) {
     var c = state.cardMap && state.cardMap[name];
-    if (c) return c;
+    if (c) {
+      if (fallback && fallback.img && fallback.img !== c.img) {
+        var copy = {};
+        for (var k in c) if (Object.prototype.hasOwnProperty.call(c, k)) copy[k] = c[k];
+        copy.img = fallback.img;
+        return copy;
+      }
+      return c;
+    }
     if (!fallback) return { name: name, type: '', cmc: null, pt: '', text: '', img: '' };
     return {
       name: name,
@@ -476,7 +497,8 @@
 
   function mkCard(name, fallback) {
     state.uids += 1;
-    return { kind: 'card', name: name, card: cardInfo(name, fallback), uid: state.uids };
+    return { kind: 'card', name: name, card: cardInfo(name, fallback), uid: state.uids,
+      plus: 0, tempP: 0, tempT: 0 };
   }
 
   function mkLand(colour) {
@@ -497,6 +519,8 @@
     state.sides = { a: null, b: null };
     state.seen = { a: {}, b: {} };
     state.seenHand = { a: {}, b: {} };
+    state.tapped = { a: {}, b: {} };
+    state.tappedLands = { a: {}, b: {} };
     state.attack = null;
     state.block = null;
     ['a', 'b'].forEach(function (side) {
@@ -510,7 +534,7 @@
           pack.creatures.concat(pack.spells).forEach(function (card) { deck.push(mkCard(card.name, card)); });
         });
         info.pair.split('').forEach(function (c) {
-          for (var i = 0; i < 6; i++) deck.push(mkLand(c));
+          for (var i = 0; i < 8; i++) deck.push(mkLand(c));
         });
       }
       var herald = null, bestScore = -1;
@@ -567,32 +591,60 @@
     }
   }
 
-  function takeLandFromHand(side, fallbackColour) {
+  function takeLandFromHand(side, fallbackColour, wantedColour) {
     var hand = state.sides[side] && state.sides[side].hand;
     if (hand) {
       for (var i = 0; i < hand.length; i++) {
-        if (hand[i].kind === 'land') { var c = hand[i].colour; hand.splice(i, 1); return c; }
+        if (hand[i].kind === 'land' && (!wantedColour || hand[i].colour === wantedColour)) {
+          var c = hand[i].colour; hand.splice(i, 1); return c;
+        }
       }
     }
     return fallbackColour;
   }
 
   function ptOf(c) {
-    return (c.card && c.card.pt) || '';
+    var base = (c.card && c.card.pt) || '';
+    var m = /^(\d+)\s*\/\s*(\d+)$/.exec(String(base).trim());
+    if (!m) return base;
+    var plus = Number(c.plus || 0), tp = Number(c.tempP || 0), tt = Number(c.tempT || 0);
+    return Math.max(0, Number(m[1]) + plus + tp) + '/' + Math.max(0, Number(m[2]) + plus + tt);
   }
 
-  function cardNode(c) {
-    var n = el('div', 'ww-card');
+  function cardNode(c, tapped) {
+    var n = el('div', 'ww-card' + (tapped ? ' tapped' : ''));
     n.dataset.name = c.name;
     var img = (c.card && c.card.img) || '';
     var info = c.card || {};
     var pt = ptOf(c);
+    var plus = Number(c.plus || 0), tp = Number(c.tempP || 0), tt = Number(c.tempT || 0);
+    function sgn(v) { return (v >= 0 ? '+' : '') + v; }
+    var bump = '';
+    var baseM = /^(\d+)\s*\/\s*(\d+)$/.exec(String(info.pt || '').trim());
+    if (baseM && (plus || tp || tt)) {
+      var bp = Number(baseM[1]), bt = Number(baseM[2]);
+      var ap = bp + plus + tp, at = bt + plus + tt;
+      if (ap > bp || at > bt) bump = ' buffed';
+      else if (ap < bp || at < bt) bump = ' debuffed';
+    }
+    var ctrHtml = '';
+    if (plus) {
+      ctrHtml += '<span class="ww-counter">' + (plus > 0 ? '+1/+1' : '-1/-1') +
+        (Math.abs(plus) > 1 ? ' ×' + Math.abs(plus) : '') + '</span>';
+    }
+    if (tp || tt) {
+      ctrHtml += '<span class="ww-temp">' + sgn(tp) + '/' + sgn(tt) + '</span>';
+    }
     var art = img
       ? '<img src="' + img + '" alt="' + c.name + '" loading="lazy">'
       : '<span class="ww-card-fallback">' + c.name + '</span>';
     var type = (info.type || '').split(' — ')[0];
+    var extras = [];
+    if (plus) extras.push((plus > 0 ? '+1/+1' : '-1/-1') + ' counter' +
+      (Math.abs(plus) > 1 ? ' ×' + Math.abs(plus) : ''));
+    if (tp || tt) extras.push(sgn(tp) + '/' + sgn(tt) + ' until end of turn');
     n.title = c.name + (type ? ' · ' + type : '') + (info.cmc != null ? ' · mana value ' + info.cmc : '') +
-      (pt ? ' · ' + pt : '');
+      (pt ? ' · ' + pt : '') + (extras.length ? ' · ' + extras.join(' · ') : '');
     var text = info.text || '';
     var tags = [];
     KEYWORDS.forEach(function (k) {
@@ -603,7 +655,8 @@
           return '<span class="ww-tag kw-' + k[1] + '">' + k[0] + '</span>';
         }).join('') + '</span>'
       : '';
-    n.innerHTML = art + (pt ? '<span class="ww-pt">' + pt + '</span>' : '') + tagHtml;
+    n.innerHTML = art + (pt ? '<span class="ww-pt' + bump + '">' + pt + '</span>' : '') +
+      ctrHtml + tagHtml;
     return n;
   }
 
@@ -637,25 +690,47 @@
         if (seen[colour] === undefined) { seen[colour] = groups.length; groups.push({ colour: colour, n: 0 }); }
         groups[seen[colour]].n += 1;
       });
+      var landTaps = (state.tappedLands && state.tappedLands[side]) || {};
       groups.forEach(function (g) {
         var stack = el('div', 'ww-land-stack');
-        for (var i = 0; i < g.n; i++) stack.appendChild(landTile(g.colour));
+        var tappedCount = Math.min(g.n, landTaps[g.colour] || 0);
+        for (var i = 0; i < g.n; i++) {
+          var tile = landTile(g.colour);
+          if (i < tappedCount) tile.classList.add('tapped');
+          stack.appendChild(tile);
+        }
         laneLands.appendChild(stack);
       });
       var creatureIdx = 0;
+      var tapped = {};
+      var taps = (state.tapped && state.tapped[side]) || {};
+      for (var tn in taps) if (Object.prototype.hasOwnProperty.call(taps, tn)) tapped[tn] = taps[tn];
+      var atkNames = {}, blkNames = {};
+      if (state.attack && state.attack.side === side) {
+        (state.attack.names || []).forEach(function (nm) { atkNames[nm] = (atkNames[nm] || 0) + 1; });
+      }
+      if (state.block && state.block.side === side) {
+        (state.block.names || []).forEach(function (nm) { blkNames[nm] = (blkNames[nm] || 0) + 1; });
+      }
       s.field.forEach(function (c) {
-        var n = cardNode(c);
+        var isTapped = false;
+        if (tapped[c.name] > 0) { isTapped = true; tapped[c.name] -= 1; }
+        var n = cardNode(c, isTapped);
         if (!state.seen[side][c.uid]) { state.seen[side][c.uid] = true; n.classList.add('enter'); }
         var type = (c.card && c.card.type) || '';
         var other = /enchant|artifact|planeswalker|permanent/i.test(type) && !/creature/i.test(type);
         if (!other) {
-          if (state.attack && state.attack.side === side && creatureIdx < state.attack.n) {
+          var isAtk = atkNames[c.name] > 0;
+          if (isAtk) {
+            atkNames[c.name] -= 1;
             n.classList.add('atk');
-            if (state.animAtk && state.animAtk.side === side && creatureIdx < state.animAtk.n) n.classList.add('atk-move');
+            if (state.animAtk && state.animAtk.side === side) n.classList.add('atk-move');
           }
-          if (state.block && state.block.side === side && creatureIdx < state.block.n) {
+          var isBlk = blkNames[c.name] > 0;
+          if (isBlk) {
+            blkNames[c.name] -= 1;
             n.classList.add('blk');
-            if (state.animBlk && state.animBlk.side === side && creatureIdx < state.animBlk.n) n.classList.add('blk-move');
+            if (state.animBlk && state.animBlk.side === side) n.classList.add('blk-move');
           }
           creatureIdx += 1;
         }
@@ -784,10 +859,65 @@
     setTimeout(function () { d.remove(); }, 950);
   }
 
+  function applyBuffs(side, buffs) {
+    var s = state.sides[side];
+    if (!s || !buffs || !buffs.length) return;
+    var used = {};
+    buffs.forEach(function (b) {
+      var seen = used[b.target] || 0, match = null, idx = 0;
+      for (var i = 0; i < s.field.length; i++) {
+        if (s.field[i].name === b.target) {
+          if (idx === seen) { match = s.field[i]; break; }
+          idx += 1;
+        }
+      }
+      used[b.target] = seen + 1;
+      if (match) {
+        match.tempP = Number(match.tempP || 0) + Number(b.pow || 0);
+        match.tempT = Number(match.tempT || 0) + Number(b.tou || 0);
+      }
+    });
+  }
+
+  function applyPumpEvent(ev, side) {
+    var s = state.sides[side];
+    if (!s) return;
+    var targets = (ev.targets && ev.targets.length) ? ev.targets : (ev.target ? [ev.target] : []);
+    var used = {};
+    targets.forEach(function (nm) {
+      var seen = used[nm] || 0, match = null, idx = 0;
+      for (var i = 0; i < s.field.length; i++) {
+        if (s.field[i].name === nm) {
+          if (idx === seen) { match = s.field[i]; break; }
+          idx += 1;
+        }
+      }
+      used[nm] = seen + 1;
+      if (!match) return;
+      if (ev.permanent) {
+        if (typeof ev.ctr === 'number' && targets.length === 1) match.plus = ev.ctr;
+        else match.plus = Number(match.plus || 0) + Number(ev.pow || 0);
+      } else {
+        match.tempP = Number(match.tempP || 0) + Number(ev.pow || 0);
+        match.tempT = Number(match.tempT || 0) + Number(ev.tou || 0);
+      }
+    });
+  }
+
   function applyEvent(ev, line) {
     var side = sideOf(ev.who);
     var s = state.sides[side];
     if (!s) return;
+    if (ev.buffs && ev.buffs.length) applyBuffs(side, ev.buffs);
+    if (ev.k === 'pump') applyPumpEvent(ev, side);
+    if (ev.taps && state.tappedLands) {
+      ev.taps.forEach(function (tp) {
+        var ts = sideOf(tp.who);
+        (tp.colors || []).forEach(function (col) {
+          state.tappedLands[ts][col] = (state.tappedLands[ts][col] || 0) + 1;
+        });
+      });
+    }
     if (ev.k === 'mulligan' && ev.card) {
       for (var k = 0; k < s.hand.length; k++) {
         if (s.hand[k].kind === 'card' && s.hand[k].name === ev.card) { s.hand.splice(k, 1); break; }
@@ -795,8 +925,8 @@
       s.mulligan.push(cardInfo(ev.card, ev));
     } else if (ev.k === 'land') {
       var pair = s.pair || 'W';
-      var fallback = pair.charAt(s.lands.length % pair.length);
-      var colour = takeLandFromHand(side, fallback);
+      var fallback = ev.color && LANDS[ev.color] ? ev.color : pair.charAt(s.lands.length % pair.length);
+      var colour = takeLandFromHand(side, fallback, ev.color);
       s.lands.push(colour);
       state.lands[side] = s.lands.length;
       var lc = landCard(colour);
@@ -804,6 +934,8 @@
     } else if (ev.k === 'creature' && ev.card) {
       takeFromHand(side, ev.card);
       var c = mkCard(ev.card, ev);
+      c.plus = Number(ev.ctr || 0) || 0;
+      c.tempP = 0; c.tempT = 0;
       s.field.push(c);
       state.field[side].push(ev.card);
       explainCard(c.card, ev, line, side);
@@ -829,6 +961,9 @@
         for (var i = 0; i < so.field.length; i++) {
           if (so.field[i].name === ev.target) { so.field.splice(i, 1); so.gy += 1; break; }
         }
+        if (state.tapped && state.tapped[other] && state.tapped[other][ev.target] > 0) {
+          state.tapped[other][ev.target] -= 1;
+        }
         so.exile.push(cardInfo(ev.target, { img: ev.timg }));
       }
       explainCard(cardInfo(ev.card, ev), ev, line, side);
@@ -837,11 +972,25 @@
       for (var j = 0; j < s.field.length; j++) {
         if (s.field[j].name === ev.card) { s.field.splice(j, 1); s.gy += 1; s.graveyard.push(cardInfo(ev.card, ev)); break; }
       }
+      if (state.tapped && state.tapped[side] && state.tapped[side][ev.card] > 0) {
+        state.tapped[side][ev.card] -= 1;
+      }
+    } else if (ev.k === 'counter') {
+      if (ev.card) takeFromHand(side, ev.card);
+      s.gy += 1;
+      if (s.command.length) s.graveyard = s.graveyard.concat(s.command.splice(0));
+      s.command.push(cardInfo(ev.card, ev));
+      explainCard(cardInfo(ev.card, ev), ev, line, side);
+      firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
     } else if (ev.k === 'attack') {
-      state.attack = { side: side, n: ev.n || 1 };
+      state.attack = { side: side, n: ev.n || 1, names: ev.attackers || [] };
       state.animAtk = { side: side, n: ev.n || 1 };
       state.block = null;
       state.animBlk = null;
+      if (!state.tapped) state.tapped = { a: {}, b: {} };
+      (ev.tapped || []).forEach(function (nm) {
+        state.tapped[side][nm] = (state.tapped[side][nm] || 0) + 1;
+      });
       var foe = side === 'a' ? 'B' : 'A';
       var f = $('#wwField' + foe);
       if (f) {
@@ -849,7 +998,7 @@
         setTimeout(function () { f.classList.remove('shake'); }, 340);
       }
     } else if (ev.k === 'blocks') {
-      state.block = { side: side, n: ev.n || 1 };
+      state.block = { side: side, n: ev.n || 1, names: ev.blockers || [] };
       state.animBlk = { side: side, n: ev.n || 1 };
     }
   }
@@ -868,7 +1017,15 @@
     } else if (ev.k === 'remove') {
       act = nameOf(side) + ' casts it to remove ' + (ev.target || 'a creature') + '.';
     } else if (ev.k === 'pump') {
-      act = nameOf(side) + ' casts it to boost ' + (ev.target || 'a creature') + '.';
+      var tg = (ev.targets && ev.targets.length) ? ev.targets.join(' and ') : (ev.target || 'a creature');
+      if (ev.permanent) {
+        var n = Number(ev.pow || 1);
+        act = nameOf(side) + ' puts ' + (n > 1 ? n + ' +1/+1 counters' : 'a +1/+1 counter') + ' on ' + tg + '.';
+      } else if (ev.pow) {
+        act = 'It gives ' + tg + ' +' + ev.pow + '/+' + ev.tou + ' until end of turn.';
+      } else {
+        act = nameOf(side) + ' casts it to boost ' + tg + '.';
+      }
     } else {
       act = nameOf(side) + ' casts it.';
     }
@@ -892,6 +1049,76 @@
     box.classList.remove('flash');
     void box.offsetWidth;
     box.classList.add('flash');
+    if (ev && ev.k && ev.k !== 'land') updateAnalysis(card, ev, line);
+  }
+
+  var KEYWORD_HELP = {
+    flying: 'Flying: only creatures with flying or reach can block it.',
+    reach: 'Reach: it can block creatures with flying.',
+    vigilance: 'Vigilance: it does not tap when it attacks.',
+    haste: 'Haste: it can attack or use tap abilities the turn it enters.',
+    trample: 'Trample: excess combat damage goes to the defending player.',
+    deathtouch: 'Deathtouch: any amount of its damage destroys the creature.',
+    lifelink: 'Lifelink: its damage also gains its controller that much life.',
+    'first strike': 'First strike: it deals combat damage before creatures without first strike.',
+    'double strike': 'Double strike: it deals combat damage in both damage steps.',
+    menace: 'Menace: it can only be blocked by two or more creatures.',
+    defender: 'Defender: it can block, but it cannot attack.',
+    flash: 'Flash: it can be cast at any time, as if it were an instant.',
+    hexproof: 'Hexproof: opponents cannot target it with spells or abilities.',
+    indestructible: 'Indestructible: damage and destroy effects do not destroy it.',
+    ward: 'Ward: a spell or ability that targets it is countered unless its controller pays the ward cost.',
+    protection: 'Protection: it cannot be blocked, targeted, enchanted or damaged by that quality.',
+    prowess: 'Prowess: it gets +1/+1 until end of turn whenever you cast a noncreature spell.'
+  };
+  var ACTION_HELP = [
+    [/\bsurveil\b/i, 'Surveil: look at the top card of your library; you may put it into your graveyard.'],
+    [/\bscry\b/i, 'Scry: look at the top cards of your library; put any number on the bottom and the rest back on top.'],
+    [/\bmill\b/i, 'Mill: put that many cards from the top of a library into the graveyard.'],
+    [/\bfight\b/i, 'Fight: the two creatures deal damage to each other equal to their power.'],
+    [/\bcounter target\b/i, 'Counter: stop that spell; it goes to the graveyard and does nothing.'],
+    [/\bcreate\b[^.]*\btoken\b/i, 'Create: put that token onto the battlefield.'],
+    [/\bsacrifice\b/i, "Sacrifice: put that permanent into its owner's graveyard."],
+    [/\bexile\b/i, 'Exile: remove that card from the game.'],
+    [/\bequip\b/i, 'Equip: pay the equip cost to attach this Equipment to a creature you control.'],
+    [/\battach\b/i, 'Attach: place the Equipment or Aura onto that creature.'],
+    [/\{T\}/i, 'Tap: turn the permanent sideways; a tapped permanent cannot attack or block, unless an effect untaps it.']
+  ];
+  function cardLesson(text) {
+    var out = [];
+    Object.keys(KEYWORD_HELP).forEach(function (k) {
+      if (new RegExp('\\b' + k + '\\b', 'i').test(text)) out.push(KEYWORD_HELP[k]);
+    });
+    ACTION_HELP.forEach(function (a) { if (a[0].test(text)) out.push(a[1]); });
+    return out;
+  }
+
+  function updateAnalysis(card, ev, line) {
+    if (!card) return;
+    var name = card.name;
+    var info = card.type || card.cmc != null || card.text || card.pt ? card : cardInfo(name, ev);
+    var who = (line && line.who) || 'Marta';
+    var img = info.img || (ev && ev.img) || '';
+    var type = info.type || (ev && ev.k === 'creature' ? 'Creature' : 'Spell');
+    var meta = [type];
+    if (info.cmc != null && info.cmc !== '') meta.push('mana value ' + info.cmc);
+    if (info.pt) meta.push(info.pt);
+    var text = (info.text || '').trim();
+    var cardBox = $('#wwAnalysisCard');
+    if (cardBox) cardBox.innerHTML = img ? '<img src="' + img + '" alt="' + name + '">' : name;
+    var textBox = $('#wwAnalysisText');
+    if (textBox) {
+      var helps = cardLesson(text).map(function (h) {
+        return '<p class="ww-zoom-help">' + h + '</p>';
+      }).join('');
+      textBox.innerHTML =
+        '<h3>' + name + '</h3>' +
+        '<p class="ww-zoom-meta">' + meta.join(' · ') + '</p>' +
+        '<p class="qa">' + quickAnalysis(info, ev) + '</p>' +
+        (text ? '<p class="ww-zoom-text">' + text + '</p>' : '') +
+        helps +
+        (line && line.text ? '<p class="comment"><b>' + who + ':</b> “' + line.text + '”</p>' : '');
+    }
   }
 
   function quickAnalysis(card, ev) {
@@ -917,25 +1144,7 @@
     var name = card && card.name;
     if (!name || state.seenCards[name]) return;
     state.seenCards[name] = true;
-    var info = card.type || card.cmc != null || card.text || card.pt ? card : cardInfo(name, ev);
-    var who = (line && line.who) || 'Marta';
-    var img = info.img || ev.img || '';
-    var type = info.type || (ev.k === 'creature' ? 'Creature' : 'Spell');
-    var meta = [type];
-    if (info.cmc != null && info.cmc !== '') meta.push('mana value ' + info.cmc);
-    if (info.pt) meta.push(info.pt);
-    var text = (info.text || '').trim();
-    var cardBox = $('#wwAnalysisCard');
-    if (cardBox) cardBox.innerHTML = img ? '<img src="' + img + '" alt="' + name + '">' : name;
-    var textBox = $('#wwAnalysisText');
-    if (textBox) {
-      textBox.innerHTML =
-        '<h3>' + name + '</h3>' +
-        '<p class="ww-zoom-meta">' + meta.join(' · ') + '</p>' +
-        '<p class="qa">' + quickAnalysis(info, ev) + '</p>' +
-        (text ? '<p class="ww-zoom-text">' + text + '</p>' : '') +
-        (line && line.text ? '<p class="comment"><b>' + who + ':</b> “' + line.text + '”</p>' : '');
-    }
+    updateAnalysis(card, ev, line);
     var exp = $('#wwExplain');
     if (exp) { exp.hidden = false; }
   }
@@ -1153,7 +1362,22 @@
       .catch(function () { state.audit = null; });
   }
 
-  window.WAR = { version: VERSION, state: state, play: play, stop: stop, load: loadMatch };
+  /* Draw one exact script line on the board (used by the video capture). */
+  function showLineAt(index) {
+    var m = state.match;
+    if (!m) return;
+    var line = m.script[index];
+    if (!line) return;
+    stop();
+    state.index = index;
+    state.bubbleAt = 1e9;
+    document.body.classList.add('playing');
+    showLine(line);
+    var b = document.querySelectorAll('.ww-bubble.show');
+    for (var i = 0; i < b.length; i++) b[i].classList.remove('show');
+  }
+
+  window.WAR = { version: VERSION, state: state, play: play, stop: stop, load: loadMatch, show: showLineAt };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

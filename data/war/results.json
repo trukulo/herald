@@ -1,0 +1,78 @@
+{
+ "results": [
+  {
+   "id": 1,
+   "round": 1,
+   "a": "Ajani",
+   "b": "Garruk",
+   "winner": "Ajani",
+   "score": [
+    2,
+    1
+   ],
+   "games": [
+    {
+     "n": 1,
+     "winner": "Ajani",
+     "a": "Ajani",
+     "a_life": 10,
+     "b": "Garruk",
+     "b_life": 0
+    },
+    {
+     "n": 2,
+     "winner": "Garruk",
+     "a": "Ajani",
+     "a_life": 0,
+     "b": "Garruk",
+     "b_life": 17
+    },
+    {
+     "n": 3,
+     "winner": "Ajani",
+     "a": "Ajani",
+     "a_life": 16,
+     "b": "Garruk",
+     "b_life": 0
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "round": 1,
+   "a": "Teferi",
+   "b": "Tamiyo",
+   "winner": "Teferi",
+   "score": [
+    2,
+    1
+   ],
+   "games": [
+    {
+     "n": 1,
+     "winner": "Teferi",
+     "a": "Teferi",
+     "a_life": 16,
+     "b": "Tamiyo",
+     "b_life": 0
+    },
+    {
+     "n": 2,
+     "winner": "Tamiyo",
+     "a": "Teferi",
+     "a_life": 0,
+     "b": "Tamiyo",
+     "b_life": 20
+    },
+    {
+     "n": 3,
+     "winner": "Teferi",
+     "a": "Teferi",
+     "a_life": 18,
+     "b": "Tamiyo",
+     "b_life": 0
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,72 @@
+/* pt-tags · etiquetas de modificadores +X/+X sobre las cartas (15 dic 2026)
+   Cada fuente = forma + color (no solo color). Los negativos van en rojo. */
+
+:root{
+  --mod-ctr:#f0c96a;   /* contadores        · círculo lleno */
+  --mod-tmp:#74c7ff;   /* hasta fin de turno · anillo */
+  --mod-perm:#6fe0c4;  /* permanente        · triángulo */
+  --mod-eq:#c3a4ff;    /* equipo            · cuadrado */
+  --mod-aura:#ff9ccf;  /* aura              · rombo */
+  --mod-st:#9be37a;    /* efecto continuo   · triángulo */
+  --mod-neg:#ff8d86;
+}
+
+/* ---- sobre la carta del campo ---- */
+.bcard .mods{
+  position:absolute;right:3px;top:19px;z-index:4;
+  display:flex;flex-direction:column;align-items:flex-end;gap:2px;
+  pointer-events:none;max-width:calc(100% - 6px)
+}
+.bcard .mod{
+  --c:var(--mod-st);
+  display:inline-flex;align-items:center;gap:3px;
+  font:800 9px/1.15 'Hanken Grotesk',system-ui,-apple-system,sans-serif;font-style:normal;
+  font-variant-numeric:tabular-nums;letter-spacing:0;white-space:nowrap;
+  color:var(--c);background:#050a08ec;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  border-radius:4px;padding:1px 4px 1px 3px;box-shadow:0 1px 3px #000a
+}
+.bcard .mod::before{
+  content:"";flex:0 0 auto;width:6px;height:6px;background:var(--c)
+}
+.bcard .mod-ctr{--c:var(--mod-ctr)}
+.bcard .mod-ctr::before{border-radius:50%}
+.bcard .mod-tmp{--c:var(--mod-tmp)}
+.bcard .mod-tmp::before{border-radius:50%;background:transparent;border:1.5px solid var(--c)}
+.bcard .mod-perm{--c:var(--mod-perm)}
+.bcard .mod-perm::before,.bcard .mod-st::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+.bcard .mod-st{--c:var(--mod-st)}
+.bcard .mod-eq{--c:var(--mod-eq)}
+.bcard .mod-aura{--c:var(--mod-aura)}
+.bcard .mod-aura::before{transform:rotate(45deg) scale(.85)}
+.bcard .mod.neg{--c:var(--mod-neg)}
+.bcard .mod-more{--c:#dbe4ee;padding:1px 4px}
+.bcard .mod-more::before{content:none}
+
+/* ---- el total: verde si sube, rojo si baja (el motor fuerza el color base con !important) ---- */
+html .bcard .pt.buff,html #jTable .jzone .bcard .pt.buff{color:#c4f8ae!important;box-shadow:inset 0 0 0 1px #6fd450aa!important}
+html .bcard .pt.debuff,html #jTable .jzone .bcard .pt.debuff{color:#ffc2b3!important;box-shadow:inset 0 0 0 1px #f55555aa!important}
+
+/* ---- tamaños: en cartas pequeñas y en pantallas táctiles ---- */
+@media (max-width:720px){
+  .bcard .mods{top:16px;gap:1px}
+  .bcard .mod{font-size:8px;padding:0 3px 0 2px}
+  .bcard .mod::before{width:5px;height:5px}
+}
+.jzone.jsmall .bcard .mod,.jzone.compact .bcard .mod{font-size:7.5px}
+
+/* ---- vista ampliada de la carta ---- */
+.czi-mods{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff1f}
+.czi-mods>b{flex:1 0 100%;font:700 11px 'Hanken Grotesk',system-ui,sans-serif;color:#b9b2a4;letter-spacing:.04em;text-transform:uppercase}
+.czi-mods .mod{
+  --c:var(--mod-st);display:inline-flex;align-items:baseline;gap:6px;
+  font:800 12.5px/1.3 'Hanken Grotesk',system-ui,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--c);background:#ffffff0a;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);border-radius:6px;padding:2px 8px
+}
+.czi-mods .mod em{font:600 11.5px 'Hanken Grotesk',system-ui,sans-serif;font-style:normal;color:#dbe4ee}
+.czi-mods .mod-ctr{--c:var(--mod-ctr)}.czi-mods .mod-tmp{--c:var(--mod-tmp)}.czi-mods .mod-perm{--c:var(--mod-perm)}
+.czi-mods .mod-eq{--c:var(--mod-eq)}.czi-mods .mod-aura{--c:var(--mod-aura)}.czi-mods .mod-st{--c:var(--mod-st)}
+.czi-mods .mod.neg{--c:var(--mod-neg)}
+
+@media (prefers-contrast:more){
+  .bcard .mod{background:#000;border-color:var(--c)}
+}

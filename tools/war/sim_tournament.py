@@ -13,7 +13,7 @@ The match engine is a small simulation, not the browser engine: creatures, one
 land a turn, removal, pump and combat with blockers. It gives a believable
 story with real card names; it does not settle rules questions.
 
-Usage: python tools/war/sim_tournament.py [--seed=7]
+Usage: python tools/war/sim_tournament.py [--seed=335]
 Out:   data/war/worlds.json
 """
 import json
@@ -234,7 +234,7 @@ def play_game(a, b, rng, gid):
 # --------------------------------------------------------------- talking
 LINES = {
     "land": ["{w} makes a land drop. Number {n}.", "Land {n} for {w}. Slow and steady.",
-             "{w} plays land {n} and passes with a plan."],
+             "{w} plays land {n} and sets the pace."],
     "creature": ["{c} enters for {w}. {pt} on the table.", "{w} casts {c}. That is a {pt}.",
                  "Here comes {c} for {w}. The board grows."],
     "remove": ["{c} answers {t}. That is clean removal from {w}.", "{w} points {c} at {t}. Gone.",
@@ -243,15 +243,16 @@ LINES = {
     "draw": ["{c} refills the hand for {w}.", "{w} casts {c} and draws two more."],
     "pump": ["{c} suits up {t}. That is a bigger threat now.", "{w} puts {c} on {t}. Careful."],
     "attack": ["{w} attacks with {n} and hits for {dmg}! Life down to {life}.",
-               "Combat: {n} attackers, {dmg} damage, {life} life left for the other side.",
+               "Combat: {w} sends {n} in. {dmg} damage, {life} life left for the other side.",
                "{w} turns the team sideways. {dmg} damage!"],
-    "blocks": ["{w} blocks with {n} creatures. Nobody dies. Yet.", "A wall of blockers from {w}."],
+    "blocks": ["{w} blocks with {n} creatures. No damage gets through.",
+               "{w} throws blockers in the way. {n} on defence."],
     "die": ["{c} dies. {w} loses a body.", "{c} goes to the graveyard.", "And {c} is gone."],
     "win": ["That is the game. {w} takes it.", "{w} wins it!", "It is over. {w} with the win."],
 }
 COLOUR = [
     "Look at the curve. Two one-drops and a set. That is how you build.",
-    "I said it at the start: removal wins this format.",
+    "Removal wins this format. I have said it all day.",
     "You cannot beat a deck that draws this well. Nobody can.",
     "That was a topdeck. Pure luck, and I love it.",
     "Cards in hand: that is the real score.",
@@ -259,6 +260,15 @@ COLOUR = [
 ]
 SPICE = ["Oh, that is spicy.", "Are you serious?", "That is a punt.", "He did not read the card.",
          "Textbook.", "Unbelievable.", "That is the whole game right there."]
+_used_spice = set()
+_used_colour = set()
+
+
+def _number(text):
+    """Fix '1 attackers' / '1 creatures' after the template is filled in."""
+    return (text.replace(" 1 attackers", " 1 attacker")
+                .replace(" 1 creatures", " 1 creature")
+                .replace(" 1 blockers", " 1 blocker"))
 
 
 def talk(match, rng, sets_by_code):
@@ -267,12 +277,11 @@ def talk(match, rng, sets_by_code):
     voice = 0
     lives = {a["name"]: 20, b["name"]: 20}
     boards = {a["name"]: 0, b["name"]: 0}
-
-    def other(n):
-        return b["name"] if n == a["name"] else a["name"]
+    used_by_kind = {}
 
     def say(text, sfx="", big=False, who=None, ev=None):
         nonlocal voice
+        text = _number(text)
         name = who or CAST[voice % 2]
         voice += 1
         row = {"who": name, "t": len(script), "text": text, "sfx": sfx, "big": big,
@@ -283,6 +292,25 @@ def talk(match, rng, sets_by_code):
                           "img": ev.get("img", ""), "target": ev.get("target", ""),
                           "timg": ev.get("timg", ""), "dmg": ev.get("dmg", 0)}
         script.append(row)
+
+    def pick(pool, used=None):
+        """One rng.choice call, then a fixed alternate if that text was just used."""
+        choice = rng.choice(pool)
+        if used is not None and len(pool) > 1:
+            if choice in used:
+                i = pool.index(choice)
+                for step in range(1, len(pool)):
+                    alt = pool[(i + step) % len(pool)]
+                    if alt not in used:
+                        choice = alt
+                        break
+            used.add(choice)
+            if len(used) >= len(pool):
+                used.clear()
+        return choice
+
+    def other(n):
+        return b["name"] if n == a["name"] else a["name"]
 
     rnd = match.get("round", 1)
     stage = {"SF": "the semi-final", "F": "the final"}.get(rnd, "round %s" % rnd)
@@ -322,24 +350,32 @@ def talk(match, rng, sets_by_code):
             pool = LINES.get(e["k"]) or []
             if not pool:
                 continue
-            text = rng.choice(pool).format(w=e["who"], c=e.get("card", ""), t=e.get("target", ""),
-                                           n=e.get("n", 1), dmg=e.get("dmg", 0),
-                                           life=e.get("life", 0), pt=e.get("pt", ""))
+            text = pick(pool, used_by_kind.setdefault(e["k"], set())).format(
+                w=e["who"], c=e.get("card", ""), t=e.get("target", ""),
+                n=e.get("n", 1), dmg=e.get("dmg", 0), life=e.get("life", 0), pt=e.get("pt", ""))
             sfx = {"attack": "hit", "remove": "zap", "creature": "cast", "die": "crack",
                    "burn": "zap", "pump": "cast", "draw": "draw"}.get(e["k"], "")
             say(text, sfx, e["k"] in ("attack", "remove"), ev=e)
             if rng.random() < 0.16:
-                say(rng.choice(SPICE) + " " + rng.choice(COLOUR), "")
-        say(LINES["win"][0].format(w=game["winner"]), "win", True,
-            "Marta" if rng.random() < 0.5 else "Chad")
-        say("Game %d to %s, %d to %d." % (gi + 1, game["winner"], game["a"]["life"],
-                                          game["b"]["life"]), "", False, "Chad")
+                say(pick(SPICE, _used_spice) + " " + pick(COLOUR, _used_colour), "")
+        won = game["winner"]
+        score_now = (sum(1 for g in match["games"][:gi + 1] if g["winner"] == a["name"]),
+                     sum(1 for g in match["games"][:gi + 1] if g["winner"] == b["name"]))
+        decided = max(score_now) == 2
+        if decided:
+            win_line = "That is lethal! %s takes the game, and the match!" % won
+        else:
+            win_line = LINES["win"][1 if gi % 2 == 0 else 2].format(w=won)
+        say(win_line, "win", True, "Marta" if rng.random() < 0.5 else "Chad")
+        say("Game %d goes to %s. Final life: %s %d, %s %d."
+            % (gi + 1, won, game["a"]["name"], game["a"]["life"],
+               game["b"]["name"], game["b"]["life"]), "", False, "Chad")
         lives = {a["name"]: 20, b["name"]: 20}
         boards = {a["name"]: 0, b["name"]: 0}
 
-    say("The match goes to %s, two games to %d." % (match["winner"], match["score"][0]
-                                                    if match["winner"] == a["name"]
-                                                    else match["score"][1]), "win", True, "Marta")
+    w_games = match["score"][0] if match["winner"] == a["name"] else match["score"][1]
+    l_games = match["score"][1] if match["winner"] == a["name"] else match["score"][0]
+    say("The match goes to %s, %d games to %d." % (match["winner"], w_games, l_games), "win", True, "Marta")
     say(rng.choice(["That is how you play a best of three.", "See you in the next round.",
                     "Somebody call a judge. That was a beating."]), "", False, "Chad")
     return script
@@ -393,6 +429,8 @@ def play_series(wa, wb, rng, mid, round_no, seed):
 def main():
     seed = next((int(x.split("=")[1]) for x in sys.argv if x.startswith("--seed=")), 7)
     rng = random.Random(seed)
+    _used_spice.clear()
+    _used_colour.clear()
     data = json.load(open(SRC, encoding="utf-8"))
     worlds = {w["code"]: w for w in data["sets"]}
     order = [w["code"] for w in data["sets"]]

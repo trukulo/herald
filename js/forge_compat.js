@@ -343,7 +343,7 @@
             if(G&&foe&&Array.isArray(foe.bf)&&foe.bf.length){
               const perm=foe.bf[0];
               foe.bf=foe.bf.filter(x=>x!==perm);sourcePlayer.bf.push(perm);
-              if(typeof root.logLine==='function')root.logLine('Gained control: '+(perm.card&&perm.card.name||perm.name),sourcePlayer===root.G.you?'you':'ai');
+              if(typeof root.logLine==='function')root.logLine('Gained control: '+(perm.card&&perm.card.name||perm.name),sourcePlayer===G.you?'you':'ai');
             }
           } else if (effect.kind === 'copy') {
             if (moved(sourcePlayer, 'field')) return;

@@ -5503,6 +5503,65 @@ test('biblioteca: «attacking creature» (Condemn) se deja a su plantilla propia
   eq(rest, null);
 });
 
+/* etiquetas +X/+X (js/pt_tags.js) */
+function tagsEnv(bonus) {
+  const owner = { bf: [] };
+  const env = {
+    window: { addEventListener() {} }, document: { readyState: 'complete', addEventListener() {}, documentElement: { lang: 'es' } },
+    LANG: 'es', isCreature: x => !!(x.card && x.card.creature), ownerOf: () => owner, cardName: c => c.name,
+    bonusOf: (x, k) => (bonus ? bonus(x, k) : 0),
+    pwOf: x => Math.max(0, (x.pow || 0) + (x.a || 0) + (x.ctr || 0) - (x.mctr || 0) + (bonus ? bonus(x, 'p') : 0)),
+    thOf: x => Math.max(0, (x.tou || 0) + (x.b || 0) + (x.ctr || 0) - (x.mctr || 0) + (bonus ? bonus(x, 't') : 0)),
+    permInner: () => '<span class="pt">2/2</span>', permSig: () => 'sig', renderBoard() {},
+  };
+  const code = fs.readFileSync(new URL('../js/pt_tags.js', import.meta.url), 'utf8');
+  const keys = Object.keys(env);
+  new Function(...keys, code).apply(null, keys.map(k => env[k]));
+  const mk = (o) => Object.assign({ id: 1, card: { name: 'Bear', creature: true }, pow: 2, tou: 2, a: 0, b: 0, ctr: 0, mctr: 0 }, o || {});
+  return { owner, mod: env.window.__ptTags, mk };
+}
+test('etiquetas: una criatura sin modificadores no lleva ninguna', () => {
+  const e = tagsEnv(); const x = e.mk(); e.owner.bf.push(x);
+  eq(e.mod.mods(x).list, []); eq(e.mod.tags(e.mod.mods(x)), '');
+});
+test('etiquetas: contadores +1/+1 y -1/-1 con su signo', () => {
+  const e = tagsEnv(); const a = e.mk({ ctr: 2 }), b = e.mk({ mctr: 1 });
+  eq(e.mod.mods(a).list, [{ k: 'ctr', p: 2, t: 2 }]); eq(e.mod.mods(b).list, [{ k: 'ctr', p: -1, t: -1 }]);
+});
+test('etiquetas: el bonus temporal se separa del permanente', () => {
+  const e = tagsEnv(); const x = e.mk({ a: 3, b: 1, tempBoostP: 2, tempBoostT: 1 });
+  eq(e.mod.mods(x).list, [{ k: 'tmp', p: 2, t: 1 }, { k: 'perm', p: 1, t: 0 }]);
+});
+test('etiquetas: el total del desglose es el del motor (no se suma ni se pierde nada)', () => {
+  const e = tagsEnv((x, k) => 1); const x = e.mk({ ctr: 1, a: 2, tempBoostP: 2 });
+  const m = e.mod.mods(x); eq(m.total, [2 + 2 + 1 + 1, 2 + 0 + 1 + 1]); eq(m.base, [2, 2]);
+});
+test('etiquetas: equipo identificado por nombre y el resto como efecto continuo', () => {
+  const e = tagsEnv((x, k) => 3);   /* +2 del equipo y +1 de un señor */
+  const x = e.mk({ id: 7 }); const sword = { card: { name: 'Sword', kw: ['equip'], oracle: 'Equipped creature gets +2/+2.' }, equipTo: 7 };
+  e.owner.bf.push(x, sword);
+  eq(e.mod.mods(x).list, [{ k: 'eq', p: 2, t: 2, name: 'Sword' }, { k: 'st', p: 1, t: 1 }]);
+});
+test('etiquetas: un aura que no cuadra con el total no se atribuye (todo va a efecto continuo)', () => {
+  const e = tagsEnv(() => 0);
+  const x = e.mk({ id: 7 }); const aura = { card: { name: 'Aura', oracle: 'Enchanted creature gets +1/+1.' }, attachTo: 7 };
+  e.owner.bf.push(x, aura);
+  eq(e.mod.mods(x).list, []);
+});
+test('etiquetas: se muestran 3 como máximo y el resto como «+N más»', () => {
+  const e = tagsEnv(); const x = e.mk({ ctr: 1, a: 3, b: 3, tempBoostP: 1, tempBoostT: 1 });
+  const m = e.mod.mods(x); m.list.push({ k: 'eq', p: 1, t: 1, name: 'S' }, { k: 'aura', p: 1, t: 1, name: 'A' });
+  const h = e.mod.tags(m);
+  eq((h.match(/class="mod /g) || []).length, 4, '3 + la de desborde'); eq(/\+2 más/.test(h), true);
+});
+test('etiquetas: los negativos se marcan como tales', () => {
+  const e = tagsEnv(); const x = e.mk({ mctr: 2, tou: 5 });
+  eq(/mod mod-ctr neg/.test(e.mod.tags(e.mod.mods(x))), true);
+});
+test('etiquetas: un permanente que no es criatura no tiene desglose', () => {
+  const e = tagsEnv(); eq(e.mod.mods(e.mk({ card: { name: 'Island', creature: false } })), null);
+});
+
 /* comprobaciones sobre el código (funciones dentro de cierres o async) */
 const rulesCoreSrc = fs.readFileSync(new URL('../js/rules_core.js', import.meta.url), 'utf8');
 test('clampLives no recorta la vida negativa en mesa de 3-4 (regla «puntos negativos»)', () => {
