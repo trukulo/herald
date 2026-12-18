@@ -14348,6 +14348,13 @@ function kickerCounters(card){
   const before=eo.slice(Math.max(0,cm.index-100),cm.index);
 
   const gated=/was kicked[^.]*$/i.test(before);
+  /* Adamant: «if at least three [color] mana was spent to cast this spell, X enters with a +1/+1 counter» */
+  const ad=before.match(/at least three (white|blue|black|red|green) mana was spent[^.]*$/i);
+  if(ad){
+    const L={white:'W',blue:'U',black:'B',red:'R',green:'G'}[ad[1].toLowerCase()];
+    const okAd=!!(window.__rulesMono&&window.__rulesMono.adamantNow&&window.__rulesMono.adamantNow(L));
+    return okAd?(({a:1,an:1,one:1,two:2,three:3,four:4}[cm[1]])||parseInt(cm[1],10)||1):0;
+  }
 
   const kickedNow=!!(typeof G!=='undefined'&&G&&G._kicked&&G._kicked===String((card&&card.name)||'').toLowerCase());
 
@@ -25727,17 +25734,17 @@ paintAudit();
 
     const oracle=gateText(card,P);
 
-    const prev=G._src;
+    const prev=G._src,prevCard=G._srcCard;
 
     const before=P?P.life:0;
 
     let r;
 
-    G._src=src;
+    G._src=src;G._srcCard=card;
 
     try{r=applyBase(P,Object.assign({},card,{oracle}),srcName,quiet)}
 
-    finally{G._src=prev}
+    finally{G._src=prev;G._srcCard=prevCard}
 
     if(P&&P.life>before)lifeGainTriggers(P);
 
@@ -35255,6 +35262,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="pt-tags-css">@import url("css/pt_tags.css?v=20261215a");</style>
 <script id="pt-tags" src="js/pt_tags.js?v=20261215a"></script>
 <script id="herald-mass" src="js/herald_mass.js?v=20261215b"></script>
-<script id="rules-mono" src="js/rules_mono.js?v=20261217a"></script>
+<script id="rules-mono" src="js/rules_mono.js?v=20261218a"></script>
+<script id="rules-evergreen" src="js/rules_evergreen.js?v=20261218a"></script>
 <style id="ux-pro-css">@import url("css/ux_pro.css?v=20261213a");</style>
 <script id="ux-pro" src="js/ux_pro.js?v=20261213a"></script>

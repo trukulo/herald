@@ -61,18 +61,23 @@
   /* Lee la carta y devuelve el destierro temporal, o null. */
   function specOf(card) {
     const full = textOf(card);
-    if (!/\bexile\b/i.test(full) || !/\btarget\b/i.test(full)) return null;
+    if (!/\bexile\b/i.test(full) || !/\b(?:target|each)\b/i.test(full)) return null;
     const sentence = full.split(/\.\s+/).map(s => s.trim())
-      .find(s => /\bexile\b/i.test(s) && /\btarget\b/i.test(s));
+      .find(s => /\bexile\b/i.test(s) && /\b(?:target|exile each)\b/i.test(s));
     if (!sentence) return null;
     if (!/leaves the battlefield/i.test(full)) return null;
     if (!/leaves the battlefield/i.test(sentence) && !/leaves the battlefield,\s*return/i.test(full)) return null;
     /* solo la descripción del objetivo: el resto de la frase nombra el propio
        encantamiento («this enchantment enters») y confundiría los tipos */
-    const desc = sentence.slice(low(sentence).indexOf('target') + 6).split(/\buntil\b/i)[0];
+    const mass = /\bexile each\b/i.test(sentence) && !/\btarget\b/i.test(sentence.split(/\buntil\b/i)[0]);
+    const desc = mass ? sentence.slice(low(sentence).indexOf('exile each') + 10).split(/\buntil\b/i)[0]
+                      : sentence.slice(low(sentence).indexOf('target') + 6).split(/\buntil\b/i)[0];
     const spec = {
       sentence: sentence,
-      another: /another target/i.test(sentence),
+      another: /\b(?:another|other) target\b/i.test(sentence),
+      mass: mass,
+      tapped: /\btapped\b/i.test(desc),
+      notSub: ((/\bnon-?([a-z]+)\b/ig.exec(desc) || [])[1] || '').toLowerCase(),
       upto: /exile up to (?:one|two|three|\d+)/i.test(sentence),
       kinds: kindsOf(desc),
       side: /\bopponents? control/i.test(desc) ? 'foe' : (/\byou control\b/i.test(desc) ? 'you' : null),
@@ -92,6 +97,8 @@
     const ty = low(x && x.card && x.card.type);
     if (spec.nonland && /\bland\b/.test(ty)) return false;
     if (spec.maxCmc != null && (Number(x.card && x.card.cmc) || 0) > spec.maxCmc) return false;
+    if (spec.tapped && !x.tapped) return false;
+    if (spec.notSub && !/^(land|token|basic)$/.test(spec.notSub) && new RegExp('\\b' + spec.notSub + '\\b').test(ty)) return false;
     return spec.kinds.some(k => k === 'permanent' ? true : new RegExp('\\b' + k + '\\b').test(ty));
   }
 
@@ -142,6 +149,7 @@
     perm._banishSpec = spec;
     const pool = poolOf(P, spec, perm);
     if (!pool.length) return 1;
+    if (spec.mass) { pool.forEach(x => take(P, perm, spec, x)); return 1; }
     if (typeof pick === 'function') {
       let i = 0;
       try { i = +pick(pool); } catch (e) { i = 0; }
@@ -205,7 +213,17 @@
     return back;
   }
 
-  const BANISH = { version: VERSION, specOf: specOf, poolOf: poolOf, apply: apply, flush: flush, store: store, stats: stats };
+  /* Resuelve el disparo de entrada de `perm` y devuelve la carta ya sin la frase de destierro. */
+  function resolveEtb(P, perm) {
+    const card = perm && perm.card; if (!card) return null;
+    let spec = null; try { spec = specOf(card); } catch (e) { spec = null; }
+    if (!spec) return null;
+    const full = String(card.oracle || '');
+    const kept = full.split(/\.\s+/).filter(s => !(/\bexile\b/i.test(s) && /\b(?:target|exile each)\b/i.test(s))).join('. ');
+    let mine = 0; try { mine = apply(P, perm); } catch (e) { mine = 0; }
+    return { full: full, kept: kept, mine: mine };
+  }
+  const BANISH = { version: VERSION, resolveEtb: resolveEtb, specOf: specOf, poolOf: poolOf, apply: apply, flush: flush, store: store, stats: stats };
   try { window.BANISH = BANISH; } catch (e) {}
 
   /* El disparo de entrada: se resuelve aquí y el motor no ve esa frase,
@@ -222,7 +240,7 @@
           if (spec) {
             const full = String(card.oracle || '');
             const kept = full.split(/\.\s+/)
-              .filter(s => !(/\bexile\b/i.test(s) && /\btarget\b/i.test(s)))
+              .filter(s => !(/\bexile\b/i.test(s) && /\b(?:target|exile each)\b/i.test(s)))
               .join('. ');
             card.oracle = kept;
             try { mine = apply(P, perm); } catch (e) { mine = 0; }

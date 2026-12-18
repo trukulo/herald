@@ -119,6 +119,7 @@ def load_pools():
                     "mana": x.get("mana", ""),
                     "cost": parse_cost(x.get("mana", "")),
                     "is_creature": "Creature" in front,
+                    "is_permanent": any(z in front for z in ("Creature", "Artifact", "Enchantment", "Planeswalker")),
                     "kw": kw,
                     "col": col,
                 })
@@ -185,11 +186,13 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                  % (where, side, len(entries) + 8 * len(pair)))
     state = {
         "a": {"name": A_name, "life": 20, "lands": [], "pool": [], "land_drop": False,
-              "creatures": [], "deck": raw_pool["a"]["deck"], "grave": [],
+              "creatures": [], "deck": raw_pool["a"]["deck"], "grave": [], "hand": [],
+              "permanents": [],
               "all_cards": raw_pool["a"]["all_cards"], "basics": raw_pool["a"]["basics"],
               "world": world_a, "pair": pair_a, "cast_this_turn": 0},
         "b": {"name": B_name, "life": 20, "lands": [], "pool": [], "land_drop": False,
-              "creatures": [], "deck": raw_pool["b"]["deck"], "grave": [],
+              "creatures": [], "deck": raw_pool["b"]["deck"], "grave": [], "hand": [],
+              "permanents": [],
               "all_cards": raw_pool["b"]["all_cards"], "basics": raw_pool["b"]["basics"],
               "world": world_b, "pair": pair_b, "cast_this_turn": 0},
     }
@@ -222,9 +225,15 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 % (where, t, st["name"], card_name, st["world"], st["pair"]))
             return None
         if not copies:
-            # A card that died or was removed can legally be returned from the
-            # graveyard to hand and cast again (e.g. Vampire Soulcaller).
-            if card_name in st["grave"]:
+            # A card returned to hand (bounce) or from the graveyard can be
+            # cast again.
+            if card_name in st["hand"]:
+                st["hand"].remove(card_name)
+                copies = [c for c in all_copies if want_creature is None or c["is_creature"] == want_creature]
+                if not copies:
+                    copies = [all_copies[0]]
+                st["deck"][card_name] = copies
+            elif card_name in st["grave"]:
                 st["grave"].remove(card_name)
                 copies = [c for c in all_copies if want_creature is None or c["is_creature"] == want_creature]
                 if not copies:
@@ -284,7 +293,8 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
         if phase > last_phase:
             last_phase = phase
 
-    active_only = ("land", "creature", "burn", "remove", "pump", "attack")
+    active_only = ("land", "creature", "burn", "remove", "pump", "attack",
+                   "bounce", "remove_perm")
     for i, ev in enumerate(log):
         if not isinstance(ev, dict):
             err("%s: log entry %d is not an object" % (where, i))
@@ -311,7 +321,7 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
             err("%s turn %d event %d: missing or unknown who %r" % (where, t, i, who))
             continue
         actor = side_of_name[who]
-        if k in active_only:
+        if k in active_only and not (k == "creature" and ev.get("token")):
             ensure_active(actor, t, i)
         elif k == "blocks":
             # Blocks belong to the defender; the attacker is the active player.
@@ -324,9 +334,14 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 err("%s turn %d event %d: death before any active player" % (where, t, i))
                 active = None
         if active is None:
-            err("%s turn %d event %d: no active player for %s" % (where, t, i, k))
-            continue
-        active_st = state[active]
+            if k == "creature" and ev.get("token"):
+                # Tokens can be created by triggers on either player's turn.
+                active_st = None
+            else:
+                err("%s turn %d event %d: no active player for %s" % (where, t, i, k))
+                continue
+        else:
+            active_st = state[active]
         if k == "counter":
             actor_st = state[actor]
             card = ev.get("card", "")
@@ -369,9 +384,9 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                     % (where, t, cnt, len(active_st["lands"])))
         elif k == "creature":
             name = ev.get("card", "")
-            if ev.get("token") or ("Token" in name and name not in active_st["deck"]):
+            if ev.get("token") or (active_st is not None and "Token" in name and name not in active_st["deck"]):
                 tentry = {"kw": set(ev.get("kw") or []), "is_creature": True}
-                add_creature(active_st, name, tentry, True, "haste" in tentry["kw"], t)
+                add_creature(state[actor], name, tentry, True, "haste" in tentry["kw"], t)
                 counts["tokens"] += 1
             else:
                 entry = pay_spell(active, name, True, t)
@@ -396,10 +411,16 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 attackers = pending_attack["names"]
                 attacker_entries = pending_attack["attackers"]
                 defender = state[other(active)]
-                if len(blockers) > len(attackers):
+                if len(blockers) > 2 * len(attackers):
                     err("%s turn %d: more blockers than attackers" % (where, t))
                 flying_attackers = [n for n, c in attacker_entries
                                     if c["entry"] and "flying" in c["entry"]["kw"]]
+                menace_attackers = [n for n, c in attacker_entries
+                                    if c["entry"] and "menace" in c["entry"]["kw"]]
+                if menace_attackers and len(menace_attackers) == len(attackers) \
+                        and len(blockers) == 1:
+                    err("%s turn %d: menace attacker %r blocked by only one creature"
+                        % (where, t, menace_attackers[0]))
                 blocker_uids = set()
                 for bname in blockers:
                     cands = [c for c in defender["creatures"]
@@ -492,7 +513,12 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 err("%s turn %d: remove event has card %r outside the %s/%s deck pool"
                     % (where, t, card, active_st["world"], active_st["pair"]))
             elif any(not c["is_creature"] for c in pool_cards):
-                pay_spell(active, card, False, t)
+                entry = pay_spell(active, card, False, t)
+                if entry is not None:
+                    if entry.get("is_permanent"):
+                        active_st["permanents"].append(card)
+                    else:
+                        active_st["grave"].append(card)
             target = ev.get("target", "")
             foe = state[other(active)]
             idx, cre = find_creature(foe, target)
@@ -503,6 +529,37 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 foe["creatures"].pop(idx)
                 foe["grave"].append(target)
                 counts["removed"] += 1
+        elif k == "bounce":
+            target = ev.get("target", "")
+            idx, cre = find_creature(state[actor], target)
+            if cre is None:
+                err("%s turn %d: %s bounces %r which is not on own battlefield"
+                    % (where, t, state[actor]["name"], target))
+            else:
+                state[actor]["creatures"].pop(idx)
+                state[actor]["hand"].append(target)
+        elif k == "remove_perm":
+            card = ev.get("card", "")
+            pool_cards = active_st["all_cards"].get(card)
+            if not pool_cards:
+                err("%s turn %d: remove_perm event has card %r outside the %s/%s deck pool"
+                    % (where, t, card, active_st["world"], active_st["pair"]))
+            elif any(not c["is_creature"] for c in pool_cards):
+                entry = pay_spell(active, card, False, t)
+                if entry is not None:
+                    if entry.get("is_permanent"):
+                        active_st["permanents"].append(card)
+                    else:
+                        active_st["grave"].append(card)
+            target = ev.get("target", "")
+            foe = state[other(active)]
+            if target in foe["permanents"]:
+                foe["permanents"].remove(target)
+                foe["grave"].append(target)
+                counts["removed"] += 1
+            else:
+                err("%s turn %d: %s removes permanent %r which is not on opponent's battlefield"
+                    % (where, t, active_st["name"], target))
         elif k == "burn":
             card = ev.get("card", "")
             pool_cards = active_st["all_cards"].get(card)
@@ -510,7 +567,12 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 err("%s turn %d: burn event has card %r outside the %s/%s deck pool"
                     % (where, t, card, active_st["world"], active_st["pair"]))
             elif any(not c["is_creature"] for c in pool_cards):
-                pay_spell(active, card, False, t)
+                entry = pay_spell(active, card, False, t)
+                if entry is not None:
+                    if entry.get("is_permanent"):
+                        active_st["permanents"].append(card)
+                    else:
+                        active_st["grave"].append(card)
             target = ev.get("target", "")
             if target:
                 foe = state[other(active)]
@@ -532,7 +594,12 @@ def validate_game(ctx, where, m, gi, g, logs_constraints=True):
                 err("%s turn %d: pump event has card %r outside the %s/%s deck pool"
                     % (where, t, card, active_st["world"], active_st["pair"]))
             elif any(not c["is_creature"] for c in pool_cards):
-                pay_spell(active, card, False, t)
+                entry = pay_spell(active, card, False, t)
+                if entry is not None:
+                    if entry.get("is_permanent"):
+                        active_st["permanents"].append(card)
+                    else:
+                        active_st["grave"].append(card)
             target = ev.get("target", "")
             if target and find_creature(active_st, target)[1] is None:
                 err("%s turn %d: %s pumps %r which is not on own battlefield"
@@ -688,8 +755,11 @@ def validate_script(ctx, m):
                 side = 0 if ev.get("who") == A else 1
                 board[side] += 1
             elif k == "remove":
-                # Removal/bounce is cast by one player onto the other's creature.
+                # Removal is cast by one player onto the other's creature.
                 side = 1 if ev.get("who") == A else 0
+                board[side] = max(0, board[side] - 1)
+            elif k == "bounce":
+                side = 0 if ev.get("who") == A else 1
                 board[side] = max(0, board[side] - 1)
             elif k == "die":
                 side = 0 if ev.get("who") == A else 1

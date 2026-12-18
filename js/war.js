@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '20261216a';
+  var VERSION = '20261216b';
   var DATA_URL = 'data/war/worlds.json';
   var BASE_MS = 2600;
 
@@ -198,6 +198,13 @@
     if (!audio.ctx || !name) return;
     switch (name) {
       case 'cast': tone(520, 0.16, 'triangle', 0.35); break;
+      case 'land': tone(180, 0.16, 'sine', 0.25); noise(0.05, 350, 0.12); break;
+      case 'creature': tone(520, 0.12, 'triangle', 0.3); break;
+      case 'attack': noise(0.08, 2200, 0.22); tone(360, 0.08, 'triangle', 0.18); break;
+      case 'block': tone(200, 0.07, 'square', 0.25); tone(110, 0.1, 'sine', 0.18); break;
+      case 'turn': tone(523, 0.08, 'sine', 0.18); tone(784, 0.12, 'sine', 0.18); break;
+      case 'damage': tone(170, 0.16, 'sawtooth', 0.35); noise(0.08, 280, 0.18); break;
+      case 'die': tone(150, 0.35, 'sawtooth', 0.38); noise(0.25, 220, 0.25); break;
       case 'hit': noise(0.22, 0.5, 420); tone(150, 0.18, 'sawtooth', 0.22); break;
       case 'zap': tone(880, 0.12, 'square', 0.22); tone(1320, 0.1, 'sine', 0.16); break;
       case 'crack': noise(0.14, 0.45, 1800); break;
@@ -302,11 +309,13 @@
     if (!m || !box) return;
     var veto = m.veto || {};
     var sc = state.liveScore || [0, 0];
+    var turnPill = '<span id="wwTurn">' + (state.turn ? 'Turn ' + state.turn : 'Turn \u2014') + '</span>';
     box.innerHTML = veto.a
-      ? '<span><b>' + m.a.name + '</b> bans ' + veto.a + '</span>' +
+      ? turnPill +
+        '<span><b>' + m.a.name + '</b> bans ' + veto.a + '</span>' +
         '<span><b>' + m.b.name + '</b> bans ' + veto.b + '</span>' +
         '<span>Score ' + sc[0] + ' - ' + sc[1] + '</span>'
-      : '<span>Score ' + sc[0] + ' - ' + sc[1] + '</span>';
+      : turnPill + '<span>Score ' + sc[0] + ' - ' + sc[1] + '</span>';
   }
 
   function setStage(m) {
@@ -376,6 +385,10 @@
     var gm = /^Game (\d+)\./.exec(line.text || '');
     if (gm) startGame(Number(gm[1]) - 1);
     if (/^Turn\s+\d+/i.test(line.text || '')) {
+      var tm = /^Turn\s+(\d+)/i.exec(line.text || '');
+      state.turn = tm ? Number(tm[1]) : null;
+      var turnEl = $('#wwTurn');
+      if (turnEl) turnEl.textContent = 'Turn ' + state.turn;
       state.attack = null;
       state.block = null;
       state.animAtk = null;
@@ -400,6 +413,8 @@
     var qBar = $('#wwBar'); if (qBar) qBar.style.width = ((state.index + 1) / state.match.script.length * 100) + '%';
     var A = $('#wwA'), B = $('#wwB');
     var prevLife = state.life || { a: 20, b: 20 };
+    if (line.life && (line.life[0] < prevLife.a || line.life[1] < prevLife.b)) sfx('damage');
+    if (/^Turn\s+\d+/i.test(line.text || '')) sfx('turn');
     flashLife($('.ww-life', A), line.life[0], prevLife.a);
     flashLife($('.ww-life', B), line.life[1], prevLife.b);
     state.life = { a: line.life[0], b: line.life[1] };
@@ -515,6 +530,7 @@
     if (!g) return;
     state.gameIndex = index;
     state.liveScore = seriesScore(index);
+    state.turn = null;
     renderVeto();
     state.sides = { a: null, b: null };
     state.seen = { a: {}, b: {} };
@@ -968,7 +984,44 @@
       }
       explainCard(cardInfo(ev.card, ev), ev, line, side);
       firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
+    } else if (ev.k === 'bounce' && ev.card) {
+      var bOnField = s.field.some(function (x) { return x.name === ev.card; });
+      if (!bOnField) {
+        takeFromHand(side, ev.card);
+        s.gy += 1;
+        if (s.command.length) s.graveyard = s.graveyard.concat(s.command.splice(0));
+        s.command.push(cardInfo(ev.card, ev));
+      }
+      if (ev.target) {
+        for (var bi = 0; bi < s.field.length; bi++) {
+          if (s.field[bi].name === ev.target) { s.hand.unshift(s.field.splice(bi, 1)[0]); break; }
+        }
+        if (state.tapped && state.tapped[side] && state.tapped[side][ev.target] > 0) {
+          state.tapped[side][ev.target] -= 1;
+        }
+      }
+      explainCard(cardInfo(ev.card, ev), ev, line, side);
+      firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
+    } else if (ev.k === 'remove_perm' && ev.card) {
+      var pOnField = s.field.some(function (x) { return x.name === ev.card; });
+      if (!pOnField) {
+        takeFromHand(side, ev.card);
+        s.gy += 1;
+        if (s.command.length) s.graveyard = s.graveyard.concat(s.command.splice(0));
+        s.command.push(cardInfo(ev.card, ev));
+      }
+      var otherP = side === 'a' ? 'b' : 'a';
+      var sop = state.sides[otherP];
+      if (sop && ev.target) {
+        for (var pi = 0; pi < sop.field.length; pi++) {
+          if (sop.field[pi].name === ev.target) { sop.field.splice(pi, 1); sop.gy += 1; break; }
+        }
+        sop.exile.push(cardInfo(ev.target, { img: ev.timg }));
+      }
+      explainCard(cardInfo(ev.card, ev), ev, line, side);
+      firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
     } else if (ev.k === 'die' && ev.card) {
+      sfx('die');
       for (var j = 0; j < s.field.length; j++) {
         if (s.field[j].name === ev.card) { s.field.splice(j, 1); s.gy += 1; s.graveyard.push(cardInfo(ev.card, ev)); break; }
       }
@@ -983,6 +1036,7 @@
       explainCard(cardInfo(ev.card, ev), ev, line, side);
       firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
     } else if (ev.k === 'attack') {
+      sfx('attack');
       state.attack = { side: side, n: ev.n || 1, names: ev.attackers || [] };
       state.animAtk = { side: side, n: ev.n || 1 };
       state.block = null;
@@ -998,6 +1052,7 @@
         setTimeout(function () { f.classList.remove('shake'); }, 340);
       }
     } else if (ev.k === 'blocks') {
+      sfx('block');
       state.block = { side: side, n: ev.n || 1, names: ev.blockers || [] };
       state.animBlk = { side: side, n: ev.n || 1 };
     }
@@ -1016,6 +1071,10 @@
       act = nameOf(side) + ' casts it for ' + (ev.dmg || 0) + ' damage' + (ev.target ? ' on ' + ev.target : ' on the opponent') + '.';
     } else if (ev.k === 'remove') {
       act = nameOf(side) + ' casts it to remove ' + (ev.target || 'a creature') + '.';
+    } else if (ev.k === 'bounce') {
+      act = nameOf(side) + ' casts it, returning ' + (ev.target || 'a creature') + ' to hand.';
+    } else if (ev.k === 'remove_perm') {
+      act = nameOf(side) + ' casts it, destroying ' + (ev.target || 'a permanent') + '.';
     } else if (ev.k === 'pump') {
       var tg = (ev.targets && ev.targets.length) ? ev.targets.join(' and ') : (ev.target || 'a creature');
       if (ev.permanent) {
@@ -1033,7 +1092,7 @@
     var meta = [type];
     if (info.cmc != null && info.cmc !== '') meta.push('mana value ' + info.cmc);
     if (info.pt) meta.push(info.pt);
-    var text = (info.text || '').trim();
+    var text = summarizeCardText(info.text || '');
     var img = info.img || ev.img || '';
     box.innerHTML =
       '<div class="ww-ex-card">' + (img ? '<img src="' + img + '" alt="' + card.name + '">' : '') + '</div>' +
@@ -1049,6 +1108,14 @@
     box.classList.remove('flash');
     void box.offsetWidth;
     box.classList.add('flash');
+    if (ev && ev.k) {
+      if (ev.k === 'burn') sfx('zap');
+      else if (ev.k === 'remove') sfx('crack');
+      else if (ev.k === 'counter') sfx('cast');
+      else if (ev.k === 'land') sfx('land');
+      else if (ev.k === 'creature') sfx('creature');
+      else if (ev.k === 'pump' || ev.k === 'utility') sfx('cast');
+    }
     if (ev && ev.k && ev.k !== 'land') updateAnalysis(card, ev, line);
   }
 
@@ -1084,6 +1151,33 @@
     [/\battach\b/i, 'Attach: place the Equipment or Aura onto that creature.'],
     [/\{T\}/i, 'Tap: turn the permanent sideways; a tapped permanent cannot attack or block, unless an effect untaps it.']
   ];
+  function summarizeCardText(text) {
+    if (!text) return '';
+    var low = String(text).toLowerCase();
+    var found = [];
+    KEYWORDS.forEach(function (kw) {
+      var name = kw[0];
+      if (new RegExp('\\b' + name.toLowerCase().replace(/[^a-z]/g, '') + '\\b', 'i').test(low.replace(/[^a-z]/g, ' '))) {
+        if (found.indexOf(name) < 0) found.push(name);
+      }
+    });
+    var extras = [];
+    if (/\+1\/\+1 to (?:other|each|all|the)/i.test(text)) extras.push('gives +1/+1 to others');
+    if (/draw (?:a|one|two|three|\d+) cards?/i.test(text)) extras.push('draws cards');
+    if (/destroy target/i.test(text)) extras.push('destroys a target');
+    if (/exile target/i.test(text)) extras.push('exiles a target');
+    if (/create (?:a|an|one|two|\d+)/i.test(text) && /token/i.test(text)) extras.push('creates a token');
+    if (/gains? (?:flying|trample|haste|lifelink|deathtouch)/i.test(text) && !found.length) {}
+    var parts = found.concat(extras);
+    // de-duplicate
+    var uniq = [];
+    parts.forEach(function (p) { if (uniq.indexOf(p) < 0) uniq.push(p); });
+    if (uniq.length) return uniq.join(', ');
+    var first = String(text).split(/[.!?]/)[0].trim();
+    if (first.length > 90) first = first.slice(0, 87) + '...';
+    return first;
+  }
+
   function cardLesson(text) {
     var out = [];
     Object.keys(KEYWORD_HELP).forEach(function (k) {
@@ -1103,20 +1197,15 @@
     var meta = [type];
     if (info.cmc != null && info.cmc !== '') meta.push('mana value ' + info.cmc);
     if (info.pt) meta.push(info.pt);
-    var text = (info.text || '').trim();
+    var text = summarizeCardText(info.text || '');
     var cardBox = $('#wwAnalysisCard');
     if (cardBox) cardBox.innerHTML = img ? '<img src="' + img + '" alt="' + name + '">' : name;
     var textBox = $('#wwAnalysisText');
     if (textBox) {
-      var helps = cardLesson(text).map(function (h) {
-        return '<p class="ww-zoom-help">' + h + '</p>';
-      }).join('');
       textBox.innerHTML =
         '<h3>' + name + '</h3>' +
         '<p class="ww-zoom-meta">' + meta.join(' · ') + '</p>' +
-        '<p class="qa">' + quickAnalysis(info, ev) + '</p>' +
         (text ? '<p class="ww-zoom-text">' + text + '</p>' : '') +
-        helps +
         (line && line.text ? '<p class="comment"><b>' + who + ':</b> “' + line.text + '”</p>' : '');
     }
   }
@@ -1265,6 +1354,11 @@
     var base = line.big ? BASE_MS * 1.35 : BASE_MS;
     var delay = base / state.speed;
     var speak = (line.who ? line.who + '. ' : '') + speechText(line);
+    if (line.ev && line.ev.card) {
+      var cinfo = cardInfo(line.ev.card, line.ev);
+      var csumm = summarizeCardText((cinfo && cinfo.text) || '');
+      if (csumm) speak += ' ' + csumm + '.';
+    }
     if (window.speechSynthesis && speak.trim()) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
       var u = new SpeechSynthesisUtterance(speak);

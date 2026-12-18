@@ -5,6 +5,32 @@ Todo lo nuevo vive en archivos propios, enlazados al final de `index.html`; se p
 
 
 
+## Habilidades perennes y acciones de palabra clave (18/12/2026)
+
+Se auditó cada habilidad perenne y cada acción de palabra clave con el motor real (`python3 tools/evergreen_check.py`, 48 escenarios en la primera pasada; fallaban 5 casos reales).
+
+**Ya estaban bien:** Deathtouch, Defender, Double strike, First strike, Flash, Flying/Reach (IA y arena), Haste (incluido el mareo de las criaturas de maná), Hexproof, Indestructible, Lifelink (combate, doble golpe y bloqueador), Menace, Protection en combate, Trample (con deathtouch, daño previo y bloqueo doble), Vigilance, Enchant (Aura con bonificación y caída al morir la criatura), Sacrifice, Exile, Create, Mill, Tap/Untap, Scry y Surveil.
+
+**Corregido:**
+- **Ward:** si no podías pagar el coste, el hechizo se resolvía igual. El motor consulta los objetivos dos veces seguidas y el «sello» contra el doble pago devolvía «válido» en la segunda (`js/rules_core.js`).
+- **Protection y «hexproof from [color]» frente a hechizos:** los filtros de objetivo leían `G._src.card`, que no existe (`G._src` guarda solo los colores), así que nunca vetaban nada. Ahora se guarda la carta origen en `G._srcCard`.
+- **Bloqueos ilegales en `resolveCombat`:** un bloqueador sin flying/reach contra un volador, un bloqueador girado, una criatura «can't be blocked» o un «can't block» ya no bloquean (`js/rules_evergreen.js`).
+- **Fight:** el daño ignoraba Deathtouch, Lifelink y Protection. Ahora es simultáneo y respeta las tres.
+- **Equip:** el equipo solo se anexaba al entrar. Ahora es una habilidad activada a velocidad de conjuro (tu turno, fuera de combate, pila vacía): botón «⚔ Equipar» sobre el equipo con selector de criatura, coste real, calificadores («Equip legendary creature {3}») y sin poder equipar a una criatura con protección contra el equipo. La IA mueve el equipo a su mejor criatura si la mejora es de 2 de fuerza o más.
+- `tests/rules_evergreen.mjs` (14 pruebas). `sw.js` sube a la versión 133 y cachea `js/rules_evergreen.js`.
+
+### Segunda ronda (18/12/2026): interacciones y costes adicionales
+
+- **Exilio «hasta que salga del campo»** (Banishing Light, Prison Realm, Seal Away, Liminal Hold…): `rules_banish.js` estaba bien escrito, pero otra capa lo esquivaba y el motor base exiliaba **para siempre**. Ahora la carta vuelve al salir la fuente. Además `rules_banish` entiende «tapped» (Seal Away), «other target» (Werefox Bodyguard), «non-Fox» y el exilio masivo «exile each…» (Temporary Lockdown).
+- **Bargain nunca se pagaba:** `rules_sets2.js` llamaba a un `sacrifice` global que no existe, así que el bonus «if this spell was bargained» no se activaba jamás (22 cartas). Ahora se sacrifica una ficha, o un artefacto/encantamiento de valor ≤ 1 (no se tira una carta buena por un bonus pequeño).
+- **`forge_compat.js` aplicaba siempre las cláusulas condicionadas a un coste opcional** («if this spell was bargained/kicked», adamant…), aunque no se hubieran pagado; ahora las deja a la capa que resuelve ese coste.
+- **Behold (Lorwyn Eclipsed, 12 cartas monocolor):** «behold a Kithkin», «and exile it» (lo exiliado vuelve a la mano cuando la criatura deja el campo) y «or pay {2}» (sin candidato se paga; con candidato sale gratis). Sin candidato ni maná, no se puede lanzar. Se elige la carta/permanente más débil; no hay selector de coste.
+- **Adamant (Throne of Eldraine, 15 cartas):** antes no existía y su bonus se aplicaba siempre. Se mira qué fuentes se giraron para pagar: hacen falta tres manás del color indicado (bonus y contador +1/+1 al entrar).
+- **«Target creature you control deals damage equal to its power»** ahora respeta Deathtouch (Bite Down con un 1/1 con deathtouch mata).
+- Comprobados y correctos: Constellation, Eerie, Landfall, Vivid (reducción de coste), Convoke, Impending, Kicker, Aura sobre criatura rival, mover equipo, indestructible frente a «destroy all», doble golpe + arrollar, dañar primero frente a deathtouch.
+- Sigue pendiente: Changeling como «todos los tipos» (9 cartas), Aura «Enchant player» (Grievous Wound) y los «it fights» sin objetivo propio.
+- `tools/evergreen_check.py` pasa de 48 a 100 escenarios.
+
 ## Reglas de las cartas monocolor (17/12/2026)
 
 Se midió con el motor real: se lanzó cada carta monocolor (sin artefactos, tierras ni multicolor) de los 16 sets jugables, con su texto de Forge, y se anotaron las que no hacían nada. De 2.773 cartas, **396 se resolvían sin ningún efecto visible**; ahora son **305** (−91), y gran parte de las que quedan son límites de la prueba (no hay artefactos que destruir, ni atacantes, ni objetivos válidos). Forge solo se usó como **referencia de qué falta**; el código es propio (`js/rules_mono.js`).

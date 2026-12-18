@@ -302,11 +302,13 @@
     return t.replace(/\s{2,}/g, ' ').trim();
   }
 
+  /* regateo: se sacrifica una ficha o un artefacto/encantamiento de valor ≤ 1 (no se tira una carta buena por un bonus pequeño) */
+  const cheap = x => x && x.card && (x.token || ((isArt(x) || isEnch(x)) && (Number(x.card.cmc) || 0) <= 1));
   function canBargain(P) {
-    return (((P && P.bf) || [])).filter(x => x && x.card && (x.token || isArt(x) || isEnch(x))).length > 0;
+    return (((P && P.bf) || [])).filter(cheap).length > 0;
   }
   function pickBargain(P) {
-    const pool = (((P && P.bf) || [])).filter(x => x && x.card && (x.token || isArt(x) || isEnch(x)));
+    const pool = (((P && P.bf) || [])).filter(cheap);
     pool.sort((a, b) => (a.token ? 0 : 1) - (b.token ? 0 : 1));
     return pool[0] || null;
   }
@@ -365,7 +367,10 @@
         }
       }
 
-      return aplBase.call(this, P, changed ? Object.assign({}, card, { oracle }) : card, srcName, quiet, arguments[4]);
+      const patch = { oracle };
+      if (card.en != null) patch.en = oracle;                       /* las capas de abajo leen «en» primero */
+      if (card.oracle_en != null) patch.oracle_en = oracle;
+      return aplBase.call(this, P, changed ? Object.assign({}, card, patch) : card, srcName, quiet, arguments[4]);
     };
   }
 
@@ -383,8 +388,9 @@
         let payable = true;
         try { payable = typeof canPay !== 'function' || canPay(P, costOf(c), 0); } catch (e) { payable = true; }
         const victim = payable ? pickBargain(P) : null;
-        if (victim && typeof sacrifice === 'function') {
-          try { sacrifice(P, victim); paid = true; P._bargained = true; log(T('rs2.bargain', { c: nameOf(victim) }), who(P)); } catch (e) { paid = false; }
+        const sacFn = typeof sacrifice === 'function' ? sacrifice : (window.RULES && window.RULES.sacrifice);
+        if (victim && typeof sacFn === 'function') {
+          try { paid = !!sacFn(P, victim); if (paid) { P._bargained = true; log(T('rs2.bargain', { c: nameOf(victim) }), who(P)); } } catch (e) { paid = false; }
         }
       }
 

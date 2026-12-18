@@ -190,6 +190,7 @@ h1, h2 { margin: 0; font-weight: 600; letter-spacing: -.01em; }
   background: rgba(255, 248, 231, .04);
 }
 .ww-veto b { color: var(--gold-l); font-weight: 600; }
+#wwTurn { color: var(--gold-bright); font-weight: 700; }
 
 .ww-table-area { display: grid; gap: 8px; }
 .ww-field { position: relative;
@@ -639,6 +640,7 @@ h1, h2 { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
   box-shadow: inset 0 0 0 1px rgba(232, 197, 116, .22);
 }
 .ww-veto b { color: var(--gold-bright); }
+#wwTurn { color: var(--gold-bright); font-weight: 700; }
 
 /* Battlefields on the felt */
 .ww-field {

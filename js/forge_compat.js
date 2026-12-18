@@ -139,7 +139,10 @@
       /* Siempre inglés: `en` (copia explícita) u `oracle` (Scryfall). El texto
          traducido que se muestra en la carta no se compila. */
       const oracle = String(card && (card.en || card.oracle_en || card.oracle) || '');
-      const clauses = splitSentences(oracle);
+      /* Las cláusulas condicionadas a un coste opcional («if this spell was kicked/bargained», «if the gift was promised»…)
+         las resuelve la capa de ese coste; aquí se aplicarían siempre, aunque no se hubiera pagado. */
+      const OPTIONAL_COND = /\bif (?:it|this (?:spell|creature|permanent|card)|that spell) (?:was|were) (?:kicked|bargained|promised|foretold|evoked|escaped|cast from|cast with|cast using)|\bif (?:the )?gift (?:was )?promised|\bif (?:this spell )?(?:was )?(?:kicked|bargained)\b|\bif you (?:did not|didn['’]t) (?:pay|sacrifice|discard)|\bif at least three (?:white|blue|black|red|green) mana was spent/i;
+      const clauses = splitSentences(oracle).filter(t => !OPTIONAL_COND.test(t));
       const abilities = [];
       const properties = [];
       if(/\bhexproof\b/i.test(oracle))properties.push('hexproof');

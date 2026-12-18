@@ -573,15 +573,15 @@
           /* DEBT · T: no puede ser objetivo de lo que la protege. Acepta varias
              cualidades («from black and from red») y colores/tipos reales; antes
              esto llamaba a .toLower() —que no existe en JS— y lanzaba TypeError. */
-          if(protectedFrom(target,G._src&&G._src.card)){
-            try{log(T('r.protTag',{c:cardNameOf(G._src&&G._src.card)||'?',t:cardNameOf(target.card)}),'you')}catch(e){}
+          if(protectedFrom(target,(G._src&&G._src.card)||G._srcCard)){
+            try{log(T('r.protTag',{c:cardNameOf((G._src&&G._src.card)||G._srcCard)||'?',t:cardNameOf(target.card)}),'you')}catch(e){}
             return false;
           }
           /* «hexproof from black» (Knight of Grace, Veil of Summer): veta solo
              el color nombrado; el resto de hechizos le apuntan con normalidad. */
           const hx=o.match(/hexproof from (white|blue|black|red|green)/g);
           if(hx){
-            const src=G._src&&G._src.card;
+            const src=(G._src&&G._src.card)||G._srcCard;
             const ci=src?((src.ci||[]).map(x=>String(x).toUpperCase())):[];
             const COLS={white:'W',blue:'U',black:'B',red:'R',green:'G'};
             let veto=false;
@@ -597,18 +597,18 @@
             /* paga quien lanza: sirve igual para el jugador y para la IA */
             /* una sola vez por hechizo: el motor pide objetivos más de una vez
                y, sin sello, el lanzador pagaba dos veces. */
-            if(target._wardAt && Date.now()-target._wardAt<60)return true;
-            target._wardAt=Date.now();
+            if(target._wardAt && Date.now()-target._wardAt<60)return target._wardOk!==false;   /* repite el veredicto de la primera consulta */
+            target._wardAt=Date.now();target._wardOk=true;
             const cost=ward[1];
             if(/\blife\b/i.test(cost)){
               const n=parseInt(cost,10)||0;
-              if(!P||P.life<=n){log('Ward: payment unavailable.', P?who(P):'you');return false}
+              if(!P||P.life<=n){target._wardOk=false;log('Ward: payment unavailable.', P?who(P):'you');return false}
               P.life-=n;
               log('Ward: '+n+' life paid.', who(P));
               try{checkLife()}catch(e){}
             }else{
               const c=costOf({mana:cost});
-              if(!P||!canPay(P,c,0)){log('Ward: payment unavailable.', P?who(P):'you');return false}
+              if(!P||!canPay(P,c,0)){target._wardOk=false;log('Ward: payment unavailable.', P?who(P):'you');return false}
               payMana(P,c,0);
             }
           }

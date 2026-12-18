@@ -50,7 +50,7 @@
       amass: 'Amasar: {n} contador(es) +1/+1 en {t}.', army: 'Se crea una ficha Ejército.',
       kwc: '{c}: {t} gana un contador de {k}.', stun: '{t} se gira y recibe un contador de aturdimiento.',
       stunKeep: '{t} sigue girada por el contador de aturdimiento.', pickT: 'Elige un objetivo', pickS: 'Para {c}.',
-      pickCard: 'Elige una carta', none: 'Ninguna', steal: '{c}: controlas {t} hasta el fin del turno.', sacd: '{t} se sacrifica.', back: '{t} vuelve a su dueño.'
+      pickCard: 'Elige una carta', none: 'Ninguna', adamant: '{c}: adamant — entra con {n} contador(es) +1/+1.', beholdNo: 'No tienes ningún {t} para contemplar ni maná para pagar.', beholdPay: '{c}: se paga {n} en lugar de contemplar.', beholdExile: '{c}: contemplas y exilias {t}.', beholdShow: '{c}: contemplas un {t}.', beholdBack: '{t} vuelve a la mano.', steal: '{c}: controlas {t} hasta el fin del turno.', sacd: '{t} se sacrifica.', back: '{t} vuelve a su dueño.'
     },
     en: {
       pump: '{c}: {t} gets {a}/{b} until end of turn.', kw: '{c}: {t} gains {k} until end of turn.',
@@ -64,7 +64,7 @@
       amass: 'Amass: {n} +1/+1 counter(s) on {t}.', army: 'An Army token is created.',
       kwc: '{c}: {t} gets a {k} counter.', stun: '{t} taps and gets a stun counter.',
       stunKeep: '{t} stays tapped because of its stun counter.', pickT: 'Choose a target', pickS: 'For {c}.',
-      pickCard: 'Choose a card', none: 'None', steal: '{c}: you control {t} until end of turn.', sacd: '{t} is sacrificed.', back: '{t} returns to its owner.'
+      pickCard: 'Choose a card', none: 'None', adamant: '{c}: adamant — enters with {n} +1/+1 counter(s).', beholdNo: 'You have no {t} to behold and cannot pay.', beholdPay: '{c}: pays {n} instead of beholding.', beholdExile: '{c}: you behold and exile {t}.', beholdShow: '{c}: you behold a {t}.', beholdBack: '{t} returns to hand.', steal: '{c}: you control {t} until end of turn.', sacd: '{t} is sacrificed.', back: '{t} returns to its owner.'
     },
     fr: {
       pump: '{c} : {t} reçoit {a}/{b} jusqu\'à la fin du tour.', kw: '{c} : {t} gagne {k} jusqu\'à la fin du tour.',
@@ -78,7 +78,7 @@
       amass: 'Amasser : {n} marqueur(s) +1/+1 sur {t}.', army: 'Un jeton Armée est créé.',
       kwc: '{c} : {t} reçoit un marqueur {k}.', stun: '{t} est engagée et reçoit un marqueur d\'étourdissement.',
       stunKeep: '{t} reste engagée à cause de son marqueur d\'étourdissement.', pickT: 'Choisissez une cible', pickS: 'Pour {c}.',
-      pickCard: 'Choisissez une carte', none: 'Aucune', steal: '{c} : vous contrôlez {t} jusqu\'à la fin du tour.', sacd: '{t} est sacrifiée.', back: '{t} retourne à son propriétaire.'
+      pickCard: 'Choisissez une carte', none: 'Aucune', adamant: '{c} : adamant — arrive avec {n} marqueur(s) +1/+1.', beholdNo: 'Aucun {t} à contempler et pas assez de mana.', beholdPay: '{c} : payer {n} au lieu de contempler.', beholdExile: '{c} : vous contemplez et exilez {t}.', beholdShow: '{c} : vous contemplez un {t}.', beholdBack: '{t} retourne dans la main.', steal: '{c} : vous contrôlez {t} jusqu\'à la fin du tour.', sacd: '{t} est sacrifiée.', back: '{t} retourne à son propriétaire.'
     }
   };
   function lang() { var l = 'es'; try { l = (typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es'; } catch (e) {} return TX[l] ? l : (TX[String(l).slice(0, 2)] ? String(l).slice(0, 2) : 'es'); }
@@ -412,6 +412,7 @@
         var n = pw(me[1]);
         var d = 0;
         try { d = window.RULES && window.RULES.dealDamage ? window.RULES.dealDamage(P, fo[1], n, me[1].card, nm(me[1]), 'spell') : (fo[1].dmg += n, n); } catch (e) { fo[1].dmg += n; d = n; }
+        if (d > 0 && kwOn(me[1], 'deathtouch') && isCrea(fo[1])) fo[1].dmg = Math.max(fo[1].dmg || 0, th(fo[1]));
         say(T('bite', { s: nm(me[1]), n: n, t: nm(fo[1]) }), P);
         if (kwOn(me[1], 'lifelink') && d > 0) { try { window.RULES.gainLife(P, d); } catch (e) { P.life += d; } }
         redraw();
@@ -811,9 +812,149 @@
     redraw();
   }
 
+
+  /* ============================================================
+     13 · BEHOLD (Lorwyn Eclipsed): «As an additional cost to cast this spell,
+          behold a Kithkin [and exile it] [or pay {2}]»
+          Se elige un permanente o una carta de la mano del tipo (la más
+          débil: no hay selector de coste). Con «and exile it» se exilia y
+          vuelve a la mano de su dueño cuando la criatura deja el campo.
+     ============================================================ */
+  var RX_BEHOLD = /as an additional cost to cast this spell, behold an? ([a-z]+)( and exile it)?(?: or pay ((?:\{[^}]+\})+))?/i;
+  function beholdInfo(card) {
+    var m = RX_BEHOLD.exec(String((card && (card.en || card.oracle)) || ''));
+    return m && low(m[1]) !== 'jace' ? { type: low(m[1]), exile: !!m[2], pay: m[3] || null } : null;   /* «Jace» lo lleva rules_more.js */
+  }
+  function isKind(c, type) {
+    if (!c) return false;
+    return typeOf(c).indexOf(type) >= 0 || /\bchangeling\b/i.test(String(c.oracle || '') + ' ' + ((c.kw || []).join(' ')));
+  }
+  function beholdCands(P, idx) {
+    var info = beholdInfo(cardOf((P.hand || [])[idx]));
+    if (!info) return { info: null, bf: [], hand: [] };
+    var bf = (P.bf || []).filter(function (x) { return x && x.card && isKind(x.card, info.type); });
+    var hand = [];
+    (P.hand || []).forEach(function (n, i) { if (i === idx) return; var c = cardOf(n); if (c && isKind(c, info.type)) hand.push({ i: i, n: n, c: c }); });
+    return { info: info, bf: bf, hand: hand };
+  }
+  function payGeneric(cost) { var m = String(cost || '').match(/\{(\d+)\}/g) || []; return m.reduce(function (a, t) { return a + (+t.replace(/[{}]/g, '')); }, 0); }
+  function pickWeakest(cs) {
+    /* se prefiere una carta de la mano barata; si no, la permanente más débil del campo */
+    if (cs.hand.length) return { from: 'hand', e: cs.hand.slice().sort(function (a, b) { return (Number(a.c.cmc) || 0) - (Number(b.c.cmc) || 0); })[0] };
+    return { from: 'bf', e: cs.bf.slice().sort(function (a, b) { return (pw(a) + th(a)) - (pw(b) + th(b)); })[0] };
+  }
+  var PLAY_BASE = null;
+  function installPlay() {
+    if (typeof playFromHand !== 'function' || playFromHand.__rulesMonoBehold) return;
+    var prev = playFromHand;
+    var wrapped = function (P, idx, asCmd) {
+      var a = arguments, self = this;
+      var snapRes;
+      try { P._snapUnt = (P.bf || []).filter(function (x) { return !x.tapped; }); } catch (e) {}
+      try { snapRes = wrappedInner.apply(self, a); } finally { try { P._snapUnt = null; } catch (e) {} }
+      return snapRes;
+    };
+    var wrappedInner = function (P, idx, asCmd) {
+      var a = arguments, self = this;
+      try {
+        if (!ok() || !P || asCmd || !P.hand || P.hand[idx] == null) return prev.apply(self, a);
+        var cs = beholdCands(P, idx), info = cs.info;
+        if (!info) return prev.apply(self, a);
+        var card = cardOf(P.hand[idx]), name = P.hand[idx];
+        var have = cs.bf.length + cs.hand.length;
+        var extra = 0, sel = null;
+        if (info.exile) {
+          if (!have) { if (human(P)) { try { toast(T('beholdNo', { t: info.type })); } catch (e) {} } return false; }
+          sel = pickWeakest(cs);
+        } else if (!have) {
+          if (!info.pay) { if (human(P)) { try { toast(T('beholdNo', { t: info.type })); } catch (e) {} } return false; }
+          extra = payGeneric(info.pay);
+          var base = costOf(card); var merged = { generic: (base.generic || 0) + extra, colors: base.colors, raw: base.raw };
+          if (!canPay(P, merged, 0)) { if (human(P)) { try { toast(T('beholdNo', { t: info.type })); } catch (e) {} } return false; }
+        }
+        var res = prev.apply(self, a);
+        if (!res) return res;
+        if (extra) { try { payMana(P, { generic: extra, colors: {}, raw: info.pay }, 0); } catch (e) {} say(T('beholdPay', { c: cn(name), n: extra }), P); }
+        else if (sel) {
+          var nameX = sel.from === 'hand' ? sel.e.n : nm(sel.e);
+          if (sel.from === 'hand') { var hi = P.hand.indexOf(nameX); if (hi >= 0) P.hand.splice(hi, 1); }
+          else { P.bf = P.bf.filter(function (y) { return y !== sel.e; }); }
+          if (!(sel.from === 'bf' && sel.e.token)) P.exile.push(sel.from === 'hand' ? nameX : sel.e.name);
+          var src = (P.bf || []).slice().reverse().find(function (x) { return x.card && x.card.name === card.name; });
+          var dest = /return the exiled card to the battlefield/i.test(String(card.oracle || card.en || '')) ? 'bf' : 'hand';
+          if (src && !(sel.from === 'bf' && sel.e.token)) (G._monoBehold = G._monoBehold || []).push({ src: src, owner: P, name: sel.from === 'hand' ? nameX : sel.e.name, dest: dest });
+          say(T('beholdExile', { c: cn(name), t: cn(nameX) }), P);
+        } else {
+          say(T('beholdShow', { c: cn(name), t: info.type }), P);
+        }
+        try { renderBoard(); } catch (e) {}
+        return res;
+      } catch (e) { try { console.warn('rules_mono', e); } catch (e2) {} return prev.apply(self, a); }
+    };
+    wrapped.__rulesMonoBehold = true;
+    playFromHand = wrapped;
+  }
+  /* lo exiliado por Behold vuelve cuando la criatura deja el campo */
+  function flushBehold() {
+    var L = (typeof G !== 'undefined' && G._monoBehold) || [];
+    if (!L.length) return;
+    var keep = [];
+    L.forEach(function (r) {
+      var on = seats().some(function (S) { return S && (S.bf || []).indexOf(r.src) >= 0; });
+      if (on) { keep.push(r); return; }
+      var i = r.owner.exile.indexOf(r.name); if (i >= 0) r.owner.exile.splice(i, 1); else return;
+      if (r.dest === 'bf') { var perm = instantiate(r.name, false, r.owner.deck); perm.summoning = true; r.owner.bf.push(perm); }
+      else r.owner.hand.push(r.name);
+      say(T('beholdBack', { t: cn(r.name) }), r.owner);
+    });
+    G._monoBehold = keep;
+  }
+  function installBeholdFlush() {
+    if (typeof renderBoard !== 'function' || renderBoard.__rulesMonoBehold) return;
+    var prev = renderBoard;
+    var wrapped = function () { try { flushBehold(); } catch (e) {} return prev.apply(this, arguments); };
+    wrapped.__rulesMonoBehold = true;
+    renderBoard = wrapped;
+  }
+
+
+  /* ============================================================
+     14 · ADAMANT («If at least three [color] mana was spent to cast this spell, …»)
+          Se mira qué fuentes se giraron para pagar el hechizo.
+     ============================================================ */
+  var COLL = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' };
+  function spentOf(P, letter) {
+    var snap = P && P._snapUnt, n = 0;
+    if (!snap) {                                  /* sin foto del pago: se estima con lo que podría producir */
+      return (P.bf || []).filter(function (x) { try { return manaPalette(x.card).indexOf(letter) >= 0; } catch (e) { return false; } }).length;
+    }
+    snap.forEach(function (x) { if (x.tapped) { try { if (manaPalette(x.card).indexOf(letter) >= 0) n += 1; } catch (e) {} } });
+    return n;
+  }
+  function adamantNow(letter) {
+    var who = seats().filter(function (S) { return S && S._snapUnt; })[0];
+    return !!who && spentOf(who, letter) >= 3;
+  }
+  var RX_ADAMANT = /(?:adamant\s*[—–-]\s*)?if at least three (white|blue|black|red|green) mana was spent to cast (?:this spell|it),?\s*([^.]*)\.?/;
+  function hAdamant(P, w, o, src, card, ctx) {
+    var m = w.match(RX_ADAMANT); if (!m) return null;
+    var good = spentOf(P, COLL[m[1]]) >= 3, clause = m[2].trim();
+    var before = o.slice(0, m.index), after = o.slice(m.index + m[0].length);
+    var rest = (before + ' ' + after).replace(/\s+/g, ' ').trim();
+    if (!good) return rest || '';
+    var mm;
+    if ((mm = clause.match(/(?:it|[a-z' ,-]+) deals (\d+) damage instead/))) {      /* Slaying Fire */
+      var n = +mm[1];
+      return rest.replace(/deals (\d+) damage/i, 'deals ' + n + ' damage') || '';
+    }
+    if (/enters with (?:a|an|one|two|three|\d+) \+1\/\+1 counters? on it/.test(clause)) return rest || '';   /* el contador lo pone el motor al entrar (kickerCounters) */
+    if (/\binstead\b/.test(clause)) return rest;                                   /* sin soporte: no se aplica la variante */
+    return (clause.charAt(0).toUpperCase() + clause.slice(1) + '. ' + rest).trim();
+  }
+
   /* ---------- orquestador ---------- */
-  var HANDLERS = [hBite, hPump, hDmg, hDig, hSearch, hReturn, hBounce, hDestroy, hLife, hAmass, hKwCounter, hStun, hDouble, hReturnAll, hThreaten];
-  var CUE = /(?:gain control of target [a-z -]*creature|\bdouble (?:target creature|the power)|return all [a-z\/, -]+ cards?[^.]* from your graveyard|\bgets? [+-]|\bgets? -|\bgains? (?:flying|first strike|double strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|\bhave (?:flying|first strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|deals damage equal to|deals damage to [^.]*equal to|deals x damage|look at the top|search your library|from (?:your|a) graveyard|to (?:its owner|their owners)|destroy (?:up to \w+ )?target (?:artifact|enchantment|land|planeswalker|nonland|permanent|nonbasic|tapped land)|where x is|devotion to|life equal to|cards? equal to|\bamass\b|(?:flying|lifelink|deathtouch|vigilance|menace|trample|first strike|hexproof|indestructible) counter|stun counter)/;
+  var HANDLERS = [hBite, hPump, hDmg, hDig, hSearch, hReturn, hBounce, hDestroy, hLife, hAmass, hKwCounter, hStun, hDouble, hReturnAll, hThreaten, hAdamant];
+  var CUE = /(?:at least three (?:white|blue|black|red|green) mana was spent|\bfights\b|gain control of target [a-z -]*creature|\bdouble (?:target creature|the power)|return all [a-z\/, -]+ cards?[^.]* from your graveyard|\bgets? [+-]|\bgets? -|\bgains? (?:flying|first strike|double strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|\bhave (?:flying|first strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|deals damage equal to|deals damage to [^.]*equal to|deals x damage|look at the top|search your library|from (?:your|a) graveyard|to (?:its owner|their owners)|destroy (?:up to \w+ )?target (?:artifact|enchantment|land|planeswalker|nonland|permanent|nonbasic|tapped land)|where x is|devotion to|life equal to|cards? equal to|\bamass\b|(?:flying|lifelink|deathtouch|vigilance|menace|trample|first strike|hexproof|indestructible) counter|stun counter)/;
 
   function runHandlers(P, text, srcName, card, cx) {
     var orig = clean(text);
@@ -893,11 +1034,18 @@
     }
   }
 
-  function install() { installSpell(); installUntap(); installEnd(); }
+  function install() { installSpell(); installUntap(); installEnd(); installPlay(); installBeholdFlush(); }
+
+  /* utilidades para capas hermanas (js/rules_evergreen.js) */
+  function addHandler(fn) { if (HANDLERS.indexOf(fn) < 0) HANDLERS.push(fn); }
+  function addText(table) { Object.keys(table).forEach(function (l) { if (TX[l]) Object.keys(table[l]).forEach(function (k) { TX[l][k] = table[l][k]; }); }); }
+  var util = { pickOne: pickOne, pickMany: pickMany, poolOf: poolOf, nounPred: nounPred, val: val, pw: pw, th: th, kwOn: kwOn,
+    say: say, nm: nm, redraw: redraw, cut: cut, human: human, leave: leave, isCrea: isCrea, isLandC: isLandC, typeOf: typeOf,
+    ask: ask, T: T, foesOf: foesOf, seats: seats, ownerOfPerm: ownerOfPerm, low: low };
 
   window.__rulesMono = {
-    version: VERSION, install: install, xFrom: xFrom, matchCard: matchCard, nounPred: nounPred, runHandlers: runHandlers,
-    parseKws: parseKws, endThreats: endThreats, clean: clean, stripTrig: stripTrig
+    version: VERSION, addHandler: addHandler, addText: addText, util: util, install: install, xFrom: xFrom, matchCard: matchCard, nounPred: nounPred, runHandlers: runHandlers,
+    parseKws: parseKws, endThreats: endThreats, flushBehold: flushBehold, adamantNow: adamantNow, clean: clean, stripTrig: stripTrig
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);
   else install();

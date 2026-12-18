@@ -61,3 +61,5 @@ hace falta conexión. Lo ya guardado en el navegador funciona sin red.
   (envuelve `applySpell`, `untapAll`, `endTurn`, `finishAiTurn`). Pruebas:
   `node tests/rules_mono.mjs` y `python3 tools/mono_check.py` (necesita Playwright).
   Pendiente por familias: `INFORME-MONO.md`.
+- Habilidades perennes y acciones de palabra clave: `js/rules_evergreen.js` (bloqueos legales, Fight, Equipar).
+  Auditoría: `python3 tools/evergreen_check.py`; pruebas de Node: `node tests/rules_evergreen.mjs`.
