@@ -141,14 +141,27 @@
   const drawBase = draw;
   draw = function rulesDraw(P, n) {
     const k = n == null ? 1 : n;
+    const before = P && P.hand ? P.hand.length : 0;
     const r = drawBase.apply(this, arguments);
     if (k > 0 && DEPTH < 4) {
+      /* un disparo por cada carta robada («draw two cards» dispara dos veces) */
+      const drawn = P && P.hand ? Math.max(0, P.hand.length - before) : 1;
       DEPTH++;
-      try { onDraw(P); } catch (e) {} finally { DEPTH--; }
+      try { for (let i = 0; i < Math.min(drawn, 10); i++) onDraw(P); } catch (e) {} finally { DEPTH--; }
     }
     return r;
   };
 
   /* ---------- API para el banco de pruebas ---------- */
-  window.RULES_DRAWTRIG = { version: VERSION, onDraw };
+  /* ¿paga `payoff` esta cláusula? (para que el motor base no la resuelva también) */
+  function handles(clause) {
+    const c = low(clause);
+    if (/you may pay/.test(c)) return false;
+    return /put (?:a|one) \+1\/\+1 counter on this creature/.test(c)
+      || /(each|target) opponent mills? (one|two|three|four|five|\d+) cards?/.test(c)
+      || /you gain (\d+) life/.test(c)
+      || /this creature gets \+(\d+)\/\+(\d+) until end of turn/.test(c)
+      || /put (?:a|one) loyalty counter on /.test(c);
+  }
+  window.RULES_DRAWTRIG = { version: VERSION, onDraw, handles };
 })();

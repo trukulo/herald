@@ -4,7 +4,7 @@
    · Las imágenes de cartas se guardan al verlas y se sirven de lo guardado (las ya vistas funcionan sin conexión).
    · Las respuestas de la API de Scryfall se guardan como respaldo si falla la red.
    Sin conexión no se pueden cargar sets ni cartas que no se hayan visto antes. */
-const VERSION = '2026-12-18-133';
+const VERSION = '2026-12-19-134';
 const SHELL = 'herald-shell-' + VERSION;
 const IMG = 'herald-img-v1', API = 'herald-api-v1', EXT = 'herald-ext-v1';
 const KEEP = [SHELL, IMG, API, EXT];

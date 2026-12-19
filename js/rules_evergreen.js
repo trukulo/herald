@@ -31,14 +31,31 @@
   var U = M.util, T = U.T, say = U.say, nm = U.nm, low = U.low;
 
   M.addText({
-    es: { fight: '{a} y {b} luchan.', equip: '{p} equipa {e} a {t}.', equipBtn: 'Equipar', equipTitle: 'Equipar {e} ({c})', equipPick: 'Equipar a…', equipNo: 'No se puede equipar ahora.' },
-    en: { fight: '{a} and {b} fight.', equip: '{p} equips {e} to {t}.', equipBtn: 'Equip', equipTitle: 'Equip {e} ({c})', equipPick: 'Equip to…', equipNo: 'You can\'t equip right now.' },
-    fr: { fight: '{a} et {b} se battent.', equip: '{p} équipe {e} sur {t}.', equipBtn: 'Équiper', equipTitle: 'Équiper {e} ({c})', equipPick: 'Équiper…', equipNo: 'Impossible d\'équiper maintenant.' }
+    es: { fight: '{a} y {b} luchan.', equip: '{p} equipa {e} a {t}.', equipBtn: 'Equipar', equipTitle: 'Equipar {e} ({c})', equipPick: 'Equipar a…', equipNo: 'No se puede equipar ahora.', shieldHold: 'Contador de escudo en {t}: el daño no lo destruye.' },
+    en: { fight: '{a} and {b} fight.', equip: '{p} equips {e} to {t}.', equipBtn: 'Equip', equipTitle: 'Equip {e} ({c})', equipPick: 'Equip to…', equipNo: 'You can\'t equip right now.', shieldHold: 'Shield counter on {t}: the damage doesn\'t destroy it.' },
+    fr: { fight: '{a} et {b} se battent.', equip: '{p} équipe {e} sur {t}.', equipBtn: 'Équiper', equipTitle: 'Équiper {e} ({c})', equipPick: 'Équiper…', equipNo: 'Impossible d\'équiper maintenant.', shieldHold: 'Marqueur bouclier sur {t} : les dégâts ne le détruisent pas.' }
   });
 
   function ok() { return typeof G !== 'undefined' && G && G.you && G.ai; }
   function oracleOf(c) { return String((c && (c.oracle || c.en || c.oracle_en)) || ''); }
   function protects(tgtCard, srcCard) { try { return !!(window.combatProtects && window.combatProtects(tgtCard, srcCard)); } catch (e) { return false; } }
+
+  function fireGain(P) {
+    try { if (window.__setRules && window.__setRules.lifeGainTriggers) window.__setRules.lifeGainTriggers(P); } catch (e) {}
+  }
+  /* RULES.gainLife (lo usan mis capas y otras) tampoco avisaba a los disparadores */
+  function installLife() {
+    if (!window.RULES || typeof window.RULES.gainLife !== 'function' || window.RULES.gainLife.__evergreen) return;
+    var prev = window.RULES.gainLife;
+    var wrapped = function (P) {
+      var before = P ? P.life : 0, ev0 = P ? (P._lgEvent || 0) : 0;
+      var r = prev.apply(this, arguments);
+      try { if (P && P.life > before && (P._lgEvent || 0) === ev0 && !P._lgTrig) fireGain(P); } catch (e) {}
+      return r;
+    };
+    wrapped.__evergreen = true;
+    window.RULES.gainLife = wrapped;
+  }
 
   /* ============================================================
      2 · bloqueos legales en resolveCombat
@@ -69,7 +86,11 @@
     var wrapped = function (atkP, defP, attackers, blocks) {
       var a = Array.prototype.slice.call(arguments);
       try { if (ok() && atkP && defP && attackers) a[3] = sanitizeBlocks(atkP, defP, attackers, blocks || {}); } catch (e) {}
-      return prev.apply(this, a);
+      var snap = ok() ? [[G.you, G.you.life, G.you._lgEvent || 0], [G.ai, G.ai.life, G.ai._lgEvent || 0]] : [];
+      var r = prev.apply(this, a);
+      /* el vínculo vital de combate subía la vida sin avisar a «whenever you gain life» */
+      try { snap.forEach(function (x) { if (x[0].life > x[1] && (x[0]._lgEvent || 0) === x[2]) fireGain(x[0]); }); } catch (e) {}
+      return r;
     };
     wrapped.__evergreen = true;
     resolveCombat = wrapped;
@@ -248,7 +269,77 @@
     applyTrigger = wrapped;
   }
 
-  function install() { installCombat(); installBoard(); installAi(); installBanish(); }
+  /* ============================================================
+     6 · contador de escudo y daño letal
+         rules_sets.js solo lo gastaba en killPermanent («destroy»); el daño de
+         combate o de hechizo que mataba por checkDeaths lo ignoraba.
+     ============================================================ */
+  function installShield() {
+    if (typeof checkDeaths !== 'function' || checkDeaths.__evergreenShield) return;
+    var prev = checkDeaths;
+    var wrapped = function () {
+      try {
+        if (ok()) [G.you, G.ai].concat(G.seats || []).forEach(function (S) {
+          (S && S.bf || []).forEach(function (x) {
+            if (x && x.shield > 0 && U.isCrea(x) && (x.dmg || 0) > 0 && (x.dmg || 0) >= U.th(x) && !U.kwOn(x, 'indestructible')) {
+              x.shield -= 1; x.dmg = 0;
+              say(T('shieldHold', { t: nm(x) }), S);
+            }
+          });
+        });
+      } catch (e) {}
+      return prev.apply(this, arguments);
+    };
+    wrapped.__evergreenShield = true;
+    checkDeaths = wrapped;
+  }
+
+  /* ============================================================
+     7 · Habilidades activadas que no se pueden usar ahora
+         rules_core solo pone el botón ◈ cuando la habilidad se puede usar, así que una
+         criatura con mareo de invocación (o girada, o sin maná) parecía no tener
+         habilidad. Ahora el botón sale atenuado y dice por qué.
+     ============================================================ */
+  M.addText({
+    es: { whySick: 'Tiene mareo de invocación: no puede usar habilidades con {T} hasta tu próximo turno.', whyTapped: 'Está girada.', whyMana: 'No tienes maná para pagar el coste.', whyNow: 'No se puede activar ahora.' },
+    en: { whySick: 'Summoning sick: it can\'t use {T} abilities until your next turn.', whyTapped: 'It\'s tapped.', whyMana: 'You can\'t pay the cost.', whyNow: 'It can\'t be activated now.' },
+    fr: { whySick: 'Mal d\'invocation : elle ne peut pas utiliser de capacité {T} avant votre prochain tour.', whyTapped: 'Elle est engagée.', whyMana: 'Vous ne pouvez pas payer le coût.', whyNow: 'Impossible de l\'activer maintenant.' }
+  });
+  function whyNot(P, perm, a) {
+    if (a.tap && perm.tapped) return T('whyTapped');
+    if (a.tap && U.isCrea(perm) && perm.summoning) return T('whySick');
+    if (a.mana) { try { if (!canPay(P, costOf({ mana: a.mana }), 0)) return T('whyMana'); } catch (e) {} }
+    return T('whyNow');
+  }
+  function paintDisabledAbilities() {
+    if (!ok() || !window.RULES || !window.RULES.allAbilities || typeof document === 'undefined') return;
+    Array.prototype.forEach.call(document.querySelectorAll('#jYouBf .bcard[data-perm]'), function (el) {
+      var perm = (G.you.bf || []).find(function (x) { return x.id === +el.dataset.perm; });
+      var old = el.querySelector('.rules-act');
+      if (!perm || !perm.card) { return; }
+      var abs; try { abs = window.RULES.allAbilities(perm.card); } catch (e) { abs = []; }
+      if (old && !old.classList.contains('rev-dis')) return;                 /* ya hay un botón normal */
+      var usable = abs.some(function (a) { return window.RULES.canUse(G.you, perm, a); });
+      if (usable) { if (old) old.remove(); return; }
+      if (!abs.length) { if (old) old.remove(); return; }
+      var reason = whyNot(G.you, perm, abs[0]);
+      if (old) { old.title = reason; return; }
+      var b = document.createElement('button');
+      b.className = 'rules-act rev-dis'; b.type = 'button'; b.textContent = '◈'; b.title = reason;
+      b.style.opacity = '.4';
+      b.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); try { toast(reason); } catch (e) {} };
+      el.appendChild(b);
+    });
+  }
+  function installAbilityHint() {
+    if (typeof renderBoard !== 'function' || renderBoard.__evergreenHint) return;
+    var prev = renderBoard;
+    var wrapped = function () { var r = prev.apply(this, arguments); try { paintDisabledAbilities(); } catch (e) {} return r; };
+    wrapped.__evergreenHint = true;
+    renderBoard = wrapped;
+  }
+
+  function install() { installAbilityHint(); installCombat(); installBoard(); installAi(); installBanish(); installShield(); installLife(); }
   M.addHandler(hFight);
   window.EVERGREEN = { version: 'rules-evergreen 1', install: install, legalBlock: legalBlock, sanitizeBlocks: sanitizeBlocks, doFight: doFight, equip: equip, canEquip: canEquip, aiEquip: aiEquip, equipInfo: equipInfo };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install); else install();

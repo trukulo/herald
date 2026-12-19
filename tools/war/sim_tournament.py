@@ -491,7 +491,7 @@ def main():
                   "points": score[c], "power": worlds[c]["power"]} for c in table]
     out = {
         "seed": seed,
-        "format": "War of the Worlds: 12 Herald sets, Swiss of 5 rounds, top 4, Bo3 with one veto each",
+        "format": "War of the Worlds: 12 Herald sets, Swiss of 5 rounds, top 8, quarter-finals, semi-finals and final, Bo3 with one veto each",
         "cast": {"play": PLAY, "colour": COLOR},
         "worlds": [{"code": c, "set": worlds[c]["set"], "player": worlds[c]["player"],
                     "tagline": worlds[c]["tagline"], "avatar": worlds[c]["avatar"],

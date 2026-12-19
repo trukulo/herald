@@ -50,7 +50,7 @@
       amass: 'Amasar: {n} contador(es) +1/+1 en {t}.', army: 'Se crea una ficha Ejército.',
       kwc: '{c}: {t} gana un contador de {k}.', stun: '{t} se gira y recibe un contador de aturdimiento.',
       stunKeep: '{t} sigue girada por el contador de aturdimiento.', pickT: 'Elige un objetivo', pickS: 'Para {c}.',
-      pickCard: 'Elige una carta', none: 'Ninguna', adamant: '{c}: adamant — entra con {n} contador(es) +1/+1.', beholdNo: 'No tienes ningún {t} para contemplar ni maná para pagar.', beholdPay: '{c}: se paga {n} en lugar de contemplar.', beholdExile: '{c}: contemplas y exilias {t}.', beholdShow: '{c}: contemplas un {t}.', beholdBack: '{t} vuelve a la mano.', steal: '{c}: controlas {t} hasta el fin del turno.', sacd: '{t} se sacrifica.', back: '{t} vuelve a su dueño.'
+      pickCard: 'Elige una carta', none: 'Ninguna', ctr: '{c}: {n} contador(es) de {k} en {t}.', tuck: '{c}: {t} va {w} de la biblioteca de su dueño.', top: 'arriba', bottom: 'abajo', basept: '{c}: {t} pasa a ser {p}/{u} hasta el fin del turno.', untapAll: '{c}: se enderezan tus criaturas.', massPut: '{c}: {n} carta(s) vuelven al campo.', adamant: '{c}: adamant — entra con {n} contador(es) +1/+1.', beholdNo: 'No tienes ningún {t} para contemplar ni maná para pagar.', beholdPay: '{c}: se paga {n} en lugar de contemplar.', beholdExile: '{c}: contemplas y exilias {t}.', beholdShow: '{c}: contemplas un {t}.', beholdBack: '{t} vuelve a la mano.', steal: '{c}: controlas {t} hasta el fin del turno.', sacd: '{t} se sacrifica.', back: '{t} vuelve a su dueño.'
     },
     en: {
       pump: '{c}: {t} gets {a}/{b} until end of turn.', kw: '{c}: {t} gains {k} until end of turn.',
@@ -64,7 +64,7 @@
       amass: 'Amass: {n} +1/+1 counter(s) on {t}.', army: 'An Army token is created.',
       kwc: '{c}: {t} gets a {k} counter.', stun: '{t} taps and gets a stun counter.',
       stunKeep: '{t} stays tapped because of its stun counter.', pickT: 'Choose a target', pickS: 'For {c}.',
-      pickCard: 'Choose a card', none: 'None', adamant: '{c}: adamant — enters with {n} +1/+1 counter(s).', beholdNo: 'You have no {t} to behold and cannot pay.', beholdPay: '{c}: pays {n} instead of beholding.', beholdExile: '{c}: you behold and exile {t}.', beholdShow: '{c}: you behold a {t}.', beholdBack: '{t} returns to hand.', steal: '{c}: you control {t} until end of turn.', sacd: '{t} is sacrificed.', back: '{t} returns to its owner.'
+      pickCard: 'Choose a card', none: 'None', ctr: '{c}: {n} {k} counter(s) on {t}.', tuck: '{c}: {t} goes {w} of its owner\'s library.', top: 'on top', bottom: 'on the bottom', basept: '{c}: {t} becomes {p}/{u} until end of turn.', untapAll: '{c}: your creatures untap.', massPut: '{c}: {n} card(s) return to the battlefield.', adamant: '{c}: adamant — enters with {n} +1/+1 counter(s).', beholdNo: 'You have no {t} to behold and cannot pay.', beholdPay: '{c}: pays {n} instead of beholding.', beholdExile: '{c}: you behold and exile {t}.', beholdShow: '{c}: you behold a {t}.', beholdBack: '{t} returns to hand.', steal: '{c}: you control {t} until end of turn.', sacd: '{t} is sacrificed.', back: '{t} returns to its owner.'
     },
     fr: {
       pump: '{c} : {t} reçoit {a}/{b} jusqu\'à la fin du tour.', kw: '{c} : {t} gagne {k} jusqu\'à la fin du tour.',
@@ -78,7 +78,7 @@
       amass: 'Amasser : {n} marqueur(s) +1/+1 sur {t}.', army: 'Un jeton Armée est créé.',
       kwc: '{c} : {t} reçoit un marqueur {k}.', stun: '{t} est engagée et reçoit un marqueur d\'étourdissement.',
       stunKeep: '{t} reste engagée à cause de son marqueur d\'étourdissement.', pickT: 'Choisissez une cible', pickS: 'Pour {c}.',
-      pickCard: 'Choisissez une carte', none: 'Aucune', adamant: '{c} : adamant — arrive avec {n} marqueur(s) +1/+1.', beholdNo: 'Aucun {t} à contempler et pas assez de mana.', beholdPay: '{c} : payer {n} au lieu de contempler.', beholdExile: '{c} : vous contemplez et exilez {t}.', beholdShow: '{c} : vous contemplez un {t}.', beholdBack: '{t} retourne dans la main.', steal: '{c} : vous contrôlez {t} jusqu\'à la fin du tour.', sacd: '{t} est sacrifiée.', back: '{t} retourne à son propriétaire.'
+      pickCard: 'Choisissez une carte', none: 'Aucune', ctr: '{c} : {n} marqueur(s) {k} sur {t}.', tuck: '{c} : {t} va {w} de la bibliothèque de son propriétaire.', top: 'au-dessus', bottom: 'en dessous', basept: '{c} : {t} devient {p}/{u} jusqu\'à la fin du tour.', untapAll: '{c} : vos créatures se dégagent.', massPut: '{c} : {n} carte(s) reviennent sur le champ de bataille.', adamant: '{c} : adamant — arrive avec {n} marqueur(s) +1/+1.', beholdNo: 'Aucun {t} à contempler et pas assez de mana.', beholdPay: '{c} : payer {n} au lieu de contempler.', beholdExile: '{c} : vous contemplez et exilez {t}.', beholdShow: '{c} : vous contemplez un {t}.', beholdBack: '{t} retourne dans la main.', steal: '{c} : vous contrôlez {t} jusqu\'à la fin du tour.', sacd: '{t} est sacrifiée.', back: '{t} retourne à son propriétaire.'
     }
   };
   function lang() { var l = 'es'; try { l = (typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es'; } catch (e) {} return TX[l] ? l : (TX[String(l).slice(0, 2)] ? String(l).slice(0, 2) : 'es'); }
@@ -227,8 +227,6 @@
   function nounPred(phrase) {
     var p = ' ' + low(phrase).replace(/\s+/g, ' ').trim() + ' ';
     var ctl = null, m;
-    if ((m = p.match(/ (?:you control|that you control) $/))) { ctl = 'you'; p = p.slice(0, m.index) + ' '; }
-    else if ((m = p.match(/ (?:you don't control|you don’t control|an opponent controls|your opponents control|target opponent controls|that player controls) $/))) { ctl = 'opp'; p = p.slice(0, m.index) + ' '; }
     var conds = [];
     function rx(re, fn) { var mm = p.match(re); if (mm) { conds.push(fn(mm)); p = p.replace(re, ' '); } }
     rx(/ with flying /, function () { return function (x) { return kwOn(x, 'flying'); }; });
@@ -236,6 +234,8 @@
     rx(/ with power (\d+) or less /, function (mm) { return function (x) { return pw(x) <= +mm[1]; }; });
     rx(/ with mana value (\d+) or less /, function (mm) { return function (x) { return (Number(x.card.cmc) || 0) <= +mm[1]; }; });
     rx(/ with mana value (\d+) or greater /, function (mm) { return function (x) { return (Number(x.card.cmc) || 0) >= +mm[1]; }; });
+    if ((m = p.match(/ (?:you control|that you control) $/))) { ctl = 'you'; p = p.slice(0, m.index) + ' '; }
+    else if ((m = p.match(/ (?:you don't control|you don’t control|an opponent controls|your opponents control|target opponent controls|that player controls) $/))) { ctl = 'opp'; p = p.slice(0, m.index) + ' '; }
     var words = p.trim().split(' ').filter(Boolean), types = [], ok2 = true;
     words.forEach(function (w) {
       var mm;
@@ -509,6 +509,8 @@
      ============================================================ */
   var RX_SEARCH = /search your library for (?:(up to (?:one|two|three|four|x) |an? |one |two |three )?)((?:basic )?(?:land|forest|island|plains|swamp|mountain|creature|enchantment|aura|artifact|planeswalker|instant or sorcery|instant|sorcery|[a-z]+)(?: card or gate| or gate)?(?: card)?(?: with mana value (?:\d+) or less)?) ?cards?(?: with mana value (\d+) or less)?(?:, reveal (?:it|them))?(?:,? (?:then )?and )?(?:,? )?put (?:it|that card|them|one of them) (into your hand|onto the battlefield(?: tapped)?)(?:, then shuffle| and shuffle)?/;
   function hSearch(P, w, o, src, card, ctx) {
+    var norm = function (t) { return t.replace(/ cards and\/or (gate|forest|island|plains|swamp|mountain) cards/gi, ' or $1 cards'); };
+    w = norm(w); o = norm(o);                                    /* «basic land cards and/or Gate cards» → «basic land or gate cards» */
     var m = w.match(RX_SEARCH); if (!m) return null;
     if (/\b(?:unless|instead|bargain|kicked|delirium|different|named)\b/.test(w.slice(m.index, m.index + m[0].length + 80))) return null;
     var cnt = m[1] ? (/^up to /.test(m[1]) ? num(m[1].replace('up to ', '').trim()) : num(m[1].trim())) : 1;
@@ -718,7 +720,7 @@
   /* ============================================================
      10 · girar + contador de aturdimiento
      ============================================================ */
-  var RX_STUN = /tap (up to (one|two|three) |one or two |two )?target ((?:[a-z-]+ )*?creatures?(?: an opponent controls| your opponents control)?)(?:\.\s*|,? and |,? then )?(?:put (?:a|two) stun counters? on (?:it|each of them|them|each))?(?=[.;]|$)/;
+  var RX_STUN = /tap (up to (one|two|three) |one or two |two )?target ((?:[a-z-]+ )*?(?:creatures?|artifacts?)(?: (?:and\/or|or) (?:creatures?|artifacts?))?(?: an opponent controls| your opponents control)?)(?:\.\s*|,? and |,? then )?(?:put (?:a|two) stun counters? on (?:it|each of them|them|each))?(?=[.;]|$)/;
   function hStun(P, w, o, src, card, ctx) {
     var m = w.match(RX_STUN); if (!m) return null;
     var hasStun = /stun counter/.test(w);
@@ -952,9 +954,110 @@
     return (clause.charAt(0).toUpperCase() + clause.slice(1) + '. ' + rest).trim();
   }
 
+
+  /* ============================================================
+     15 · contadores -1/-1 y de escudo · «owner puts it on top/bottom» ·
+          «has base power and toughness» · «untap all» · reanimación masiva ·
+          varias criaturas que hacen daño igual a su fuerza
+     ============================================================ */
+  var RX_CTR = /put (a|an|one|two|three|four|five|six|seven|\d+) (shield|-1\/-1|\+1\/\+1) counters? on target ((?:[a-z-]+ )*?creature(?: you control| an opponent controls| you don't control)?)(?=[.;]|$)/;
+  function hCounterOn(P, w, o, src, card, ctx) {
+    var m = w.match(RX_CTR); if (!m) return null;
+    var n = num(m[1]) || 1, kind = m[2];
+    var pf = nounPred(m[3]); if (!pf) return null;
+    var pool = poolOf(P, pf, src, 'target');
+    var good = kind === 'shield' || kind === '+1/+1';
+    pickOne(P, pool, src, good ? function (pr) { return (pr[0] === P ? 100 : -100) + val(pr); } : function (pr) { return (pr[0] !== P ? 100 : -100) + (th(pr[1]) <= n ? 50 : 0) + val(pr); }, function (pr) {
+      var x = pr[1];
+      if (kind === 'shield') x.shield = (x.shield || 0) + n;
+      else if (kind === '+1/+1') { try { addCtr(x, n); } catch (e) { x.ctr = (x.ctr || 0) + n; } }
+      else { var cancel = Math.min(x.ctr || 0, n); x.ctr = (x.ctr || 0) - cancel; x.mctr = (x.mctr || 0) + (n - cancel); }
+      say(T('ctr', { c: src, t: nm(x), n: n, k: kind }), P); redraw();
+    });
+    return cut(o, w, m);
+  }
+  var RX_TUCK = /target ((?:[a-z-]+ )*?(?:permanent|creature))(?:['’]s owner| owner) puts it on (?:their choice of )?(?:the )?(top or bottom|top|bottom) of their library/;
+  function hTuck(P, w, o, src, card, ctx) {
+    var m = w.match(RX_TUCK) || w.match(/the owner of target ((?:[a-z-]+ )*?(?:permanent|creature))(?: or [a-z]+)? puts it on (?:their choice of )?(?:the )?(top or bottom|top|bottom) of their library/);
+    if (!m) { m = w.match(/target ((?:[a-z-]+ )*?(?:permanent|creature))['’]s owner puts it on (?:their choice of )?(?:the )?(top or bottom|top|bottom) of their library/); }
+    if (!m) return null;
+    var pf = nounPred(m[1]); if (!pf) return null;
+    var pool = poolOf(P, pf, src, 'target');
+    pickOne(P, pool, src, function (pr) { return (pr[0] !== P ? 100 : -100) + val(pr); }, function (pr) {
+      var S = pr[0], x = pr[1];
+      S.bf = S.bf.filter(function (y) { return y !== x; });
+      if (!x.token && !x._cmd) { if (m[2] === 'bottom') S.lib.push(x.name); else S.lib.unshift(x.name); }
+      say(T('tuck', { c: src, t: nm(x), w: m[2] === 'bottom' ? T('bottom') : T('top') }), P); redraw();
+    });
+    return cut(o, w, m);
+  }
+  var RX_BASEPT = /(?:until end of turn,\s*)?target ((?:[a-z-]+ )*?creature(?: you control| an opponent controls)?) has base power and toughness (\d+)\/(\d+)(?: and gains? ((?:[a-z ,]+?)))?(?: until end of turn)?(?=[.;]|$)/;
+  function hBasePT(P, w, o, src, card, ctx) {
+    var m = w.match(RX_BASEPT); if (!m) return null;
+    var pf = nounPred(m[1]); if (!pf) return null;
+    var kws = parseKws(m[4]);
+    var pool = poolOf(P, pf, src, 'target');
+    pickOne(P, pool, src, function (pr) { return (pr[0] === P ? 100 : -100) + val(pr); }, function (pr) {
+      var x = pr[1], a = +m[2] - pw(x), b = +m[3] - th(x);
+      addTemp(x, a, b); giveKw(x, kws);
+      say(T('basept', { c: src, t: nm(x), p: m[2], u: m[3] }), P); redraw();
+    });
+    return cut(o, w, m);
+  }
+  function hUntapAll(P, w, o, src, card, ctx) {
+    var m = w.match(/untap all (creatures|permanents|lands|artifacts) you control/); if (!m) return null;
+    var pf = nounPred(m[1].replace(/s$/, ''));
+    (P.bf || []).forEach(function (x) { if (x.tapped && (!pf || pf(x, P, P))) x.tapped = false; });
+    say(T('untapAll', { c: src }), P); redraw();
+    return cut(o, w, m);
+  }
+  function hMassPut(P, w, o, src, card, ctx) {
+    var m = w.match(/put all ([a-z\/, -]{1,50}?) cards from (all graveyards|your graveyard|each graveyard) onto the battlefield(?: under your control)?/); if (!m) return null;
+    if (/\b(?:unless|if|that share)\b/.test(m[0])) return null;
+    var spec = m[1].trim(), all = m[2] !== 'your graveyard';
+    var from = all ? seats() : [P], n = 0;
+    from.forEach(function (S) {
+      if (!S) return;
+      (S.gy || []).slice().forEach(function (nameX) {
+        var c = cardOf(nameX); if (!c || !matchCard(c, spec)) return;
+        var i = S.gy.indexOf(nameX); if (i < 0) return; S.gy.splice(i, 1);
+        var perm = instantiate(nameX, false, P.deck); perm.summoning = !kwOn(perm, 'haste'); P.bf.push(perm); n++;
+        try { applyTrigger(P, perm, 'etb'); } catch (e) {}
+      });
+    });
+    say(T('massPut', { c: src, n: n }), P); redraw();
+    return cut(o, w, m);
+  }
+  function biteHit(P, me, fo) {
+    var n = pw(me), d = 0;
+    try { d = window.RULES && window.RULES.dealDamage ? window.RULES.dealDamage(P, fo, n, me.card, nm(me), 'spell') : (fo.dmg += n, n); } catch (e) { fo.dmg += n; d = n; }
+    if (d > 0 && kwOn(me, 'deathtouch') && isCrea(fo)) fo.dmg = Math.max(fo.dmg || 0, th(fo));
+    if (kwOn(me, 'lifelink') && d > 0) { try { window.RULES.gainLife(P, d); } catch (e) { P.life += d; } }
+    say(T('bite', { s: nm(me), n: n, t: nm(fo) }), P);
+  }
+  var RX_BITEN = /(?:tap (one or two|up to two|two) target untapped creatures you control\.\s*they each|up to (one|two) target creatures you control each)\s+deal(?:s)? damage equal to (?:its|their) power to (?:another )?target ((?:[a-z-]+ )*?creature)(?: you don't control| an opponent controls)?(?=[.;]|$)/;
+  function hBiteN(P, w, o, src, card, ctx) {
+    var m = w.match(RX_BITEN); if (!m) return null;
+    var tapIt = !!m[1], cnt = tapIt ? (/one or two|up to two/.test(m[1]) ? 2 : 2) : num(m[2]);
+    var pf = nounPred(m[3] + ' you don\'t control'); if (!pf) return null;
+    var mine = poolOf(P, function (x, S) { return S === P && isCrea(x) && (!tapIt || !x.tapped); }, src, 'target');
+    var foes = poolOf(P, function (x, S, Q) { return S !== Q && pf(x, S, Q); }, src, 'target');
+    if (!mine.length || !foes.length) return cut(o, w, m);
+    pickMany(P, mine, cnt, src, val, function (chosen) {
+      if (!chosen.length) return;
+      var total = chosen.reduce(function (a, pr) { return a + pw(pr[1]); }, 0);
+      pickOne(P, foes, src, function (pr) { return (th(pr[1]) - (pr[1].dmg || 0) <= total ? 100 : 0) + val(pr); }, function (fo) {
+        chosen.forEach(function (pr) { if (tapIt) pr[1].tapped = true; });
+        chosen.forEach(function (pr) { biteHit(P, pr[1], fo[1]); });
+        redraw();
+      });
+    }, true);
+    return cut(o, w, m);
+  }
+
   /* ---------- orquestador ---------- */
-  var HANDLERS = [hBite, hPump, hDmg, hDig, hSearch, hReturn, hBounce, hDestroy, hLife, hAmass, hKwCounter, hStun, hDouble, hReturnAll, hThreaten, hAdamant];
-  var CUE = /(?:at least three (?:white|blue|black|red|green) mana was spent|\bfights\b|gain control of target [a-z -]*creature|\bdouble (?:target creature|the power)|return all [a-z\/, -]+ cards?[^.]* from your graveyard|\bgets? [+-]|\bgets? -|\bgains? (?:flying|first strike|double strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|\bhave (?:flying|first strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|deals damage equal to|deals damage to [^.]*equal to|deals x damage|look at the top|search your library|from (?:your|a) graveyard|to (?:its owner|their owners)|destroy (?:up to \w+ )?target (?:artifact|enchantment|land|planeswalker|nonland|permanent|nonbasic|tapped land)|where x is|devotion to|life equal to|cards? equal to|\bamass\b|(?:flying|lifelink|deathtouch|vigilance|menace|trample|first strike|hexproof|indestructible) counter|stun counter)/;
+  var HANDLERS = [hBite, hPump, hDmg, hDig, hSearch, hReturn, hBounce, hDestroy, hLife, hAmass, hKwCounter, hStun, hDouble, hReturnAll, hThreaten, hAdamant, hCounterOn, hTuck, hBasePT, hUntapAll, hMassPut, hBiteN];
+  var CUE = /(?:put (?:a|an|one|two|three|four|five|six|seven|\d+) (?:shield|-1\/-1|\+1\/\+1) counters? on target|owner puts it on|has base power and toughness|untap all |put all [a-z ,\/-]+ cards from|deal(?:s)? damage equal to (?:its|their) power|at least three (?:white|blue|black|red|green) mana was spent|\bfights\b|gain control of target [a-z -]*creature|\bdouble (?:target creature|the power)|return all [a-z\/, -]+ cards?[^.]* from your graveyard|\bgets? [+-]|\bgets? -|\bgains? (?:flying|first strike|double strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|\bhave (?:flying|first strike|deathtouch|lifelink|vigilance|trample|haste|reach|menace|hexproof|indestructible)|deals damage equal to|deals damage to [^.]*equal to|deals x damage|look at the top|search your library|from (?:your|a) graveyard|to (?:its owner|their owners)|destroy (?:up to \w+ )?target (?:artifact|enchantment|land|planeswalker|nonland|permanent|nonbasic|tapped land)|where x is|devotion to|life equal to|cards? equal to|\bamass\b|(?:flying|lifelink|deathtouch|vigilance|menace|trample|first strike|hexproof|indestructible) counter|stun counter)/;
 
   function runHandlers(P, text, srcName, card, cx) {
     var orig = clean(text);

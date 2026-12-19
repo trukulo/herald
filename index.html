@@ -25622,6 +25622,7 @@ paintAudit();
 
       String(y.card.oracle||'').replace(/\n/g,' ').split(/\.\s+/).map(x=>x.trim()).filter(Boolean)
 
+        .map(x=>x.replace(/^[A-Z][A-Za-z' ]{2,22}\s[—–]\s+(?=(?:Whenever|When|At the beginning))/,''))   /* palabra de habilidad: «Raid — At the beginning…» */
         .forEach(s=>{if(rx.test(s))out.push([y,s])});
 
     });
@@ -25679,17 +25680,20 @@ paintAudit();
   }
 
   function lifeGainTriggers(P){
-
     if(!P||P._lgTrig)return;
-
     P._lgTrig=true;
-
-    try{runTriggers(P,findTriggers(P,/^whenever you gain life/i))}
-
+    P._lgEvent=(P._lgEvent||0)+1;
+    try{
+      const mine=G.turn===(P===G.you?'you':'ai');
+      const list=findTriggers(P,/^whenever you gain life/i).filter(([y,s])=>{
+        if(!/for the first time during each of your turns/i.test(s))return true;
+        if(!mine||y._lgFirst===G.turnNo)return false;       /* «la primera vez en cada uno de tus turnos» */
+        y._lgFirst=G.turnNo;return true;
+      });
+      runTriggers(P,list);
+    }
     finally{P._lgTrig=false}
-
   }
-
   function drawTriggers(P,second){
 
     const rx=second
@@ -25698,10 +25702,10 @@ paintAudit();
 
       :/^whenever you draw (a card|one or more cards)/i;
 
-    runTriggers(P,findTriggers(P,rx));
-
+    /* rules_drawtrig ya paga estos efectos (contador, molienda, vida, +N/+N, lealtad): se saltan aquí para no cobrarlos dos veces */
+    const dup=s=>{try{return !!(window.RULES_DRAWTRIG&&window.RULES_DRAWTRIG.handles&&window.RULES_DRAWTRIG.handles(effectText(s)))}catch(e){return false}};
+    runTriggers(P,findTriggers(P,rx).filter(([y,s])=>second||!dup(s)));
   }
-
   function attackTriggers(P){
 
     if(!P)return;
@@ -25736,7 +25740,7 @@ paintAudit();
 
     const prev=G._src,prevCard=G._srcCard;
 
-    const before=P?P.life:0;
+    const before=P?P.life:0;const lgEv0=P?(P._lgEvent||0):0;
 
     let r;
 
@@ -25746,7 +25750,7 @@ paintAudit();
 
     finally{G._src=prev;G._srcCard=prevCard}
 
-    if(P&&P.life>before)lifeGainTriggers(P);
+    if(P&&P.life>before&&(P._lgEvent||0)===lgEv0)lifeGainTriggers(P);
 
     return r;
 
@@ -30825,7 +30829,7 @@ setTimeout(()=>{if(typeof cmdBackfillBasicArt==='function')cmdBackfillBasicArt()
 
 <script id="lib-gy" src="js/lib_gy.js?v=20261211c"></script>
 
-<script id="forge-compat" src="js/forge_compat.js?v=20261212a"></script>
+<script id="forge-compat" src="js/forge_compat.js?v=20261219a"></script>
 
   <script id="net-cache" src="js/net_cache.js"></script>
 
@@ -32603,7 +32607,7 @@ body.playing #soloBar{display:flex}
 
 <style id="rules-core-css">@import url("css/rules_core.css?v=20261130h");</style>
 
-<script id="rules-core" src="js/rules_core.js?v=20261215b"></script>
+<script id="rules-core" src="js/rules_core.js?v=20261219a"></script>
 
 <script src="js/print_sheet.js?v=20261201a"></script>
 
@@ -35183,7 +35187,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script src="js/herald_polish.js?v=20261206d"></script>
 <script src="js/herald_rules_fix.js?v=20261215b"></script>
 <script src="js/rules_sets.js?v=20261210a"></script>
-<script src="js/rules_sets2.js?v=20261210a"></script>
+<script src="js/rules_sets2.js?v=20261219a"></script>
 <script src="js/rules_sets3.js?v=20261210b"></script>
 <script src="js/rules_targets.js?v=20261210c"></script>
 <style id="rules-sets4-css">@import url("css/rules_sets4.css?v=20261210b");</style>
@@ -35200,7 +35204,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="rules-sets9-css">@import url("css/rules_sets9.css?v=20261210b");</style>
 <script src="js/rules_sets9.js?v=20261210b"></script>
 <script id="rules-replace" src="js/rules_replace.js?v=20261210d"></script>
-<script id="rules-banish" src="js/rules_banish.js?v=20261210g"></script>
+<script id="rules-banish" src="js/rules_banish.js?v=20261219a"></script>
 <script id="rules-blight" src="js/rules_blight.js?v=20261212b"></script>
 <script id="rules-dropkick" src="js/rules_dropkick.js?v=20261212b"></script>
 <script id="rules-bombardment" src="js/rules_bombardment.js?v=20261212b"></script>
@@ -35209,7 +35213,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script id="rules-activate" src="js/rules_activate.js?v=20261210c"></script>
 <script id="rules-proto" src="js/rules_proto.js?v=20261210b"></script>
 <script id="rules-neo-dtk" src="js/rules_neo_dtk.js?v=20261213b"></script>
-<script id="rules-drawtrig" src="js/rules_drawtrig.js?v=20261213a"></script>
+<script id="rules-drawtrig" src="js/rules_drawtrig.js?v=20261219a"></script>
 <script id="rules-cond" src="js/rules_cond.js?v=20261213a"></script>
 <script id="rules-static" src="js/rules_static.js?v=20261213b"></script>
 <script id="rules-neo-stx" src="js/rules_neo_stx.js?v=20261213a"></script>
@@ -35262,7 +35266,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="pt-tags-css">@import url("css/pt_tags.css?v=20261215a");</style>
 <script id="pt-tags" src="js/pt_tags.js?v=20261215a"></script>
 <script id="herald-mass" src="js/herald_mass.js?v=20261215b"></script>
-<script id="rules-mono" src="js/rules_mono.js?v=20261218a"></script>
-<script id="rules-evergreen" src="js/rules_evergreen.js?v=20261218a"></script>
+<script id="rules-mono" src="js/rules_mono.js?v=20261219a"></script>
+<script id="rules-evergreen" src="js/rules_evergreen.js?v=20261219a"></script>
 <style id="ux-pro-css">@import url("css/ux_pro.css?v=20261213a");</style>
 <script id="ux-pro" src="js/ux_pro.js?v=20261213a"></script>

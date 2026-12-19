@@ -229,16 +229,29 @@ def set_schedule(page, schedule):
 
 
 def wait_upload_complete(page, timeout=1200):
+    """Espera a que la subida termine. Devuelve (ok, url).
+    ok es True si aparece el texto de subida hecha O si el dialogo ya se cerro
+    (por ejemplo, cuando la programacion se guarda sola). La url se lee
+    durante la espera, porque el dialogo puede desaparecer al terminar."""
     end = time.time() + timeout
+    url = None
     while time.time() < end:
         try:
+            if url is None:
+                url = find_video_url(page)
             text = page.locator("body").inner_text(timeout=2000)
         except Exception:
             text = ""
-        if re.search(r"Subida completada|Upload complete|Empezar[aá] a procesarse", text, re.I):
-            return True
+        if re.search(r"Subida completada|Upload complete|Empezar[aá] a procesarse|"
+                     r"V[ií]deo subido|Video uploaded|Procesando|Processing", text, re.I):
+            return True, url
+        try:
+            if page.locator("ytcp-uploads-dialog").count() == 0:
+                return True, url
+        except Exception:
+            pass
         time.sleep(3)
-    return False
+    return False, url
 
 
 def upload(args):
@@ -246,6 +259,26 @@ def upload(args):
     if not os.path.isfile(video):
         sys.exit("No existe el video: " + video)
     meta, file_tags = read_youtube_txt(video)
+    if getattr(args, "meta", None):
+        p = os.path.join(os.path.dirname(os.path.abspath(args.meta)),
+                         os.path.basename(args.meta))
+        # Read a youtube.txt-style file given explicitly.
+        lines = open(p, encoding="utf-8").read().replace("\r\n", "\n").split("\n")
+        sections = {}
+        cur = None
+        for ln in lines:
+            s = ln.strip()
+            if s in ("TITLE (main)", "TITLE (alternatives)", "DESCRIPTION", "TAGS"):
+                cur = s
+                sections[cur] = []
+            elif cur is not None:
+                sections[cur].append(ln)
+        body = [x for x in sections.get("TITLE (main)", []) if x.strip()]
+        mt = body[0].strip() if body else ""
+        md = "\n".join(sections.get("DESCRIPTION", [])).strip()
+        tags_raw = " ".join(sections.get("TAGS", [])).strip()
+        meta = {"title": mt, "description": md}
+        file_tags = [t.strip() for t in tags_raw.split(",") if t.strip()]
     title = args.title or meta.get("title") or os.path.splitext(os.path.basename(video))[0]
     if args.description_file:
         description = open(args.description_file, encoding="utf-8").read()
@@ -294,7 +327,30 @@ def upload(args):
         page.locator('#title-textarea #textbox').first.fill(title[:100])
         if description:
             page.locator('#description-textarea #textbox').first.fill(description[:5000])
-        # Las etiquetas se omiten: el campo de Studio varia y hacia cerrar el dialogo.
+        # Tags: abrir "Mostrar mas" y rellenar el campo de etiquetas.
+        if tags:
+            try:
+                more = page.locator('#toggle-button').first
+                more.wait_for(state="visible", timeout=10000)
+                more.click(timeout=6000)
+                time.sleep(1.5)
+                ti = page.locator('#tags-container #text-input, #tags-container input[aria-label="Tags"], input[aria-label="Tags"]').first
+                ti.wait_for(state="visible", timeout=10000)
+                ti.scroll_into_view_if_needed(timeout=5000)
+                ti.click(timeout=5000)
+                time.sleep(0.4)
+                page.keyboard.type(", ".join(tags)[:495] + ",", delay=20)
+                time.sleep(0.8)
+                page.keyboard.press("Enter")
+                time.sleep(1.2)
+                page.keyboard.press("Tab")
+                time.sleep(0.8)
+                chips = page.locator('#tags-container ytcp-chip').count()
+                print("Etiquetas puestas: %d (%d visibles)" % (len(tags), chips), flush=True)
+                if chips == 0:
+                    print("Aviso: el campo de etiquetas no muestra chips", flush=True)
+            except Exception as e:
+                print("Aviso: no se pudieron poner las etiquetas:", str(e)[:140], flush=True)
         # Made for kids -> No
         try:
             kid = page.locator('tp-yt-paper-radio-button[name="VIDEO_MADE_FOR_KIDS_NOT_MFK"]').first
@@ -346,15 +402,21 @@ def upload(args):
 
         # 6. Wait for the upload, capture the link and save/publish/schedule.
         print("Subiendo... esperando a que termine la subida.", flush=True)
-        wait_upload_complete(page, timeout=min(args.timeout, 1200))
-        url = find_video_url(page)
-        click_first(
-            page,
-            ['#done-button', 'ytcp-button:has-text("Save")', 'ytcp-button:has-text("Publish")',
-             'ytcp-button:has-text("Guardar")', 'ytcp-button:has-text("Publicar")',
-             'ytcp-button:has-text("Programar")'],
-            desc="boton Save/Publish/Programar",
-        )
+        done, url = wait_upload_complete(page, timeout=min(args.timeout, 1200))
+        print("Subida terminada: %s" % done, flush=True)
+        if url is None:
+            url = find_video_url(page)
+        # Si el dialogo ya se cerro (la programacion quedo guardada), no hay
+        # boton que pulsar. Solo se pulsa si sigue visible.
+        btn = page.locator('#done-button').first
+        try:
+            visible = btn.count() > 0 and btn.is_visible(timeout=3000) and btn.is_enabled(timeout=1000)
+        except Exception:
+            visible = False
+        if visible:
+            btn.click(timeout=15000)
+        else:
+            print("El dialogo ya estaba cerrado; no hace falta pulsar el boton.", flush=True)
         time.sleep(5)
         try:
             tail = page.locator("body").inner_text()[-900:].replace(chr(10), " | ")
@@ -366,10 +428,12 @@ def upload(args):
         print("Privacidad:", privacy)
         print("Titulo:", title)
         if url:
+            entry = {"video": video, "title": title, "url": url,
+                     "privacy": privacy, "at": time.strftime("%Y-%m-%d %H:%M:%S")}
+            if args.schedule:
+                entry["scheduled"] = args.schedule + " Europe/Madrid"
             with open(os.path.join(HERE, "youtube_uploads.jsonl"), "a", encoding="utf-8") as f:
-                f.write(json.dumps({"video": video, "title": title, "url": url,
-                                    "privacy": privacy, "at": time.strftime("%Y-%m-%d %H:%M:%S")},
-                                   ensure_ascii=False) + "\n")
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
         time.sleep(2)
         ctx.close()
         return 0 if url else 2
@@ -388,6 +452,7 @@ def main():
     up.add_argument("--tags", help="Separadas por coma")
     up.add_argument("--privacy", choices=["private", "unlisted", "public"], default="private")
     up.add_argument("--schedule", help="Fecha y hora local del canal: YYYY-MM-DD HH:MM. Ej: 2026-12-20 08:00")
+    up.add_argument("--meta", help="Archivo youtube.txt con TITLE, DESCRIPTION y TAGS")
     up.add_argument("--timeout", type=int, default=3600)
     up.add_argument("--headless", action="store_true", help="Sin ventana de Chrome")
     args = ap.parse_args()

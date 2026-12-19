@@ -962,3 +962,33 @@ h1, h2 { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
 }
 .ww-pt.buffed { color: #8dff9e; border-color: #6dff8f; background: rgba(10, 40, 20, .92); }
 .ww-pt.debuffed { color: #ff9b8f; border-color: #ff6b5e; background: rgba(45, 12, 10, .92); }
+
+/* Battlefield: every player's cards stay in ONE row across the full width.
+   When the row is too wide, cards shrink and pack together (fitLaneRows). */
+.ww-field { flex-wrap: nowrap !important; }
+.ww-lanes {
+  display: flex; gap: 8px; align-items: flex-end; width: 100%;
+}
+.ww-lane {
+  flex-wrap: nowrap !important; min-width: 0; align-items: flex-end;
+  overflow: visible; justify-content: center;
+}
+.ww-lane-creatures { flex: 1 1 0; min-width: 0; }
+.ww-lane-lands { flex: 0 1 auto; max-width: 30%; justify-content: flex-start; }
+.ww-lane-others { flex: 0 1 auto; max-width: 22%; justify-content: flex-end; }
+.ww-lane-row {
+  display: flex; flex-wrap: nowrap; align-items: flex-end; gap: 6px;
+  flex: 0 0 auto; transform-origin: center bottom;
+  transition: transform .18s ease;
+}
+.ww-lane.tight .ww-lane-row { gap: 3px; }
+.ww-lane-row.scaled .ww-card.tapped { margin-left: 10px; margin-right: 10px; }
+.ww-lane-row.scaled .ww-tags { display: none; }
+
+/* Keep the stage and the battlefield inside the central column: the rows
+   shrink inside their lane instead of widening the whole table. */
+.ww-stage { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ww-arena { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ww-table-area { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.ww-field { width: 100%; min-width: 0; }
+.ww-lanes { width: 100%; min-width: 0; max-width: 100%; }

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '20261216b';
+  var VERSION = '20261219a';
   var DATA_URL = 'data/war/worlds.json';
   var BASE_MS = 2600;
 
@@ -249,20 +249,36 @@
   function buildTable() {
     var box = $('#wwTable');
     box.innerHTML = '';
-    state.data.standings.forEach(function (s, i) {
-      var li = el('li');
-      li.dataset.code = s.code;
-      li.innerHTML = '<span class="pos">' + (i + 1) + '</span>' +
-        '<span class="nm">' + s.player + '<span class="st">' + s.set + '</span></span>' +
-        '<span class="pts">' + s.points + '</span>';
-      box.appendChild(li);
+    ['A', 'B'].forEach(function (g) {
+      var head = el('li', 'ww-group');
+      head.innerHTML = '<span class="nm"><b>Group ' + g + '</b><span class="st">Wins first · fewest games lost breaks a tie</span></span>';
+      box.appendChild(head);
+      state.data.standings.filter(function (s) { return s.group === g; }).forEach(function (s) {
+        var li = el('li');
+        li.dataset.code = s.code;
+        li.innerHTML = '<span class="pos">' + (s.rank || 0) + '</span>' +
+          '<span class="nm">' + s.player + '<span class="st">' + s.set +
+          ' · ' + (s.wins || 0) + ' wins · ' + (s.game_losses || 0) + ' games lost</span></span>' +
+          '<span class="pts">' + (s.wins || 0) + '</span>';
+        box.appendChild(li);
+      });
     });
   }
 
   function buildBracket() {
     var box = $('#wwBracket');
     var rounds = state.data.rounds;
-    var html = '<div class="row"><b>Semi-finals</b>';
+    var html = '';
+    var qfs = state.data.playoffs.quarters || [];
+    if (qfs.length) {
+      html += '<div class="row"><b>Quarter-finals</b>';
+      qfs.forEach(function (id) {
+        var m = state.data.matches.filter(function (x) { return x.id === id; })[0];
+        html += '<div>' + m.a.name + ' vs ' + m.b.name + '</div>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="row"><b>Semi-finals</b>';
     state.data.playoffs.semis.forEach(function (id) {
       var m = state.data.matches.filter(function (x) { return x.id === id; })[0];
       html += '<div>' + m.a.name + ' vs ' + m.b.name + '</div>';
@@ -271,13 +287,14 @@
     var f = state.data.matches.filter(function (x) { return x.id === state.data.playoffs.final; })[0];
     html += '<div class="row"><b>Final</b><div>' + f.a.name + ' vs ' + f.b.name + '</div></div>';
     html += '<div class="row"><b>Champion</b><div>' + state.data.champion + '</div></div>';
-    html += '<div class="row"><b>' + rounds.length + ' Swiss rounds</b><div>' +
+    html += '<div class="row"><b>Two groups of 6 · ' + rounds.length + ' round-robin rounds</b><div>' +
       state.data.format + '</div></div>';
     box.innerHTML = html;
   }
 
   function label(m) {
-    var stage = m.round === 'SF' ? 'Semi-final' : m.round === 'F' ? 'Final' : 'Round ' + m.round;
+    var stage = m.round === 'QF' ? 'Quarter-final' : m.round === 'SF' ? 'Semi-final' : m.round === 'F' ? 'Final' :
+      ('Round ' + m.round + (m.group ? ' · Group ' + m.group : ''));
     return stage + ' · ' + m.a.world.toUpperCase() + ' vs ' + m.b.world.toUpperCase();
   }
 
@@ -307,7 +324,8 @@
     var m = state.match;
     var box = $('#wwVeto');
     if (!m || !box) return;
-    var veto = m.veto || {};
+    var g = (m.games && (m.games[state.gameIndex] || m.games[0])) || {};
+    var veto = g.veto || {};
     var sc = state.liveScore || [0, 0];
     var turnPill = '<span id="wwTurn">' + (state.turn ? 'Turn ' + state.turn : 'Turn \u2014') + '</span>';
     box.innerHTML = veto.a
@@ -356,6 +374,40 @@
     var qRole = $('#wwRole'); if (qRole) qRole.textContent = 'play-by-play';
     var qBar = $('#wwBar'); if (qBar) qBar.style.width = '0%';
     state.index = 0;
+  }
+
+  function commandBox(side) {
+    return document.getElementById('wwCommand' + String(side).toUpperCase());
+  }
+
+  function removeCommandLand(side) {
+    var box = commandBox(side);
+    if (!box) return;
+    var l = box.querySelector('.ww-land');
+    if (l) l.parentNode.removeChild(l);
+  }
+
+  function removeCommandHerald(side) {
+    var box = commandBox(side);
+    if (!box) return;
+    var h = box.querySelector('.ww-herald');
+    if (h) h.parentNode.removeChild(h);
+  }
+
+  function restoreCommandHerald(side) {
+    var box = commandBox(side);
+    if (!box || box.querySelector('.ww-herald')) return;
+    var s = state.sides && state.sides[side];
+    var herald = s && s.herald;
+    var img = document.createElement('img');
+    img.src = (herald && herald.img) || HERALD_IMG;
+    img.alt = (herald && herald.name) || 'Herald of Eternal Dawn';
+    img.title = img.alt;
+    img.className = 'ww-herald';
+    img.loading = 'lazy';
+    var lands = box.querySelectorAll('.ww-land');
+    if (lands.length) box.insertBefore(img, lands[lands.length - 1]);
+    else box.appendChild(img);
   }
 
   function markLive() {
@@ -531,6 +583,12 @@
     state.gameIndex = index;
     state.liveScore = seriesScore(index);
     state.turn = null;
+    var GA = $('#wwA'), GB = $('#wwB');
+    if (GA && GB && state.data && g.a && g.b) {
+      var ewa = worldOf(g.a.world), ewb = worldOf(g.b.world);
+      $('.ww-name span', GA).textContent = (ewa ? ewa.set : '') + ' · ' + g.a.pair;
+      $('.ww-name span', GB).textContent = (ewb ? ewb.set : '') + ' · ' + g.b.pair;
+    }
     renderVeto();
     state.sides = { a: null, b: null };
     state.seen = { a: {}, b: {} };
@@ -697,6 +755,12 @@
       var laneLands = el('div', 'ww-lane ww-lane-lands');
       var laneCreatures = el('div', 'ww-lane ww-lane-creatures');
       var laneOthers = el('div', 'ww-lane ww-lane-others');
+      var rowLands = el('div', 'ww-lane-row');
+      var rowCreatures = el('div', 'ww-lane-row');
+      var rowOthers = el('div', 'ww-lane-row');
+      laneLands.appendChild(rowLands);
+      laneCreatures.appendChild(rowCreatures);
+      laneOthers.appendChild(rowOthers);
       lanes.appendChild(laneLands);
       lanes.appendChild(laneCreatures);
       lanes.appendChild(laneOthers);
@@ -715,7 +779,7 @@
           if (i < tappedCount) tile.classList.add('tapped');
           stack.appendChild(tile);
         }
-        laneLands.appendChild(stack);
+        rowLands.appendChild(stack);
       });
       var creatureIdx = 0;
       var tapped = {};
@@ -750,12 +814,38 @@
           }
           creatureIdx += 1;
         }
-        if (other) laneOthers.appendChild(n);
-        else laneCreatures.appendChild(n);
+        if (other) rowOthers.appendChild(n);
+        else rowCreatures.appendChild(n);
       });
+      fitLaneRows(box);
     });
     state.animAtk = null;
     state.animBlk = null;
+  }
+
+  /* One single row per player: if the cards do not fit at full size, shrink
+     the whole row (and tighten gaps) instead of wrapping to a second row. */
+  function fitLaneRows(box) {
+    if (!box) return;
+    var rows = box.querySelectorAll('.ww-lane-row');
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var lane = row.parentNode;
+      if (!lane) continue;
+      row.style.transform = '';
+      row.classList.remove('scaled');
+      lane.classList.remove('tight');
+      var avail = lane.clientWidth;
+      var natural = row.scrollWidth;
+      if (!avail || !natural) continue;
+      if (natural > avail) {
+        var scale = avail / natural;
+        if (scale < 0.32) scale = 0.32;
+        row.style.transform = 'scale(' + scale.toFixed(4) + ')';
+        row.classList.add('scaled');
+        if (scale < 0.82) lane.classList.add('tight');
+      }
+    }
   }
 
   function handNode(c) {
@@ -945,6 +1035,7 @@
       var colour = takeLandFromHand(side, fallback, ev.color);
       s.lands.push(colour);
       state.lands[side] = s.lands.length;
+      if (ev.cmd) removeCommandLand(side);
       var lc = landCard(colour);
       explainCard(lc, { k: 'land' }, line, side);
     } else if (ev.k === 'creature' && ev.card) {
@@ -954,6 +1045,7 @@
       c.tempP = 0; c.tempT = 0;
       s.field.push(c);
       state.field[side].push(ev.card);
+      if (ev.herald) removeCommandHerald(side);
       explainCard(c.card, ev, line, side);
       firstPlayZoom(c.card, ev, line, side);
     } else if (ev.k === 'draw' && ev.card) {
@@ -980,7 +1072,8 @@
         if (state.tapped && state.tapped[other] && state.tapped[other][ev.target] > 0) {
           state.tapped[other][ev.target] -= 1;
         }
-        so.exile.push(cardInfo(ev.target, { img: ev.timg }));
+        if (ev.cmd) restoreCommandHerald(other);
+        else so.exile.push(cardInfo(ev.target, { img: ev.timg }));
       }
       explainCard(cardInfo(ev.card, ev), ev, line, side);
       firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
@@ -994,11 +1087,12 @@
       }
       if (ev.target) {
         for (var bi = 0; bi < s.field.length; bi++) {
-          if (s.field[bi].name === ev.target) { s.hand.unshift(s.field.splice(bi, 1)[0]); break; }
+          if (s.field[bi].name === ev.target) { s.field.splice(bi, 1); if (!ev.cmd) s.hand.unshift(cardInfo(ev.target, { img: ev.timg })); break; }
         }
         if (state.tapped && state.tapped[side] && state.tapped[side][ev.target] > 0) {
           state.tapped[side][ev.target] -= 1;
         }
+        if (ev.cmd) restoreCommandHerald(side);
       }
       explainCard(cardInfo(ev.card, ev), ev, line, side);
       firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
@@ -1023,7 +1117,12 @@
     } else if (ev.k === 'die' && ev.card) {
       sfx('die');
       for (var j = 0; j < s.field.length; j++) {
-        if (s.field[j].name === ev.card) { s.field.splice(j, 1); s.gy += 1; s.graveyard.push(cardInfo(ev.card, ev)); break; }
+        if (s.field[j].name === ev.card) {
+          s.field.splice(j, 1); s.gy += 1;
+          if (ev.cmd) restoreCommandHerald(side);
+          else s.graveyard.push(cardInfo(ev.card, ev));
+          break;
+        }
       }
       if (state.tapped && state.tapped[side] && state.tapped[side][ev.card] > 0) {
         state.tapped[side][ev.card] -= 1;

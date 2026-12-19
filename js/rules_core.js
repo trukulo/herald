@@ -1896,6 +1896,7 @@
     let total = 0;
     String(oracle || '').replace(/\n/g, ' ').split(/\.\s+/).forEach(s => {
       if (!/whenever (?:a|another|one or more) creatures?\b/i.test(s)) return;
+      if (/^alliance\b/i.test(s.trim())) return;      /* Alliance lo resuelve rules_more.js: no se cuenta dos veces */
       /* una criatura del rival no la ve este gancho: se dispara con el dueño */
       if (/\b(?:an?|each) opponent controls\b/i.test(s)) return;
       const eff = s.replace(/^[^,]*,\s*/, '');

@@ -7,7 +7,7 @@ summoning sickness, combat, blocking, first strike, flying/reach, trample,
 deathtouch, lifelink, vigilance, haste, tokens, removal, burn, pump, draw,
 lifegain, drain, auras/equipment and simple ETB effects.
 
-The engine is deterministic.  It plays the five Swiss rounds plus top four
+The engine is deterministic.  It plays two groups of six (round robin) plus top eight
 and final again; the final champion can therefore change.
 
 Usage: python tools/war/legal_engine.py
@@ -514,12 +514,19 @@ class CardDB:
         # Removal / bounce / exile effects.  Bouncing a permanent you control is
         # not removal of an opponent's creature.
         bounce = re.search(r"return target ([^.]*?) to (?:its|their) owner'?s hand", low)
+        # Exile a card from a graveyard (not a creature on the battlefield).
+        gy = re.search(r"exile (?:up to (?:one|two) )?target ((?:[\w-]+ )*?)card from (?:a|your|an opponent's|target opponent's|target player's) graveyard", low)
+        if gy:
+            filt = gy.group(1).strip()
+            types = [tname for tname in ("creature", "artifact", "enchantment", "instant", "sorcery", "land", "planeswalker", "nonland")
+                     if tname in filt]
+            ops.append({"t": "gy_exile", "types": types})
         if bounce:
             clause = bounce.group(1)
             if "you control" not in clause:
                 ops.append({"t": "remove", "how": "bounce"})
             # Bouncing your own permanent is not removal of an opponent's card.
-        elif (re.search(r"(?:destroy|exile) target (?:attacking, blocking, or tapped )?(?:creature|token creature|nontoken creature)", low) \
+        elif not gy and (re.search(r"(?:destroy|exile) target (?:attacking, blocking, or tapped )?(?:creature|token creature|nontoken creature)", low) \
                 or re.search(r"(?:destroy|exile) target creature", low) \
                 or re.search(r"exile target creature", low) \
                 or re.search(r"exile target nonland permanent", low) \
@@ -840,15 +847,89 @@ class Player:
         self.pool = []
         self.decked = False
         self.uid = 0
-        # 40-card deck: all 24 nonland cards of the two colours, 8 basics each.
+        # Herald protocol (index.html, Protocolo de Heraldo):
+        # 40-card deck from two packs (24 nonland + 8 basics per colour).
+        # Set aside one basic of each colour face up in the command zone
+        # (playable; uses the land drop), and one creature as the heraldo
+        # face down in the command zone. Shuffle the other 37 and draw five.
+        basics = {col: 8 for col in pair}
+        nonlands = []
         for col in pair:
-            for card in db.by_world[world][col]:
-                self.library.append(card)
-            for _ in range(8):
+            nonlands.extend(db.by_world[world][col])
+        self.command_lands = []
+        for col in pair:
+            self.command_lands.append({"_land": col, "name": LAND_COLOR[col]})
+            basics[col] -= 1
+        best = None
+        for card in nonlands:
+            if not card.get("is_creature"):
+                continue
+            key = (card.get("cmc") or 0) * 2 + (card.get("pow") or 0) + (card.get("tou") or 0)
+            if best is None or key > best[0] or (key == best[0] and card["name"] < best[1]["name"]):
+                best = (key, card)
+        self.herald = best[1] if best else None
+        self.herald_in_command = bool(self.herald)
+        self.herald_casts = 0
+        if self.herald is not None:
+            nonlands = [c for c in nonlands if c is not self.herald]
+        for card in nonlands:
+            self.library.append(card)
+        for col in pair:
+            for _ in range(basics[col]):
                 self.library.append({"_land": col, "name": LAND_COLOR[col]})
         self.rng.shuffle(self.library)
-        for _ in range(7):
+        for _ in range(5):
             self.draw()
+        self.mulligan()
+
+    def herald_cost(self):
+        """Each cast from the command zone costs {2} more than the previous one."""
+        generic, pips = self.herald.get("cost") or (0, {})
+        return generic + 2 * self.herald_casts, dict(pips)
+
+    def mulligan(self):
+        """Mulligan de 5: a new hand draws 5 and puts one card on the bottom."""
+        for _ in range(2):
+            lands = len(self.lands_in_hand())
+            spells = self.nonland_hand()
+            ones = [c for c in spells if (c.get("cmc") or 0) <= 1]
+            twos = [c for c in spells if (c.get("cmc") or 0) <= 2]
+            keep = False
+            if 2 <= lands <= 4 and spells:
+                keep = True
+            elif lands == 1 and len(ones) >= 2:
+                keep = True
+            elif lands == 0 and len(twos) >= 4:
+                keep = True
+            if keep:
+                break
+            self.library.extend(self.hand)
+            self.hand = []
+            self.rng.shuffle(self.library)
+            for _ in range(5):
+                self.draw()
+            lands_now = self.lands_in_hand()
+            victim = None
+            if len(lands_now) > 3:
+                victim = next(c for c in self.hand if c.get("_land"))
+            else:
+                spells2 = self.nonland_hand()
+                if spells2:
+                    victim = max(spells2, key=lambda c: ((c.get("cmc") or 0), c.get("name", "")))
+                elif self.hand:
+                    victim = self.hand[0]
+            if victim is not None and victim in self.hand:
+                self.hand.remove(victim)
+                self.library.insert(0, victim)
+
+    def zone_out(self, card):
+        """A card leaving the battlefield goes to the graveyard, except the
+        heraldo: if it would go anywhere else, it returns to the command zone."""
+        if self.herald is not None and card is self.herald:
+            self.herald_in_command = True
+            return "command"
+        self.graveyard.append(card)
+        return "graveyard"
 
     def draw(self, log_list=None):
         if not self.library:
@@ -1171,13 +1252,14 @@ class Game:
                 cands = [c for c in cands if self.unit_pow(c) <= n]
         if not cands:
             return None
-        return max(cands, key=lambda c: (self.unit_pow(c) + self.unit_tou(c), c.name))
+        return max(cands, key=lambda c: (self.unit_value(c), c.name))
 
     def target_own_creature(self, side):
         p = self.players[side]
         if not p.creatures:
             return None
-        return max(p.creatures, key=lambda c: (self.unit_pow(c) + self.unit_tou(c), c.name))
+        return max(p.creatures, key=lambda c: (1 if self._attacker_ready(c) else 0,
+                                               self.unit_value(c), c.name))
 
     def apply_ops(self, side, card, ops, source_kind, etb_target=None, source_unit=None):
         """Apply parsed effects. Returns list of emitted log events (already added)."""
@@ -1186,6 +1268,7 @@ class Game:
         foe = self.players[foe_side]
         events = []
         has_pump = any(o.get("t") == "pump" for o in ops)
+        gy_done = False
 
         def find_source():
             if source_unit is not None and source_unit in p.creatures:
@@ -1206,12 +1289,14 @@ class Game:
                     continue
                 if not self.pay_ward(side, tgt):
                     continue
+                dest = "graveyard"
                 if tgt in foe.creatures:
                     foe.creatures.remove(tgt)
-                    foe.graveyard.append(tgt.card)
+                    dest = foe.zone_out(tgt.card)
                 ev = self.add({"k": "remove", "who": p.name, "card": card["name"],
                                "img": card.get("img", ""), "target": tgt.name,
-                               "timg": tgt.img, "dmg": 0})
+                               "timg": tgt.img, "dmg": 0,
+                               "cmd": dest == "command"})
                 events.append(ev)
             elif kind == "damage":
                 amount = op["n"]
@@ -1236,9 +1321,7 @@ class Game:
                     cands = self.legal_opp_targets(side, card)
                     killable = [c for c in cands if self.unit_tou(c) <= amount or self.is_dead(c)]
                     if killable:
-                        tgt = max(killable, key=lambda c: self.unit_pow(c) + self.unit_tou(c))
-                    elif not op.get("face") and cands:
-                        tgt = max(cands, key=lambda c: self.unit_pow(c) + self.unit_tou(c))
+                        tgt = max(killable, key=lambda c: self.unit_value(c))
                 if tgt is not None and not self.pay_ward(side, tgt):
                     tgt = None
                 if tgt is not None:
@@ -1262,18 +1345,20 @@ class Game:
                 tgt = self.target_opp_creature(side, op)
                 if tgt is not None:
                     foe.creatures.remove(tgt)
-                    foe.graveyard.append(tgt.card)
+                    dest = foe.zone_out(tgt.card)
                     ev = self.add({"k": "remove", "who": p.name, "card": card["name"],
                                    "img": card.get("img", ""), "target": tgt.name,
-                                   "timg": tgt.img, "dmg": 0})
+                                   "timg": tgt.img, "dmg": 0,
+                                   "cmd": dest == "command"})
                     events.append(ev)
             elif kind == "self_sacrifice":
                 if p.creatures:
                     victim = min(p.creatures, key=lambda c: self.unit_pow(c) + self.unit_tou(c))
                     self.kill_creature(victim, events)
             elif kind == "fight":
-                own = self.target_own_creature(side)
-                tgt = self.target_opp_creature(side, op, card)
+                pair = self.fight_pair(side, card)
+                own = pair[0] if pair else None
+                tgt = pair[1] if pair else None
                 if own is not None and tgt is not None and self.pay_ward(side, tgt):
                     pw = self.unit_pow(own)
                     ot = self.unit_pow(tgt)
@@ -1292,9 +1377,12 @@ class Game:
                     if own in p.creatures and self.is_dead(own):
                         self.kill_creature(own, events)
             elif kind == "tap":
-                tgt = self.target_opp_creature(side, op, card)
-                if tgt is not None and self.pay_ward(side, tgt):
-                    tgt.tapped = True
+                cands = [c for c in self.legal_opp_targets(side, card) if not c.tapped]
+                if cands:
+                    tgt = max(cands, key=lambda c: (self.unit_pow(c) > 0,
+                                                    self.unit_value(c), c.name))
+                    if self.pay_ward(side, tgt):
+                        tgt.tapped = True
             elif kind == "untap":
                 tgt = self.target_own_creature(side)
                 if tgt is not None:
@@ -1372,7 +1460,32 @@ class Game:
                     p.draw()
                     if p.decked:
                         break
+            elif kind == "gy_exile":
+                gy_done = False
+                types = op.get("types") or []
+                for pool in (foe.graveyard, p.graveyard):
+                    cands = []
+                    for c in pool:
+                        tl = (c.get("type") or "").lower()
+                        if types and not any(tname in tl for tname in types):
+                            continue
+                        if not c.get("name"):
+                            continue
+                        if "creature" in types and "creature" not in tl:
+                            continue
+                        if "instant" in types and "instant" not in tl and "sorcery" not in tl:
+                            continue
+                        if "nonland" in types and "land" in tl:
+                            continue
+                        cands.append(c)
+                    if cands:
+                        victim = max(cands, key=lambda c: (c.get("cmc") or 0, c.get("name") or ""))
+                        pool.remove(victim)
+                        gy_done = True
+                        break
             elif kind == "gain":
+                if any(o.get("t") == "gy_exile" for o in ops) and not gy_done:
+                    continue
                 p.life += op["n"] + self.life_gain_bonus(side)
             elif kind == "drain":
                 foe.life -= op["n"]
@@ -1401,7 +1514,8 @@ class Game:
                     targets = list(p.creatures)
                 else:
                     n = min(int(op.get("max_targets") or 1), len(p.creatures))
-                    targets = sorted(p.creatures, key=lambda c: (self.unit_pow(c) + self.unit_tou(c), c.name),
+                    targets = sorted(p.creatures, key=lambda c: (1 if self._attacker_ready(c) else 0,
+                                                                  self.unit_value(c), c.name),
                                      reverse=True)[:n]
                 for tgt in targets:
                     if op.get("permanent"):
@@ -1418,7 +1532,12 @@ class Game:
                                             "permanent": bool(op.get("permanent")),
                                             "ctr": targets[0].counters if op.get("permanent") and len(targets) == 1 else 0}))
             elif kind == "debuff":
-                tgt = self.target_opp_creature(side, op, card)
+                dcands = self.legal_opp_targets(side, card)
+                dkill = [c for c in dcands if self.unit_tou(c) <= (op.get("tou") or 0)]
+                if dkill:
+                    tgt = max(dkill, key=lambda c: self.unit_value(c))
+                else:
+                    tgt = self.target_opp_creature(side, op, card)
                 if tgt is None or not self.pay_ward(side, tgt):
                     continue
                 # -X/-Y is a power/toughness change, not damage.
@@ -1482,14 +1601,26 @@ class Game:
                         src.temp_unblockable = True
             elif kind == "bounce_own":
                 src = find_source()
-                others = [c for c in p.creatures if c is not src and not c.token]
+                # "Up to one": only return a creature we can replay for value.
+                def _etb_value(c):
+                    eops = c.card.get("etb_ops") or []
+                    return any(o.get("t") != "self_counters" or (o.get("n") or 0) >= 0
+                               for o in eops)
+                others = [c for c in p.creatures if c is not src and not c.token
+                          and c.card.get("etb_ops") and _etb_value(c)]
                 if others:
                     victim = min(others, key=lambda c: (self.unit_pow(c) + self.unit_tou(c), c.name))
                     p.creatures.remove(victim)
-                    p.hand.append(victim.card)
+                    cmd_out = False
+                    if p.herald is not None and victim.card is p.herald:
+                        p.herald_in_command = True
+                        cmd_out = True
+                    else:
+                        p.hand.append(victim.card)
                     ev = self.add({"k": "bounce", "who": p.name, "card": card["name"],
                                    "img": card.get("img", ""), "target": victim.name,
-                                   "timg": victim.img, "dmg": 0})
+                                   "timg": victim.img, "dmg": 0,
+                                   "cmd": cmd_out})
                     events.append(ev)
             elif kind == "remove_perm":
                 if foe.other_permanents:
@@ -1522,9 +1653,11 @@ class Game:
         p = self.players[u.owner]
         if u in p.creatures:
             p.creatures.remove(u)
-        p.graveyard.append(u.card)
+        dest = p.zone_out(u.card) if not u.token else "graveyard"
+        if u.token:
+            p.graveyard.append(u.card)
         ev = self.add({"k": "die", "who": p.name, "card": u.name, "img": u.img,
-                       "token": bool(u.token)})
+                       "token": bool(u.token), "cmd": dest == "command"})
         if events is not None:
             events.append(ev)
         # Simple dies triggers (create a token, draw, lose life, removal...).
@@ -1534,57 +1667,533 @@ class Game:
         return ev
 
     # ------------------------------------------------------ spells and combat
-    def ops_priority(self, side, ops, cmc):
+    # ------------------------------------------------------------ combat AI
+    def _attacker_ready(self, u):
+        return (not u.tapped) and (not u.sick) and not u.has("defender") and self.unit_pow(u) > 0
+
+    def unit_value(self, u):
+        """Heuristic value of a creature on the battlefield."""
+        if u is None:
+            return 0.0
+        v = self.unit_pow(u) * 1.0 + self.unit_tou(u) * 0.8
+        if u.has("deathtouch"):
+            v += 0.8
+        if u.has("double_strike"):
+            v += self.unit_pow(u) * 0.8
+        elif u.has("first_strike"):
+            v += 0.5
+        if u.has("lifelink"):
+            v += 0.4
+        if self.has_flying(u) or u.temp_unblockable:
+            v += 0.8
+        if u.has("trample"):
+            v += 0.3
+        if u.has("vigilance"):
+            v += 0.2
+        if u.has("menace"):
+            v += 0.2
+        if u.token:
+            v -= 0.4
+        return max(0.4, v)
+
+    def can_block_unit(self, atk, blk, atk_side):
+        p = self.players[atk_side]
+        if atk.temp_unblockable:
+            return False
+        if atk.card.get("threshold") and atk.card["threshold"].get("unblockable") \
+                and len(p.graveyard) >= 7:
+            return False
+        if (self.unit_pow(atk) <= 1 or self.unit_tou(atk) <= 1) and \
+                any((c.card.get("static") or {}).get("unblockable_small") for c in p.creatures):
+            return False
+        if self.has_flying(atk) and not (self.has_flying(blk) or blk.has("reach")):
+            return False
+        if blk.card.get("blocks_only_flying") and not self.has_flying(atk):
+            return False
+        a_prot = set(atk.card.get("protection") or []) | set(atk.temp_protection)
+        if a_prot and (("*" in a_prot) or (a_prot & set(blk.card.get("colors") or []))):
+            return False
+        return True
+
+    def preview_combat(self, atk, blks):
+        """Outcome of one attacker against these blockers (no state change).
+        Returns (attacker_dies, [dead blockers], damage to defending player)."""
+        ap = self.unit_pow(atk)
+        atk_tot = self.unit_tou(atk)
+        atk_dmg = 0
+        atk_lethal = False
+        atk_dead = atk_tot <= 0
+        info = {}
+        for b in blks:
+            tot = self.unit_tou(b)
+            info[b.uid] = {"tot": tot, "dmg": 0, "lethal": False, "dead": tot <= 0}
+        dmg_player = 0
+        for step in (1, 2):
+            a_deals = (step == 1 and atk.has("first_strike")) or \
+                      (step == 2 and (atk.has("double_strike") or not atk.has("first_strike")))
+            if not atk_dead and a_deals and ap > 0:
+                alive = [b for b in blks if not info[b.uid]["dead"]]
+                if alive:
+                    remaining = ap
+                    trample = atk.has("trample")
+                    deatht = atk.has("deathtouch")
+                    for i, b in enumerate(alive):
+                        bi = info[b.uid]
+                        if remaining <= 0:
+                            break
+                        lethal_need = 1 if deatht else max(0, bi["tot"] - bi["dmg"])
+                        if i < len(alive) - 1 or trample:
+                            to_b = min(remaining, lethal_need)
+                        else:
+                            to_b = remaining
+                        bi["dmg"] += to_b
+                        if deatht and to_b > 0:
+                            bi["lethal"] = True
+                        remaining -= to_b
+                    if trample and remaining > 0:
+                        dmg_player += remaining
+                else:
+                    dmg_player += ap
+            for b in blks:
+                bi = info[b.uid]
+                if bi["dead"]:
+                    continue
+                first = b.has("first_strike")
+                b_deals = (step == 1 and first) or \
+                          (step == 2 and (b.has("double_strike") or not first))
+                if b_deals:
+                    bp = self.unit_pow(b)
+                    if bp > 0:
+                        atk_dmg += bp
+                        if b.has("deathtouch"):
+                            atk_lethal = True
+            for b in blks:
+                bi = info[b.uid]
+                if not bi["dead"] and bi["tot"] > 0 and (bi["lethal"] or bi["dmg"] >= bi["tot"]):
+                    bi["dead"] = True
+            if not atk_dead and atk_tot > 0 and (atk_lethal or atk_dmg >= atk_tot):
+                atk_dead = True
+        dead_blks = [b for b in blks if info[b.uid]["dead"]]
+        return atk_dead, dead_blks, dmg_player
+
+    def choose_attackers(self, side):
+        """Attack only with creatures that win the fight, trade up or get through."""
+        p = self.players[side]
+        foe = self.players[self.other(side)]
+        cands = [u for u in p.creatures if self._attacker_ready(u)]
+        if not cands:
+            return []
+        blockers = [u for u in foe.creatures if not u.tapped]
+        if not blockers:
+            return cands
+        chosen = []
+        for atk in cands:
+            legal = [b for b in blockers if self.can_block_unit(atk, b, side)]
+            if atk.has("menace"):
+                if len(legal) < 2:
+                    chosen.append(atk)
+                    continue
+                options = [(legal[i], legal[j]) for i in range(len(legal))
+                           for j in range(i + 1, len(legal))]
+            else:
+                if not legal:
+                    chosen.append(atk)
+                    continue
+                options = [(b,) for b in legal]
+            av = self.unit_value(atk)
+            worst = None
+            for blks in options:
+                a_dead, b_dead, dmg = self.preview_combat(atk, list(blks))
+                gain = dmg + sum(self.unit_value(b) for b in b_dead) * 0.9
+                if a_dead:
+                    gain -= av
+                if dmg >= foe.life:
+                    gain += 50.0
+                if worst is None or gain < worst:
+                    worst = gain
+            if worst is not None and worst >= 0.25:
+                chosen.append(atk)
+        return chosen
+
+    def choose_blockers(self, side, attackers, atk_side):
+        """Defender's blocks: profitable trades, or chump blocks only to survive."""
+        me = self.players[side]
+        blockers = [u for u in me.creatures if not u.tapped]
+        assignments = {}
+        if not blockers or not attackers:
+            return assignments
+        used = set()
+        potential = sum(self.unit_pow(a) for a in attackers)
+        def life_weight(life_now, dmg_now):
+            if dmg_now >= life_now:
+                return 4.0
+            if life_now <= 7:
+                return 1.6
+            return 0.55
+        for atk in sorted(attackers, key=lambda a: (-self.unit_pow(a), -self.unit_value(a), a.name)):
+            avail = [b for b in blockers if b.uid not in used and self.can_block_unit(atk, b, atk_side)]
+            if not avail:
+                continue
+            if atk.has("menace") and len(avail) < 2:
+                continue
+            ap = self.unit_pow(atk)
+            av = self.unit_value(atk)
+            weight = life_weight(me.life, potential)
+            force = potential >= me.life
+            if atk.has("menace"):
+                options = [(avail[i], avail[j]) for i in range(len(avail))
+                           for j in range(i + 1, len(avail))]
+            else:
+                options = [(b,) for b in avail]
+            best = None
+            for blks in options:
+                a_dead, b_dead, dmg = self.preview_combat(atk, list(blks))
+                lost = sum(self.unit_value(b) for b in b_dead)
+                benefit = ap * weight + (av * 1.4 if a_dead else 0.0) - lost
+                if best is None or benefit > best[0]:
+                    best = (benefit, blks)
+            if best is None:
+                continue
+            benefit, blks = best
+            if benefit > (-0.3 if force else 0.25):
+                assignments[atk.uid] = list(blks)
+                for b in blks:
+                    used.add(b.uid)
+                potential = max(0, potential - ap)
+        return assignments
+
+    def fight_pair(self, side, card):
+        """Best (own, target) for a fight effect, or None if none is good."""
+        p = self.players[side]
+        cands = self.legal_opp_targets(side, card)
+        if not p.creatures or not cands:
+            return None
+        best = None
+        for own in p.creatures:
+            opow, otou = self.unit_pow(own), self.unit_tou(own)
+            if opow <= 0:
+                continue
+            for tgt in cands:
+                tpow, ttou = self.unit_pow(tgt), self.unit_tou(tgt)
+                tgt_dies = (opow >= ttou) or own.has("deathtouch")
+                if tgt.has("indestructible"):
+                    tgt_dies = False
+                own_dies = (tpow >= otou) or (tgt.has("deathtouch") and tpow > 0)
+                if own.has("indestructible"):
+                    own_dies = False
+                if not tgt_dies:
+                    continue
+                gain = self.unit_value(tgt) - (self.unit_value(own) if own_dies else 0.0)
+                if gain < 0.5:
+                    continue
+                key = (gain, -tpow)
+                if best is None or key > best[0]:
+                    best = (key, own, tgt, gain)
+        if best is None:
+            return None
+        return best[1], best[2], best[3]
+
+    def ward_ok_after_cost(self, side, card, u):
+        """Whether the caster can still pay this creature's ward after the spell cost."""
+        ward = u.card.get("ward")
+        if not ward:
+            return True
+        p = self.players[side]
+        if ward.get("life"):
+            return p.life > ward["life"]
+        if card is None:
+            pool = p.pool
+        else:
+            pool = can_pay(card["cost"], p.pool)
+            if pool is None:
+                return False
+        return can_pay(ward["cost"], pool) is not None
+
+    def cast_opp_targets(self, side, card):
+        """Opponent creatures this spell can really affect once its cost is paid."""
+        cands = self.legal_opp_targets(side, card)
+        return [c for c in cands if self.ward_ok_after_cost(side, card, c)]
+
+    def combat_trick_priority(self, side, card, ops):
+        """Temporary pump / keyword grant: only if it wins the combat profitably."""
+        p = self.players[side]
+        foe = self.players[self.other(side)]
+        pow_b = sum((o.get("pow") or 0) for o in ops
+                    if o["t"] == "pump" and not o.get("permanent"))
+        tou_b = sum((o.get("tou") or 0) for o in ops
+                    if o["t"] == "pump" and not o.get("permanent"))
+        kws = set()
+        for o in ops:
+            if o["t"] == "grant":
+                for k in o.get("kw") or []:
+                    k = str(k).lower()
+                    if k in ("flying", "trample", "deathtouch", "lifelink",
+                             "first_strike", "double_strike", "menace"):
+                        kws.add(k)
+        if pow_b <= 0 and tou_b <= 0 and not kws:
+            return None
+        attackers = [u for u in p.creatures if self._attacker_ready(u)]
+        if not attackers:
+            return None
+        blockers = [u for u in foe.creatures if not u.tapped]
+
+        def worst_gain(a, legal):
+            if not legal:
+                return float(self.unit_pow(a))
+            worst = None
+            for b in legal:
+                ad, bd, dmg = self.preview_combat(a, [b])
+                gg = dmg + sum(self.unit_value(x) for x in bd) * 0.9 - \
+                    (self.unit_value(a) if ad else 0.0)
+                if worst is None or gg < worst:
+                    worst = gg
+            return worst
+
+        best_sc = None
+        for a in attackers:
+            legal_before = [b for b in blockers if self.can_block_unit(a, b, side)]
+            if a.has("menace") and 0 < len(legal_before) < 2:
+                legal_before = []
+            base_pow = self.unit_pow(a)
+            before = worst_gain(a, legal_before)
+            a.temp_pow += pow_b
+            a.temp_tou += tou_b
+            a.temp_kw |= kws
+            try:
+                legal_after = [b for b in blockers if self.can_block_unit(a, b, side)]
+                if a.has("menace") and 0 < len(legal_after) < 2:
+                    legal_after = []
+                after = worst_gain(a, legal_after)
+            finally:
+                a.temp_pow -= pow_b
+                a.temp_tou -= tou_b
+                a.temp_kw -= kws
+            new_pow = base_pow + pow_b
+            lethal = new_pow >= foe.life and base_pow < foe.life
+            if not legal_before:
+                # Already unblocked: the pump only matters if it is lethal.
+                if not legal_after and lethal:
+                    sc = 150.0
+                else:
+                    continue
+            else:
+                if after <= before + 0.4:
+                    continue
+                sc = 44.0 + (after - before) * 5.0
+                if not legal_after and lethal:
+                    sc = max(sc, 150.0)
+            if best_sc is None or sc > best_sc:
+                best_sc = sc
+        return best_sc
+
+    # ------------------------------------------------------------ spell AI
+    def ops_priority(self, side, ops, cmc, card=None):
         """Return a priority if these effects are useful now, else None."""
         p = self.players[side]
         foe = self.players[self.other(side)]
         prio = None
+        types = [op["t"] for op in ops]
+        if not types:
+            return None
+        has_fight = "fight" in types
+        core_types = ("remove", "sacrifice", "remove_perm", "fight")
+        core_needs_target = any(t in core_types for t in types)
+        dead_primary = False
         for op in ops:
             t = op["t"]
             pr = None
-            if t == "remove" and foe.creatures:
-                pr = 100 + cmc
-            elif t == "sacrifice" and foe.creatures:
-                pr = 98 + cmc
+            if t == "remove":
+                how = op.get("how")
+                cands = self.cast_opp_targets(side, card)
+                if how == "destroy":
+                    cands = [c for c in cands if not c.has("indestructible")]
+                if cands:
+                    bestv = max(self.unit_value(c) for c in cands)
+                    if how == "bounce":
+                        pr = 74 + bestv * 2.4 - cmc * 0.6
+                    else:
+                        pr = 80 + bestv * 2.6 - cmc * 0.6
+            elif t == "sacrifice":
+                cands = self.cast_opp_targets(side, card)
+                if cands:
+                    bestv = max(self.unit_value(c) for c in cands)
+                    pr = 78 + bestv * 2.5 - cmc * 0.5
+            elif t == "remove_perm":
+                if foe.other_permanents:
+                    bestv = max((c.get("cmc") or 0) for c in foe.other_permanents)
+                    pr = 68 + bestv * 5 - cmc * 0.5
             elif t == "damage":
-                if op.get("face"):
-                    pr = 85 + (op.get("n") or 0) - cmc * 0.5
-                if op.get("creature") and foe.creatures:
-                    kill = any(self.unit_tou(x) <= (op.get("n") or 0) for x in foe.creatures)
-                    pr = max(pr or 0, (95 if kill else 70) + cmc * 0.5)
-                if op.get("all_opp") and foe.creatures:
-                    pr = max(pr or 0, 95 + cmc)
-            elif t == "debuff" and foe.creatures:
-                pr = 75 + cmc
-            elif t == "minus_counters" and foe.creatures:
-                pr = 75 + cmc
-            elif t == "pump" and p.creatures:
-                pr = 45 + (op.get("pow") or 0)
-            elif t == "aura" and p.creatures:
-                pr = 40
-            elif t == "grant" and p.creatures:
-                pr = 62
-            elif t == "fight" and p.creatures and foe.creatures:
-                pr = 92 + cmc
-            elif t == "tap" and foe.creatures:
-                pr = 50
-            elif t == "untap" and p.creatures:
-                pr = 30
-            elif t in ("draw", "gain", "lose", "drain", "token", "mill",
-                       "discard", "self_discard", "surveil"):
-                pr = 65 if t in ("draw", "surveil") else 60
-            elif t in ("regrow", "search_land", "self_sacrifice"):
-                pr = 58
-            elif t in ("self_counters",):
-                pr = 40
+                n = op.get("n") or 0
+                flags = bool(op.get("face") or op.get("creature")
+                             or op.get("all_opp") or op.get("all_own"))
+                if n <= 0 or not flags:
+                    dead_primary = True
+                    continue
+                if op.get("all_opp"):
+                    allkill = [c for c in foe.creatures if self.unit_tou(c) <= n]
+                    if allkill:
+                        pr = 82 + max(self.unit_value(c) for c in allkill) * 2.2 - cmc * 0.5
+                    else:
+                        dead_primary = True
+                else:
+                    kill = []
+                    if op.get("creature"):
+                        cands = self.cast_opp_targets(side, card)
+                        kill = [c for c in cands
+                                if self.unit_tou(c) <= n or self.is_dead(c)]
+                    if kill:
+                        pr = 82 + max(self.unit_value(c) for c in kill) * 2.4 - cmc * 0.5
+                    face_ok = False
+                    if op.get("face"):
+                        if n >= foe.life:
+                            face_ok = True
+                            pr = max(pr or 0, 220)
+                        elif n >= 2 and foe.life <= 10:
+                            face_ok = True
+                            if not kill:
+                                pr = max(pr or 0, 48 + n * 2 - cmc * 0.4)
+                    if not kill and not face_ok:
+                        # Removal-only burn with no kill, or face damage with
+                        # no real benefit yet: keep it for later.
+                        dead_primary = True
+            elif t == "debuff":
+                cands = self.cast_opp_targets(side, card)
+                kill = [c for c in cands if self.unit_tou(c) <= (op.get("tou") or 0)]
+                if kill:
+                    pr = 74 + max(self.unit_value(c) for c in kill) * 2.2 - cmc * 0.5
+                else:
+                    dead_primary = True
+            elif t == "minus_counters":
+                cands = self.cast_opp_targets(side, card)
+                kill = [c for c in cands if self.unit_tou(c) <= (op.get("n") or 0)]
+                if kill:
+                    pr = 74 + max(self.unit_value(c) for c in kill) * 2.2
+                else:
+                    dead_primary = True
+            elif t == "pump":
+                if op.get("permanent"):
+                    if p.creatures:
+                        pr = 42 + (op.get("pow") or 0) + (op.get("tou") or 0)
+            elif t == "aura":
+                if p.creatures:
+                    pr = 46 + sum((o.get("pow") or 0) + (o.get("tou") or 0)
+                                  for o in ops if o["t"] == "aura")
+            elif t == "grant":
+                pass
+            elif t == "fight":
+                pair = self.fight_pair(side, card)
+                if pair is not None:
+                    pr = 72 + pair[2] * 3 - cmc * 0.4
+            elif t == "tap":
+                untapped = [c for c in self.cast_opp_targets(side, card)
+                            if not c.tapped and self.unit_pow(c) > 0]
+                if untapped:
+                    pr = 36 + max(self.unit_pow(c) for c in untapped) * 2 - cmc * 0.4
+                else:
+                    dead_primary = True
+            elif t == "untap":
+                pass
+            elif t == "draw":
+                n = op.get("n") or 1
+                if len(p.library) > n:
+                    pr = 46 + n * 7 - cmc * 2.2
+                else:
+                    dead_primary = True
+            elif t == "surveil":
+                pass
+            elif t == "gain":
+                n = op.get("n") or 0
+                if n >= 1 and (p.life <= 10 or (n >= 4 and p.life <= 16)):
+                    pr = 34 + n - cmc * 0.5
+            elif t == "drain":
+                n = op.get("n") or 0
+                if n >= foe.life:
+                    pr = 210
+                elif n >= 2 or foe.life <= 10 or p.life <= 10:
+                    pr = 52 + n - cmc * 0.5
+                else:
+                    dead_primary = True
+            elif t == "lose":
+                n = op.get("n") or 0
+                if n >= foe.life:
+                    pr = 210
+            elif t == "token":
+                pr = 52 + ((op.get("pow") or 0) + (op.get("tou") or 0)) * 1.3 - cmc * 0.4
+            elif t == "mill":
+                pass
+            elif t == "discard":
+                if foe.hand:
+                    pr = 34
+            elif t == "self_discard":
+                if len(p.hand) >= 2 and "draw" in types:
+                    pr = 22
+            elif t == "regrow":
+                gy = [c for c in p.graveyard if not c.get("_land")]
+                if gy:
+                    pr = 52 + max((c.get("cmc") or 0) for c in gy) * 2 - cmc
+            elif t == "search_land":
+                has_land = any(c.get("_land") or c.get("land") or c.get("basic")
+                               for c in p.library)
+                if len(p.lands) < 9 and has_land:
+                    pr = 72 - cmc * 0.3
+            elif t in ("self_sacrifice", "bounce_own", "self_counters"):
+                pass
+            elif t == "gy_exile":
+                needed = op.get("types") or []
+
+                def gy_ok(c):
+                    if not c.get("name"):
+                        return False
+                    tl = (c.get("type") or "").lower()
+                    if needed and not any(tn in tl for tn in needed):
+                        return False
+                    if "creature" in needed and "creature" not in tl:
+                        return False
+                    if "instant" in needed and "instant" not in tl and "sorcery" not in tl:
+                        return False
+                    if "nonland" in needed and "land" in tl:
+                        return False
+                    return True
+                cands = [c for c in foe.graveyard
+                         if gy_ok(c) and (c.get("cmc") or 0) >= 3]
+                if cands:
+                    pr = 26 + max((c.get("cmc") or 0) for c in cands) * 2
             if pr is not None and (prio is None or pr > prio):
                 prio = pr
+        has_temp_pump = any(op["t"] == "pump" and not op.get("permanent") for op in ops)
+        has_grant = any(op["t"] == "grant" for op in ops)
+        if (has_temp_pump or has_grant) and not has_fight:
+            trick = self.combat_trick_priority(side, card, ops)
+            if trick is not None and (prio is None or trick > prio):
+                prio = trick
+        if core_needs_target:
+            hit = False
+            for op in ops:
+                if op["t"] == "remove":
+                    cands = self.cast_opp_targets(side, card)
+                    if op.get("how") == "destroy":
+                        cands = [c for c in cands if not c.has("indestructible")]
+                    if cands:
+                        hit = True
+                elif op["t"] == "sacrifice":
+                    if self.cast_opp_targets(side, card):
+                        hit = True
+                elif op["t"] == "remove_perm":
+                    if foe.other_permanents:
+                        hit = True
+                elif op["t"] == "fight":
+                    if self.fight_pair(side, card) is not None:
+                        hit = True
+            if not hit:
+                return None
+        if dead_primary and (prio is None or prio < 50):
+            return None
         return prio
 
     def choose_mode(self, side, card):
         best = None
         for ops in card.get("modes") or []:
-            pr = self.ops_priority(side, ops, card.get("cmc", 0))
+            pr = self.ops_priority(side, ops, card.get("cmc", 0), card)
             if pr is not None and (best is None or pr > best[0]):
                 best = (pr, ops)
         return best
@@ -1594,17 +2203,24 @@ class Game:
         foe = self.players[self.other(side)]
         out = []
         for c in list(p.nonland_hand()):
-            if c.get("counter_spell") and not c.get("modes") and not c.get("ops"):
+            if c.get("counter_spell"):
+                # Counterspells are only used reactively in try_counter.
                 continue
             cost = c["cost"]
             if can_pay(cost, p.pool) is None:
                 continue
+            ops = c.get("ops") or []
+            prio = None
             if c.get("is_aura_equip"):
                 if not p.creatures:
                     continue
-                if not any(op["t"] == "aura" for op in c["ops"]):
+                if not any(op["t"] == "aura" for op in ops):
                     continue
-                prio = 35 + c["cmc"]
+                if c.get("equip_cost") is not None:
+                    rem = can_pay(cost, p.pool)
+                    if rem is None or can_pay(c["equip_cost"], rem) is None:
+                        continue
+                prio = 46 + c["cmc"]
             elif c.get("is_creature"):
                 prio = 55 + c.get("score", 1.0) + c["cmc"] * 0.4
             elif c.get("modes"):
@@ -1617,28 +2233,39 @@ class Game:
                 else:
                     prio = best[0]
             else:
-                prio2 = self.ops_priority(side, c["ops"], c["cmc"])
-                if prio2 is None:
-                    if c.get("is_permanent") and not c.get("is_instant_sorcery"):
+                pr = self.ops_priority(side, ops, c["cmc"], c)
+                if pr is None:
+                    if not ops and c.get("is_permanent") and not c.get("is_instant_sorcery") \
+                            and c.get("static"):
                         prio = 15 + c["cmc"] * 0.2
                     else:
                         continue
                 else:
-                    prio = prio2
+                    prio = pr
             out.append((prio, c["cmc"], c))
+        if p.herald is not None and p.herald_in_command:
+            if can_pay(p.herald_cost(), p.pool) is not None:
+                prio = 58 + p.herald.get("score", 1.0) + (p.herald.get("cmc") or 0) * 0.4
+                out.append((prio, p.herald.get("cmc") or 0, p.herald))
         out.sort(key=lambda z: (-z[0], -z[1], z[2]["name"]))
         return out
 
     def cast_spell(self, side, card):
         p = self.players[side]
         foe = self.players[self.other(side)]
+        from_command = (p.herald is not None and card is p.herald and p.herald_in_command)
+        cost = p.herald_cost() if from_command else card["cost"]
         before = list(p.pool)
-        rem = can_pay(card["cost"], p.pool)
+        rem = can_pay(cost, p.pool)
         if rem is None:
             return False
         self.add_tap(p, before, rem)
         p.pool = rem
-        p.hand.remove(card)
+        if from_command:
+            # Casting from the command zone raises the cost of the next cast.
+            p.herald_casts += 1
+        else:
+            p.hand.remove(card)
         # Opponent may counter the spell if they hold a counterspell and can
         # pay its cost with their available lands.
         if not card.get("counter_spell") and self.try_counter(side, card):
@@ -1662,7 +2289,8 @@ class Game:
             self.add({"k": "pump", "who": p.name, "card": u.card["name"],
                       "img": u.card.get("img", ""), "target": u.name,
                       "timg": u.img, "targets": [u.name], "pow": ct["pow"],
-                      "tou": ct["tou"], "permanent": False, "dmg": 0})
+                      "tou": ct["tou"], "permanent": False, "dmg": 0,
+                      "kw": [k for k in (ct.get("kw") or []) if k]})
         # Prowess triggers: noncreature spell boosts creatures with prowess.
         if not card.get("is_creature"):
             buffs = []
@@ -1680,8 +2308,11 @@ class Game:
             for op in ops:
                 if op["t"] == "self_counters":
                     u.counters += op["n"]
+            if card is p.herald:
+                p.herald_in_command = False
             self.add({"k": "creature", "who": p.name, "card": card["name"],
-                      "pt": u.pt_text, "img": card.get("img", ""), "ctr": u.counters})
+                      "pt": u.pt_text, "img": card.get("img", ""), "ctr": u.counters,
+                      "herald": card is p.herald})
             ops = [op for op in ops if op["t"] != "self_counters"]
             if ops:
                 etgt = None
@@ -1743,10 +2374,52 @@ class Game:
         self.flush_taps(card, p)
         return True
 
+    def counter_worthy(self, side, card):
+        """True if the spell 'card' (cast by 'side') is worth a counterspell."""
+        caster = self.players[side]
+        me = self.players[self.other(side)]
+        if card.get("is_creature"):
+            sc = card.get("score", 1.0)
+            cmc = card.get("cmc") or 0
+            if card is caster.herald or cmc >= 4 or sc >= 4.2:
+                return True
+            # A small creature is still worth it if we are under pressure.
+            return cmc >= 3 and me.life <= 10
+        ops = card.get("ops") or []
+        for ops2 in card.get("modes") or []:
+            ops = ops + list(ops2)
+        types = [o["t"] for o in ops]
+        if any(t in ("remove", "sacrifice", "fight", "debuff", "remove_perm") for t in types):
+            # Removal is worth countering when it can hit something valuable.
+            for op in ops:
+                if op["t"] in ("remove", "sacrifice") and op.get("how") != "bounce":
+                    if me.creatures and max(self.unit_value(c) for c in me.creatures) >= 3.5:
+                        return True
+                if op["t"] == "fight" and me.creatures:
+                    if max(self.unit_value(c) for c in me.creatures) >= 3.5:
+                        return True
+                if op["t"] == "debuff" and me.creatures:
+                    if any(self.unit_tou(c) <= (op.get("tou") or 0) and self.unit_value(c) >= 3.5
+                           for c in me.creatures):
+                        return True
+        for op in ops:
+            if op["t"] == "damage":
+                n = op.get("n") or 0
+                if n > 0 and any(self.unit_tou(c) <= n and self.unit_value(c) >= 3.5 for c in me.creatures):
+                    return True
+                if op.get("face") and n >= me.life:
+                    return True
+        if any(t in ("draw", "token", "drain", "drain_x") for t in types) and (card.get("cmc") or 0) >= 3:
+            return True
+        return False
+
     def try_counter(self, side, card):
-        """The defending player counters the spell if able."""
+        """The defending player counters the spell if it is worth it."""
+        if not self.counter_worthy(side, card):
+            return False
         foe_side = self.other(side)
         foe = self.players[foe_side]
+        options = []
         for cc in list(foe.nonland_hand()):
             if not cc.get("counter_spell"):
                 continue
@@ -1754,59 +2427,71 @@ class Game:
                 continue
             if cc.get("counter_noncreature_only") and card.get("is_creature"):
                 continue
-            before = list(foe.pool)
             rem = can_pay(cc["cost"], foe.pool)
             if rem is None:
                 continue
-            self.add_tap(foe, before, rem)
-            foe.pool = rem
-            foe.hand.remove(cc)
-            foe.graveyard.append(cc)
-            self.players[side].graveyard.append(card)
-            self.add({"k": "counter", "who": foe.name, "card": cc["name"],
-                      "img": cc.get("img", ""), "target": card["name"],
-                      "timg": card.get("img", ""), "dmg": 0})
-            return True
-        return False
+            options.append((cc.get("cmc") or 0, cc["name"], cc, rem))
+        if not options:
+            return False
+        options.sort(key=lambda z: (z[0], z[1]))
+        _, _, cc, rem = options[0]
+        before = list(foe.pool)
+        self.add_tap(foe, before, rem)
+        foe.pool = rem
+        foe.hand.remove(cc)
+        foe.graveyard.append(cc)
+        caster = self.players[side]
+        dest = caster.zone_out(card)
+        self.add({"k": "counter", "who": foe.name, "card": cc["name"],
+                  "img": cc.get("img", ""), "target": card["name"],
+                  "timg": card.get("img", ""), "dmg": 0,
+                  "cmd": dest == "command"})
+        return True
 
     def play_land(self, side):
         p = self.players[side]
         if p.land_drop:
             return False
-        lands = p.lands_in_hand()
+        lands = p.lands_in_hand() + [c["_land"] for c in p.command_lands]
         if not lands:
             return False
-        demand = {c: 0 for c in COLORS}
+        demand = {c: 0.0 for c in COLORS}
         for c in p.nonland_hand():
             _, pips = c["cost"]
             for col, n in pips.items():
-                demand[col] = demand.get(col, 0) + n
+                # Cheap cards need their colours soon; heavy cards need them too.
+                demand[col] = demand.get(col, 0.0) + n * (1.6 if (c.get("cmc") or 0) <= 4 else 0.9)
         in_play = {c: p.lands.count(c) for c in COLORS}
         def val(col):
-            return demand.get(col, 0) * 2 - in_play.get(col, 0) * 3
-        col = max(lands, key=lambda c: (val(c), -COLORS.index(c), COLORS.index(c)))
-        # Remove one matching land card from hand.
+            return demand.get(col, 0.0) - in_play.get(col, 0) * 2.4
+        col = max(lands, key=lambda c: (val(c), -in_play.get(c, 0), -COLORS.index(c)))
+        # Remove one matching land card from hand, or play the command-zone
+        # basic land of that colour (it uses the land drop for the turn).
+        from_command = False
         for c in list(p.hand):
             if c.get("_land") == col:
                 p.hand.remove(c)
                 break
+        else:
+            for c in list(p.command_lands):
+                if c.get("_land") == col:
+                    p.command_lands.remove(c)
+                    from_command = True
+                    break
         p.lands.append(col)
         p.land_drop = True
-        self.add({"k": "land", "who": p.name, "n": len(p.lands), "name": LAND_COLOR[col],
-                  "color": col})
+        ev = {"k": "land", "who": p.name, "n": len(p.lands), "name": LAND_COLOR[col],
+              "color": col}
+        if from_command:
+            ev["cmd"] = True
+        self.add(ev)
         return True
 
     def combat(self, side):
         p = self.players[side]
         foe_side = self.other(side)
         foe = self.players[foe_side]
-        attackers = []
-        for u in p.creatures:
-            if u.tapped or u.sick or u.has("defender"):
-                continue
-            if self.unit_pow(u) <= 0:
-                continue
-            attackers.append(u)
+        attackers = self.choose_attackers(side)
         if not attackers:
             return
         for u in attackers:
@@ -1842,69 +2527,7 @@ class Game:
                               "attackers": [u.name for u in attackers],
                               "tapped": [u.name for u in attackers if u.tapped], "gain": 0})
         # Defender chooses blockers.
-        blockers = [u for u in foe.creatures if not u.tapped]
-        assignments = {}  # attacker uid -> list of blockers
-        used = set()
-        def can_block(atk, blk):
-            if blk.uid in used:
-                return False
-            if atk.temp_unblockable:
-                return False
-            if atk.card.get("threshold") and atk.card["threshold"].get("unblockable") \
-                    and len(p.graveyard) >= 7:
-                return False
-            # Tetsuko Umezawa: small creatures you control can't be blocked.
-            if (self.unit_pow(atk) <= 1 or self.unit_tou(atk) <= 1) and \
-                    any((c.card.get("static") or {}).get("unblockable_small") for c in p.creatures):
-                return False
-            if self.has_flying(atk) and not (self.has_flying(blk) or blk.has("reach")):
-                return False
-            if blk.card.get("blocks_only_flying") and not self.has_flying(atk):
-                return False
-            a_prot = set(atk.card.get("protection") or []) | set(atk.temp_protection)
-            if a_prot and (("*" in a_prot) or (a_prot & set(blk.card.get("colors") or []))):
-                return False
-            return True
-        for atk in sorted(attackers, key=lambda z: -self.unit_pow(z)):
-            ap = self.unit_pow(atk)
-            at = self.unit_tou(atk)
-            menace = atk.has("menace")
-            scored = []
-            for blk in blockers:
-                if not can_block(atk, blk):
-                    continue
-                bp = self.unit_pow(blk)
-                bt = self.unit_tou(blk)
-                first_a = atk.has("first_strike") or atk.has("double_strike")
-                deatht_a = atk.has("deathtouch")
-                # Approximate outcome score: killer survives > trade > chump.
-                kills_b = bp * (2 if blk.has("double_strike") else 1) >= at
-                kills_a = ap >= bt or deatht_a
-                if first_a and not kills_b:
-                    kills_a = False
-                if kills_b and kills_a:
-                    score = ap * 0.8 + at * 0.4 - bp * 0.4 - bt * 0.3
-                elif kills_a and not kills_b:
-                    score = ap * 1.2 + at * 0.5
-                elif kills_b and not kills_a:
-                    score = bt * 0.8 - ap * 0.4
-                else:
-                    score = -2.0 if foe.life > ap + 2 else 0.2
-                scored.append((score, blk))
-            scored.sort(key=lambda z: (-z[0], z[1].name))
-            if menace:
-                # Menace (CR 702.111): a menace attacker can only be blocked
-                # by two or more creatures.
-                if len(scored) >= 2 and scored[0][0] > 0:
-                    chosen = [scored[0][1], scored[1][1]]
-                else:
-                    chosen = []
-            else:
-                chosen = [scored[0][1]] if scored and scored[0][0] > 0 else []
-            if chosen:
-                assignments[atk.uid] = chosen
-                for b in chosen:
-                    used.add(b.uid)
+        assignments = self.choose_blockers(foe_side, attackers, side)
         if assignments:
             bnames = [b.name for blks in assignments.values() for b in blks]
             self.add({"k": "blocks", "who": foe.name, "n": len(bnames),
@@ -1928,6 +2551,7 @@ class Game:
             # normal strike (step 2) or double strike (both steps).
             step_dmg = 0
             step_gain = 0
+            step_gain_foe = 0
             step_creature_dmg = []
             for atk in attackers:
                 if atk not in p.creatures:
@@ -1979,7 +2603,10 @@ class Game:
                         if bp > 0:
                             step_creature_dmg.append((atk, bp, blk.card, blk.has("deathtouch")))
                             if blk.has("lifelink"):
-                                step_gain += bp
+                                # Lifelink gains life for the controller of the
+                                # source, so a blocking creature gains life for
+                                # the defending player, not for the attacker.
+                                step_gain_foe += bp
             for target, amount, src_card, dt in step_creature_dmg:
                 self.deal_to_creature(target, amount, src_card, dt)
             dmg_to_player += step_dmg
@@ -1988,18 +2615,22 @@ class Game:
                 foe.life -= step_dmg
             if step_gain:
                 p.life += step_gain + self.life_gain_bonus(side)
+            if step_gain_foe:
+                foe.life += step_gain_foe + self.life_gain_bonus(foe_side)
             # Remove dead creatures after this step.
             for atk in list(attackers):
                 if atk in p.creatures and self.is_dead(atk):
                     deaths.append(atk)
                     p.creatures.remove(atk)
-                    p.graveyard.append(atk.card)
+                    if p.zone_out(atk.card) == "command":
+                        atk.cmd_out = True
             for blks in assignments.values():
                 for blk in blks:
                     if blk in foe.creatures and self.is_dead(blk):
                         deaths.append(blk)
                         foe.creatures.remove(blk)
-                        foe.graveyard.append(blk.card)
+                        if foe.zone_out(blk.card) == "command":
+                            blk.cmd_out = True
             if foe.life <= 0:
                 self.over = True
                 break
@@ -2043,19 +2674,40 @@ class Game:
             side_idx = 0 if d.owner == "a" else 1
             running[side_idx] -= 1
             ev = self.add({"k": "die", "who": self.name(d.owner), "card": d.name,
-                           "img": d.img, "token": bool(d.token)})
+                           "img": d.img, "token": bool(d.token),
+                           "cmd": bool(getattr(d, "cmd_out", False))})
             ev["_board"] = list(running)
+
+    def card_keep_value(self, p, c):
+        """How much a card is worth keeping in hand (for discarding to hand size)."""
+        if c.get("_land"):
+            held = sum(1 for x in p.hand if x.get("_land"))
+            if len(p.lands) < 5 and held <= 2:
+                return 6.0
+            return 0.3
+        if c.get("is_creature"):
+            return 1.2 + (c.get("score", 1.0)) + (c.get("cmc") or 0) * 0.35
+        ops = c.get("ops") or []
+        types = [o["t"] for o in ops]
+        val = 0.8 + (c.get("cmc") or 0) * 0.45
+        if any(t in ("remove", "sacrifice", "remove_perm") for t in types):
+            val += 3.2
+        if "damage" in types:
+            val += 2.4
+        if any(t in ("draw", "token", "drain", "search_land") for t in types):
+            val += 2.6
+        if "pump" in types or "grant" in types or "aura" in types:
+            val += 0.4
+        if "gain" in types:
+            val += 0.4
+        if c.get("counter_spell"):
+            val += 1.6
+        return val
 
     def cleanup_hand(self, side):
         p = self.players[side]
         while len(p.hand) > 7:
-            # Keep lands if short on lands in play, otherwise discard worst card.
-            lands = [c for c in p.hand if c.get("_land")]
-            spells = [c for c in p.hand if not c.get("_land")]
-            if len(p.lands) < 4 and lands and len(lands) > 2:
-                victim = spells[-1] if spells else lands[-1]
-            else:
-                victim = min(p.hand, key=lambda c: (c.get("cmc", 0) if not c.get("_land") else 99))
+            victim = min(p.hand, key=lambda c: (self.card_keep_value(p, c), c.get("name", "")))
             p.hand.remove(victim)
             p.graveyard.append(victim)
 
@@ -2134,7 +2786,7 @@ class Game:
         else:
             winner = "b"
         why = "life"
-        if (winner == "a" and a.decked) or (winner == "b" and b.decked):
+        if (winner == "a" and b.decked) or (winner == "b" and a.decked):
             why = "deck"
         elif self.current_round > 45:
             why = "clock"
@@ -2183,6 +2835,10 @@ def build_game_script_rows(events, A, B, mid, gi, db, explained=None, first_name
                 row["ev"]["ctr"] = ev.get("ctr", 0) or 0
             if ev.get("token"):
                 row["ev"]["token"] = True
+            if ev.get("cmd"):
+                row["ev"]["cmd"] = True
+            if ev.get("herald"):
+                row["ev"]["herald"] = True
             if ev.get("kw"):
                 row["ev"]["kw"] = list(ev.get("kw") or [])
             if "pow" in ev or "permanent" in ev:
@@ -2198,7 +2854,10 @@ def build_game_script_rows(events, A, B, mid, gi, db, explained=None, first_name
         rows.append(row)
 
     # We need the active player for turn headers; snapshots hold _active.
-    for ev in events:
+    ev_i = 0
+    while ev_i < len(events):
+        ev = events[ev_i]
+        ev_i += 1
         active = ev.get("_active") or ev.get("who")
         speaker = "Marta" if active == A.name else "Chad"
         if active != last_active or ev.get("t") != last_turn:
@@ -2216,9 +2875,11 @@ def build_game_script_rows(events, A, B, mid, gi, db, explained=None, first_name
         board = ev.get("_board", [0, 0])
         who_name = ev.get("who", "")
         if k == "land":
+            land_ev = {"k": "land", "who": who_name, "color": ev.get("color", "")}
+            if ev.get("cmd"):
+                land_ev["cmd"] = True
             say(speaker, "%s plays %s." % (who_name, ev.get("name", "a land")),
-                {"k": "land", "who": who_name, "color": ev.get("color", "")},
-                "crack", False, life, board)
+                land_ev, "crack", False, life, board)
         elif k == "creature":
             if ev.get("token"):
                 say(speaker, "%s creates a %s." % (who_name, ev.get("card", "token")),
@@ -2282,19 +2943,43 @@ def build_game_script_rows(events, A, B, mid, gi, db, explained=None, first_name
                               "attackers": list(names),
                               "tapped": list(ev.get("tapped") or [])},
                 "hit", bool(ev.get("dmg", 0) >= 5), life, board)
+            # In the log, blocks and deaths come right after the attack event.
+            # Narrate them before the damage total: attack, blocks, damage, deaths.
+            tail = []
+            while (ev_i < len(events) and events[ev_i].get("k") in ("blocks", "die")
+                   and events[ev_i].get("t") == ev.get("t")):
+                tail.append(events[ev_i])
+                ev_i += 1
+            for e2 in tail:
+                if e2.get("k") == "blocks":
+                    bwho = e2.get("who", "")
+                    bspk = "Marta" if (e2.get("_active") or bwho) == A.name else "Chad"
+                    say(bspk, "%s blocks with %s." % (bwho, ", ".join(e2.get("blockers", []))),
+                        {"k": "blocks", "who": bwho, "dmg": 0, "n": e2.get("n", 1),
+                         "blockers": list(e2.get("blockers") or [])},
+                        "hit", False, e2.get("_life", life), e2.get("_board", board))
             if ev.get("dmg", 0) > 0:
                 say("Marta", "%s deals %d damage." % (who_name, ev.get("dmg", 0)),
                     None, "hit", bool(ev.get("dmg", 0) >= 5), after_life, board)
             if ev.get("gain"):
                 say("Marta", "%s gains %d life." % (who_name, ev.get("gain", 0)),
                     None, "", False, after_life, board)
+            for e2 in tail:
+                if e2.get("k") == "die":
+                    dwho = e2.get("who", "")
+                    dspk = "Marta" if (e2.get("_active") or dwho) == A.name else "Chad"
+                    say(dspk, "%s dies." % e2.get("card", ""), {"k": "die", "who": dwho,
+                        "card": e2.get("card", ""), "img": e2.get("img", ""),
+                        "cmd": bool(e2.get("cmd"))},
+                        "crack", False, e2.get("_life", life), e2.get("_board", board))
         elif k == "counter":
             cspk = "Marta" if who_name == A.name else "Chad"
             say(cspk, "%s casts %s, countering %s." % (who_name, ev.get("card", ""),
                 ev.get("target", "")), ev, "zap", True, life, board)
         elif k == "die":
             say(speaker, "%s dies." % ev.get("card", ""), {"k": "die", "who": who_name,
-                "card": ev.get("card", ""), "img": ev.get("img", "")}, "crack", False, life, board)
+                "card": ev.get("card", ""), "img": ev.get("img", ""),
+                "cmd": bool(ev.get("cmd"))}, "crack", False, life, board)
         if k in ("creature", "burn", "remove", "pump", "counter") and ev.get("card") and not ev.get("token"):
             cname = ev.get("card")
             if cname not in explained:
@@ -2310,7 +2995,8 @@ def build_game_script_rows(events, A, B, mid, gi, db, explained=None, first_name
 
 def build_match_script(match, A, B, setA, setB, pa, pb, games, A_name, B_name, rows_by_game):
     script = []
-    stage = {"SF": "the semi-final", "F": "the final"}.get(match["round"], "round %s" % match["round"])
+    stage = {"QF": "the quarter-final", "SF": "the semi-final", "F": "the final"}.get(
+        match["round"], "round %s of group %s" % (match["round"], match.get("group", "?")))
     def say(who, text, sfx="", big=False, life=(20, 20), board=(0, 0), ev=None):
         row = {"who": who, "t": len(script), "text": text, "sfx": sfx or "",
                "big": bool(big), "life": list(life), "board": list(board)}
@@ -2320,14 +3006,15 @@ def build_match_script(match, A, B, setA, setB, pa, pb, games, A_name, B_name, r
     say("Marta", "Welcome to War of the Worlds. I am Marta Vale.", "crowd", True)
     say("Chad", "And I am Chad Okafor. %s brings %s against %s with %s. This is %s, best of three."
         % (A_name, setA, B_name, setB, stage), "", True)
-    veto = match["veto"]
     for gi, g in enumerate(games):
         if gi >= 1:
+            veto = g.get("veto") or {}
             lead = "The vetoes are in." if gi == 1 else "The vetoes for game %d." % (gi + 1)
             say("Marta", "%s %s bans the %s pack of %s." % (lead, A_name, COLOR_NAME[veto["a"]], B_name), "zap")
             say("Chad", "And %s bans the %s pack of %s. Both decks are locked."
                 % (B_name, COLOR_NAME[veto["b"]], A_name), "zap")
-        say("Marta", "Game %d. %s on %s, %s on %s." % (gi + 1, A_name, pa, B_name, pb),
+        say("Marta", "Game %d. %s on %s, %s on %s." % (gi + 1, A_name, g["a"]["pair"],
+                                                        B_name, g["b"]["pair"]),
             "", True, [20, 20], [0, 0])
         rows = rows_by_game[gi]
         for r in rows:
@@ -2357,28 +3044,82 @@ def build_match_script(match, A, B, setA, setB, pa, pb, games, A_name, B_name, r
     return script
 
 
-def pair_for(veto):
-    pa = "".join([c for c in COLORS if c != veto["b"]][:2])
-    pb = "".join([c for c in COLORS if c != veto["a"]][:2])
-    return pa, pb
+def pair_strengths(coll_sets, code):
+    """Pairs of a collection from strongest to weakest: [(key, strength)]."""
+    pairs = (coll_sets[code].get("pairs") or [])
+    return [(p["key"], float(p.get("strength", 0.0))) for p in pairs]
 
 
-def play_series(wa, wb, coll_sets, db, mid, round_label, seed, veto, game_counter):
+def best_legal_pair(coll_sets, code, banned, used):
+    """Best pair of the collection that avoids the vetoed colour and was not
+    used yet in this match (a pair of colours cannot repeat in a match)."""
+    by_key = dict(pair_strengths(coll_sets, code))
+    for key, strength in pair_strengths(coll_sets, code):
+        if banned and banned in key:
+            continue
+        if key in used:
+            continue
+        return key
+    # If the list is missing an option, try every pair of the five colours.
+    for a in range(len(COLORS)):
+        for b in range(a + 1, len(COLORS)):
+            key = "".join(sorted([COLORS[a], COLORS[b]], key=COLORS.index))
+            if banned and banned in key:
+                continue
+            if key in used:
+                continue
+            return key
+    return None
+
+
+def choose_veto(coll_sets, foe_code, foe_used):
+    """Veto the colour that leaves the opponent the weakest best pair."""
+    by_key = dict(pair_strengths(coll_sets, foe_code))
+    best = None
+    for col in COLORS:
+        key = best_legal_pair(coll_sets, foe_code, col, foe_used)
+        score = by_key.get(key, 0.0) if key else -1.0
+        if best is None or score < best[0]:
+            best = (score, col)
+    return best[1]
+
+
+def play_series(wa, wb, coll_sets, db, mid, round_label, seed, game_counter=None, group=None):
     A_name, B_name = wa["player"], wb["player"]
-    pa, pb = pair_for(veto)
+    code_a, code_b = wa["code"], wb["code"]
     games = []
     rows_by_game = []
     score = [0, 0]
     explained = set()
+    used_a, used_b = set(), set()
     for gi in range(3):
-        sideA = Player(A_name, wa["code"], pa, db, seed * 100003 + mid * 1009 + gi * 37 + 1, "a")
-        sideB = Player(B_name, wb["code"], pb, db, seed * 100003 + mid * 1009 + gi * 37 + 2, "b")
+        veto = None
+        if gi == 0:
+            # Game 1: the colours each player picked (best pair, no veto).
+            pa = best_legal_pair(coll_sets, code_a, None, used_a)
+            pb = best_legal_pair(coll_sets, code_b, None, used_b)
+        else:
+            # Games 2 and 3: each player secretly vetoes any of the five
+            # colours; the vetoed colour is out of that game. The same colour
+            # may be vetoed again, but a pair cannot repeat in a match.
+            veto = {"a": choose_veto(coll_sets, code_b, used_b),
+                    "b": choose_veto(coll_sets, code_a, used_a)}
+            pb = best_legal_pair(coll_sets, code_b, veto["a"], used_b)
+            pa = best_legal_pair(coll_sets, code_a, veto["b"], used_a)
+        used_a.add(pa)
+        used_b.add(pb)
+        sideA = Player(A_name, code_a, pa, db, seed * 100003 + mid * 1009 + gi * 37 + 1, "a")
+        sideB = Player(B_name, code_b, pb, db, seed * 100003 + mid * 1009 + gi * 37 + 2, "b")
         first = "a" if gi != 1 else "b"
         game = Game(sideA, sideB, mid, gi, round_label, first)
         winner, why, turns = game.run()
         g = build_game_obj(game, sideA, sideB, mid, gi, round_label, winner)
         g["why"] = why
         g["turns"] = turns
+        g["heralds"] = {"a": sideA.herald["name"] if sideA.herald else "",
+                        "b": sideB.herald["name"] if sideB.herald else ""}
+        if veto:
+            g["veto"] = veto
         games.append(g)
         rows_by_game.append(build_game_script_rows(
             game.log, sideA, sideB, mid, gi, db, explained,
@@ -2390,53 +3131,48 @@ def play_series(wa, wb, coll_sets, db, mid, round_label, seed, veto, game_counte
         if max(score) == 2:
             break
     winner_name = A_name if score[0] > score[1] else B_name
+    g0 = games[0]
     match = {
         "id": mid, "round": round_label, "winner": winner_name,
-        "score": list(score), "veto": dict(veto), "games": games,
-        "a": {"name": A_name, "world": wa["code"], "pair": pa, "life": games[-1]["a"]["life"]},
-        "b": {"name": B_name, "world": wb["code"], "pair": pb, "life": games[-1]["b"]["life"]},
+        "score": list(score), "vetoes": [g.get("veto") for g in games],
+        "games": games,
+        "a": {"name": A_name, "world": code_a, "pair": g0["a"]["pair"], "life": games[-1]["a"]["life"]},
+        "b": {"name": B_name, "world": code_b, "pair": g0["b"]["pair"], "life": games[-1]["b"]["life"]},
     }
-    match["script"] = build_match_script(match, wa, wb, wa["set"], wb["set"], pa, pb, games,
-                                         A_name, B_name, rows_by_game)
+    if group is not None:
+        match["group"] = group
+    match["script"] = build_match_script(match, wa, wb, wa["set"], wb["set"], g0["a"]["pair"],
+                                         g0["b"]["pair"], games, A_name, B_name, rows_by_game)
     return match
 
 
-def swiss_pairing(players, points, faced, buchholz):
-    """Pair players within score groups, avoiding rematches, deterministic."""
-    order = sorted(players, key=lambda code: (-points[code], -buchholz.get(code, 0.0),
-                                              -players_power(code), code))
-    # Greedy pairing in score order, allowing a one-point float if needed.
-    unpaired = list(order)
-    pairs = []
-    while len(unpaired) > 1:
-        x = unpaired.pop(0)
-        # Prefer same points, then next closest points, never a previous opponent if possible.
-        candidates = sorted(unpaired, key=lambda y: (abs(points[x] - points[y]),
-                                                      0 if y not in faced[x] else 1,
-                                                      -buchholz.get(y, 0.0),
-                                                      y))
-        foe = candidates[0]
-        unpaired.remove(foe)
-        pairs.append((x, foe))
-    return pairs
+def round_robin(players):
+    """Circle-method round robin: n-1 rounds, three pairs per round for six players."""
+    arr = list(players)
+    n = len(arr)
+    out = []
+    for _ in range(n - 1):
+        out.append([(arr[i], arr[n - 1 - i]) for i in range(n // 2)])
+        arr = [arr[0], arr[-1]] + arr[1:-1]
+    return out
 
 
-def players_power(code):
-    return _POWER.get(code, 0.0)
+def snake_groups(players, power):
+    """Two balanced groups of six, snake seeding by power:
+    group A = ranks 1, 4, 5, 8, 9, 12; group B = ranks 2, 3, 6, 7, 10, 11."""
+    order = sorted(players, key=lambda c: (-power[c], c))
+    a, b = [], []
+    for i in range(0, len(order), 4):
+        block = order[i:i + 4]
+        a.extend(block[:1] + block[3:])
+        b.extend(block[1:3])
+    return a, b
 
 
-_POWER = {}
-
-
-def choose_veto(wa, wb, coll_sets):
-    # 'a' is the colour A bans from B (B's strongest pack); 'b' vice versa.
-    pa = coll_sets[wa["code"]]["packs"]
-    pb = coll_sets[wb["code"]]["packs"]
-    # 'a' is the colour A bans from B: pick B's strongest pack.
-    ban_a = max(COLORS, key=lambda c: pb[c]["stats"]["power"])
-    # 'b' is the colour B bans from A: pick A's strongest pack.
-    ban_b = max(COLORS, key=lambda c: pa[c]["stats"]["power"])
-    return {"a": ban_a, "b": ban_b}
+def group_table(codes, wins, game_losses, power):
+    """Order inside a group: wins (desc), fewest games lost (asc),
+    then power (desc) and code as final deterministic tie-breaks."""
+    return sorted(codes, key=lambda c: (-wins[c], game_losses[c], -power[c], c))
 
 
 def main():
@@ -2448,62 +3184,76 @@ def main():
     worlds = old["worlds"]
     wmap = {w["code"]: w for w in worlds}
     players = [w["code"] for w in worlds]
-    global _POWER
-    _POWER = {w["code"]: w["power"] for w in worlds}
-    points = {c: 0 for c in players}
-    faced = {c: set() for c in players}
+    power = {w["code"]: w["power"] for w in worlds}
+    group_a, group_b = snake_groups(players, power)
+    group_a.sort(key=lambda c: (-power[c], c))
+    group_b.sort(key=lambda c: (-power[c], c))
+    groups = {"A": group_a, "B": group_b}
+    wins = {c: 0 for c in players}
+    losses = {c: 0 for c in players}
+    game_losses = {c: 0 for c in players}
     matches = []
     rounds = []
     mid = 1
-    # Keep the original first-round pairings.
-    old_r1 = [(m["a"]["world"], m["b"]["world"]) for m in old["matches"] if m["round"] == 1]
-    first_pairs = old_r1 if len(old_r1) == 6 else list(zip(players[0::2], players[1::2]))
+    schedules = {g: round_robin(codes) for g, codes in groups.items()}
     for rnd in range(1, 6):
-        if rnd == 1:
-            pairs = first_pairs
-        else:
-            # Buchholz after completed rounds.
-            buch = {}
-            for c in players:
-                buch[c] = sum(points[o] for o in faced[c])
-            pairs = swiss_pairing(players, points, faced, buch)
         mround = []
-        for x, y in pairs:
-            wa, wb = wmap[x], wmap[y]
-            veto = choose_veto(wa, wb, coll_sets)
-            m = play_series(wa, wb, coll_sets, db, mid, rnd, seed, veto, None)
-            matches.append(m)
-            mround.append(mid)
-            faced[x].add(y)
-            faced[y].add(x)
-            if m["winner"] == wa["player"]:
-                points[x] += 3
-            else:
-                points[y] += 3
-            mid += 1
+        for gname in ("A", "B"):
+            for x, y in schedules[gname][rnd - 1]:
+                wa, wb = wmap[x], wmap[y]
+                m = play_series(wa, wb, coll_sets, db, mid, rnd, seed, group=gname)
+                matches.append(m)
+                mround.append(mid)
+                if m["winner"] == wa["player"]:
+                    wins[x] += 1
+                    losses[y] += 1
+                else:
+                    wins[y] += 1
+                    losses[x] += 1
+                for g in m["games"]:
+                    if g["winner"] == wa["player"]:
+                        game_losses[y] += 1
+                    else:
+                        game_losses[x] += 1
+                mid += 1
         rounds.append({"n": rnd, "matches": mround})
-    buch = {c: sum(points[o] for o in faced[c]) for c in players}
-    table = sorted(players, key=lambda c: (-points[c], -buch[c], -wmap[c]["power"], c))
-    top4 = table[:4]
+    tables = {g: group_table(codes, wins, game_losses, power) for g, codes in groups.items()}
+    code_of = {w["player"]: w["code"] for w in worlds}
+    # Quarter-finals: top four of each group, across groups.
+    # Group A 1st vs Group B 4th, A 2nd vs B 3rd, B 1st vs A 4th, B 2nd vs A 3rd.
+    ga, gb = tables["A"], tables["B"]
     playoffs = []
-    for x, y in ((top4[0], top4[3]), (top4[1], top4[2])):
-        wa, wb = wmap[x], wmap[y]
-        veto = choose_veto(wa, wb, coll_sets)
-        m = play_series(wa, wb, coll_sets, db, mid, "SF", seed, veto, None)
+    qf_pairs = ((ga[0], gb[3]), (ga[1], gb[2]), (gb[0], ga[3]), (gb[1], ga[2]))
+    for x, y in qf_pairs:
+        m = play_series(wmap[x], wmap[y], coll_sets, db, mid, "QF", seed)
         matches.append(m)
         playoffs.append(mid)
         mid += 1
+    qf_matches = [m for m in matches if m["round"] == "QF"]
+    semis = []
+    # Bracket: winner(QF1 A1-B4) vs winner(QF4 B2-A3); winner(QF2 A2-B3) vs winner(QF3 B1-A4).
+    for m1, m2 in ((qf_matches[0], qf_matches[3]), (qf_matches[1], qf_matches[2])):
+        x, y = code_of[m1["winner"]], code_of[m2["winner"]]
+        m = play_series(wmap[x], wmap[y], coll_sets, db, mid, "SF", seed)
+        matches.append(m)
+        semis.append(mid)
+        mid += 1
     sf_matches = [m for m in matches if m["round"] == "SF"]
-    code_of = {w["player"]: w["code"] for w in worlds}
     fx = code_of[sf_matches[0]["winner"]]
     fy = code_of[sf_matches[1]["winner"]]
-    veto = choose_veto(wmap[fx], wmap[fy], coll_sets)
-    mfinal = play_series(wmap[fx], wmap[fy], coll_sets, db, mid, "F", seed, veto, None)
+    mfinal = play_series(wmap[fx], wmap[fy], coll_sets, db, mid, "F", seed)
     matches.append(mfinal)
-    playoffs.append(mid)
+    final_id = mid
     champion = mfinal["winner"]
-    standings = [{"code": c, "player": wmap[c]["player"], "set": wmap[c]["set"],
-                  "points": float(points[c]), "power": wmap[c]["power"]} for c in table]
+    standings = []
+    for gname in ("A", "B"):
+        for rank, c in enumerate(tables[gname], 1):
+            standings.append({
+                "group": gname, "rank": rank, "code": c,
+                "player": wmap[c]["player"], "set": wmap[c]["set"],
+                "wins": wins[c], "losses": losses[c],
+                "game_losses": game_losses[c], "power": wmap[c]["power"],
+            })
     cards = dict(old.get("cards") or {})
     for code, cols in json.load(open(COLL_JS, encoding="utf-8", errors="replace")).items():
         for col in COLORS:
@@ -2511,18 +3261,21 @@ def main():
                 if x.get("name") and x.get("img"):
                     cards[x["name"]] = x["img"]
     out = {
-        "seed": seed, "format": old.get("format"), "cast": old.get("cast"),
-        "worlds": worlds, "rounds": rounds, "matches": matches,
+        "seed": seed,
+        "format": "War of the Worlds: two groups of six, round robin of five rounds; the top four of each group reach the quarter-finals (1st of one group vs 4th of the other, 2nd vs 3rd), then semi-finals and final. Standings: wins, then fewest games lost. Best of three: game 1 with each player's best pair; games 2 and 3 each player vetoes one colour and picks the best legal pair, and no pair can repeat in a match.",
+        "cast": old.get("cast"),
+        "worlds": worlds, "groups": groups, "rounds": rounds, "matches": matches,
         "standings": standings,
-        "playoffs": {"semis": playoffs[:2], "final": playoffs[2]},
+        "playoffs": {"quarters": playoffs[:4], "semis": semis, "final": final_id},
         "champion": champion, "cards": cards,
     }
     json.dump(out, open(WORLDS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("written", WORLDS, "matches", len(matches), "games",
           sum(len(m["games"]) for m in matches), "champion", champion)
-    print("standings:")
-    for s in standings:
-        print("  %-4s %-4s %-12s %d pts" % (s["code"], s["player"], s["points"], s["points"]))
+    for gname in ("A", "B"):
+        print("group", gname, [wmap[c]["player"] for c in groups[gname]])
+        for c in tables[gname]:
+            print("  %-12s wins %d  losses %d  games lost %d" % (wmap[c]["player"], wins[c], losses[c], game_losses[c]))
     ledger = {"results": []}
     for mm in matches[:2]:
         ledger["results"].append({

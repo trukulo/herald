@@ -29,7 +29,30 @@ Se auditó cada habilidad perenne y cada acción de palabra clave con el motor r
 - **«Target creature you control deals damage equal to its power»** ahora respeta Deathtouch (Bite Down con un 1/1 con deathtouch mata).
 - Comprobados y correctos: Constellation, Eerie, Landfall, Vivid (reducción de coste), Convoke, Impending, Kicker, Aura sobre criatura rival, mover equipo, indestructible frente a «destroy all», doble golpe + arrollar, dañar primero frente a deathtouch.
 - Sigue pendiente: Changeling como «todos los tipos» (9 cartas), Aura «Enchant player» (Grievous Wound) y los «it fights» sin objetivo propio.
-- `tools/evergreen_check.py` pasa de 48 a 100 escenarios.
+- `tools/evergreen_check.py` pasa de 48 a 155 escenarios.
+
+### Cartas reportadas (19/12/2026): Searslicer Goblin, Imperious Perfect, Cat Collector
+
+- **Searslicer Goblin** («Raid — At the beginning of your end step, if you attacked this turn, create a 1/1 Goblin»): el motor solo detectaba los disparadores cuya frase *empezaba* por «At the beginning of…», así que el prefijo de palabra de habilidad («Raid —», «Alliance —»…) los dejaba sin disparar. `findTriggers` ahora quita ese prefijo; la condición «if you attacked this turn» ya la evalúa la capa de condiciones.
+- **Cat Collector** («Whenever you gain life for the first time during each of your turns, create a 1/1 Cat»): solo disparaba con hechizos y Comida. **Ganar vida con vínculo vital en combate** (con o sin bloqueo) y con `RULES.gainLife` (la usan varias capas) no avisaba a «whenever you gain life». Además no se respetaba «la primera vez en cada uno de tus turnos» (creaba un gato por cada ganancia) ni «tus turnos» (disparaba también en el turno rival). Todo corregido, sin doble disparo cuando una ganancia ya avisó por su cuenta.
+- **Imperious Perfect** («{G}, {T}: Create a 1/1 Elf Warrior»): la habilidad funciona (botón «◈» sobre la carta y panel al seleccionarla, también tras pasar turnos), pero mientras la criatura tiene **mareo de invocación** no aparecía ningún botón y parecía que no tenía habilidad. Ahora sale un botón «◈» atenuado y el aviso dice el motivo (mareo de invocación, girada o sin maná). Si en tu partida falla estando enderezada, sin mareo y con un Bosque sin girar, dime en qué turno y con qué tierras, porque no he podido reproducirlo.
+- **Descubierto de paso:** «Whenever you draw a card» disparaba **dos veces** (el motor y `rules_drawtrig.js` resolvían la misma frase) y «draw two cards» disparaba una sola vez; ahora una por carta robada. Las cartas con Alliance y «you gain N life» ganaban la vida doble (`rules_core.js` y `rules_more.js`).
+- 23 escenarios nuevos en `tools/evergreen_check.py` (disparadores con redacción moderna, Raid, Alliance, robar, ganar vida).
+
+### Tercera ronda (19/12/2026): familias que quedaban
+
+- **Contadores:** «put N -1/-1 counters on target creature» con cualquier N (antes solo hasta tres) y **contadores de escudo** de un hechizo («Put a shield counter on target creature»). El contador de escudo ahora también absorbe el **daño letal** (combate y hechizos), no solo «destroy».
+- **Contadores +1/+1 con dígito, «four», «five» o una X ya resuelta:** el motor base solo reconocía «a/two/three», así que **todos los hechizos «X +1/+1 counters» no hacían nada**.
+- **«The owner puts it on the top or bottom of their library»** (Vanish from Sight, Desynchronize).
+- **«Put all creature cards from all graveyards onto the battlefield under your control»** (Rise of the Dark Realms).
+- **Buscar «up to two basic land cards and/or Gate cards»** al campo girado (Circuitous Route).
+- **«Has base power and toughness 4/4 and gains flying and hexproof»** (Water Wings).
+- **«Untap all creatures you control. Creatures you control with flying get +2/+2»** (Rally of Wings): el filtro «with flying» tras «you control» fallaba.
+- **Aturdir «artifacts and/or creatures»** (Involuntary Cooldown).
+- **Varias criaturas que hacen daño igual a su fuerza** («Tap one or two target untapped creatures you control. They each deal damage…», «up to two target creatures you control each deal…»).
+- Comprobados y correctos: hechizos con X (daño, robo, fichas, −X/−X, vida, pérdida de vida, búsqueda por valor de maná, «{X}{X}»; los lanza la IA por `castFromHand` y el jugador por el selector de X de la interfaz) y la prevención de daño de criaturas.
+- Con esto, las cartas monocolor sin efecto visible en la prueba bajan de 396 a 293 (de las 2.773).
+- Sigue pendiente: mirar y exiliar con «you may cast the exiled card» (Feral Encounter, Keldon Flamesage, Discover the Impossible).
 
 ## Reglas de las cartas monocolor (17/12/2026)
 
