@@ -28,7 +28,8 @@
        sin diálogo). La IA usa la misma regla.
      - El coste adicional «blight N or pay {M}» siempre se paga
        con contadores; la alternativa de maná no se cobra.
-     - «blight X» (Soul Immolation) se juega como blight 1.
+     - «blight X» (Soul Immolation) cobra X = mayor resistencia
+       entre tus criaturas y resuelve el daño con ese número.
      - «Then if it isn't your main phase, blight 2» (Dose of
        Dawnglow) se aplica siempre: no se mira la fase.
      - Los costes de habilidades activadas («{T}, Blight 1: …»)
@@ -86,6 +87,12 @@
   function touOf(x) {
     if (typeof thOf === 'function') { try { return thOf(x); } catch (e) {} }
     return (Number(x && x.tou) || 0) + (Number(x && x.ctr) || 0) - (Number(x && x.mctr) || 0);
+  }
+  function greatestToughness(P) {
+    const pool = (P && P.bf ? P.bf : []).filter(isCrea);
+    let max = 0;
+    pool.forEach(p => { const t = touOf(p); if (t > max) max = t; });
+    return Math.max(1, max);
   }
   function valOfX(x) {
     if (typeof valOf === 'function') { try { return valOf(x); } catch (e) {} }
@@ -210,9 +217,29 @@
     const cm = text.match(costRx);
     let paid = null;
     if (cm) {
-      paid = doBlight(P, num(cm[1]));
+      const token = String(cm[1] || '').toLowerCase();
+      const isX = token === 'x';
+      const amount = isX ? greatestToughness(P) : num(cm[1]);
+      paid = doBlight(P, amount);
       text = text.replace(costRx, ' ');
       text = text.replace(/x can'?t be greater than the greatest toughness among creatures you control\.?/i, ' ');
+      /* Soul Immolation y similares: el coste es blight X, y la recompensa
+         también usa X. Se cobra el número real de contadores y se resuelve
+         el daño con ese mismo número. */
+      if (isX) {
+        const dmg = amount;
+        const foe = (P === G.you) ? G.ai : G.you;
+        if (foe) {
+          foe.life = (foe.life || 0) - dmg;
+          (foe.bf || []).forEach(p => {
+            if (p && p.card && /creature/i.test(String(p.card.type || ''))) p.dmg = (p.dmg || 0) + dmg;
+          });
+        }
+        try { if (typeof checkDeaths === 'function') checkDeaths(); } catch (e) {}
+        try { if (typeof renderBoard === 'function') renderBoard(); } catch (e) {}
+        log('Soul Immolation', who(P));
+        text = text.replace(/soul immolation deals x damage to each opponent and each creature they control\.?/gi, ' ');
+      }
     }
 
     /* 8 · «If this spell's additional cost was paid» */

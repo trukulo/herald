@@ -242,6 +242,40 @@
     return true;
   }
 
+  /* Elige la habilidad de lealtad que más conviene a la IA: quitar amenazas si las hay, ultimate si se puede
+     pagar, ventaja (fichas, cartas) y, si no, subir lealtad. Antes usaba siempre la primera «+». */
+  function pickLoy(P, perm) {
+    const abs = pwAbs(perm.card).filter(a => !a.x);
+    if (!abs.length) return null;
+    const foe = P === G.you ? G.ai : G.you;
+    const foeCr = ((foe && foe.bf) || []).filter(x => x && isCreature(x));
+    const loy = perm.loyalty || 0;
+    const lowest = Math.min.apply(null, abs.map(a => a.n));
+    let best = null, bs = -1e9;
+    abs.forEach(a => {
+      if (!canLoy(P, perm, a)) return;
+      const e = String(a.eff || '').toLowerCase();
+      let s = 0;
+      const rem = /destroy|exile|deals? \d+ damage|damage to|gets? -\d+\/|-\d+\/-\d+|return .*(to|into) .*hand|tap target|fights?/.test(e);
+      const gain = /create|token|draw|search|scry|look at|you gain|\+1\/\+1 counter|put .* counter/.test(e);
+      if (rem && foeCr.length) s += 30 + Math.min(10, foeCr.length * 3); else if (rem) s += 1;
+      if (gain) s += 14;
+      if (a.n > 0) s += 6 + a.n * 2 + (loy <= 3 ? 8 : 0);
+      if (a.n === 0) s += 5;
+      if (a.n < 0) {
+        const left = loy + a.n;
+        if (left <= 0) s -= 4;
+        let hot = false;
+        try { hot = foeCr.some(x => (typeof pwOf === 'function' ? pwOf(x) : 2) >= Math.max(1, left)); } catch (err) { }
+        if (left <= 2 && hot) s -= 8;
+        if (a.n <= -5 || (a.n === lowest && a.n <= -4)) s += 45;      /* ultimate */
+      }
+      if (/you win the game|emblem|each opponent loses|extra turn/.test(e)) s += 25;
+      if (s > bs) { bs = s; best = a; }
+    });
+    return best;
+  }
+  window.__pwPick = pickLoy;
   /* ---------- marcas de entrada ----------
      Se ponen las marcas que falten a cualquier saga o planeswalker que ya esté en
      el campo, venga de la mano o de un efecto (reanimar, buscar, copiar): así el
@@ -310,8 +344,7 @@
         const abs = pwAbs(perm.card);
         if (!abs.length) return;
         /* la IA no elige X: usa la mejor habilidad de coste fijo */
-        const fixed = abs.filter(a => !a.x);
-        const pick = fixed.filter(a => a.n >= 0).sort((a, b) => b.n - a.n)[0] || fixed[0];
+        const pick = pickLoy(P, perm);
         if (pick && canLoy(P, perm, pick)) useLoy(P, perm, pick);
       });
     }
@@ -324,9 +357,18 @@
       if (!P) return;
       (P.bf || []).forEach(x => {
         if (!x || !x.card || !isPW(x.card)) return;
+        /* Hay dos campos para lo mismo (`loyalty` y `loy`) y varios caminos que tocan uno u otro. Se
+           recuerda el último valor sincronizado: el campo que haya cambiado desde entonces manda. Antes
+           se forzaba `loyalty = min(loy, loyalty)` y un «+1» hecho desde el panel nativo se deshacía solo. */
+        const last = x._loyLast;
         if (x.loyalty == null && x.loy != null) x.loyalty = x.loy;
-        if (x.loy != null && x.loy < x.loyalty) x.loyalty = x.loy;   /* daño de otros caminos */
+        else if (x.loy != null && x.loy !== x.loyalty) {
+          if (last == null) x.loyalty = Math.min(x.loyalty, x.loy);
+          else if (x.loyalty === last) x.loyalty = x.loy;      /* cambió `loy` (otras capas): se adopta */
+          /* si cambió `loyalty`, manda `loyalty` */
+        }
         x.loy = x.loyalty;
+        x._loyLast = x.loyalty;
       });
     });
   }
@@ -410,12 +452,12 @@
       + '<button class="swx" data-swx="1" aria-label="×">×</button></div><div class="swrow">';
     abs.forEach((a, i) => {
       const dis = !canAct || perm._loyTurn === G.turnNo || (perm.loyalty + (a.x ? 0 : a.n) < 0);
-      h += '<button class="swab" data-swa="' + i + '"' + (dis ? ' disabled' : '') + ' title="' + a.eff.replace(/"/g, '&quot;') + '">'
-        + (a.x ? (a.sign < 0 ? '−' : '+') + 'X' : (a.n > 0 ? '+' : '') + a.n) + '</button>';
+      h += '<button class="swab full" data-swa="' + i + '"' + (dis ? ' disabled' : '') + ' title="' + a.eff.replace(/"/g, '&quot;') + '">'
+        + '<b>' + (a.x ? (a.sign < 0 ? '−' : '+') + 'X' : (a.n > 0 ? '+' : (a.n < 0 ? '−' : '')) + Math.abs(a.n)) + '</b><span>' + String(a.eff || '').replace(/</g, '&lt;') + '</span></button>';
     });
     h += '</div>';
     const first = abs[0];
-    if (first) h += '<div class="sweff">' + first.eff.replace(/</g, '&lt;') + '</div>';
+    /* el texto de cada habilidad va dentro de su botón */
     el.innerHTML = h;
     el.classList.add('on');
     const x = el.querySelector('[data-swx]');

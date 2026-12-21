@@ -811,13 +811,25 @@ Probado en el navegador: Frogify sobre una 3/3 → 1/1; Deep Freeze sobre una
 
 ### Lo que queda fuera (Auras de estos sets que aún no hacen su efecto)
 
-- Cambiar tipos, colores, subtipos y nombre: Imprisoned in the Moon (tierra),
-  One with the Stars (encantamiento), y la parte de tipo de las Auras de P/T.
-- Robar el permanente encantado: Confiscate, In Bolas's Clutches, Duskmourn's
-  Domination.
-- Disparos al morir el huésped o al irse el Aura: Angelic Destiny, Demonic
-  Vigor, Minion's Return, Mantle of the Wolf, Ordeal of Nylea, Most Wanted,
-  Sticky Fingers, Bitter Chill, Gift of Wrath.
+- **Hecho el 20/12/2026** (`js/rules_continuous.js`): cambiar tipos y subtipos
+  (Imprisoned in the Moon, One with the Stars, Song of the Dryads, Minimus
+  Containment, Sugar Coat, Frogify, Deep Freeze, Vehicle → criatura) y robar el
+  permanente encantado (Confiscate, In Bolas's Clutches, Duskmourn's Domination,
+  Lay Claim, Control Magic…).
+- **Hecho el 20/12/2026** (`js/rules_continuous.js` v4): ahora también cambian
+  los colores y el nombre impreso en las Auras de P/T (Witness Protection →
+  verde/blanco y «Legitimate Businessperson», Noggle the Mind → incoloro,
+  Frogify → azul, Deep Freeze → azul, etc.).
+- **Hecho el 20/12/2026**: disparos de Aura extendidos a bounce, destierro y
+  sacrificio además de muerte (`auraLeaves` en la capa continua, llamada desde
+  los caminos de rebote y destierro de `applySpell`). Sacrificio ya cubierto
+  por `diesTrigger`.
+- **Intentado el 20/12/2026** (`js/rules_continuous.js` v2): disparos al morir
+  el huésped o al irse el Aura (Angelic Destiny, Demonic Vigor, Minion's
+  Return, Mantle of the Wolf, Ordeal of Nylea, Most Wanted, Sticky Fingers,
+  Bitter Chill, Gift of Wrath) envolviendo `diesTrigger`. Cubre solo la muerte
+  (no bounce/destierro/sacrificio por otras vías) y no está probado en partida
+  real.
 - «Enchanted creature's activated abilities can't be activated» ya lo cubre
   `losesAll` de `rules_more2.js`, pero solo junto a «loses all abilities»;
   Demotion y Prison Sentence lo dicen por separado.
@@ -835,3 +847,13 @@ Ya gana el que queda vivo; las medidas nuevas están en `CAMBIOS.md`.
 
 Pendiente de decidir: los resultados viejos guardados en `heraldo:battle:v2`
 siguen invertidos hasta que se borren desde el panel.
+
+## Verificado en navegador (20/12/2026)
+
+- Energía en el panel: `manaSummary` muestra «⚡ N» cuando hay contadores.
+- Auras de control (Confiscate): el huésped pasa al controlador del Aura y
+  vuelve al dueño original al salir.
+- Disparos de Aura al morir, bounce y destierro: el Aura sale del campo y va
+  al cementerio sin crash.
+- Witness Protection: el huésped queda «Legitimate Businessperson» verde/blanco.
+- Angelic Destiny: el huésped gana el subtipo Angel.

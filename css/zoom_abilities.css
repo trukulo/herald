@@ -1,0 +1,18 @@
+/* Habilidades explicadas junto al zoom de la carta (ver js/zoom_abilities.js) */
+#cardZoomKw{position:fixed;z-index:9996;display:none;pointer-events:none;color:#efe7d3;
+  font:500 13px/1.4 'Hanken Grotesk',system-ui,-apple-system,sans-serif}
+#cardZoomKw.on{display:block}
+#cardZoomKw .zk-box{max-height:var(--zk-h,600px);overflow:hidden;border-radius:14px;background:#0b1118f5;border:2px solid #e3b64b88;box-shadow:0 22px 54px #000c}
+/* cabecera con el nombre de la carta y flecha hacia ella: deja claro de quién son las habilidades */
+#cardZoomKw .zk-hd{padding:9px 15px;background:#e3b64b22;border-bottom:1px solid #e3b64b55;font:800 13px/1.2 'Hanken Grotesk',system-ui,sans-serif;
+  letter-spacing:.04em;text-transform:uppercase;color:#f3d489;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cardZoomKw:before{content:"";position:absolute;top:15px;width:12px;height:12px;background:#2a2412;border:2px solid #e3b64b88;transform:rotate(45deg);z-index:1}
+#cardZoomKw.at-r:before{left:-7px;border-right:0;border-top:0}
+#cardZoomKw.at-l:before{right:-7px;border-left:0;border-bottom:0}
+#cardZoomKw .zk{display:flex;gap:12px;align-items:flex-start;padding:13px 15px}
+#cardZoomKw .zk+.zk{border-top:1px solid #ffffff14}
+#cardZoomKw .zk-i{flex:none;width:34px;height:34px;display:grid;place-items:center;font-size:22px;line-height:1;
+  border-radius:50%;background:#ffffff12}
+#cardZoomKw b{display:block;font:800 17px/1.15 'Fraunces',serif;color:#f7efdb}
+#cardZoomKw p{margin:4px 0 0;color:#c9d1da;font-style:italic;font-size:12.5px;line-height:1.4}
+@media(max-width:699px){#cardZoomKw{display:none!important}}

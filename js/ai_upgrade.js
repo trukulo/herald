@@ -8,8 +8,8 @@
       la puntuación de texto, difícil aprovecha el maná y no malgasta el removal.
    5. Combate con cuentas: bloqueos dobles, iniciativa, toque mortal, arrollar y
       daño de comandante, con una única implementación de atacar/bloquear.
-   9. Piloto automático completo: usa las habilidades activadas igual que la IA y
-      elige los atacantes con el mismo criterio.
+   9. Piloto automático completo: usa las habilidades activadas (y la lealtad de sus planeswalkers) igual
+      que la IA, elige los atacantes con el mismo criterio y apunta a planeswalkers rivales.
   10. Mulligan de la IA por calidad de mano, no solo por contar tierras.
   13. Banco de pruebas: `__aiTest()` con posiciones montadas a mano.
 */
@@ -30,23 +30,154 @@
   function costG(c){ try { return (costOf(c) || {}).generic || 0; } catch (e){ return (c && c.cmc) || 0; } }
   var REMOVAL = /destroy target|exile target|counter target|deals? \d+ damage/;
 
+  /* Personalidad según los colores del mazo: rojo/negro agresivo,
+     azul/blanco defensivo, verde equilibrado. Devuelve un número:
+     positivo = agresivo, negativo = defensivo. */
+  function colorAggression(P){
+    if (!P) return 0;
+    if (typeof P._aiAggr === 'number') return P._aiAggr;
+    var counts = { W:0, U:0, B:0, R:0, G:0 };
+    var pool = [].concat(P.lib || [], P.hand || [], (P.bf || []).map(function(x){ return x && x.card && x.card.name; }).filter(Boolean));
+    pool.forEach(function(n){
+      var c = (typeof n === 'string') ? cardOfSafe(n) : n;
+      if (!c) return;
+      var cols = Array.isArray(c.ci) ? c.ci : (Array.isArray(c.colors) ? c.colors : []);
+      cols.forEach(function(k){ if (counts[k] != null) counts[k]++; });
+    });
+    var score = counts.R * 2 + counts.B * 1.5 + counts.G * 0.5 - counts.U * 1.5 - counts.W * 1.0;
+    P._aiAggr = score;
+    return score;
+  }
+  function isAggressive(P){ return colorAggression(P) >= 4; }
+  function isDefensive(P){ return colorAggression(P) <= -4; }
+  /* Personalidad: agresivo, defensivo, equilibrado o caótico (improvisación) */
+  function aiPersonality(P){
+    var aggr = colorAggression(P);
+    if (aggr >= 6) return 'aggressive';
+    if (aggr <= -6) return 'defensive';
+    if (Math.random() < 0.15) return 'chaotic';   /* 15% de las partidas: improvisación */
+    return 'balanced';
+  }
+  function isChaotic(P){ return aiPersonality(P) === 'chaotic'; }
+
+  /* ---------- amenaza: evalúa la mesa rival ---------- */
+  function threatScore(P){
+    /* devuelve un número: positivo = el rival es peligroso */
+    var s = g(); if (!s || !P) return 0;
+    var foe = (P === s.you) ? s.ai : s.you;
+    if (!foe) return 0;
+    var score = 0;
+    /* criaturas del rival */
+    (foe.bf || []).forEach(function(x){
+      if (!isCrea(x)) return;
+      score += pow(x) + tou(x);
+      if (hid(x, 'flying')) score += 2;
+      if (hid(x, 'trample')) score += 1;
+      if (hid(x, 'deathtouch')) score += 2;
+      if (x._cmd) score += 5;  /* comandante */
+    });
+    /* vida del rival (más vida = más tiempo para nosotros) */
+    score -= Math.max(0, (foe.life || 20) - 10) * 0.5;
+    /* nuestra vida baja = más amenaza */
+    if ((P.life || 20) <= 10) score += 5;
+    if ((P.life || 20) <= 5) score += 10;
+    /* comandante rival a punto de matar */
+    if (foe.cmdDmg && foe.cmdDmg >= 18) score += 8;
+    return score;
+  }
+  function isWinning(P){ return threatScore(P) < 5; }
+  function isLosing(P){ return threatScore(P) >= 15; }
+  function isDesperate(P){ return (P.life || 20) <= 5; }
+
   function diffFor(P){
     var s = g();
     if (!s || !s.ai || P !== s.ai) return 'normal';   /* el piloto juega normal */
     return s.diff || 'normal';
   }
-  function wait(ms){
-    /* el banco de partidas (js/battle_test.js) juega sin esperas */
-    if (typeof window !== 'undefined' && window.__simFast) return Promise.resolve();
-    return new Promise(function(r){ setTimeout(r, ms); });
+  /* v23 · gasto de maná de la IA: en vez de lanzar siempre la carta mejor puntuada y ver qué queda, se busca el
+     conjunto de hasta 4 cartas (entre las 7 mejor puntuadas) que se puede pagar a la vez gastando MÁS maná, y
+     solo se lanzan esas. Cálculo puro sobre las fuentes sin girar: no toca el campo ni paga nada. */
+  function manaSupply(P){
+    var out = [];
+    (P.bf || []).forEach(function(x){
+      if (x.tapped || (isCrea(x) && x.summoning)) return;
+      try { (manaUnits(x) || []).forEach(function(un){ out.push(un); }); } catch (e){}
+    });
+    return out;
+  }
+  function payable(units, costs){
+    var pool = units.slice(), gen = 0, needs = [];
+    costs.forEach(function(k){
+      gen += k.generic || 0;
+      Object.keys(k.colors || {}).forEach(function(col){ for (var i = 0; i < k.colors[col]; i++) needs.push(col); });
+    });
+    for (var i = 0; i < needs.length; i++){
+      var bi = -1, bl = 99;
+      for (var j = 0; j < pool.length; j++){
+        if (pool[j].indexOf(needs[i]) >= 0 && pool[j].length < bl){ bl = pool[j].length; bi = j; }
+      }
+      if (bi < 0) return false;
+      pool.splice(bi, 1);
+    }
+    return pool.length >= gen;
+  }
+  /* opts va ordenado de mejor a peor puntuación; devuelve los índices de mano del conjunto elegido, o null */
+  function planCasts(P, opts){
+    try {
+      if (!opts || opts.length < 2 || typeof manaUnits !== 'function' || typeof costOf !== 'function') return null;
+      var units = manaSupply(P), cand = opts.slice(0, 7), n = cand.length;
+      var best = null, bestScore = -1e9;
+      for (var mask = 1; mask < (1 << n); mask++){
+        var pick = [], k;
+        for (k = 0; k < n; k++) if (mask & (1 << k)) pick.push(k);
+        if (pick.length > 4) continue;
+        var costs = pick.map(function(x){ return costOf(cand[x].c); });
+        if (!payable(units, costs)) continue;
+        var spent = 0, pos = 0;
+        costs.forEach(function(k){
+          spent += (k.generic || 0);
+          Object.keys(k.colors || {}).forEach(function(col){ spent += k.colors[col]; });
+        });
+        pick.forEach(function(x){ pos += x; });
+        var score = spent * 100 - pos;                 /* primero gastar más maná; a igualdad, las de mejor puntuación */
+        if (score > bestScore){ bestScore = score; best = pick; }
+      }
+      return best ? best.map(function(x){ return cand[x].i; }) : null;
+    } catch (e){ return null; }
+  }
+  /* Ritmo visual de la IA. Las decisiones (atacar, lanzar, bloquear) se calculan al instante;
+     lo único que tarda son estas pausas, que solo existen para que se vea la jugada.
+     Modos: normal (como antes), fast (por defecto), instant (casi sin pausas). */
+  var SPEEDS = { normal: 1, fast: 0.6, instant: 0.15 };
+  function animScale(){
+    var m = (typeof window !== 'undefined' && window.__aiSpeed) || null;
+    if (!m){
+      try { m = window.localStorage && window.localStorage.getItem('herald_ai_speed'); } catch (e){ m = null; }
+    }
+    return SPEEDS[m] != null ? SPEEDS[m] : SPEEDS.fast;
+  }
+  window.__aiSetSpeed = function(mode){
+    if (SPEEDS[mode] == null) return false;
+    window.__aiSpeed = mode;
+    try { window.localStorage && window.localStorage.setItem('herald_ai_speed', mode); } catch (e){}
+    return true;
+  };
+  /* `floor`: mínimo en ms para pausas que dejan ver una animación (el ataque). */
+  function wait(ms, floor){
+    /* el banco de partidas y el piloto automático juegan sin esperas */
+    if (typeof window !== 'undefined' && (window.__simFast || (typeof G !== 'undefined' && G && G.auto))) return Promise.resolve();
+    /* __aiPace ya incluye el modo de velocidad (se envuelve en whenReady); sin él, se escala aquí */
+    var t1 = typeof window.__aiPace === 'function' ? window.__aiPace(ms) : Math.round(ms * animScale());
+    var t = Math.max(floor || 0, t1);
+    return new Promise(function(r){ setTimeout(r, t); });
   }
 
   /* ---------- 1 · red de seguridad ---------- */
-  var GUARD = { limit: 30, since: 0, forced: 0, timer: 0 };
+  var GUARD = { limit: 20, since: 0, forced: 0, timer: 0 };
 
   function aiTurnOpen(){
     var s = g();
-    return !!(s && s.you && !s.over && s.turn === 'ai' && !s.pending);
+    return !!(s && s.you && !s.over && s.turn === 'ai' && !s.pending && !s._stackPaused && !document.getElementById('stackAsk'));
   }
 
   function installGuard(){
@@ -179,7 +310,7 @@
        3. red de supervivencia: si lo que queda sin bloquear mata (o casi), se bloquea a los
           más gordos con la criatura menos valiosa, aunque sea un chump-block. */
   function planBlocks(attackers, defP, diff){
-    var blocks = {};
+    if (window.G && window.G.noBlockFor === defP) return {};    var blocks = {};
     var free = (defP.bf || []).filter(awake);
     var taken = {};
     var life = num(defP.life) || 1;
@@ -204,15 +335,14 @@
 
       /* dos, cuando una no lo mata y su daño duele (contra amenaza, siempre en pareja) */
       var dangerous = pow(a) >= 3 || pow(a) >= life;
-      if ((dangerous || menace) && legal.length >= 2 && !(best && fight(a, best.bs).attackerDied)){
-        for (var i = 0; i < legal.length && !(best && best.dbl); i++){
+      if ((dangerous || menace) && legal.length >= 2){
+        for (var i = 0; i < legal.length; i++){
           for (var j = i + 1; j < legal.length; j++){
             var pair = [legal[i], legal[j]];
             var killed = fight(a, pair).attackerDied;
             if (!killed && !(menace && pow(a) >= life)) continue;   /* amenaza letal: se bloquea aunque no lo mate */
             var s2 = blockValue(a, pair, life);
             if (!best || s2 > best.s) best = { s: s2, bs: pair, dbl: true };
-            break;
           }
         }
       }
@@ -220,10 +350,16 @@
 
       var r = fight(a, best.bs);
       var losing = !r.attackerDied && r.killed.length > 0;   /* mi bloqueador muere y el atacante no */
-      var lethal = pow(a) >= life;
-      var worth = best.dbl || lethal || (best.s >= 14 && (!losing || lifeAfter <= 6));
-      /* chump-block: solo si la vida está muy justa (difícil) */
+      var lethal = pow(a) >= life || (hid(a, 'trample') && (pow(a) - (best.bs.reduce(function(s, b){ return s + tou(b); }, 0))) >= life);
+      var threat = threatScore(defP);
+      var worthThreshold = isAggressive(defP) ? 22 : (isDefensive(defP) ? 8 : 14);
+      /* amenaza: si vamos perdiendo, bloquear más; si ganando, menos */
+      if (threat >= 15) worthThreshold -= 6;
+      if (threat < 5) worthThreshold += 4;
+      var worth = best.dbl || lethal || (best.s >= worthThreshold && (!losing || lifeAfter <= 6));
+      /* chump-block: si vamos perdiendo, sacrificar bloqueadores para sobrevivir */
       if (!worth && hard && life <= 5 && legal.length) worth = true;
+      if (!worth && threat >= 15 && life <= 8 && legal.length) worth = true;
       if (!worth) return;
       blocks[a.id] = best.bs.length > 1 ? best.bs.map(function(b){ return b.id; }) : best.bs[0].id;
       best.bs.forEach(function(b){ taken[b.id] = true; });
@@ -244,37 +380,120 @@
         return true;
       });
       if (!cand) break;
+      var rPrev = fight(cand.a, cand.bs);
+      var prevented = pow(cand.a) - (rPrev.toPlayer || 0);
+      if (prevented < 0) prevented = 0;
       blocks[cand.a.id] = cand.bs.length > 1 ? cand.bs.map(function(b){ return b.id; }) : cand.bs[0].id;
       cand.bs.forEach(function(b){ taken[b.id] = true; });
       unblocked = unblocked.filter(function(x){ return x !== cand.a; });
-      dmg -= pow(cand.a);
+      dmg -= prevented;
     }
     return blocks;
   }
 
-  /* ¿Merece la pena atacar con `a` sabiendo lo que pueden poner delante? */
-  function attackOk(a, blockers){
-    var legal = legalFor(a, blockers);
-    if (!legal.length) return true;                            /* nadie puede bloquearlo */
+  /* ---------- combate: riesgo y recompensa ----------
+     Antes la IA solo atacaba si no perdía la criatura (salvo cambio muy favorable) y, además,
+     el código leía un `P` que no existía dentro de attackOk: lanzaba ReferenceError y el ataque
+     se abortaba. Ahora cada ataque se puntúa (lo que gano menos lo que pierdo) y se compara con
+     una tolerancia al riesgo que sube con la ventaja de cartas, con la presión sobre la vida del
+     rival y con el coste de no atacar, y baja con las criaturas importantes. */
+
+  /* Recursos de un jugador: cartas en mano + criaturas en mesa. */
+  function resourcesOf(P){
+    var hand = (P && P.hand) ? P.hand.length : 0;
+    var crea = ((P && P.bf) || []).filter(isCrea).length;
+    return hand + crea;
+  }
+
+  /* Estilo de combate según la personalidad de colores: cuánto duele perder una criatura
+     (keep) y cuánto riesgo se acepta de base (base). */
+  function combatStyle(P){
+    if (isAggressive(P)) return { keep: 0.7, base: 5 };
+    if (isDefensive(P)) return { keep: 1.2, base: 1 };
+    return { keep: 1.0, base: 2.5 };
+  }
+
+  /* Valor del daño al jugador: cada punto pesa más cuanto menos vida le queda. */
+  function dmgValue(defP, n){
+    if (n <= 0) return 0;
+    var life = num(defP && defP.life) || 20;
+    if (n >= life) return 100;                                  /* letal */
+    var press = life < 20 ? 1 + (20 - life) / 12 : 1;           /* 1 con 20 de vida, 2,2 con 5 */
+    return n * 1.2 * press;
+  }
+
+  /* Cuánta pérdida neta acepta la IA al atacar con `a` (número positivo). */
+  function riskTolerance(P, defP, a){
+    var st = combatStyle(P);
+    var tol = st.base;
+    /* ventaja de cartas: quien va por delante puede permitirse cambiar piezas */
+    var adv = resourcesOf(P) - resourcesOf(defP);
+    tol += Math.max(-3, Math.min(3, adv)) * 1.0;
+    /* presión: cuanto más cerca de morir está el rival, más se arriesga */
+    var dl = num(defP && defP.life) || 20;
+    if (dl <= 12) tol += Math.min(4, (13 - dl) * 0.5);
+    /* no atacar también cuesta: el rival gana tiempo, y las partidas se alargan */
+    var st0 = g();
+    tol += 1.0 + ((st0 && st0.turnNo >= 8) ? 1.0 : 0);
+    /* conservación situacional: la estrella y el comandante se protegen más que el resto */
     var wa = worthOf(a);
-    for (var i = 0; i < legal.length; i++){
-      var r = fight(a, [legal[i]]);
-      /* muere: solo vale un cambio en el que también cae lo suyo y no vale más que lo mío */
-      if (r.attackerDied && !(r.blockersDied && wa <= worthOf(legal[i]))) return false;
+    var mine = ((P && P.bf) || []).filter(isCrea);
+    var avgW = mine.length ? mine.reduce(function(sum, x){ return sum + worthOf(x); }, 0) / mine.length : wa;
+    if (wa >= 14 && wa >= avgW * 1.6) tol -= 2.5;
+    if (P && P.cmd && a.name === P.cmd.name) tol -= 2;
+    /* con poca vida propia no hay margen para regalar nada */
+    if (P && typeof P.life === 'number' && P.life <= 6) tol -= 2;
+    return Math.max(0, Math.min(tol, 6 + st.base));
+  }
+
+  /* Puntúa atacar con `a` contra lo que pueden poner delante. Positivo = compensa.
+     Se prueba sin bloqueo, cada bloqueador legal por separado y el bloqueo doble de los dos
+     más fuertes; el resultado mezcla el peor caso (el rival elige) con la media. */
+  function evaluateCombat(P, defP, a, blockers){
+    var st = combatStyle(P);
+    var wa = worthOf(a);
+    var lifelink = hid(a, 'lifelink');
+    var legal = legalFor(a, blockers);
+    function outcome(bs){
+      if (!bs.length){
+        var d = pow(a);
+        return dmgValue(defP, d) + (lifelink ? d * 0.5 : 0);
+      }
+      var r = fight(a, bs);
+      var sc = 0;
+      r.killed.forEach(function(x){ sc += worthOf(x); });            /* lo que elimino */
+      if (r.attackerDied) sc -= wa * st.keep;                        /* lo que pierdo */
+      if (r.toPlayer > 0) sc += dmgValue(defP, r.toPlayer);          /* arrollar */
+      if (lifelink) sc += pow(a) * 0.5;
+      return sc;
     }
-    if (legal.length >= 2){                                    /* bloqueo doble de los dos más fuertes */
-      var two = legal.slice().sort(function(x, y){ return pow(y) - pow(x); }).slice(0, 2);
-      var r2 = fight(a, two);
-      var got = r2.killed.reduce(function(s, x){ return s + worthOf(x); }, 0);
-      if (r2.attackerDied && got < wa) return false;
+    if (!legal.length){
+      var free = outcome([]);
+      return { score: free, worst: free, mean: free, legal: 0 };
     }
-    return true;
+    var opts = [[]];
+    legal.forEach(function(b){ opts.push([b]); });
+    if (legal.length >= 2){
+      opts.push(legal.slice().sort(function(x, y){ return pow(y) - pow(x); }).slice(0, 2));
+    }
+    var vals = opts.map(outcome);
+    var worst = Math.min.apply(null, vals);
+    var mean = vals.reduce(function(sum, v){ return sum + v; }, 0) / vals.length;
+    return { score: 0.65 * worst + 0.35 * mean, worst: worst, mean: mean, legal: legal.length };
+  }
+
+  /* ¿Merece la pena atacar con `a` sabiendo lo que pueden poner delante? */
+  function attackOk(P, a, blockers, defP){
+    if (!legalFor(a, blockers).length) return true;            /* nadie puede bloquearlo */
+    var ev = evaluateCombat(P, defP || {}, a, blockers);
+    return ev.score >= -riskTolerance(P, defP || {}, a);
   }
 
   /* Contraataque: si lo que tiene el rival me mataría aunque bloquee con lo que se queda en casa,
      se dejan en casa los atacantes más flojos hasta estar a salvo. */
   function keepHome(P, defP, out){
     if (typeof P.life !== 'number') return out;
+    if (isAggressive(P)) return out;   /* agresivo: no se queda en casa */
     var myLife = P.life;
     var threats = (defP.bf || []).filter(function(x){ return isCrea(x) && !hid(x, 'defender'); })
       .map(pow).sort(function(x, y){ return y - x; });
@@ -290,13 +509,14 @@
       var absorbed = threats.slice(0, staying()).reduce(function(s, n){ return s + n; }, 0);
       return total - absorbed;
     };
-    while (chosen.length && exposed() >= myLife - 2) chosen.pop();               /* el más flojo se queda */
+    var threshold = isDefensive(P) ? myLife + 4 : myLife;
+    while (chosen.length && exposed() >= threshold) chosen.pop();               /* el más flojo se queda */
     return chosen;
   }
 
   /* Un único criterio de ataque para la IA y para el piloto automático. */
   function planAttackers(P, defP){
-    var can = (P.bf || []).filter(function(x){ return awake(x) && !x.summoning && !hid(x, 'defender'); });
+    if (window.G && window.G.cantAttackFor === P) return [];    var can = (P.bf || []).filter(function(x){ return awake(x) && !x.summoning && !hid(x, 'defender'); });
     if (!can.length) return [];
     var diff = diffFor(P);
     if (diff === 'easy') return can.filter(function(){ return Math.random() < 0.6; });
@@ -317,7 +537,7 @@
       var cmdName = P.cmd && P.cmd.name;
       out = can.filter(function(a){
         if (cmdName && a.name === cmdName && (P.cmdDmg || 0) >= 18) return true;
-        return attackOk(a, blockers);
+        return attackOk(P, a, blockers, defP);
       });
     }
     out = keepHome(P, defP, out);
@@ -342,7 +562,69 @@
   var abilityHook = null;   /* lo rellena el tablero si expone aiUseAbilities */
 
   function useAbilities(P){
+    if (!abilityHook) grabAbilityHook();
     if (abilityHook) { try { abilityHook(P); } catch (e){} }
+  }
+
+  /* ---------- lo que se perdía al sustituir aiCast / aiAttack / aiBlocks ----------
+     Este módulo SUSTITUYE esas funciones ~100 ms después de cargar la página, y con ello se caían los
+     envoltorios que otras capas les habían puesto (herald_rules_fix.js ya lo avisaba para aiBlocks).
+     Aquí se vuelven a llamar de forma explícita, cada uno solo si existe. */
+  function preCast(P){
+    var s = g();
+    if (s && s.noSpellsFor === P) return false;                 /* «los jugadores no pueden lanzar hechizos» */
+    try {
+      if (s && P === s.ai){
+        var A = window.ACTIVATE, PR = window.PROTO;
+        if (A && A.aiUnearth) A.aiUnearth(P);                   /* rules_activate: resurgir y canalizar */
+        if (A && A.aiChannel) A.aiChannel(P);
+        if (PR && PR.aiReconfigure) PR.aiReconfigure(P);        /* rules_proto: reconfigurar */
+      }
+    } catch (e){}
+    return true;
+  }
+  function postCast(P){
+    var s = g(), x = window.__aiExtra || {};
+    try { if (window.EVERGREEN && window.EVERGREEN.aiEquip) window.EVERGREEN.aiEquip(P); } catch (e){}   /* equipar */
+    try { if (x.levelUp) x.levelUp(P); } catch (e){}                                                     /* subir de nivel */
+    try { if (x.impulse && s && P === s.ai) x.impulse(P); } catch (e){}                                  /* impulso (destierro) */
+    useAbilities(P);                                            /* habilidades activadas y lealtad (también el piloto) */
+  }
+
+  /* Planeswalkers rivales: si el daño de los atacantes los mata, o por azar, se les ataca a ellos.
+     Si el daño ya es letal para el jugador, se va a la cara. */
+  function pickPwTarget(P, defP, chosen){
+    var s = g(); if (!s) return;
+    s.pwTarget = null;
+    var pws = ((defP && defP.bf) || []).filter(function(x){
+      return x && x.card && /planeswalker/i.test(String(x.card.type || '')) && num(x.loyalty) > 0;
+    });
+    if (!pws.length || !chosen || !chosen.length) return;
+    var power = sumPow(chosen);
+    if (power >= num(defP.life)) return;
+    var best = pws.slice().sort(function(a, b){ return num(a.loyalty) - num(b.loyalty); })[0];
+    if (power >= num(best.loyalty) || Math.random() < 0.55) s.pwTarget = best.id;
+  }
+
+  /* Bloqueos ilegales fuera: evasión, amenaza, «no puede bloquear», paso de tierra, miedo… */
+  function legalBlocks(attackers, defP, atkP, blocks){
+    try {
+      var out = blocks || {};
+      var E = window.EVERGREEN, R = window.RULES;
+      if (E && E.sanitizeBlocks) out = E.sanitizeBlocks(atkP, defP, attackers, out);
+      Object.keys(out).forEach(function(id){
+        var a = ((atkP && atkP.bf) || []).find(function(x){ return x.id === +id; });
+        var ids = [].concat(out[id]);
+        var ok = ids.filter(function(bid){
+          var b = ((defP && defP.bf) || []).find(function(x){ return x.id === bid; });
+          return !a || !b || !R || !R.canItBlock || R.canItBlock(a, b);
+        });
+        if (a && hid(a, 'menace') && ok.length < 2) ok = [];
+        if (ok.length === ids.length) return;
+        if (!ok.length) delete out[id]; else out[id] = ok.length > 1 ? ok : ok[0];
+      });
+      return out;
+    } catch (e){ return blocks; }
   }
 
   /* ---------- turnos del piloto (punto 9) ---------- */
@@ -352,32 +634,36 @@
     var P = s.you;
     s.selected.clear();
     /* tierra: primero la de la mano; si no hay, una de la zona de mando */
+    var FAST = !!(window.__simFast || (typeof G !== 'undefined' && G && G.auto));
     if (typeof aiPlayLand === 'function'){
-      if (aiPlayLand(P)){ renderBoard(); await wait(700); }
+      if (aiPlayLand(P)){ renderBoard(); if(!FAST) await wait(700); }
     } else {
       var li = typeof aiBestLand === 'function' ? aiBestLand(P) : -1;
-      if (li >= 0){ playFromHand(P, li, false); renderBoard(); await wait(700); }
+      if (li >= 0){ playFromHand(P, li, false); renderBoard(); if(!FAST) await wait(700); }
     }
-    await aiCast(P, 8);
-    useAbilities(P);
-    await wait(400);
+    await aiCast(P, 8);                       /* aiCast ya termina usando habilidades */
+    if(!FAST) await wait(400);
     if (s.over) return;
     beginCombat();
+    try { if (window.__aiExtra && window.__aiExtra.combatBegin) window.__aiExtra.combatBegin(P); } catch (e){}
     var chosen = planAttackers(P, s.ai);
+    pickPwTarget(P, s.ai, chosen);
     chosen.forEach(function(c){ s.selected.add(c.id); });
     renderBoard();
-    await wait(300);
+    if(!FAST) await wait(300);
     if (s.over) return;
     if (s.selected.size) await attackStep(); else { s.phase = 'main2'; renderPhase(); }
-    await wait(350);
+    if(!FAST) await wait(350);
     endTurn();
   }
 
   /* ---------- IA: turno de ataque (punto 5) ---------- */
   async function aiAttackTurn(P, defP){
     var s = g();
+    try { if (window.__aiExtra && window.__aiExtra.combatBegin) window.__aiExtra.combatBegin(P); } catch (e){}
     var chosen = planAttackers(P, defP);
     if (!chosen.length) return false;
+    pickPwTarget(P, defP, chosen);
     logLine(t('game.attackAI', { p: P.name, l: chosen.map(function(a){ return cardName(a.card); }).join(', ') }), P === s.you ? 'you' : 'ai');
     chosen.forEach(function(a){ applyTrigger(P, a, 'attack'); });
     if (defP === s.you && !s.auto && (s.you.bf || []).some(awake)){
@@ -398,7 +684,7 @@
         }
       }, i * 90);
     });
-    await wait(460);
+    await wait(460, 200);
     resolveCombat(P, defP, chosen, blocks);
     return false;
   }
@@ -435,6 +721,14 @@
   /* ---------- instalación ---------- */
   function whenReady(){
     grabAbilityHook();
+    /* el modo de velocidad también manda sobre las pausas del turno de la IA que viven en index.html (`sleep`) */
+    try {
+      if (typeof window.__aiPace === 'function' && !window.__aiPace.__speed){
+        var basePace = window.__aiPace;
+        window.__aiPace = function(ms){ return basePace(Math.round(ms * animScale())); };
+        window.__aiPace.__speed = true;
+      }
+    } catch (e){}
     try {
       /* --- tierras --- */
       if (typeof aiBestLand === 'function' && !aiBestLand.__upgraded){
@@ -471,6 +765,8 @@
       if (typeof aiCast === 'function' && !aiCast.__upgraded){
         aiCast = async function(P, max){
           var casts = 0;
+          var failed = {}, fails = 0;           /* cartas que no se pudieron lanzar (sin objetivo, etc.) */
+          if (!preCast(P)) return 0;
           var diff = diffFor(P);
           var own = P === G.you ? G.you : G.ai;
           var foe = own === G.you ? G.ai : G.you;
@@ -485,8 +781,11 @@
               }
             }
             for (var k = 0; k < (max || 8); k++){
+              /* improvisación: solo en fácil o en una partida «caótica»; en normal y difícil no se
+                 termina el turno guardando maná al azar */
+              if (casts > 0 && (diff === 'easy' || isChaotic(P)) && Math.random() < (diff === 'easy' ? 0.25 : 0.12)) break;
               var opts = (P.hand || []).map(function(n, i){ return { n: n, i: i, c: cardOfSafe(n) }; })
-                .filter(function(x){ return x.c && !x.c.land && canPay(P, costOf(x.c), 0); });
+                .filter(function(x){ return x.c && !x.c.land && !failed[x.n] && canPay(P, costOf(x.c), 0); });
               if (!opts.length) break;
               var pick = null;
               if (diff === 'easy'){
@@ -504,6 +803,7 @@
                   if (!keep.length) break;
                   opts = keep;
                 }
+                var threat = threatScore(P);
                 var rank = function(c){
                   var o = oracleOf(c);
                   var s = 0;
@@ -512,9 +812,23 @@
                   if (/creature/.test(c.type || '')) s += 18 + pow({ card: c, pow: c.pow || 0, a: 0, b: 0, tou: c.tou || 0 });
                   if (/ramp|add \{|treasure|search .*basic land/.test(o)) s += 22;
                   if (/\+1\/\+1 counter|gets \+/.test(o)) s += 12;
+                  if (/kicker/i.test(o)) s += 8;
+                  if (/choose one|choose one or both/i.test(o)) s += 6;
+                  if (/energy/i.test(o)) s += 5;
                   if (/board wipe|destroy all|each creature/.test(o)) s += 10;
                   s -= Math.max(0, (c.cmc || 0) - 4) * 2;
                   s += Math.min(5, c.cmc || 0);            /* gastar maná: a igualdad, la más cara */
+                  /* amenaza: si vamos perdiendo, priorizar removal y bloqueadores */
+                  if (threat >= 15){
+                    if (REMOVAL.test(o)) s += 15;
+                    if (/creature/.test(c.type || '') && (c.tou || 0) >= 3) s += 8;
+                    if (/board wipe|destroy all|each creature/.test(o)) s += 12;
+                  }
+                  /* si vamos ganando, priorizar agresión */
+                  if (threat < 5){
+                    if (/creature/.test(c.type || '')) s += 5;
+                    if (/damage|burn|lightning/.test(o)) s += 6;
+                  }
                   /* idea 6: el rival con personalidad tiene sus preferencias */
                   try { var rv = window.RIVAL; if (rv && typeof rv.castScore === 'function') s += rv.castScore(P, c) || 0; } catch (e){}
                   return s;
@@ -524,9 +838,25 @@
                   if (!d && diff === 'hard') return costG(b.c) - costG(a.c);
                   return d;
                 });
-                pick = opts[0];
+                var planIdx = planCasts(P, opts);
+                if (planIdx && planIdx.length){
+                  var planned = opts.filter(function(o){ return planIdx.indexOf(o.i) >= 0; });
+                  if (planned.length) opts = planned;
+                }
+                /* caos: a veces elige una de las 3 mejores, no siempre la mejor */
+                if (opts.length > 1 && Math.random() < (diff === 'easy' ? 0.6 : diff === 'hard' ? 0.15 : 0.35)){
+                  pick = opts[Math.floor(Math.random() * Math.min(3, opts.length))];
+                } else {
+                  pick = opts[0];
+                }
               }
-              if (!playFromHand(P, pick.i, false)) break;
+              if (!playFromHand(P, pick.i, false)){
+                /* antes un solo fallo cortaba el bucle y se acababa el turno con maná y cartas jugables */
+                failed[pick.n] = true;
+                if (++fails > 5) break;
+                k--;
+                continue;
+              }
               casts++;
               if (typeof renderBoard === 'function') renderBoard();
               await wait(diff === 'easy' ? 900 : 700);
@@ -536,7 +866,7 @@
               if (playFromHand(P, -1, true)){ casts++; await wait(700); }
             }
           } catch (e){ console.error('aiCast: no se pudo lanzar una carta', e); }
-          useAbilities(P);
+          postCast(P);
           return casts;
         };
         aiCast.__upgraded = true;
@@ -548,7 +878,8 @@
         aiBlocks = function(attackers, defP, atkP){
           var diff = diffFor(defP);
           if (diff === 'easy') return baseBlocks(attackers, defP, atkP) || {};
-          return planBlocks(attackers, defP, diff);
+          var blocks = planBlocks(attackers, defP, diff);
+          return legalBlocks(attackers, defP, atkP, blocks);
         };
         aiBlocks.__upgraded = true;
       }
@@ -714,10 +1045,36 @@
     var def16 = { life: 20, bf: [mkPerm(947, 'Suyo 2/2', 2, 2)] };
     add('un cambio parejo 2/2 por 2/2 sí se hace', planAttackers(P16, def16).length === 1, planAttackers(P16, def16).length);
 
+    /* 17 · attackOk recibe al jugador: ya no lanza ReferenceError */
+    var P17 = { life: 20, hand: [], bf: [mkPerm(950, 'Mío 3/3', 3, 3)], cmd: null };
+    var def17 = { life: 20, hand: [], bf: [mkPerm(951, 'Suyo 2/2', 2, 2)] };
+    var ok17 = true; try { attackOk(P17, P17.bf[0], def17.bf, def17); } catch (e){ ok17 = false; }
+    add('attackOk(P, ...) no lanza excepción', ok17, ok17);
+    add('un 3/3 ataca a un 2/2 (gana el combate)', attackOk(P17, P17.bf[0], def17.bf, def17) === true, 'ok');
+
+    /* 18 · con ventaja de cartas y el rival a poca vida se acepta un cambio que antes se rechazaba:
+       un 3/3 contra un 3/3 del rival ya era cambio parejo; aquí el rival es un 4/4 de más coste
+       y solo compensa si hay presión y ventaja */
+    var mine18 = mkPerm(952, 'Mío 3/3', 3, 3);
+    var wall18 = mkPerm(953, 'Suyo 4/4', 4, 4); wall18.card.cmc = 4;
+    var calm = { life: 20, hand: [1, 2], bf: [mine18] }, foeCalm = { life: 20, hand: [1, 2], bf: [wall18] };
+    add('sin ventaja ni presión, un 3/3 no ataca a un 4/4', attackOk(calm, mine18, foeCalm.bf, foeCalm) === false, 'ok');
+    var push = { life: 20, hand: [1, 2, 3, 4, 5], bf: [mine18, mkPerm(954, 'Extra 2/2', 2, 2), mkPerm(955, 'Extra 2/2b', 2, 2)] };
+    var foeLow = { life: 4, hand: [], bf: [wall18] };
+    add('con ventaja de cartas y el rival a 4 de vida, el 3/3 sí presiona', attackOk(push, mine18, foeLow.bf, foeLow) === true,
+      JSON.stringify(evaluateCombat(push, foeLow, mine18, foeLow.bf)));
+
+    /* 19 · evaluateCombat: el peor caso de atacar a un muro es perder la criatura */
+    var evw = evaluateCombat(calm, foeCalm, mine18, foeCalm.bf);
+    add('evaluateCombat marca negativo el ataque contra un muro mayor', evw.score < 0 && evw.worst < 0, JSON.stringify(evw));
+
+    /* 20 · la velocidad de animación se puede cambiar y se valida */
+    add('__aiSetSpeed rechaza modos desconocidos', window.__aiSetSpeed('turbo') === false, 'ok');
+
     return out;
   };
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(whenReady, 100);
   else document.addEventListener('DOMContentLoaded', function(){ setTimeout(whenReady, 100); });
-  window.__aiUpgrade = { active: true, version: '20261129h' };
+  window.__aiUpgrade = { active: true, version: '20261222e', evaluateCombat: evaluateCombat, attackOk: attackOk, riskTolerance: riskTolerance, legalBlocks: legalBlocks, pickPwTarget: pickPwTarget, install: whenReady };
 })();

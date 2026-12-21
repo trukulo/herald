@@ -493,12 +493,12 @@ main.wide{max-width:1560px}
 .jzone .bcard{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .16s ease-out,box-shadow .22s ease-out}
 .jzone.jhand .hcard{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) rotate(var(--rot,0deg)) translateY(var(--lift,0px));transition:transform .16s ease-out,box-shadow .22s ease-out}
 .jzone.jhand .hcard:hover{transform:perspective(900px) rotateX(0deg) rotateY(0deg) rotate(0deg) translateY(-26px)}
-.jzone .bcard::after,.jzone .hcard::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .22s ease-out;mix-blend-mode:screen;background:radial-gradient(115% 85% at var(--mx,50%) var(--my,50%),#ffffff59,#ffffff12 30%,#0000 62%),linear-gradient(115deg,#0000 38%,#ffffff1f 48%,#0000 58%)}
+.jzone .bcard::after,.jzone .hcard::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .22s ease-out;background:radial-gradient(115% 85% at var(--mx,50%) var(--my,50%),#ffffff40,#ffffff0d 30%,#0000 62%),linear-gradient(115deg,#0000 38%,#ffffff1f 48%,#0000 58%)}
 .jzone .bcard:hover::after,.jzone .hcard:hover::after{opacity:1}
 @keyframes jfloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
-#jYouBf>.bcard:not(.sel):not(.hit):not(.enter):not(.landdrop),#jAiBf>.bcard:not(.hit):not(.enter),.jzone.jlands>.bcard:not(.enter):not(.landdrop){animation:jfloat 6.5s ease-in-out infinite;animation-delay:var(--fd,0s)}
+html[data-hfx="high"] #jYouBf>.bcard:not(.sel):not(.hit):not(.enter):not(.landdrop),html[data-hfx="high"] #jAiBf>.bcard:not(.hit):not(.enter),html[data-hfx="high"] .jzone.jlands>.bcard:not(.enter):not(.landdrop){animation:jfloat 6.5s ease-in-out infinite;animation-delay:var(--fd,0s)}
 @keyframes jhandfloat{0%,100%{translate:0 0}50%{translate:0 -4px}}
-.jzone.jhand .hcard:not(:hover){animation:jhandfloat 5.5s ease-in-out infinite;animation-delay:var(--fd,0s)}
+html[data-hfx="high"] .jzone.jhand .hcard:not(:hover){animation:jhandfloat 5.5s ease-in-out infinite;animation-delay:var(--fd,0s)}
 .jzone .bcard.landdrop{animation:jlanddrop .48s cubic-bezier(.2,1.5,.4,1)}
 @keyframes jlanddrop{0%{transform:translateY(-26px) scale(.9);filter:brightness(1.9)}55%{transform:translateY(3px) scale(1.04)}100%{transform:none;filter:none}}
 .jzone.me .bcard.lunge{animation:jlungeup .5s cubic-bezier(.3,1.2,.4,1)}

@@ -4,10 +4,9 @@
    2. Something that enters or lands starts fast and stops gently (ease-out).
       Something that leaves is shorter and speeds up (ease-in).
    3. An overshoot is small: at most 3% of the size. A large overshoot looks fake. */
+/* v23: sin perspective/preserve-3d en la mesa (cada carta tiene su propio perspective() en el transform). */
 html body #jTable,
 html body #jugar{
-  perspective:1400px;
-  transform-style:preserve-3d;
   /* Curve set: one curve for each kind of move. */
   --mo-ease-out:cubic-bezier(.22,1,.36,1);      /* fast start, gentle stop */
   --mo-ease-in:cubic-bezier(.55,0,.85,.35);     /* slow start, quick stop */
@@ -19,7 +18,6 @@ html body #jugar{
   --mo-land:300ms;   /* card lands after a drop */
 }
 .card,.bcard,.hcard,.gal-card,.reveal-card{
-  transform-style:preserve-3d;
   /* The return to rest is a little slower than the move: the eye can follow it. */
   transition:transform var(--mo-mid) var(--mo-ease-out),
              filter var(--mo-fast) var(--mo-ease-out),
@@ -31,6 +29,7 @@ html body #jugar{
   }
 }
 .card.fx-tilt,.bcard.fx-tilt,.hcard.fx-tilt{
+  transition-property:box-shadow,filter;
   transform:perspective(700px) rotateX(var(--fx-rx,0deg)) rotateY(var(--fx-ry,0deg)) translateZ(13px);
   box-shadow:0 16px 28px rgba(0,0,0,.48),0 0 0 1px rgba(232,197,116,.24);
   z-index:18;

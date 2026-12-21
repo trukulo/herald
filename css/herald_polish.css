@@ -22,7 +22,8 @@ html.fmt-captain nav button:not(.on):hover{color:var(--au2);box-shadow:inset 0 -
 .btn:active{transform:translateY(1px)!important}
 .btn:disabled,.btn[disabled]{opacity:.45;cursor:not-allowed}
 html.fmt-captain #jugar .btn:not(.sec):not(.ghost){box-shadow:0 0 0 0 #d2ab5e00}
-html.fmt-captain #jugar #jNext{box-shadow:0 0 0 1px #d2ab5e66,0 6px 22px #d2ab5e33;animation:hpNext 2.2s ease-in-out infinite}
+html.fmt-captain #jugar #jNext{box-shadow:0 0 0 1px #d2ab5e66,0 6px 22px #d2ab5e33}
+html[data-hfx="high"].fmt-captain #jugar #jNext{animation:hpNext 2.2s ease-in-out infinite}
 @keyframes hpNext{50%{box-shadow:0 0 0 1px #d2ab5e,0 6px 28px #d2ab5e66}}
 
 /* mesa: fase activa, vida, cartas */

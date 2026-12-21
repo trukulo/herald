@@ -2,8 +2,206 @@
 
 Todo lo nuevo vive en archivos propios, enlazados al final de `index.html`; se puede desactivar quitando su línea.
 
+## v23g · La IA ataca con criterio y juega más rápido (21/12/2026)
+
+- **Error corregido en `attackOk()`.** Leía `P` (el jugador atacante) sin recibirlo: con `'use strict'` eso es un
+  `ReferenceError` en cuanto el rival tenía algún bloqueador posible, y el ataque se abortaba (el vigilante cerraba el turno
+  a los 20 s). Ahora `attackOk(P, a, blockers, defP)` recibe al jugador.
+- **Combate por riesgo y recompensa.** Nueva `evaluateCombat()`: puntúa cada ataque (sin bloqueo, cada bloqueador legal y el
+  bloqueo doble) con lo que se gana menos lo que se pierde, y mezcla el peor caso con la media. La decisión compara ese
+  resultado con `riskTolerance()`, que sube con la ventaja de cartas (mano + criaturas), con la presión sobre la vida del
+  rival y con el coste de no atacar (más a partir del turno 8), y baja para la criatura estrella, el comandante y cuando la
+  vida propia es ≤ 6. La personalidad por colores sigue mandando (rojo/negro arriesgan más; azul/blanco, menos).
+- **Ritmo.** La pausa visual de la IA se separa de la decisión (que ya era instantánea): `window.__aiSetSpeed('normal' |
+  'fast' | 'instant')`, por defecto `fast` (60 %), se guarda en `localStorage` (`herald_ai_speed`). La pausa del ataque no
+  baja de 200 ms para que se vea la embestida. Convive con `__aiPace` (v23).
+- **Pruebas.** `__aiTest()` pasa de 16 a 23 comprobaciones; `node tests/ai_combat.mjs` las ejecuta sin navegador.
+- **Decisiones que se perdían (revisión a fondo).** `ai_upgrade.js` sustituye `aiCast`, `aiAttack` y `aiBlocks` a los 100 ms
+  de cargar, y con ello se caían los envoltorios que otras capas les habían puesto. Ahora se llaman de forma explícita:
+  «no se pueden lanzar hechizos», resurgir/canalizar (`ACTIVATE`), reconfigurar (`PROTO`), equipar (`EVERGREEN.aiEquip`),
+  subir de nivel (sets8), impulso de destierro (sets9), habilidades y lealtad, y el inicio de combate. Los bloqueos de la IA
+  se filtran con las reglas (`RULES.canItBlock`, `EVERGREEN.sanitizeBlocks`): evasión, miedo, paso de tierra, amenaza.
+  Los enganches se exponen con `window.aiUseAbilities` y `window.__aiExtra` (`index.html`, `rules_sets8.js`, `rules_sets9.js`).
+- **Piloto automático.** `aiUseAbilities` solo aceptaba a `G.ai`, así que el piloto nunca activaba habilidades ni usaba la
+  lealtad de sus planeswalkers; ahora lo hace. También ataca a planeswalkers rivales (salvo que el daño sea letal para el
+  jugador) y ya no repite las habilidades dos veces por turno.
+- **`aiCast`.** Una carta que no se podía lanzar (sin objetivo, etc.) cortaba todo el bucle y el turno terminaba con maná y
+  cartas jugables; ahora se descarta esa carta y se sigue. El paro al azar con maná disponible queda solo para dificultad
+  fácil y partidas «caóticas».
+- **Ritmo.** `window.__aiPace` ahora respeta `__aiSetSpeed`, de modo que las pausas de `aiTurn` en `index.html` también
+  se acortan (antes solo las de `ai_upgrade.js`).
+- Pruebas nuevas: `node tests/ai_decisions.mjs` (12 comprobaciones con un motor simulado).
+- No se ha tocado el motor de reglas ni las habilidades de las cartas.
+
+## v23b · Planeswalkers, zoom con habilidades, ritmo de la IA y maná (21/12/2026)
+
+- **Reto diario en un solo sitio de jugar.** Se quita el botón grande de la cabecera; queda la tarjeta (recomendada) que
+  abre su panel y el botón «Jugar el desafío» de ese panel.
+- **Planeswalkers.** Había dos campos de lealtad (`loyalty` y `loy`) que varias capas tocaban a la vez; `syncLoy` forzaba
+  `loyalty = min(loy, loyalty)` y un «+1» hecho desde el panel nativo se deshacía solo (y el «+1» de robar, que solo tocaba
+  `loy`, se perdía). Ahora manda el campo que cambió desde la última sincronización (`_loyLast`). Además: lealtad inicial con
+  respaldo (no entra a 0 y muere si falta el dato), la IA elige habilidad con criterio (`window.__pwPick`: quitar amenazas,
+  ultimate si puede, ventaja, o subir lealtad) en vez de la primera «+», y el panel muestra el texto de cada habilidad (en el
+  idioma de las cartas si hay impresión localizada), no solo «+1».
+- **Zoom con habilidades.** `js/zoom_abilities.js` + `css/zoom_abilities.css`: junto a la carta ampliada aparece un panel con
+  cada habilidad (Vuela, Vínculo vital…) y su explicación en ES/EN/FR; en planeswalkers y sagas explica cómo funcionan. Se
+  coloca en el lado contrario a la carta señalada y no sale en pantallas de menos de 700 px.
+- **Ritmo de la IA.** `window.__aiPace`: las pausas de la IA van al 60 % y, pasados 5 s de turno, casi se omiten (aplica a
+  `sleep`, a `wait` de `ai_upgrade.js` y a la Horda). El vigilante de turno bloqueado baja de 30 s a 20 s.
+- **Maná.** `payMana`: el maná genérico se paga con la tierra del color que más sobra respecto a lo que pide la mano
+  (antes, la primera que hubiera). La IA (`planCasts` en `ai_upgrade.js`) busca el conjunto de hasta 4 cartas que gasta más
+  maná en vez de ir carta a carta por puntuación.
+
+- **Turno de la IA parado en «X espera en la pila».** Causa: al lanzar la IA un hechizo, si el jugador tenía cualquier
+  instantáneo o carta con destello pagable, el juego esperaba a que pulsara «Pasar» en una barra pequeña y fácil de no ver
+  (y el vigilante de turno seguía contando). Ahora (`smartOpts`, `herald_stack_ask` = `smart` por defecto) solo se pregunta
+  si hay contrahechizo contra un hechizo que lo valga o respuesta contra algo que no sea criatura; la barra es más visible y
+  pasa sola a los 12 s; y el vigilante no cuenta mientras la barra está abierta. `always`/`never` cambian ese criterio.
+- **Zoom.** El panel de habilidades va pegado a la carta ampliada, con su mismo borde superior y altura, nombre de la carta
+  en la cabecera y una flecha hacia ella.
+- **Piloto automático parado en la pila.** El juego preguntaba al «jugador» si quería responder al hechizo de la IA y, con el
+  piloto, nadie puede pulsar nada: esperaba hasta el límite. Ahora con `G.auto` la pila no pregunta (`settle`, `askPlayer`), la
+  ventana de destello del final del turno se salta (y para una persona baja de 20 a 10 s), el pago de «tributo» de un
+  contrahechizo lo decide el piloto (paga si puede) y a una persona se le cierra sola a los 15 s sin pagar.
+- **Vigilante general de turno parado.** `js/turn_unstick.js`: si en el turno de la IA no cambia nada (registro, pila, manos,
+  campo, vidas) durante 6 s y no hay bloqueos pendientes, averigua qué lo retiene (barra de pila, destello, pago, selector, pila
+  sin resolver, desconocido), lo libera (`__stackUnstick`), deja una línea en el registro y en la consola, y si 3,5 s después
+  sigue igual cierra el turno. A una persona con la barra de respuesta abierta no se le quita la mano antes de 20 s.
+- **Diagnóstico de turnos parados.** `turn_unstick.js` guarda los últimos errores internos (`error`, promesas rechazadas,
+  `console.error`) y los añade a la línea del registro cuando libera un turno; `__turnUnstick.dump()` imprime y copia al
+  portapapeles el estado (turno, fase, pila, barras abiertas, campos, últimas 14 líneas del registro y errores).
+Pruebas nuevas: `tests/turn_unstick.mjs` (8), `tests/stack_ask.mjs` (6), `tests/pw_loyalty.mjs` (8), `tests/zoom_abilities.mjs` (7), `tests/mana_plan.mjs` (5); `play_hub.mjs` ajustado.
+`sw.js` → `2026-12-20-011`. **No verificado en navegador real.**
+
+## v23 · Pantalla «Jugar» ordenada y mesa más ligera (20/12/2026)
+
+**Jugar.** `js/herald_play_hub.js` + `css/herald_play_hub.css` (ES/EN/FR): guía de turno y reglas en 2 minutos, cuatro
+tarjetas de modo (Reto diario recomendado y con botón grande, Campaña, Partida libre, Horda) con duración, preparación y
+público, y solo el panel del modo elegido, con sus pasos numerados. Reubica `#jDaily`, `#jCampaign`, `#jSetup`, `#jHorde`
+(se adopta al aparecer), `#jHistory` y `#jMeta`; no toca la lógica. El modo elegido se recuerda (`herald_play_mode`).
+
+**Rendimiento de la mesa.**
+- Fuera los `backdrop-filter` de etiquetas, P/R, palabras clave, zonas y panel lateral (`visual_upgrade.css`) y de los raíles
+  (`captain_board.css`, `arena_mat.css`); fuera `drop-shadow`/`filter` y `mix-blend-mode` por carta (v19, `board.css`).
+- Sin `perspective`/`preserve-3d` en la mesa y las cartas; sin animaciones infinitas que repintan (brillo de zonas, destello,
+  pulso de fase, destino de arrastre). Flotado de cartas y pulsos solo con `html[data-hfx="high"]`. El ripple anima `transform`,
+  no `width/height`.
+- Cartas del campo y de la mano con la imagen pequeña (146 px) en vez de la de 488 px.
+- `board_motion.js`: observador incremental por frame (antes `querySelectorAll` de toda la página en cada mutación); inclinación
+  solo con ratón y calidad media/alta. `herald_a11y.js`: barrido espaciado a 350 ms jugando y sin reaccionar a los efectos.
+- `board_cinematic_v21.js` publica `data-hfx`; `HeraldFX.quality(q, persist)`.
+- `js/board_perf_v23.js`: en modo Auto baja la calidad si la mediana de frame supera 26 ms; botón «Efectos» en la mesa.
+
+`tests/play_hub.mjs` (10 comprobaciones jsdom). `node tests/rules.mjs` → 570; `tests/cinematic_v22.mjs` → 32. `sw.js` sube a
+`2026-12-20-006`. **No verificado en navegador real**: el aspecto sin filtros y los FPS hay que mirarlos a ojo.
+
+## v22 · Capa cinematográfica corregida (20/12/2026)
+
+Revisión de `js/board_cinematic_v21.js` (v21 no funcionaba como se describía). Tres fallos reales:
+
+- **`window.G` no existe.** `G` es un `const` global de un script clásico: no es propiedad de `window`. El módulo
+  leía `window.G`, veía `undefined` y trataba siempre al jugador como humano (la IA nunca tenía su vuelo ni su dorso).
+  Ahora se lee `G` por su nombre desnudo.
+- **Selector de destino mal construido.** `$(zona)+' [data-perm=…]'` concatenaba un elemento DOM con un texto
+  («[object HTMLDivElement] …»): selector inválido, `DOMException` sin capturar y ningún vuelo. Ahora se busca la carta
+  nueva por `#jTable .bcard[data-perm="id"]`, y se vuelve a medir al aterrizar.
+- **El combate dependía del nodo original.** `resolveCombat` repinta el tablero y el atacante muerto desaparece: el
+  impacto se calculaba sobre un nodo desconectado (rect 0,0). Ahora las posiciones se capturan **antes** de llamar al
+  motor y se animan copias en la capa `#heraldCineFX`; la carta real se oculta mientras y siempre se restaura (con
+  temporizador de seguridad).
+
+Mejoras: permanente nuevo detectado por la carta recién puesta (no por texto del tipo); dorso real de la IA y giro;
+sombra y luz ambiental sin `filter` sobre la mesa; chispas reutilizadas (pool); tope de efectos simultáneos y calidad
+`low/mid/high` según dispositivo, con bajada automática si el frame mediano pasa de 34 ms
+(`HeraldFX.quality('low'|'mid'|'high'|'off')`); `prefers-reduced-motion` respetado; el motor siempre devuelve su
+resultado aunque una animación falle; un parche que envuelva las funciones ya no provoca animaciones dobles.
+
+`tests/cinematic_v22.mjs` (jsdom): 32 comprobaciones. Contra el v21 original falla (sin vuelo + excepción).
+`node tests/rules.mjs` → 570 en verde. `sw.js` sube a `2026-12-20-005` y precachea los 4 archivos del tablero.
+**No verificado en navegador real**: la prueba usa jsdom con la API de animación simulada; el aspecto, la fluidez y
+los FPS en móvil hay que revisarlos a ojo.
+
+## Capa de efectos continuos: tipo y control (20/12/2026)
+
+Cierra la segunda mitad de la fase 4 de `PLAN-REGLAS.md`. Nuevo archivo `js/rules_continuous.js` (cargado al final de `index.html`, en `PRECACHE`; `sw.js` sube a `2026-12-20-005`).
+
+- **Tipos básicos de tierra extra:** Urborg, Tomb of Yawgmoth y Yavimaya, Cradle of Growth dan su tipo básico a todas las tierras; Dryad of the Ilysian Grove a todas y Prismatic Omen solo a las tuyas. `manaUnits` y `landMana` añaden las unidades y colores de esos tipos sin repetir los que la tierra ya da.
+- **Auras que cambian el tipo:** Imprisoned in the Moon (tierra incolora con {T}: Add {C} y sin habilidades), Song of the Dryads (tierra básica Forest), One with the Stars (encantamiento), Minimus Containment (Treasure) y Sugar Coat (Food); subtipos de Frogify, Deep Freeze, Kenrith's Transformation, Witness Protection, Eaten by Piranhas, Ichthyomorphosis, Noggle the Mind… y el Vehicle que pasa a criatura con Aerial Modification y Siege Modification. Al salir el Aura se recupera la carta original.
+- **Auras que cambian el control:** «You control enchanted creature/permanent/…» (Confiscate, Control Magic, In Bolas's Clutches, Lay Claim, Enslave, Kitnap, Illusory Gains, Tractor Beam…). El huésped pasa al campo de quien controla el Aura; si el Aura sale, vuelve al campo de su dueño. Con dos Auras de control gana la de id más alto (marca de tiempo aproximada).
+- **Energía en el panel:** `manaSummary` muestra «⚡ N» junto al maná cuando hay contadores de energía, con el texto en ES/EN/FR.
+- Aproximaciones en `PLAN-REGLAS.md` (sección 0): el tipo de tierra no cambia la condición de «tierra básica» para búsquedas; una carta muerta bajo control ajeno va al cementerio de quien la controla; no hay marcas de tiempo reales.
+- Pruebas: 8 nuevas en `tests/rules.mjs` (547 en verde). `node tools/forge_gap.mjs`: 185/185, 0 huecos, código 0. No se abrió el juego en el navegador: la parte visual de la energía y el control en partida real no están vistos.
+
+## Lote 2 del resto: las 34 mecánicas restantes (20/12/2026)
+
+El verificador `tools/forge_gap.mjs` pasa de **34 huecos (427 cartas)** a **0 huecos**: War of the Worlds sigue en 80/80 y el resto queda en 167/167 (185/185 en total).
+
+- **`js/rules_rest2.js` (nuevo):**
+  - **Foretell:** `foretellInfo`, `doForetell` (paga {2}, exilia boca abajo y marca el turno) y `castForetold` (solo en un turno posterior, por el coste de foretell y sin la línea de foretell).
+  - **Aftermath:** detecta la cara trasera con aftermath en cartas partidas (`faces` o texto con `//`) y la lanza desde el cementerio; después la exilia.
+  - **Spree / Tiered / Escalate:** lectura de modos y costes adicionales; coste combinado en `costOf`; resolución solo de los modos elegidos; selector web con búsqueda/chips cuando hay `window.SELECT` disponible; la IA elige los modos que puede pagar. Escalate suma su coste por cada modo extra.
+  - **Backup:** al entrar pone N contadores a otra criatura propia (o a sí misma si no hay otra), le añade las palabras clave y le añade el texto de habilidades hasta el final del turno; se restaura el texto al final del turno.
+  - **Craft:** exilia el material (artefacto del campo o del cementerio) y la propia carta, paga el coste y devuelve la cara trasera transformada; si no hay cara trasera, marca `_crafted`.
+  - **Improvise:** descuenta el genérico por artefactos girados; en `playFromHand` gira artefactos solo si el maná normal no alcanza y los endereza si el lanzamiento falla.
+  - **Embalm / Eternalize:** exilian la criatura del cementerio, crean una ficha copia (blanca Zombie para embalm; 4/4 negra Zombie para eternalize) sin coste de maná y sin la línea de la palabra clave.
+  - **Awaken:** `awakenInfo`, `doAwaken` (contadores + tierra criatura Elemental 0/0 con haste) y `awakenCast` con coste de awaken.
+  - **Job select:** al entrar crea una ficha 1/1 incolora Hero y equipa el Equipment a esa ficha (`equipTo`).
+  - **Mayhem:** lanzar desde el cementerio si la carta se descartó este turno; se envuelve `discardOne` si existe.
+  - **Blitz:** coste alternativo, haste, «when this creature dies, draw a card» y sacrificio al final del turno con robo; automático para la IA/piloto y API para el humano.
+  - **Surge:** coste alternativo si ya se lanzó otro hechizo este turno; se usa en `playFromHand` cuando el coste de surge es igual o menor.
+  - **Beam me up / Emerge / Harmonize / Web-slinging / Sneak:** costes alternativos desde el cementerio o la mano con devolución de criatura, sacrificio o giro; Emerge y Harmonize reducen el genérico por valor de maná o poder; Web-slinging devuelve una criatura girada; Sneak devuelve un atacante y entra girada.
+  - **Companion:** valida las condiciones frecuentes del mazo (`companionDeckOk`) y `companionPay` pone la carta en la mano por {3} como conjuro.
+  - **Increment:** al lanzar un hechizo, si el maná gastado supera poder o resistencia, pone un +1/+1; se aproxima el gasto con el valor de maná.
+  - **Storied:** cuenta artefactos, legendarias y Sagas; con 3+ da la historia duradera para el resto de la partida y responde en `condOk`.
+  - **Paradigm:** al resolver exilia la carta y registra su nombre; `paradigmMainPhase` lanza una copia sin pagar en cada primera fase principal.
+  - **Devour:** `devourInfo` (incluye «devour land N»), candidatos y sacrificio que suma `multiplicador × sacrificadas` contadores.
+  - **Echo / Extort / Fading / Miracle / Split second / Sunburst / Undaunted / Warp / Firebending:** pagar o sacrificar por echo y fading; extort con drenaje 1; milagro solo como primera carta robada; bloqueo de respuestas con split second (`canRespond`); contadores de carga por colores del maná; descuento por oponente; Warp con destierro al final del turno siguiente y lanzamiento posterior desde el destierro; Firebending añade maná rojo que dura hasta el final del combate.
+- `index.html` carga `js/rules_rest2.js?v=20261220b`; `sw.js` sube a `VERSION = '2026-12-20-002'` y precachea `js/rules_rest2.js`.
+- `tools/forge_gap.mjs`: sondas reales para las 34 mecánicas del lote (más las entradas `spree`/`backup` de frases). `tests/rules.mjs`: 35 pruebas nuevas (529 en total, todas en verde).
+- `TAREA-FORGE.md`: registro del bucle 3.
+- Aproximaciones anotadas en `PLAN-REGLAS.md`: costes alternativos con el coste impreso, Backup con objetivo automático, Craft sin cara trasera queda marcado, Increment usa el valor de maná, Extort paga siempre que se puede, Paradigm se lanza al llamar a `paradigmMainPhase`, Split second se comprueba con `canRespond`.
 
 
+
+
+## Lote 1 del resto + selector web con filtros (20/12/2026)
+
+El verificador `tools/forge_gap.mjs` baja de 47 huecos (756 cartas) a **34 huecos (427 cartas)**. War of the Worlds sigue en 80/80, 0 huecos; el resto queda en 133/167.
+
+- **`js/rules_select.js` + `css/rules_select.css` (nuevos):** ventana modal reutilizable `window.SELECT.open(...)` con búsqueda, chips de filtro por tipo y lado (mías/suyas), filtros propios, multiselección con orden, total configurable (poder, valor, exiliadas), validación (`validate`), mínimo de total (`minTotal`), botón «Elegir por mí» y `allowSkip`. Las funciones puras `filterOptions`, `totalOf` y `defaultAi` se prueban en Node.
+- **`js/rules_wow.js` conectado al selector:** Forage (elegir 3 cartas del cementerio o una Comida), mano revelada de Thought-Stalker Warlock (tierras deshabilitadas), objetivo de Nameless Inversion, criatura a copiar de Omni-Changeling, pareja de Conspire (comparten color) y coste Forage de habilidades activadas. La IA mantiene la elección automática.
+- **`js/rules_rest1.js` (nuevo):**
+  - **Devoid:** la carta queda incolora y conserva `ci`; se aplica también en `normCard`.
+  - **Skulk:** `canItBlock`, `aiBlocks` y `resolveCombat` impiden bloquear con criaturas de mayor poder.
+  - **Decayed:** no puede bloquear y se sacrifica al terminar el combate.
+  - **Celebration:** cuenta permanentes no tierra que entraron este turno (no las tierras), condición en `condOk`, bonus estático (Armory Mice) y disparos de ataque/entrada/fin de paso sencillos.
+  - **Ascend:** con 10+ permanentes obtienes la bendición de la ciudad para el resto de la partida; `condOk` responde a las condiciones y las habilidades «activate only if you have the city's blessing» se bloquean sin ella.
+  - **Enrage:** detecta el daño por diferencia de `dmg` en hechizos, combate y `RULES.dealDamage`; resuelve contadores, vida, tokens, copia, daño, girar/enderezar, sacrificio, destierro temporal, maná y búsqueda de básica.
+  - **Mobilize:** al atacar crea N fichas 1/1 rojas Warrior giradas y atacando (también `Mobilize X` por criaturas en el cementerio); entran en el combate actual y se sacrifican al inicio del siguiente turno vía `END_TURN_HOOKS`.
+  - **Start your engines! / max speed:** velocidad 0→4; empieza en 1, sube una vez por turno propio cuando un rival pierde vida y se muestra en la cabecera de cada jugador. Las cláusulas «Max speed —» solo están activas a velocidad 4 (estáticas +N/+N, palabras clave, disparos y habilidades activadas bloqueadas).
+  - **Saddle:** botón sobre el Mount, selector de criaturas propias no giradas con poder total ≥ N; el Mount queda ensillado hasta el final del turno y los disparos «attacks while saddled» se resuelven.
+  - **Teamwork:** coste adicional opcional con selector y poder total ≥ N; las criaturas giradas disparan «becomes tapped to pay a teamwork cost»; el texto «choose both instead» / «instead» se reescribe según si se pagó.
+  - **Delve:** selector de cartas del cementerio (o elección automática de la IA); las exiliadas descuentan {1} al genérico con `costOf`; vale también para «Spells you cast have delve» (Teval).
+  - **Station:** botón sobre Spacecraft/Planet, selector de otra criatura propia para girar y poner contadores de carga igual a su poder; umbrales `N+` activan palabras clave/bonus, convierten en criatura artefacto al umbral indicado y bloquean habilidades de umbral inactivo.
+- `index.html` carga `rules_select.css`, `rules_select.js` y `rules_rest1.js` con `?v=20261220a`; `rules_wow.js` sube a `20261220a`. `sw.js` sube a `VERSION = '2026-12-20-001'` y precachea los archivos nuevos.
+- `tools/forge_gap.mjs`: sondas reales para las 12 mecánicas del lote (y para Start your engines / Decayed). `tests/rules.mjs`: 14 pruebas nuevas (494 en total, todas en verde).
+- `TAREA-FORGE.md`: sección de revisiones globales cada **Z = 5 bucles** con lista de comprobación y registro de bucles.
+- Aproximaciones anotadas en `PLAN-REGLAS.md`: Enrage exige que la criatura sobreviva y usa objetivos heurísticos; Mobilize sacrifica al empezar el turno siguiente; Station y Saddle tienen botón para el humano y la IA no activa Station sola; Teamwork con frases «instead» irregulares; Delve de Teval se aplica a hechizos propios.
+
+## War of the Worlds: huecos de reglas cerrados (19/12/2026)
+
+El verificador `tools/forge_gap.mjs` ahora lee solo el código que carga la página (`<script src>` de `index.html`), no todos los `js/rules_*.js`: dejó de contar `js/rules_sets10.js`, que no estaba cargado. Con la medida real, War of the Worlds tenía 6 huecos (59 cartas).
+
+- **`js/rules_wow.js` (nuevo):**
+  - **Changeling (22 cartas):** el permanente es de todos los tipos de criatura; también las fichas 1/1 Shapeshifter (Crib Swap, Personify), el equipo Stalactite Dagger y Omni-Changeling (entra como copia con changeling). Nameless Inversion da +3/-3 y quita todos los tipos de criatura hasta el final del turno.
+  - **Adamant (17 cartas de ELD):** color indicado y variante «three mana of the same color» (Henge Walker, Clockwork Servant). Se apunta el color del maná pagado al lanzar; la cláusula se reescribe o se quita antes de resolver. Incluye «instead» (Slaying Fire, Once and Future), mill, Comida, vidas, vigilancia, scry y daño a controlador.
+  - **Forage (8 cartas de BLB):** exiliar tres cartas del cementerio o sacrificar una Comida; «you may forage» al entrar, al empezar el combate y «Whenever you forage»; coste «forage or pay {B}» de Feed the Cycle; coste Forage de habilidades activadas (Camellia).
+  - **Valiant (9 cartas de BLB):** una vez por turno cuando un hechizo o habilidad propio apunta a la criatura; los 9 efectos (contador, +1/+0 a Ratones, girar rival, +0/+2, +1/+0 y primero con scry, descartar y robar, mirar las 5 de arriba, exiliar la de arriba).
+  - **Reveal their hand:** Thought-Stalker Warlock (BLB, mira si el rival perdió vida este turno) y Atemsis, All-Seeing (M20, seis valores de maná distintos en la mano hacen perder al rival).
+  - **Conspire:** Raiding Schemes (ECL) da conspire a cada hechizo no criatura; se giran dos criaturas propias no giradas que compartan color con el hechizo y se resuelve una copia con los mismos objetivos.
+- `index.html` y `sw.js` cargan y cachean la capa nueva. `sw.js` sube a `2026-12-19-135`.
+- `tests/rules.mjs`: 8 pruebas nuevas de la capa (480 en total, todas en verde). `node tools/forge_gap.mjs`: War of the Worlds 80/80 mecánicas, 0 huecos.
+- Aproximaciones anotadas en `PLAN-REGLAS.md`: Forage automático, Conspire sin elegir objetivos nuevos, Osteomancer Adept y Thornvault Forager parciales, y Celestial Reunion / coste Behold del flashback de Kindle the Inner Flame fuera de esta capa.
 
 ## Habilidades perennes y acciones de palabra clave (18/12/2026)
 
@@ -853,6 +1051,58 @@ Por qué ELD no manda: sus mejores cartas son artefactos incoloros, Food y
 sinergias de sacrificio. Heraldo no admite cartas incoloras y el motor casi no
 juega Food (dos menciones en `index.html`), así que el set pierde su plan.
 
+## Auditoría del analizador de textos de cartas (20/12/2026)
+
+Se revisó si el analizador de textos de Herald se podía copiar de Forge. No:
+Forge no analiza el texto oracle en tiempo de ejecución. Lee scripts
+declarativos en `res/cardsfolder` (`K:`, `A:`, `T:`, `S:`, `R:`, `SVar:`,
+`Oracle:`) con `CardStorageReader`/`CardRules.Reader`; `AbilityFactory`,
+`Keyword`, `TriggerHandler` y `StaticAbility` los interpretan. `Oracle:` es
+solo el texto visible. No hay un parser de texto natural reutilizable. Herald
+mantiene su analizador por expresiones regulares y capas; la vía futura es
+usar esos scripts como referencia o importarlos, no copiar un parser que no
+existe.
+
+Se añadió `tools/text_parser_audit.mjs`. Ejecuta el `applySpell` central real
+sobre los 3615 instantáneos/conjuros de sets premier 2015→2026 y compara el
+texto con las acciones observadas. Mide solo el analizador central: las capas
+`js/rules_*.js` reescriben o resuelven muchas cartas antes. Resultado inicial:
+2579/3615 con acción (71,3 %) y 1045 cartas con alguna acción esperada no
+observada. Resultado final: 2674/3615 con acción (74,0 %), **2866 acciones
+esperadas comprobadas y 0 fallos** en las 11 familias medidas. Quedan 941
+cartas sin acción en el analizador central (búsquedas de biblioteca, X,
+habilidades de capa y efectos que el analizador central no se propone resolver).
+
+Correcciones en `index.html` (`applySpell` central):
+- quita recordatorios entre paréntesis, texto entre comillas y costes
+  adicionales antes de analizar;
+- filtra líneas de habilidad activada una a una en vez de cortar todo en el
+  primer símbolo de maná;
+- contrarresta «counter target … spell» de cualquier tipo (`rules_core.js`
+  también);
+- destruye por tipo de permanente (incluidos muro, equipo, vehículo, sala,
+  batalla y aura), con `X target`, «any number», «those», «that», «any of them»,
+  «destroy it», `up to N target` y lados «you control» / «you don't control»;
+- ejecuta efectos independientes de una misma carta aunque otro ya haya
+  actuado: vida, pérdida de vida, fichas, daño, contadores +1/+1, descarte,
+  moler, scry/surveil, reanimar/recuperar del cementerio y rebotar;
+- devuelve a la mano con «owner's hand», «owners' hands», «your hand»,
+  «return all», «return half», «any number» y desde cementerio o «from among
+  them»; también devuelve hechizos objetivo;
+- muele media biblioteca, «cards equal to your life total», «that many cards»
+  y números en palabras hasta veinte; calcula X por tierras si el texto lo dice;
+- el auditor separa modos «Choose one», «Spree» y «Choose up to … worth of
+  modes», usa solo la cara Instant/Sorcery en dobles caras, instrumenta
+todas las acciones por sus mensajes de registro y añade `--card` y
+  `--noaction`.
+
+Pruebas nuevas en `tests/rules.mjs` (10): recordatorio, destruir + vida,
+destruir + ficha, contrarrestar tipos, elegir tipo de permanente, no cortar
+por `{T}:`, vida + descarte, moler media biblioteca y números en palabras,
+devolver criatura propia y destruir X artefactos / «you don't control». Total:
+539 en verde. `node tools/forge_gap.mjs` sigue en 185/185 y código 0.
+`sw.js` sube a `2026-12-20-004`.
+
 ## La capa del tablero ya no deja la pantalla en blanco (13/12/2026)
 
 `css/arena_v17_tablero.css` escondía la cabecera y «Prepara la partida» con solo
@@ -897,3 +1147,11 @@ Dos funciones nuevas sin servidor, en el editor de colecciones:
 - `js/herald_editor.js`: botón «🔗 Enlace» en la barra. `index.html` y `sw.js` con los dos archivos nuevos.
 
 Comprobado en la página: ida y vuelta del enlace exacta (953 caracteres, 20 por color); abrir un enlace deja «Prueba enlace» con 100 cartas y el aviso; la lista válida sale en verde y la rota enumera los fallos; «Cargar en el editor» deja las 100 cartas; el panel cambia de idioma sin perder el texto. `node tests/rules.mjs` → 417. `sw.js` sube a `2026-12-13-109`.
+
+
+## v21 · Game Juice cinematográfico
+- Invocaciones: vuelo de carta desde la mano/zona de mando al campo, giro 3D, elevación y aterrizaje luminoso.
+- Combate: embestida de atacantes, partículas de impacto y retroceso visual.
+- Hechizos: ráfaga de energía y destello de mesa con paleta derivada de la identidad de color/maná.
+- Los efectos se disparan solo cuando el motor confirma una acción correcta; no alteran reglas ni resultados.
+- Respeta `prefers-reduced-motion`.

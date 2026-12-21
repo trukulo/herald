@@ -267,6 +267,7 @@
 
   if (typeof aiCast === 'function') {
     const ai9Base = aiCast;
+    try { window.__aiExtra = Object.assign(window.__aiExtra || {}, { impulse: aiImpulse }); } catch (e) {}
     aiCast = function (P) {
       const r = ai9Base.apply(this, arguments);
       const run = () => { try { if (P && P === G.ai) aiImpulse(P); } catch (e) {} };

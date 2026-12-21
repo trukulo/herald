@@ -1,0 +1,820 @@
+{
+ "source": "Card-Forge/forge",
+ "url": "https://raw.githubusercontent.com/Card-Forge/forge/master/forge-game/src/main/java/forge/game/keyword/Keyword.java",
+ "fetched": "2026-12-19",
+ "count": 203,
+ "keywords": [
+  {
+   "id": "ABSORB",
+   "name": "Absorb"
+  },
+  {
+   "id": "AFFINITY",
+   "name": "Affinity"
+  },
+  {
+   "id": "AFFLICT",
+   "name": "Afflict"
+  },
+  {
+   "id": "AFTERLIFE",
+   "name": "Afterlife"
+  },
+  {
+   "id": "AFTERMATH",
+   "name": "Aftermath"
+  },
+  {
+   "id": "AMPLIFY",
+   "name": "Amplify"
+  },
+  {
+   "id": "ANNIHILATOR",
+   "name": "Annihilator"
+  },
+  {
+   "id": "ASCEND",
+   "name": "Ascend"
+  },
+  {
+   "id": "ASSIST",
+   "name": "Assist"
+  },
+  {
+   "id": "AURA_SWAP",
+   "name": "Aura swap"
+  },
+  {
+   "id": "AWAKEN",
+   "name": "Awaken"
+  },
+  {
+   "id": "BACKUP",
+   "name": "Backup"
+  },
+  {
+   "id": "BANDING",
+   "name": "Banding"
+  },
+  {
+   "id": "BANDSWITH",
+   "name": "Bands with other"
+  },
+  {
+   "id": "BARGAIN",
+   "name": "Bargain"
+  },
+  {
+   "id": "BATTLE_CRY",
+   "name": "Battle cry"
+  },
+  {
+   "id": "BEAM_ME_UP",
+   "name": "Beam me up"
+  },
+  {
+   "id": "BESTOW",
+   "name": "Bestow"
+  },
+  {
+   "id": "BLITZ",
+   "name": "Blitz"
+  },
+  {
+   "id": "BLOODTHIRST",
+   "name": "Bloodthirst"
+  },
+  {
+   "id": "BUSHIDO",
+   "name": "Bushido"
+  },
+  {
+   "id": "BUYBACK",
+   "name": "Buyback"
+  },
+  {
+   "id": "CASCADE",
+   "name": "Cascade"
+  },
+  {
+   "id": "CASUALTY",
+   "name": "Casualty"
+  },
+  {
+   "id": "CHAMPION",
+   "name": "Champion"
+  },
+  {
+   "id": "CHANGELING",
+   "name": "Changeling"
+  },
+  {
+   "id": "CHOOSE_A_BACKGROUND",
+   "name": "Choose a Background"
+  },
+  {
+   "id": "CIPHER",
+   "name": "Cipher"
+  },
+  {
+   "id": "COMPANION",
+   "name": "Companion"
+  },
+  {
+   "id": "COMPLEATED",
+   "name": "Compleated"
+  },
+  {
+   "id": "CONSPIRE",
+   "name": "Conspire"
+  },
+  {
+   "id": "CONVOKE",
+   "name": "Convoke"
+  },
+  {
+   "id": "CRAFT",
+   "name": "Craft"
+  },
+  {
+   "id": "CREW",
+   "name": "Crew"
+  },
+  {
+   "id": "CUMULATIVE_UPKEEP",
+   "name": "Cumulative upkeep"
+  },
+  {
+   "id": "CYCLING",
+   "name": "Cycling"
+  },
+  {
+   "id": "DASH",
+   "name": "Dash"
+  },
+  {
+   "id": "DAYBOUND",
+   "name": "Daybound"
+  },
+  {
+   "id": "DEATHTOUCH",
+   "name": "Deathtouch"
+  },
+  {
+   "id": "DECAYED",
+   "name": "Decayed"
+  },
+  {
+   "id": "DEFENDER",
+   "name": "Defender"
+  },
+  {
+   "id": "DELVE",
+   "name": "Delve"
+  },
+  {
+   "id": "DEMONSTRATE",
+   "name": "Demonstrate"
+  },
+  {
+   "id": "DETHRONE",
+   "name": "Dethrone"
+  },
+  {
+   "id": "DEVOUR",
+   "name": "Devour"
+  },
+  {
+   "id": "DEVOID",
+   "name": "Devoid"
+  },
+  {
+   "id": "DISGUISE",
+   "name": "Disguise"
+  },
+  {
+   "id": "DISTURB",
+   "name": "Disturb"
+  },
+  {
+   "id": "DOCTORS_COMPANION",
+   "name": "Doctor's companion"
+  },
+  {
+   "id": "DOUBLE_AGENDA",
+   "name": "Double agenda"
+  },
+  {
+   "id": "DOUBLE_STRIKE",
+   "name": "Double Strike"
+  },
+  {
+   "id": "DOUBLE_TEAM",
+   "name": "Double team"
+  },
+  {
+   "id": "DREDGE",
+   "name": "Dredge"
+  },
+  {
+   "id": "ECHO",
+   "name": "Echo"
+  },
+  {
+   "id": "EMBALM",
+   "name": "Embalm"
+  },
+  {
+   "id": "EMERGE",
+   "name": "Emerge"
+  },
+  {
+   "id": "ENCHANT",
+   "name": "Enchant"
+  },
+  {
+   "id": "ENCORE",
+   "name": "Encore"
+  },
+  {
+   "id": "ENLIST",
+   "name": "Enlist"
+  },
+  {
+   "id": "ENTWINE",
+   "name": "Entwine"
+  },
+  {
+   "id": "EPIC",
+   "name": "Epic"
+  },
+  {
+   "id": "EQUIP",
+   "name": "Equip"
+  },
+  {
+   "id": "ESCAPE",
+   "name": "Escape"
+  },
+  {
+   "id": "ESCALATE",
+   "name": "Escalate"
+  },
+  {
+   "id": "ETERNALIZE",
+   "name": "Eternalize"
+  },
+  {
+   "id": "EVOKE",
+   "name": "Evoke"
+  },
+  {
+   "id": "EVOLVE",
+   "name": "Evolve"
+  },
+  {
+   "id": "EXALTED",
+   "name": "Exalted"
+  },
+  {
+   "id": "EXPLOIT",
+   "name": "Exploit"
+  },
+  {
+   "id": "EXTORT",
+   "name": "Extort"
+  },
+  {
+   "id": "FABRICATE",
+   "name": "Fabricate"
+  },
+  {
+   "id": "FADING",
+   "name": "Fading"
+  },
+  {
+   "id": "FEAR",
+   "name": "Fear"
+  },
+  {
+   "id": "FIREBENDING",
+   "name": "Firebending"
+  },
+  {
+   "id": "FIRST_STRIKE",
+   "name": "First Strike"
+  },
+  {
+   "id": "FLANKING",
+   "name": "Flanking"
+  },
+  {
+   "id": "FLASH",
+   "name": "Flash"
+  },
+  {
+   "id": "FLASHBACK",
+   "name": "Flashback"
+  },
+  {
+   "id": "FLYING",
+   "name": "Flying"
+  },
+  {
+   "id": "FOR_MIRRODIN",
+   "name": "For Mirrodin"
+  },
+  {
+   "id": "FORETELL",
+   "name": "Foretell"
+  },
+  {
+   "id": "FORTIFY",
+   "name": "Fortify"
+  },
+  {
+   "id": "FREERUNNING",
+   "name": "Freerunning"
+  },
+  {
+   "id": "FRENZY",
+   "name": "Frenzy"
+  },
+  {
+   "id": "FUSE",
+   "name": "Fuse"
+  },
+  {
+   "id": "GIFT",
+   "name": "Gift"
+  },
+  {
+   "id": "GRAFT",
+   "name": "Graft"
+  },
+  {
+   "id": "GRAVESTORM",
+   "name": "Gravestorm"
+  },
+  {
+   "id": "HARMONIZE",
+   "name": "Harmonize"
+  },
+  {
+   "id": "HASTE",
+   "name": "Haste"
+  },
+  {
+   "id": "HAUNT",
+   "name": "Haunt"
+  },
+  {
+   "id": "HEXPROOF",
+   "name": "Hexproof"
+  },
+  {
+   "id": "HIDEAWAY",
+   "name": "Hideaway"
+  },
+  {
+   "id": "HIDDEN_AGENDA",
+   "name": "Hidden agenda"
+  },
+  {
+   "id": "HORSEMANSHIP",
+   "name": "Horsemanship"
+  },
+  {
+   "id": "IMPENDING",
+   "name": "Impending"
+  },
+  {
+   "id": "IMPROVISE",
+   "name": "Improvise"
+  },
+  {
+   "id": "INCREMENT",
+   "name": "Increment"
+  },
+  {
+   "id": "INDESTRUCTIBLE",
+   "name": "Indestructible"
+  },
+  {
+   "id": "INFECT",
+   "name": "Infect"
+  },
+  {
+   "id": "INGEST",
+   "name": "Ingest"
+  },
+  {
+   "id": "INTIMIDATE",
+   "name": "Intimidate"
+  },
+  {
+   "id": "KICKER",
+   "name": "Kicker"
+  },
+  {
+   "id": "JOB_SELECT",
+   "name": "Job select"
+  },
+  {
+   "id": "JUMP_START",
+   "name": "Jump-start"
+  },
+  {
+   "id": "LANDWALK",
+   "name": "Landwalk"
+  },
+  {
+   "id": "LEVEL_UP",
+   "name": "Level up"
+  },
+  {
+   "id": "LIFELINK",
+   "name": "Lifelink"
+  },
+  {
+   "id": "LIVING_METAL",
+   "name": "Living metal"
+  },
+  {
+   "id": "LIVING_WEAPON",
+   "name": "Living Weapon"
+  },
+  {
+   "id": "MADNESS",
+   "name": "Madness"
+  },
+  {
+   "id": "MAYHEM",
+   "name": "Mayhem"
+  },
+  {
+   "id": "MELEE",
+   "name": "Melee"
+  },
+  {
+   "id": "MENTOR",
+   "name": "Mentor"
+  },
+  {
+   "id": "MENACE",
+   "name": "Menace"
+  },
+  {
+   "id": "MEGAMORPH",
+   "name": "Megamorph"
+  },
+  {
+   "id": "MIRACLE",
+   "name": "Miracle"
+  },
+  {
+   "id": "MOBILIZE",
+   "name": "Mobilize"
+  },
+  {
+   "id": "MODULAR",
+   "name": "Modular"
+  },
+  {
+   "id": "MORE_THAN_MEETS_THE_EYE",
+   "name": "More Than Meets the Eye"
+  },
+  {
+   "id": "MORPH",
+   "name": "Morph"
+  },
+  {
+   "id": "MULTIKICKER",
+   "name": "Multikicker"
+  },
+  {
+   "id": "MUTATE",
+   "name": "Mutate"
+  },
+  {
+   "id": "MYRIAD",
+   "name": "Myriad"
+  },
+  {
+   "id": "NIGHTBOUND",
+   "name": "Nightbound"
+  },
+  {
+   "id": "NINJUTSU",
+   "name": "Ninjutsu"
+  },
+  {
+   "id": "OUTLAST",
+   "name": "Outlast"
+  },
+  {
+   "id": "OFFERING",
+   "name": "Offering"
+  },
+  {
+   "id": "OFFSPRING",
+   "name": "Offspring"
+  },
+  {
+   "id": "OVERLOAD",
+   "name": "Overload"
+  },
+  {
+   "id": "PARADIGM",
+   "name": "Paradigm"
+  },
+  {
+   "id": "PARTNER",
+   "name": "Partner"
+  },
+  {
+   "id": "PARTNER_WITH",
+   "name": "Partner with"
+  },
+  {
+   "id": "PERSIST",
+   "name": "Persist"
+  },
+  {
+   "id": "PHASING",
+   "name": "Phasing"
+  },
+  {
+   "id": "PLOT",
+   "name": "Plot"
+  },
+  {
+   "id": "POISONOUS",
+   "name": "Poisonous"
+  },
+  {
+   "id": "PRISMATIC",
+   "name": "Prismatic"
+  },
+  {
+   "id": "PROTECTION",
+   "name": "Protection"
+  },
+  {
+   "id": "PROTOTYPE",
+   "name": "Prototype"
+  },
+  {
+   "id": "PROVOKE",
+   "name": "Provoke"
+  },
+  {
+   "id": "PROWESS",
+   "name": "Prowess"
+  },
+  {
+   "id": "PROWL",
+   "name": "Prowl"
+  },
+  {
+   "id": "RAMPAGE",
+   "name": "Rampage"
+  },
+  {
+   "id": "RAVENOUS",
+   "name": "Ravenous"
+  },
+  {
+   "id": "REACH",
+   "name": "Reach"
+  },
+  {
+   "id": "READ_AHEAD",
+   "name": "Read ahead"
+  },
+  {
+   "id": "REBOUND",
+   "name": "Rebound"
+  },
+  {
+   "id": "RECOVER",
+   "name": "Recover"
+  },
+  {
+   "id": "RECONFIGURE",
+   "name": "Reconfigure"
+  },
+  {
+   "id": "REFLECT",
+   "name": "Reflect"
+  },
+  {
+   "id": "REINFORCE",
+   "name": "Reinforce"
+  },
+  {
+   "id": "RENOWN",
+   "name": "Renown"
+  },
+  {
+   "id": "REPLICATE",
+   "name": "Replicate"
+  },
+  {
+   "id": "RETRACE",
+   "name": "Retrace"
+  },
+  {
+   "id": "RIOT",
+   "name": "Riot"
+  },
+  {
+   "id": "RIPPLE",
+   "name": "Ripple"
+  },
+  {
+   "id": "SADDLE",
+   "name": "Saddle"
+  },
+  {
+   "id": "SCAVENGE",
+   "name": "Scavenge"
+  },
+  {
+   "id": "SHADOW",
+   "name": "Shadow"
+  },
+  {
+   "id": "SHROUD",
+   "name": "Shroud"
+  },
+  {
+   "id": "SKULK",
+   "name": "Skulk"
+  },
+  {
+   "id": "SNEAK",
+   "name": "Sneak"
+  },
+  {
+   "id": "SOULBOND",
+   "name": "Soulbond"
+  },
+  {
+   "id": "SOULSHIFT",
+   "name": "Soulshift"
+  },
+  {
+   "id": "SPACE_SCULPTOR",
+   "name": "Space sculptor"
+  },
+  {
+   "id": "SPECIALIZE",
+   "name": "Specialize"
+  },
+  {
+   "id": "SPECTACLE",
+   "name": "Spectacle"
+  },
+  {
+   "id": "SPLICE",
+   "name": "Splice"
+  },
+  {
+   "id": "SPLIT_SECOND",
+   "name": "Split second"
+  },
+  {
+   "id": "SPREE",
+   "name": "Spree"
+  },
+  {
+   "id": "SQUAD",
+   "name": "Squad"
+  },
+  {
+   "id": "START_YOUR_ENGINES",
+   "name": "Start your engines"
+  },
+  {
+   "id": "STARTING_INTENSITY",
+   "name": "Starting intensity"
+  },
+  {
+   "id": "STATION",
+   "name": "Station"
+  },
+  {
+   "id": "STORIED",
+   "name": "Storied"
+  },
+  {
+   "id": "STORM",
+   "name": "Storm"
+  },
+  {
+   "id": "STRIVE",
+   "name": "Strive"
+  },
+  {
+   "id": "SUNBURST",
+   "name": "Sunburst"
+  },
+  {
+   "id": "SURGE",
+   "name": "Surge"
+  },
+  {
+   "id": "SUSPEND",
+   "name": "Suspend"
+  },
+  {
+   "id": "TEAMWORK",
+   "name": "Teamwork"
+  },
+  {
+   "id": "TIERED",
+   "name": "Tiered"
+  },
+  {
+   "id": "TOXIC",
+   "name": "Toxic"
+  },
+  {
+   "id": "TRAINING",
+   "name": "Training"
+  },
+  {
+   "id": "TRAMPLE",
+   "name": "Trample"
+  },
+  {
+   "id": "TRANSFIGURE",
+   "name": "Transfigure"
+  },
+  {
+   "id": "TRANSMUTE",
+   "name": "Transmute"
+  },
+  {
+   "id": "TRIBUTE",
+   "name": "Tribute"
+  },
+  {
+   "id": "TYPECYCLING",
+   "name": "TypeCycling"
+  },
+  {
+   "id": "UMBRA_ARMOR",
+   "name": "Umbra armor"
+  },
+  {
+   "id": "UNDAUNTED",
+   "name": "Undaunted"
+  },
+  {
+   "id": "UNDYING",
+   "name": "Undying"
+  },
+  {
+   "id": "UNEARTH",
+   "name": "Unearth"
+  },
+  {
+   "id": "UNLEASH",
+   "name": "Unleash"
+  },
+  {
+   "id": "VANISHING",
+   "name": "Vanishing"
+  },
+  {
+   "id": "VIGILANCE",
+   "name": "Vigilance"
+  },
+  {
+   "id": "WARD",
+   "name": "Ward"
+  },
+  {
+   "id": "WARP",
+   "name": "Warp"
+  },
+  {
+   "id": "WEB_SLINGING",
+   "name": "Web-slinging"
+  },
+  {
+   "id": "WITHER",
+   "name": "Wither"
+  },
+  {
+   "id": "MAYFLASHCOST",
+   "name": "MayFlashCost"
+  },
+  {
+   "id": "MAYFLASHSAC",
+   "name": "MayFlashSac"
+  }
+ ]
+}

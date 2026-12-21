@@ -1,0 +1,33 @@
+/* Herald v20 · game juice: capa de respuesta, profundidad y atmósfera.
+   v23 (rendimiento): sin perspective/preserve-3d en la mesa, sin will-change fijo, sin animaciones
+   infinitas que repintan (brillo de zonas, destello de paneles, pulso de fase, destino de arrastre)
+   y sin filter sobre zonas enteras. Lo ambiental solo queda en html[data-hfx="high"] y es barato
+   (opacity/transform, nunca box-shadow ni background-position). */
+body.playing #jTable{
+  --juice-gold:#f0cb78; --juice-cyan:#8edcff;
+  background-image:radial-gradient(ellipse at 50% 42%,rgba(48,83,103,.18),transparent 58%),linear-gradient(180deg,rgba(4,10,16,.12),rgba(2,7,12,.28));
+}
+body.playing #jTable .jzone{position:relative;transition:border-color .22s ease,background .22s ease}
+body.playing #jTable .jzone:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;box-shadow:inset 0 0 35px rgba(240,203,120,.16);transition:opacity .25s ease}
+body.playing #jTable .jzone:hover{border-color:rgba(240,203,120,.55)!important}
+body.playing #jTable .jzone:hover:after{opacity:1}
+body.playing #jTable .bcard,body.playing #jTable .hcard{position:relative;box-shadow:0 7px 12px rgba(0,0,0,.36),0 2px 3px rgba(0,0,0,.5),inset 0 1px rgba(255,255,255,.16)}
+body.playing #jTable .jzone .bcard:hover,body.playing #jTable .jzone.jhand .hcard:hover{box-shadow:0 22px 30px rgba(0,0,0,.58),0 7px 12px rgba(0,0,0,.38),0 0 0 1px rgba(240,203,120,.42)!important}
+body.playing #jTable .bcard:active,body.playing #jTable .hcard:active{filter:brightness(1.18);transition-duration:70ms!important}
+body.playing #jTable .bcard.fx-juice-hit,body.playing #jTable .hcard.fx-juice-hit{animation:juiceCardHit .3s cubic-bezier(.2,.9,.25,1) both}
+body.playing #jTable .jinfo{position:relative;overflow:hidden}
+body.playing #jTable .jinfo.me{box-shadow:0 8px 22px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.13)}
+body.playing #jTable .jmid #jNext{position:relative;overflow:hidden;transition:transform .16s ease,box-shadow .16s ease}
+body.playing #jTable .jmid #jNext:hover{transform:translateY(-2px) scale(1.025);box-shadow:0 8px 24px rgba(0,0,0,.58),inset 0 1px #fff!important}
+body.playing #jTable .jmid #jNext:active{transform:translateY(1px) scale(.985)}
+/* destino de arrastre: borde fijo (antes animaba box-shadow sin parar) */
+body.playing #jTable .fx-drop-target{box-shadow:inset 0 0 26px rgba(240,203,120,.18),0 0 12px rgba(240,203,120,.1)}
+.fx-juice-ripple{position:fixed;z-index:100000;pointer-events:none;width:18px;height:18px;border:1px solid rgba(255,224,153,.85);border-radius:50%;transform:translate(-50%,-50%) scale(1);animation:juiceRipple .48s ease-out forwards}
+/* Solo calidad alta: un destello suave en la fase activa. Capa propia, solo opacity. */
+html[data-hfx="high"] body.playing #jTable .jphase .ph.on{position:relative}
+html[data-hfx="high"] body.playing #jTable .jphase .ph.on:after{content:"";position:absolute;inset:-2px;border-radius:inherit;pointer-events:none;box-shadow:0 0 18px rgba(240,203,120,.38);opacity:0;animation:juicePhasePulse 3.2s ease-in-out infinite}
+@keyframes juicePhasePulse{0%,100%{opacity:0}50%{opacity:1}}
+@keyframes juiceCardHit{0%{transform:scale(1)}38%{transform:scale(1.07) rotate(-1deg)}72%{transform:scale(.99) rotate(.3deg)}100%{transform:scale(1)}}
+@keyframes juiceRipple{to{opacity:0;transform:translate(-50%,-50%) scale(4.2)}}
+html[data-hfx="low"] body.playing #jTable .jzone:after,html[data-hfx="off"] body.playing #jTable .jzone:after{display:none}
+@media(prefers-reduced-motion:reduce){body.playing #jTable *,body.playing #jTable *:before,body.playing #jTable *:after{animation:none!important;scroll-behavior:auto!important;transition:none!important}.fx-juice-ripple{display:none}}

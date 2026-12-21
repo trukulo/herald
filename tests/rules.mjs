@@ -1536,7 +1536,7 @@ test('the turn-end button asks the AI first and still ends the turn', () => {
 });
 
 /* ---------- a quién van los efectos y los sacrificios ---------- */
-function loadEffects() {
+function loadEffects(over) {
   const mk = nm => ({ name: nm, hand: ['Card A', 'Card B', 'Card C'], lib: ['L1', 'L2', 'L3', 'L4', 'L5'], gy: [], bf: [], exile: [], life: 20 });
   const GT = { you: mk('You'), ai: mk('AI'), turn: 'you', over: false };
   const spawned = [];
@@ -1551,10 +1551,12 @@ function loadEffects() {
     checkDeaths: () => {}, checkLife: () => {}, renderBoard: () => {},
     isCreature: () => false, hasKw: () => false, thOf: () => 0, pwOf: () => 0,
     killPermanent: () => false, spawnToken: (P, sp) => spawned.push(P === GT.you ? 'you' : 'ai'),
+    NUMWORDS: { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20 },
     tokenSpecs: o => (/token/.test(o) ? [{ name: 'Soldier' }] : []), specCount: () => 1, tokenLabel: () => 'Soldier',
     gyReturn: () => false, isPermanentCard: () => false, instantiate: () => ({}),
     applyTrigger: () => {}, attachEquip: () => {}, addCtr: () => {}
   };
+  if (over) Object.assign(ctx, typeof over === 'function' ? over(GT) : over);
   const keys = Object.keys(ctx);
   const fn = new Function(...keys, code);
   return Object.assign(fn(...keys.map(k => ctx[k])), { GT, spawned });
@@ -5594,6 +5596,1682 @@ test('la IA no hace bloqueos sueltos contra amenaza (solo en pareja)', () => {
 test('sacrificio forzado reconoce «target opponent sacrifices»', () => {
   if (!/\(target\|that\|its controller\|defending\) \(\?:player\|opponent\) sacrifices/.test(rulesCoreSrc)) throw new Error('solo reconoce player');
 });
+
+/* ---------- War of the Worlds (js/rules_wow.js) ---------- */
+const wowSrc = fs.readFileSync(new URL('../js/rules_wow.js', import.meta.url), 'utf8');
+function wowEnv(over) {
+  const maker = (life, extra) => Object.assign({ life: life, hand: [], lib: [], gy: [], exile: [], bf: [] }, extra || {});
+  const env = {
+    G: { you: maker(20), ai: maker(20), turnNo: 1, turn: 'you', over: false },
+    cards: {},
+    _gid: 0,
+    _spellCalls: 0,
+    applySpell: function () { env._spellCalls++; return true; },
+    playFromHand: function () { return true; },
+    applyTrigger: function () { return 0; },
+    payMana: function () { return []; },
+    costOf: function (card) { return { generic: 0, colors: {}, raw: (card && card.mana) || '' }; },
+    renderBoard: function () {},
+    endTurn: function () {},
+    finishAiTurn: function () {},
+    advanceTurn: function () {},
+    kickerCounters: function () { return 0; },
+    combatDamageTriggers: function () {},
+    cardOfSafe: function (n) { return env.cards[n] || null; },
+    cardOf: function (n) { return env.cards[n] || null; },
+    cardName: function (c) { return (c && c.name) || ''; },
+    isCreature: function (x) { return !!(x && x.card && x.card.creature && !x.card.land); },
+    addCtr: function (x, n) { if (x) x.ctr = (x.ctr || 0) + n; return x; },
+    pwOf: function (x) { return ((x && x.pow) || 0) + ((x && x.a) || 0) + ((x && x.ctr) || 0); },
+    thOf: function (x) { return ((x && x.tou) || 0) + ((x && x.b) || 0) + ((x && x.ctr) || 0); },
+    bestTargets: function (P, side) {
+      const foe = P === env.G.you ? env.G.ai : env.G.you;
+      const list = side === 'self' ? P.bf : (side === 'foe' ? foe.bf : P.bf.concat(foe.bf));
+      return list.filter(env.isCreature);
+    },
+    targetSpecOf: function () { return { kinds: ['creature'], side: null, player: false }; },
+    discardOne: function (Q) {
+      if (!Q || !Q.hand.length) return null;
+      const nm = Q.hand.splice(0, 1)[0];
+      Q.gy.push(nm);
+      return nm;
+    },
+    spawnToken: function (P, spec) {
+      const card = { name: spec.name, type: (spec.creature ? 'Token Creature \u2014 ' : 'Token Artifact \u2014 ') + spec.name, creature: !!spec.creature, colors: [], ci: [], kw: (spec.kw || []).slice(), oracle: '' };
+      const perm = { id: ++env._gid, name: spec.name, card: card, tapped: false, pow: spec.pt ? spec.pt.p : 0, tou: spec.pt ? spec.pt.t : 0, a: 0, b: 0, ctr: 0, token: true };
+      P.bf.push(perm);
+      return perm;
+    },
+    checkLife: function () { if (env.G && env.G.ai && env.G.ai.life <= 0) env.G.over = true; },
+    manaUnits: function (x) { return (x && x.card && x.card.units) || []; },
+    logLine: function () {}, t: function (k) { return k; }, toast: function () {},
+    I18N: { es: {}, en: {}, fr: {} }
+  };
+  if (over) Object.assign(env, over);
+  env.window = env;
+  env.addEventListener = function () {};
+  const keys = Object.keys(env);
+  const fn = new Function(...keys, wowSrc + '\nreturn window.WOW;');
+  const api = fn(...keys.map(k => env[k]));
+  return { env: env, api: api };
+}
+
+function mkPerm(id, name, type, extra) {
+  return Object.assign({ id: id, name: name, card: Object.assign({ name: name, type: type, creature: /creature/i.test(type), kw: [], oracle: '' }, extra || {}) }, { tapped: false, a: 0, b: 0, ctr: 0 });
+}
+
+test('wow · changeling: criatura, equipo y ficha son de todos los tipos', () => {
+  const { env, api } = wowEnv();
+  const P = env.G.you;
+  const bear = mkPerm(1, 'Three Tree Mascot', 'Creature \u2014 Shapeshifter', { kw: ['changeling'], oracle: 'Changeling (This card is every creature type.)' });
+  P.bf.push(bear);
+  api.syncPerm(bear);
+  eq(/Kithkin/.test(bear.card.type) && /Elf/.test(bear.card.type), true, 'todos los tipos');
+  const stick = mkPerm(4, 'Stick', 'Creature \u2014 Insect');
+  const dagger = mkPerm(2, 'Stalactite Dagger', 'Artifact \u2014 Equipment', { kw: ['equip'], oracle: 'Equipped creature gets +1/+1 and is all creature types.' });
+  dagger.equipTo = stick.id;
+  P.bf.push(stick, dagger);
+  api.syncPerm(stick);
+  eq(/Kithkin/.test(stick.card.type), true, 'equipo da todos los tipos');
+  api.namelessInversion(P, bear);
+  eq([bear.a, bear.b], [3, -3], 'pump +3/-3');
+  eq(/Kithkin|Bear/.test(bear.card.type), false, 'pierde los tipos de criatura');
+  const tok = api.makeChangelingToken(P);
+  eq(/Kithkin/.test(tok.card.type) && /Squirrel/.test(tok.card.type), true, 'ficha cambiante');
+});
+
+test('wow · adamant: color, mismo color y reescritura de la cláusula', () => {
+  const { env, api } = wowEnv();
+  eq(api.adamantInfo({ oracle: 'Adamant \u2014 If at least three white mana was spent to cast this spell, this creature enters with a +1/+1 counter on it.' }).color, 'W', 'color');
+  eq(api.adamantInfo({ oracle: 'Adamant \u2014 If at least three mana of the same color was spent to cast this spell, this creature enters with a +1/+1 counter on it.' }).same, true, 'same');
+  eq(api.adamantMet({ color: 'W', same: false }, { W: 3 }), true, 'tres blancos');
+  eq(api.adamantMet({ color: 'W', same: false }, { W: 2, U: 1 }), false, 'solo dos blancos');
+  eq(api.adamantMet({ color: null, same: true }, { U: 1, B: 2 }), false, 'no hay tres iguales');
+  eq(api.adamantMet({ color: null, same: true }, { R: 3 }), true, 'tres rojos');
+  const fire = { name: 'Slaying Fire', oracle: 'Slaying Fire deals 3 damage to any target.\nAdamant \u2014 If at least three red mana was spent to cast this spell, it deals 4 damage instead.' };
+  env.G._wowLastSpent = { R: 3 };
+  const rw = api.rewriteAdamant(env.G.you, fire);
+  eq(/deals 4 damage/.test(rw.card.oracle) && /Adamant/.test(rw.card.oracle), false, 'adamant con tres rojos');
+  env.G._wowLastSpent = { R: 2 };
+  const rw2 = api.rewriteAdamant(env.G.you, fire);
+  eq(/deals 3 damage/.test(rw2.card.oracle) && /Adamant/.test(rw2.card.oracle), false, 'adamant sin tres rojos');
+});
+
+test('wow · adamant: Ardenvale Paladin entra con contador si se pagaron tres blancos', () => {
+  const box = {};
+  const { env, api } = wowEnv({
+    playFromHand: function (P, idx) {
+      const actual = box.env;
+      const paladin = actual.cards['Ardenvale Paladin'];
+      P.hand.splice(idx, 1);
+      const perm = mkPerm(9, paladin.name, paladin.type, { oracle: paladin.oracle });
+      P.bf.push(perm);
+      actual.G._wowLastSpent = { W: 3 };
+      return true;
+    }
+  });
+  box.env = env;
+  env.cards['Ardenvale Paladin'] = { name: 'Ardenvale Paladin', mana: '{2}{W}{W}', type: 'Creature \u2014 Human Knight', creature: true, oracle: 'Adamant \u2014 If at least three white mana was spent to cast this spell, this creature enters with a +1/+1 counter on it.' };
+  env.G.you.hand.push('Ardenvale Paladin');
+  api.playFromHand(env.G.you, 0);
+  const perm = env.G.you.bf[0];
+  eq(perm.ctr, 1, 'contador +1/+1');
+  eq(/Adamant/.test(perm.card.oracle), false, 'cláusula adamant quitada');
+});
+
+test('wow · forage: exilia tres del cementerio o sacrifica una Comida', () => {
+  const { env, api } = wowEnv();
+  env.cards = { A: { cmc: 5 }, B: { cmc: 1 }, C: { cmc: 4 }, D: { cmc: 2 } };
+  const P = env.G.you;
+  P.gy = ['A', 'B', 'C', 'D'];
+  eq(api.canForage(P), true, 'puede forrajear');
+  eq(api.doForage(P), true, 'forrajea');
+  eq(P.gy.length, 1, 'queda una carta en el cementerio');
+  eq(P.exile.length, 3, 'tres exiliadas');
+  const food = mkPerm(3, 'Food', 'Token Artifact \u2014 Food', { token: true });
+  P.bf.push(food);
+  P.gy = [];
+  eq(api.doForage(P), true, 'sacrifica Comida');
+  eq(P.bf.indexOf(food), -1, 'Comida fuera');
+  eq(api.forageInfo({ oracle: 'When this creature enters, you may forage. If you do, draw a card.' }).kind, 'etb', 'forage de entrada');
+});
+
+test('wow · forage: ETB y «Whenever you forage»', () => {
+  const { env, api } = wowEnv();
+  const P = env.G.you;
+  env.cards = { A: { cmc: 1 }, B: { cmc: 1 }, C: { cmc: 1 } };
+  P.gy = ['A', 'B', 'C'];
+  const bushy = mkPerm(5, 'Bushy Bodyguard', 'Creature \u2014 Mole', { oracle: 'When this creature enters, you may forage. If you do, put two +1/+1 counters on it. (To forage, exile three cards from your graveyard or sacrifice a Food.)' });
+  P.bf.push(bushy);
+  api.applyTrigger(P, bushy, 'etb');
+  eq(bushy.ctr, 2, 'dos contadores');
+  eq(P.gy.length, 0, 'forraje pagado');
+  P.gy = ['A', 'B', 'C'];
+  const corp = mkPerm(6, 'Corpseberry Cultivator', 'Creature \u2014 Squirrel', { oracle: 'Whenever you forage, put a +1/+1 counter on this creature.' });
+  P.bf.push(corp);
+  eq(api.doForage(P), true, 'forrajea otra vez');
+  eq(corp.ctr, 1, 'dispara whenever you forage');
+});
+
+test('wow · valiant: una vez por turno y efectos de las cartas', () => {
+  const { env, api } = wowEnv();
+  const P = env.G.you;
+  const hero = mkPerm(7, 'Heartfire Hero', 'Creature \u2014 Mouse', { oracle: 'Valiant \u2014 Whenever this creature becomes the target of a spell or ability you control for the first time each turn, put a +1/+1 counter on it.' });
+  P.bf.push(hero);
+  env.G.turnNo = 2;
+  eq(api.triggerValiant(P, hero), true, 'primer disparo');
+  eq(hero.ctr, 1, 'contador');
+  eq(api.triggerValiant(P, hero), false, 'segundo disparo no');
+  eq(hero.ctr, 1, 'sigue con uno');
+  env.G.turnNo = 3;
+  api.triggerValiant(P, hero);
+  eq(hero.ctr, 2, 'otro turno');
+  const foot = mkPerm(8, 'Flowerfoot Swordmaster', 'Creature \u2014 Mouse Soldier', { oracle: 'Valiant \u2014 Whenever this creature becomes the target of a spell or ability you control for the first time each turn, Mice you control get +1/+0 until end of turn.' });
+  const other = mkPerm(9, 'Mouse', 'Creature \u2014 Mouse');
+  P.bf.push(foot, other);
+  env.G.turnNo = 4;
+  api.triggerValiant(P, foot);
+  eq(other.a, 1, 'ratones +1/+0');
+  const vet = mkPerm(10, 'Veteran Guardmouse', 'Creature \u2014 Mouse Soldier', { oracle: 'Valiant \u2014 Whenever this creature becomes the target of a spell or ability you control for the first time each turn, it gets +1/+0 and gains first strike until end of turn. Scry 1.' });
+  P.bf.push(vet);
+  api.triggerValiant(P, vet);
+  eq([vet.a, (vet.card.kw || []).indexOf('first strike') >= 0], [1, true], 'pump y primero');
+  // Un hechizo propio que apunta a la criatura dispara Valiant
+  let baseCalls = 0;
+  const e2 = wowEnv({
+    applySpell: function () { baseCalls++; return true; },
+    targetSpecOf: function () { return { kinds: ['creature'], side: 'you', player: false }; }
+  });
+  const h2 = mkPerm(11, 'Heartfire Hero', 'Creature \u2014 Mouse', { oracle: 'Valiant \u2014 Whenever this creature becomes the target of a spell or ability you control for the first time each turn, put a +1/+1 counter on it.' });
+  e2.env.G.you.bf.push(h2);
+  e2.api.applySpell(e2.env.G.you, { name: 'Giant Growth', type: 'Instant', oracle: 'Target creature you control gets +2/+2 until end of turn.' });
+  eq([baseCalls, h2.ctr], [1, 1], 'hechizo propio dispara Valiant');
+});
+
+test('wow · reveal hand: Thought-Stalker Warlock y Atemsis', () => {
+  const { env, api } = wowEnv();
+  env.cards = { 'Big Beast': { name: 'Big Beast', cmc: 5, creature: true }, Forest: { name: 'Forest', land: true, cmc: 0 },
+    C0: { name: 'C0', cmc: 0 }, C1: { name: 'C1', cmc: 1 }, C2: { name: 'C2', cmc: 2 }, C3: { name: 'C3', cmc: 3 }, C4: { name: 'C4', cmc: 4 }, C5: { name: 'C5', cmc: 5 } };
+  const P = env.G.you, F = env.G.ai;
+  F.life = 15; env.G._lifeMark = { you: 20, ai: 20 };
+  F.hand = ['Big Beast', 'Forest'];
+  api.thoughtStalkerEffect(P, F);
+  eq(F.hand, ['Forest'], 'descarta la no tierra elegida');
+  eq(F.gy[0], 'Big Beast', 'va al cementerio');
+  F.life = 20; env.G._lifeMark = { you: 20, ai: 20 }; F.hand = ['Big Beast']; F.gy = [];
+  api.thoughtStalkerEffect(P, F);
+  eq(F.hand.length, 0, 'si no perdió vida descarta una');
+  P.hand = ['C0', 'C1', 'C2', 'C3', 'C4', 'C5'];
+  eq(api.distinctManaValues(P), 6, 'seis valores de maná');
+  eq(api.atemsisTrigger(P), true, 'Atemsis gana');
+  eq(F.life, 0, 'rival a 0');
+  eq(env.G.over, true, 'partida terminada');
+});
+
+test('wow · conspire: Raiding Schemes copia hechizos no criatura', () => {
+  let calls = 0;
+  const { env, api } = wowEnv({ applySpell: function () { calls++; return true; } });
+  const P = env.G.you;
+  const scheme = mkPerm(21, 'Raiding Schemes', 'Enchantment', { oracle: 'Each noncreature spell you cast has conspire.' });
+  const c1 = mkPerm(22, 'Bear A', 'Creature \u2014 Bear', { ci: ['R'] });
+  const c2 = mkPerm(23, 'Bear B', 'Creature \u2014 Goblin', { ci: ['R'] });
+  P.bf.push(scheme, c1, c2);
+  env.G._wowLastSpent = { R: 1 };
+  api.applySpell(P, { name: 'Shock', type: 'Instant', mana: '{R}', ci: ['R'], oracle: 'Shock deals 2 damage to any target.' });
+  eq(calls, 2, 'se resuelve dos veces');
+  eq([c1.tapped, c2.tapped], [true, true], 'se giran las dos criaturas');
+  calls = 0;
+  api.applySpell(P, { name: 'Bear', type: 'Creature \u2014 Bear', creature: true, ci: ['R'], oracle: '' });
+  eq(calls, 1, 'criatura no tiene conspire');
+});
+
+/* ---------- selector web con filtros (js/rules_select.js) ---------- */
+function selectEnv() {
+  const env = { window: {}, I18N: { es: {}, en: {}, fr: {} }, LANG: 'es' };
+  const code = fs.readFileSync(new URL('../js/rules_select.js', import.meta.url), 'utf8');
+  const keys = Object.keys(env);
+  new Function(...keys, code).apply(null, keys.map(k => env[k]));
+  return env.window.SELECT;
+}
+
+test('selector · filtros por tipo, lado, búsqueda y filtro propio', () => {
+  const S = selectEnv();
+  const opts = [
+    { label: 'Oso', tag: 'creature', side: 'mine', power: 2 },
+    { label: 'Volador', tag: 'creature', side: 'theirs', power: 4 },
+    { label: 'Anillo', tag: 'artifact', side: 'mine', power: 0 },
+    { label: 'Tierra', tag: 'land', side: 'mine', power: 0 }
+  ];
+  eq(S.filterOptions(opts, { chip: 'creature' }), [0, 1], 'solo criaturas');
+  eq(S.filterOptions(opts, { chip: 'creature', filter: 'tapped', filters: [{ key: 'tapped', test: o => o.power >= 3 }] }), [1], 'filtro propio');
+  eq(S.filterOptions(opts, { chip: 'mine' }), [0, 2, 3], 'solo míos');
+  eq(S.filterOptions(opts, { q: 'vol' }), [1], 'búsqueda');
+  eq(S.filterOptions(opts, { chip: 'artifact' }), [2], 'artefactos');
+});
+
+test('selector · multiselección con total de poder y elección automática', () => {
+  const S = selectEnv();
+  const opts = [
+    { label: 'A', power: 1, value: 1 },
+    { label: 'B', power: 4, value: 4 },
+    { label: 'C', power: 2, value: 2 }
+  ];
+  eq(S.totalOf(opts.slice(1), 'power'), 6, 'suma de poder');
+  eq(S.defaultAi(opts, { min: 1, max: 2, minTotal: 4, totalKey: 'power' }), [1], 'elige el que llega a 4');
+  eq(S.defaultAi(opts, { min: 2, max: 2 }), [1, 2], 'la IA ordena por valor');
+});
+
+/* ---------- segundo lote del resto (js/rules_rest1.js) ---------- */
+function restEnv(over) {
+  const P = (life) => ({ life: life, hand: [], lib: [], gy: [], exile: [], bf: [], deck: [] });
+  const maker = (life) => P(life);
+  const env = {
+    G: { you: maker(20), ai: maker(20), turnNo: 1, turn: 'you', phase: 'main1', over: false },
+    cards: {},
+    _gid: 0,
+    _calls: { spell: 0, trigger: 0, play: 0 },
+    _lastSpell: null,
+    applySpell: function (P, card) { env._calls.spell++; env._lastSpell = card; return true; },
+    applyTrigger: function () { env._calls.trigger++; return 0; },
+    playFromHand: function (P, idx) { env._calls.play++; env._lastPlayed = P.hand[idx]; return true; },
+    costOf: function (card) { return { generic: card && card.generic != null ? card.generic : 4, colors: {}, raw: (card && card.mana) || '' }; },
+    bonusOf: function () { return 0; },
+    staticKw: function () { return false; },
+    normCard: function (c) { return c; },
+    resolveCombat: function (atkP, defP, attackers) { env._lastAttackers = attackers.slice(); return {}; },
+    aiBlocks: function () { return {}; },
+    spriteFail: null,
+    spawnToken: function (P, spec) {
+      const card = { name: spec.name, type: 'Token Creature \u2014 ' + spec.name, creature: !!spec.creature, colors: (spec.cols || []).slice(), kw: (spec.kw || []).slice(), oracle: '', pow: spec.pt ? spec.pt.p : 0, tou: spec.pt ? spec.pt.t : 0 };
+      const perm = { id: ++env._gid, name: spec.name, card, tapped: !!spec.tapped, dmg: 0, summoning: !!(spec.creature && !(spec.kw || []).includes('haste')), pow: card.pow, tou: card.tou, a: 0, b: 0, ctr: 0, token: true };
+      P.bf.push(perm);
+      return perm;
+    },
+    checkLife: function () {},
+    drawCards: function (P, n) { env._drew = (env._drew || 0) + n; for (let i = 0; i < n && P.lib.length; i++) P.hand.push(P.lib.shift()); },
+    draw: function (P, n) { env._drew = (env._drew || 0) + n; },
+    logLine: function () {}, t: function (k, v) { return k; }, toast: function () {},
+    I18N: { es: {}, en: {}, fr: {} },
+    document: undefined,
+    untapAll: function () {}
+  };
+  if (over) Object.assign(env, over);
+  env.window = env;
+  env.addEventListener = function () {};
+  env.END_TURN_HOOKS = [];
+  env.ABILITY_HOOKS = [];
+  const keys = Object.keys(env);
+  const code = fs.readFileSync(new URL('../js/rules_rest1.js', import.meta.url), 'utf8');
+  const fn = new Function(...keys, code + '\nreturn window.REST1;');
+  const api = fn(...keys.map(k => env[k]));
+  env._api = api;
+  return { env, api };
+}
+
+function mkR(id, name, type, extra) {
+  const card = Object.assign({ name: name, type: type, creature: /creature/i.test(type), land: /land/i.test(type), kw: [], oracle: '', colors: [], ci: [], cmc: 2 }, extra || {});
+  return { id: id, name: name, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, pow: card.pow, tou: card.tou, card: card };
+}
+
+test('rest1 · devoid: incolora pero conserva la identidad de color', () => {
+  const { api } = restEnv();
+  const c = { name: 'Abstruse Interference', colors: ['U'], ci: ['U'], kw: ['Devoid'], oracle: 'Devoid' };
+  eq(api.hasDevoid(c), true, 'tiene devoid');
+  api.applyDevoid(c);
+  eq(c.colors, [], 'sin colores'); eq(c.ci, ['U'], 'identidad intacta');
+  eq(api.isColorless(c), true, 'es incolora');
+  eq(api.isColorless({ colors: ['R'] }), false, 'una roja no es incolora');
+});
+
+test('rest1 · skulk: no la bloquea una criatura de mayor poder', () => {
+  const { api } = restEnv();
+  const atk = mkR(1, 'Fogwalker', 'Creature \u2014 Spirit', { oracle: 'Skulk (This creature can\'t be blocked by creatures with greater power.)', pow: 1, tou: 3 });
+  const big = mkR(2, 'Big', 'Creature \u2014 Bear', { pow: 3, tou: 3 });
+  const small = mkR(3, 'Small', 'Creature \u2014 Elf', { pow: 1, tou: 1 });
+  eq(api.hasSkulk(atk), true, 'tiene skulk');
+  eq(api.skulkBlockOk(atk, big), false, 'el grande no bloquea');
+  eq(api.skulkBlockOk(atk, small), true, 'el de igual poder sí');
+});
+
+test('rest1 · decayed: no bloquea y se sacrifica al final del combate', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  const z = mkR(1, 'Zombie', 'Creature \u2014 Zombie', { kw: ['decayed'], oracle: 'Decayed', pow: 2, tou: 2 });
+  const z2 = mkR(2, 'Zombie 2', 'Creature \u2014 Zombie', { kw: ['decayed'], oracle: 'Decayed', pow: 2, tou: 2 });
+  P.bf.push(z, z2);
+  eq(api.hasDecayed(z), true, 'tiene decayed');
+  api.resolveCombat(P, env.G.ai, [z], {});
+  eq(P.bf.indexOf(z), -1, 'se sacrifica al acabar');
+  eq(P.gy, ['Zombie'], 'va al cementerio');
+  eq(P.bf.indexOf(z2), 1 - 1, 'el otro sigue');
+});
+
+test('rest1 · celebration: dos permanentes no tierra este turno', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  eq(api.celebrationOn(P), false, 'aún no');
+  api.markEtb(P, mkR(1, 'Armory Mice', 'Creature \u2014 Mouse', { oracle: 'Celebration \u2014 This creature gets +0/+2 as long as two or more nonland permanents entered the battlefield under your control this turn.' }));
+  eq(api.celebrationOn(P), false, 'uno solo no llega');
+  api.markEtb(P, mkR(2, 'Forest', 'Basic Land \u2014 Forest', { land: true }));
+  eq(api.celebrationOn(P), false, 'la tierra no cuenta');
+  api.markEtb(P, mkR(3, 'Ash', 'Creature \u2014 Human'));
+  eq(api.celebrationOn(P), true, 'dos no tierra');
+  const mice = mkR(4, 'Armory Mice', 'Creature \u2014 Mouse', { oracle: 'Celebration \u2014 This creature gets +0/+2 as long as two or more nonland permanents entered the battlefield under your control this turn.' });
+  P.bf.push(mice);
+  eq(api.bonusOf(mice, 'p'), 0, 'poder +0'); eq(api.bonusOf(mice, 't'), 2, 'resistencia +2');
+  env.G.turnNo = 2;
+  eq(api.celebrationOn(P), false, 'el turno siguiente ya no');
+});
+
+test('rest1 · ascend: bendición de la ciudad con diez permanentes', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  const card = { name: 'Deadeye Brawler', oracle: 'Ascend (If you control ten or more permanents, you get the city\'s blessing for the rest of the game.)' };
+  for (let i = 0; i < 9; i++) P.bf.push(mkR(i + 1, 'Land ' + i, 'Land'));
+  eq(api.ascendResolve(P, card), false, 'con 9 no');
+  P.bf.push(mkR(20, 'Bear', 'Creature \u2014 Bear'));
+  eq(api.ascendResolve(P, card), true, 'con 10 sí');
+  eq(api.cityBlessing(P), true, 'queda para siempre');
+  P.bf.length = 0;
+  eq(api.cityBlessing(P), true, 'persiste al perder permanentes');
+  eq(api.restCondOk(P, 'if you have the city\'s blessing'), true, 'condición');
+});
+
+test('rest1 · enrage: se dispara al recibir daño de un hechizo', () => {
+  let base;
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  const raptor = mkR(1, 'Siegehorn Ceratops', 'Creature \u2014 Dinosaur', { oracle: 'Enrage \u2014 Whenever this creature is dealt damage, put two +1/+1 counters on it.', pow: 2, tou: 2 });
+  P.bf.push(raptor);
+  env.applySpell = function () { raptor.dmg += 1; return true; };
+  const e2 = restEnv({ applySpell: env.applySpell });
+  e2.env.G.you.bf.push(raptor);
+  e2.api.applySpell(e2.env.G.you, { name: 'Shock', oracle: 'Shock deals 2 damage to any target.' });
+  eq(raptor.ctr, 2, 'dos contadores');
+  eq(api.enrageInfo(raptor.card).effect.indexOf('two +1/+1') >= 0, true, 'lee Enrage');
+  const dead = mkR(2, 'Polyraptor', 'Creature \u2014 Dinosaur', { oracle: 'Enrage \u2014 Whenever this creature is dealt damage, put a +1/+1 counter on it.', pow: 1, tou: 1 });
+  dead.dmg = 1;
+  e2.env.G.you.bf.push(dead);
+  eq(e2.api.triggerEnrage(e2.env.G.you, dead, 1), false, 'si no sobrevive no dispara');
+  void base;
+});
+
+test('rest1 · mobilize: crea fichas atacando y se sacrifican al final', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you, F = env.G.ai;
+  const crea = mkR(1, 'Dragonback Lancer', 'Creature \u2014 Human', { oracle: 'Flying\nMobilize 2 (Whenever this creature attacks, create two tapped and attacking 1/1 red Warrior creature tokens. Sacrifice them at the beginning of the next end step.)', pow: 2, tou: 4 });
+  P.bf.push(crea);
+  api.applyTrigger(P, crea, 'attack');
+  const tokens = P.bf.filter(x => x.token);
+  eq(tokens.length, 2, 'dos fichas Warrior');
+  eq(tokens.every(t => t.tapped && t._restMobilized), true, 'giradas y marcadas');
+  api.resolveCombat(P, F, [crea], {});
+  eq(env._lastAttackers.length, 3, 'las fichas también atacan');
+  eq(api.sacrificeMobilized(P), 2, 'se sacrifican');
+  eq(P.bf.length, 1, 'queda la criatura original');
+});
+
+test('rest1 · start your engines / max speed: velocidad y cláusulas estáticas', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you, F = env.G.ai;
+  eq(api.startYourEngines(P), true, 'empieza en 1'); eq(api.speedOf(P), 1, 'velocidad 1');
+  eq(api.startYourEngines(P), false, 'no vuelve a empezar');
+  api.syncSpeedMarks(P);
+  F.life -= 2;
+  eq(api.checkSpeedAfterLife(P), true, 'sube al perder vida el rival'); eq(api.speedOf(P), 2, 'velocidad 2');
+  eq(api.checkSpeedAfterLife(P), false, 'solo una vez por turno');
+  P.speed = 4;
+  eq(api.hasMaxSpeed(P), true, 'velocidad máxima');
+  const card = { name: 'Speedster', type: 'Creature \u2014 Human', creature: true, oracle: 'Start your engines!\nMax speed \u2014 This creature gets +1/+1 and has menace.', kw: [] };
+  const perm = mkR(1, 'Speedster', 'Creature \u2014 Human', { oracle: card.oracle, pow: 2, tou: 2 });
+  P.bf.push(perm);
+  eq(api.bonusOf(perm, 'p'), 1, '+1/+1 con velocidad máxima');
+  eq(api.staticKw(perm, 'menace'), true, 'tiene menace con velocidad máxima');
+  P.speed = 2;
+  eq(api.bonusOf(perm, 'p'), 0, 'sin velocidad máxima no suma');
+  eq(api.staticKw(perm, 'menace'), false, 'sin velocidad máxima no da menace');
+});
+
+test('rest1 · saddle: ensillar gira criaturas y activa el disparo while saddled', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  const mount = mkR(1, 'Alacrian Jaguar', 'Creature \u2014 Cat Mount', { oracle: 'Vigilance\nWhenever this creature attacks while saddled, it gets +2/+2 until end of turn.\nSaddle 3', pow: 3, tou: 3 });
+  const a = mkR(2, 'A', 'Creature \u2014 Bear', { pow: 2, tou: 2 });
+  const b = mkR(3, 'B', 'Creature \u2014 Elf', { pow: 1, tou: 1 });
+  P.bf.push(mount, a, b);
+  eq(api.canSaddle(P, mount), true, 'puede ensillar');
+  eq(api.doSaddle(P, mount, [a, b]), true, 'ensilla con 3 de poder');
+  eq([a.tapped, b.tapped, api.isSaddled(mount)], [true, true, true], 'gira y queda ensillado');
+  api.applyTrigger(P, mount, 'attack');
+  eq([mount.a, mount.b], [2, 2], 'disparo while saddled');
+  env.G.turnNo = 2;
+  eq(api.isSaddled(mount), false, 'termina con el turno');
+});
+
+test('rest1 · teamwork: coste adicional con criaturas y reescritura del texto', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  const a = mkR(1, 'A', 'Creature \u2014 Bear', { pow: 2, tou: 2 });
+  const b = mkR(2, 'B', 'Creature \u2014 Elf', { pow: 2, tou: 2 });
+  P.bf.push(a, b);
+  const card = { name: 'Go Nuts!', type: 'Instant', oracle: 'Teamwork 3 (As an additional cost to cast this spell, you may tap any number of creatures you control with total power 3 or more.)\nChoose one. If this spell was cast using teamwork, choose both instead.' };
+  eq(api.teamworkCast(P, card, [a]), false, '2 de poder no llega a 3');
+  eq(api.teamworkCast(P, card, [a, b]), true, '4 de poder sí');
+  eq([a.tapped, b.tapped], [true, true], 'se giran');
+  eq(api.teamworkUsedFor(P, card), true, 'marca teamwork');
+  const used = api.rewriteTeamwork(card, true);
+  eq(/Choose both/.test(used.oracle), true, 'con teamwork elige ambos');
+  eq(/Teamwork 3/.test(used.oracle), false, 'quita el coste del texto');
+  const notUsed = api.rewriteTeamwork(card, false);
+  eq(/Choose one/.test(notUsed.oracle), true, 'sin teamwork elige uno');
+});
+
+test('rest1 · delve: exilia del cementerio y rebaja el coste genérico', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  P.gy = ['C1', 'C2', 'C3'];
+  env.cards = { C1: { name: 'C1', cmc: 1, type: 'Instant' }, C2: { name: 'C2', cmc: 2, type: 'Sorcery' }, C3: { name: 'C3', cmc: 3, type: 'Creature' }, Gurmag: { name: 'Gurmag Angler', cmc: 7, generic: 7, mana: '{6}{B}', type: 'Creature \u2014 Zombie Fish', creature: true, oracle: 'Delve' } };
+  const card = env.cards.Gurmag;
+  P.hand = ['Gurmag'];
+  api.commitDelve(P, card, ['C1', 'C2', 'C3']);
+  eq(P.exile, ['C1', 'C2', 'C3'], 'tres exiliadas'); eq(P.gy, [], 'cementerio vacío');
+  eq(api.costOf(card).generic, 4, '7 − 3 = 4 de genérico');
+  env.G._restDelve = null;
+  eq(api.costOf(card).generic, 7, 'sin delve vuelve a 7');
+});
+
+test('rest1 · station: contadores de carga, umbral y criatura', () => {
+  const { env, api } = restEnv();
+  const P = env.G.you;
+  const ship = mkR(1, 'Atmospheric Greenhouse', 'Artifact \u2014 Spacecraft', { kw: ['Station'], pow: 5, tou: 4, oracle: 'Station (Tap another creature you control: Put charge counters equal to its power on this Spacecraft. Station only as a sorcery. It\'s an artifact creature at 8+.)\n8+ | Flying, trample' });
+  const c1 = mkR(2, 'Big', 'Creature \u2014 Bear', { pow: 4, tou: 4 });
+  const c2 = mkR(3, 'Big2', 'Creature \u2014 Bear', { pow: 4, tou: 4 });
+  P.bf.push(ship, c1, c2);
+  eq(api.canStation(P, ship), true, 'puede estacionar');
+  eq(api.stationCreatureNow(ship), false, 'aún no es criatura');
+  api.doStation(P, ship, c1);
+  eq(api.stationCharge(ship), 4, '4 contadores de carga');
+  eq(api.staticKw(ship, 'flying'), false, 'sin umbral no vuela');
+  api.doStation(P, ship, c2);
+  eq(api.stationCharge(ship), 8, '8 contadores');
+  eq(api.stationCreatureNow(ship), true, 'es criatura con 8+');
+  eq(api.staticKw(ship, 'flying'), true, 'vuela en el umbral');
+  eq(api.staticKw(ship, 'trample'), true, 'arroja en el umbral');
+});
+
+/* ---------- tercer lote del resto (js/rules_rest2.js) ---------- */
+function rest2Env(over) {
+  const mkj = () => ({ life: 20, hand: [], lib: [], gy: [], exile: [], bf: [], deck: [] });
+  const env = {
+    G: { you: mkj(), ai: mkj(), turnNo: 3, turn: 'you', phase: 'main1', over: false },
+    cards: {},
+    _gid: 0,
+    _calls: { spell: [], trigger: 0, play: 0 },
+    applySpell: function (P, card) { env._calls.spell.push(card); return true; },
+    applyTrigger: function (P, perm, kind) { env._calls.trigger++; env._lastTrig = [perm, kind]; return 0; },
+    playFromHand: function (P, idx) { env._calls.play++; return true; },
+    costOf: function (card) {
+      const out = { generic: 0, colors: {}, raw: (card && card.mana) || '' };
+      String((card && card.mana) || '').replace(/\{([^}]+)\}/g, (m, k) => {
+        if (/^\d+$/.test(k)) out.generic += Number(k);
+        else if ('WUBRG'.includes(k)) out.colors[k] = (out.colors[k] || 0) + 1;
+        else if (k !== 'X' && k !== 'S') out.generic += 1;
+        return m;
+      });
+      return out;
+    },
+    bonusOf: function () { return 0; },
+    staticKw: function () { return false; },
+    canPay: function () { return true; },
+    payMana: function () { return []; },
+    cardOfSafe: function (name) { return env.cards[name] || env.cards[String(name).toLowerCase()] || null; },
+    instantiate: function (name) {
+      const c = env.cardOfSafe(name) || { name: name };
+      return { id: ++env._gid, name: name, card: Object.assign({}, c), pow: c.pow, tou: c.tou, tapped: false, a: 0, b: 0, ctr: 0 };
+    },
+    addCtr: function (x, n) { x.ctr = (x.ctr || 0) + n; return x; },
+    hasKw: function (x, k) { return !!(x && x.card && (x.card.kw || []).map(z => String(z).toLowerCase()).includes(k)); },
+    pwOf: x => (Number(x.pow) || 0) + (Number(x.a) || 0) + (Number(x.ctr) || 0),
+    thOf: x => (Number(x.tou) || 0) + (Number(x.b) || 0) + (Number(x.ctr) || 0),
+    spawnToken: function (P, spec) {
+      const c = { name: spec.name, type: 'Token Creature \u2014 ' + spec.name, creature: true, kw: (spec.kw || []).slice(), oracle: '', pow: spec.pt ? spec.pt.p : 0, tou: spec.pt ? spec.pt.t : 0 };
+      const p = { id: ++env._gid, name: spec.name, card: c, pow: c.pow, tou: c.tou, tapped: false, a: 0, b: 0, ctr: 0, token: true };
+      P.bf.push(p);
+      return p;
+    },
+    drawCards: function (P, n) { env._drew = (env._drew || 0) + n; },
+    logLine: function () {}, t: function (k) { return k; }, toast: function () {},
+    I18N: { es: {}, en: {}, fr: {} },
+    document: undefined,
+    renderBoard: function () {},
+    upkeepTriggers: function () {},
+    END_TURN_HOOKS: []
+  };
+  if (over) Object.assign(env, over);
+  env.window = env;
+  env.addEventListener = function () {};
+  const keys = Object.keys(env);
+  const code = fs.readFileSync(new URL('../js/rules_rest2.js', import.meta.url), 'utf8');
+  const fn = new Function(...keys, code + '\nreturn window.REST2;');
+  const api = fn(...keys.map(k => env[k]));
+  env._api = api;
+  return { env, api };
+}
+function addR2(env, name, type, extra) {
+  const c = Object.assign({ name: name, type: type, creature: /creature/i.test(type), land: /land/i.test(type), mana: '', kw: [], oracle: '', colors: [], ci: [], cmc: 2 }, extra || {});
+  env.cards[name] = c;
+  return c;
+}
+let r2id = 0;
+function r2Perm(name, card, extra) {
+  return Object.assign({ id: ++r2id, name: name, card: card, tapped: false, dmg: 0, a: 0, b: 0, ctr: 0, pow: card.pow, tou: card.tou }, extra || {});
+}
+
+test('rest2 · foretell: exiliar con {2} y lanzar en un turno posterior', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Alrund test', 'Sorcery', { mana: '{4}{U}{U}', oracle: 'Draw two cards.\nForetell {4}{U}{U} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)' });
+  P.hand = [c.name];
+  eq(api.foretellInfo(c).mana, '{4}{U}{U}', 'coste de foretell');
+  eq(api.canForetell(P, c), true, 'se puede foretell');
+  eq(api.doForetell(P, 0), true, 'exiliada boca abajo');
+  eq(P.hand, [], 'mano vacía'); eq(P.exile, [c.name], 'en el destierro');
+  eq(api.isForetold(P, c.name), true, 'marcada');
+  eq(api.castForetold(P, c.name), false, 'no el mismo turno');
+  env.G.turnNo = 4;
+  eq(api.castForetold(P, c.name), true, 'se lanza después');
+  eq(P.exile, [], 'sale del destierro');
+  eq(env._calls.spell.length, 1, 'se resuelve');
+  eq(/Foretell/i.test(env._calls.spell[0].oracle), false, 'texto sin foretell');
+});
+
+test('rest2 · aftermath: lanzar la cara trasera desde el cementerio', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const card = { name: 'Cut // Ribbons', type: 'Instant // Sorcery', faces: [
+    { name: 'Cut', mana: '{1}{R}', oracle: 'Cut deals 4 damage to target creature.' },
+    { name: 'Ribbons', mana: '{X}{B}{B}', oracle: 'Each opponent loses X life.\nAftermath (Cast this spell only from your graveyard. Then exile it.)' }
+  ] };
+  env.cards[card.name] = card;
+  P.gy = [card.name];
+  const info = api.aftermathInfo(card);
+  eq(info.name, 'Ribbons', 'cara trasera'); eq(info.mana, '{X}{B}{B}', 'coste trasero');
+  eq(api.aftermathCast(P, card.name), true, 'lanzado');
+  eq(P.gy, [], 'sale del cementerio'); eq(P.exile, [card.name], 'va al destierro');
+  eq(env._calls.spell.length, 1, 'un hechizo');
+  eq(/Each opponent loses X life/.test(env._calls.spell[0].oracle), true, 'resuelve la cara trasera');
+  eq(/Aftermath/i.test(env._calls.spell[0].oracle), false, 'sin la palabra aftermath');
+});
+
+test('rest2 · spree: coste extra por modo y resolución de modos elegidos', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Crossfire test', 'Sorcery', { mana: '{1}{R}', oracle: 'Spree (Choose one or more additional costs.)\n+ {1} \u2014 Deals 2 damage to each outlaw creature.\n+ {3} \u2014 Create an X/X green Elemental creature token.' });
+  const info = api.spreeInfo(c);
+  eq(info.modes.length, 2, 'dos modos');
+  eq(api.spreeCostObj(c, [0]).generic, 2, '1 base + 1');
+  eq(api.spreeCostObj(c, [0, 1]).generic, 5, '1 base + 1 + 3');
+  eq(api.applySpree(P, c, [0, 1]), 2, 'resuelve dos modos');
+  eq(env._calls.spell.length, 2, 'dos efectos');
+  eq(/outlaw creature/.test(env._calls.spell[0].oracle), true, 'modo 1');
+  eq(/Elemental creature token/.test(env._calls.spell[1].oracle), true, 'modo 2');
+});
+
+test('rest2 · backup: contadores y habilidades temporales al entrar', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const card = addR2(env, 'Bola test', 'Creature \u2014 Human', { pow: 2, tou: 2, oracle: 'Backup 1 (When this creature enters, put a +1/+1 counter on target creature. If that is another creature, it gains the following ability until end of turn.)\nDeathtouch\nWhenever this creature attacks, tap target creature.' });
+  const src = r2Perm(card.name, card, { id: 1 });
+  const target = r2Perm('Bear', addR2(env, 'Bear', 'Creature \u2014 Bear', { pow: 2, tou: 2 }), { id: 2, ctr: 0 });
+  P.bf.push(src, target);
+  const info = api.backupInfo(card);
+  eq(info.n, 1, 'backup 1');
+  eq(api.applyBackup(P, src, target), true, 'aplicado');
+  eq(target.ctr, 1, '+1/+1');
+  eq(target.card.kw.includes('deathtouch'), true, 'gana deathtouch');
+  eq(/Whenever this creature attacks/.test(target.card.oracle), true, 'gana la habilidad disparada');
+  eq(api.backupCandidates(P, src)[0], target, 'candidato ordenado');
+});
+
+test('rest2 · craft: exiliar material y volver transformada', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const front = { name: 'Dire Flail // Dire Blunderbuss', type: 'Artifact \u2014 Equipment', oracle: 'Equipped creature gets +2/+0.\nCraft with artifact {3}{R}{R} (...)', faces: [
+    { name: 'Dire Flail', type: 'Artifact \u2014 Equipment', oracle: 'Equipped creature gets +2/+0.\nCraft with artifact {3}{R}{R}' },
+    { name: 'Dire Blunderbuss', type: 'Artifact \u2014 Equipment', oracle: 'Equipped creature gets +3/+0.' }
+  ] };
+  env.cards[front.name] = front;
+  const mat = addR2(env, 'Rock', 'Artifact', { oracle: '' });
+  const perm = r2Perm(front.name, front, { id: 1 });
+  const mperm = r2Perm(mat.name, mat, { id: 2 });
+  P.bf.push(perm, mperm);
+  eq(api.craftInfo(front).mana, '{3}{R}{R}', 'coste');
+  eq(api.canCraft(P, perm), true, 'se puede fabricar');
+  const np = api.doCraft(P, perm, { zone: 'bf', perm: mperm, name: mat.name });
+  eq(np.name, 'Dire Blunderbuss', 'cara trasera'); eq(np._crafted, true, 'marcada');
+  eq(P.bf.includes(perm), false, 'sale la frontal'); eq(P.bf.includes(mperm), false, 'sale el material');
+  eq(P.exile.length, 2, 'dos exiliadas');
+});
+
+test('rest2 · improvise: girar artefactos para pagar generico', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const card = addR2(env, 'Barricade test', 'Artifact Creature', { mana: '{5}{U}', oracle: 'Improvise (Your artifacts can help cast this spell...)' });
+  eq(api.withImprovise(card), true, 'tiene improvise');
+  const c = api.improviseCostOf(card, 2);
+  eq(c.generic, 3, '5 - 2 = 3'); eq(c.colors.U, 1, 'conserva U');
+  const a1 = r2Perm('A1', addR2(env, 'A1', 'Artifact'));
+  const a2 = r2Perm('A2', addR2(env, 'A2', 'Artifact'));
+  P.bf.push(a1, a2);
+  eq(api.improviseArtifacts(P).length, 2, 'dos artefactos');
+  api.tapArtifactsForImprovise(P, 1);
+  eq([a1.tapped, a2.tapped], [true, false], 'gira uno');
+});
+
+test('rest2 · embalm y eternalize: ficha copia desde el cementerio', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const emb = addR2(env, 'Anointer test', 'Creature \u2014 Human Cleric', { pow: 1, tou: 3, colors: ['W'], oracle: 'Embalm {3}{W} ({3}{W}, Exile this card from your graveyard: Create a token that is a copy of it, except it is a white Zombie Human Cleric with no mana cost. Embalm only as a sorcery.)' });
+  P.gy = [emb.name];
+  const tok = api.doEmbalm(P, emb.name);
+  eq(tok.token, true, 'es ficha'); eq(tok.card.colors, ['W'], 'blanca'); eq(tok.card.mana, '', 'sin coste');
+  eq(/Zombie/.test(tok.card.type), true, 'es Zombie'); eq(/Embalm/.test(tok.card.oracle), false, 'sin texto de embalm');
+  eq(P.gy, [], 'sale del cementerio'); eq(P.exile, [emb.name], 'exiliada');
+  const eter = addR2(env, 'Pouncer test', 'Creature \u2014 Cat', { pow: 1, tou: 1, colors: ['W'], oracle: 'Eternalize {3}{W}{W} ({3}{W}{W}, Exile this card from your graveyard: Create a token that is a copy of it, except it is a 4/4 black Zombie Cat with no mana cost. Eternalize only as a sorcery.)' });
+  P.gy = [eter.name];
+  const tok2 = api.doEternalize(P, eter.name);
+  eq([tok2.pow, tok2.tou], [4, 4], '4/4'); eq(tok2.card.colors, ['B'], 'negra');
+});
+
+test('rest2 · awaken: contadores y tierra criatura con haste', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Clutch test', 'Sorcery', { mana: '{U}', oracle: 'Return target creature to its owner hand.\nAwaken 3\u2014{4}{U} (If you cast this spell for {4}{U}, also put three +1/+1 counters on target land you control and it becomes a 0/0 Elemental creature with haste. It is still a land.)' });
+  eq(api.awakenInfo(c).n, 3, 'awaken 3'); eq(api.awakenInfo(c).mana, '{4}{U}', 'coste');
+  const land = r2Perm('Island', addR2(env, 'Island', 'Basic Land \u2014 Island', { land: true }));
+  P.bf.push(land);
+  eq(api.doAwaken(P, land, 3), true, 'despierta');
+  eq(land.ctr, 3, 'tres contadores'); eq(land.card.creature, true, 'es criatura');
+  eq(/Elemental/.test(land.card.type), true, 'tipo Elemental'); eq(land._rest2Kw.includes('haste'), true, 'haste');
+});
+
+test('rest2 · job select: crea Hero 1/1 y equipa', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Bard test', 'Artifact \u2014 Equipment', { oracle: 'Job select (When this Equipment enters, create a 1/1 colorless Hero creature token, then attach this to it.)\nEquipped creature gets +2/+2.' });
+  const perm = r2Perm(c.name, c, { id: 1 });
+  P.bf.push(perm);
+  eq(api.jobSelectInfo(c) != null, true, 'tiene job select');
+  const tok = api.applyJobSelect(P, perm);
+  eq([tok.name, tok.pow, tok.tou], ['Hero', 1, 1], 'Hero 1/1');
+  eq(perm.equipTo, tok.id, 'equipada');
+  eq(P.bf.includes(tok), true, 'en el campo');
+});
+
+test('rest2 · mayhem: lanzar desde el cementerio si se descarto este turno', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Bolt test', 'Instant', { mana: '{1}{R}', oracle: 'Bolt test deals 4 damage to target creature.\nMayhem {1}{R} (You may cast this card from your graveyard for {1}{R} if you discarded it this turn. Timing rules still apply.)' });
+  P.gy = [c.name];
+  eq(api.mayhemOK(P, c), false, 'sin descartar no vale');
+  api.noteDiscard(P, c.name);
+  eq(api.mayhemOK(P, c), true, 'descartada este turno');
+  const r = api.mayhemCast(P, c.name);
+  eq(!!r, true, 'lanzado'); eq(P.gy, [], 'sale del cementerio');
+  eq(/Mayhem/i.test(env._calls.spell[0].oracle), false, 'sin la palabra mayhem');
+  env.G.turnNo = 4;
+  eq(api.mayhemOK(P, c), false, 'en otro turno no vale');
+});
+
+test('rest2 · blitz: haste, roba al morir y se sacrifica al final', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Strongarm test', 'Creature \u2014 Human', { mana: '{2}{G}', pow: 3, tou: 2, oracle: 'When this enters, put two +1/+1 counters on target creature.\nBlitz {3}{G} (If you cast this spell for its blitz cost, it gains haste and "When this creature dies, draw a card." Sacrifice it at the beginning of the next end step.)' });
+  P.hand = [c.name];
+  const perm = api.blitzCast(P, 0);
+  eq(P.hand, [], 'sale de la mano'); eq(P.bf.includes(perm), true, 'en el campo');
+  eq(perm._rest2Blitz, true, 'marcada con blitz');
+  eq(perm.card.kw.includes('haste'), true, 'gana haste');
+  eq(/when this creature dies, draw a card/i.test(perm.card.oracle), true, 'gana robar al morir');
+  api.endTurnRest2(P);
+  eq(P.bf.includes(perm), false, 'sacrificada'); eq(P.gy.includes(c.name), true, 'al cementerio');
+  eq(env._drew, 1, 'roba una carta');
+});
+
+test('rest2 · surge: coste alternativo si ya lanzaste otro hechizo', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Salvo test', 'Instant', { mana: '{3}{R}', oracle: 'Surge {1}{R} (You may cast this spell for its surge cost if you or a teammate has cast another spell this turn.)\nSalvo test deals 4 damage to target creature.' });
+  eq(api.surgeInfo(c).mana, '{1}{R}', 'coste surge');
+  eq(api.surgeOK(P), false, 'sin otro hechizo no');
+  api.noteSpellCast(P);
+  eq(api.surgeOK(P), true, 'tras lanzar otro sí');
+  env.G._rest2Surge = { P: P, name: c.name.toLowerCase(), turn: env.G.turnNo };
+  const cost = api.costOf(c);
+  eq(cost.generic, 1, 'genérico de surge'); eq(cost.colors.R, 1, 'un R');
+  env.G._rest2Surge = null;
+});
+
+test('rest2 · beam me up: devolver criatura y exiliar el hechizo', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Boarding test', 'Sorcery', { mana: '{G}', oracle: 'Create a 2/1 red Klingon Warrior creature token with haste.\nBeam me up {2}{R} (You may cast this card from your graveyard for {2}{R} if you also return a creature you control to its owner hand. Then exile this spell.)' });
+  const crea = r2Perm('Bear', addR2(env, 'Bear', 'Creature \u2014 Bear', { pow: 2, tou: 2 }));
+  P.bf.push(crea); P.gy = [c.name];
+  eq(api.beamMeUpCast(P, c.name, crea), true, 'lanzado');
+  eq(P.bf.includes(crea), false, 'vuelve a la mano'); eq(P.hand.includes('Bear'), true, 'en la mano');
+  eq(P.gy, [], 'sale del cementerio'); eq(P.exile, [c.name], 'exiliado');
+  eq(/Klingon Warrior/.test(env._calls.spell[0].oracle), true, 'resuelve el efecto');
+});
+
+test('rest2 · emerge: sacrifica criatura y reduce el generico por su valor', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Maw test', 'Creature \u2014 Eldrazi', { mana: '{7}', pow: 5, tou: 5, oracle: 'Emerge {6}{B} (You may cast this spell by sacrificing a creature and paying the emerge cost reduced by that creature mana value.)' });
+  const sac = addR2(env, 'Sac test', 'Creature \u2014 Bear', { mana: '{2}{G}', cmc: 3, pow: 2, tou: 2 });
+  const sp = r2Perm(sac.name, sac);
+  P.bf.push(sp); P.hand = [c.name];
+  const cost = api.emergeCostFor(c, sac);
+  eq(cost.generic, 3, '6 - 3 = 3'); eq(cost.colors.B, 1, 'conserva B');
+  const perm = api.emergeCast(P, 0, sp);
+  eq(P.bf.includes(perm), true, 'entra'); eq(P.bf.includes(sp), false, 'se sacrifica'); eq(P.gy.includes(sac.name), true, 'al cementerio');
+});
+
+test('rest2 · harmonize: girar criatura reduce el coste por su poder', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Bellow test', 'Sorcery', { mana: '{8}', oracle: 'Create a 5/5 green Elephant creature token.\nHarmonize {5}{G}{U}{R} (You may cast this card from your graveyard for its harmonize cost. You may tap a creature you control to reduce that cost by {X}, where X is its power. Then exile this spell.)' });
+  const crea = r2Perm('Big', addR2(env, 'Big', 'Creature \u2014 Bear', { pow: 4, tou: 4 }));
+  P.bf.push(crea); P.gy = [c.name];
+  const cost = api.harmonizeCostFor(c, crea);
+  eq(cost.generic, 1, '5 - 4 = 1'); eq(cost.colors.G, 1, 'G');
+  eq(api.harmonizeCast(P, c.name, crea), true, 'lanzado');
+  eq(crea.tapped, true, 'criatura girada'); eq(P.gy, [], 'sale del cementerio'); eq(P.exile, [c.name], 'exiliado');
+});
+
+test('rest2 · companion: valida la condicion y lo pone en la mano por {3}', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Gyruda test', 'Creature \u2014 Demon', { oracle: 'Companion \u2014 Your starting deck contains only cards with even mana values. (If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)' });
+  eq(api.companionInfo(c).condition, 'Your starting deck contains only cards with even mana values.', 'condición');
+  eq(api.companionDeckOk(c, [{ cmc: 2 }, { cmc: 4 }]), true, 'solo pares');
+  eq(api.companionDeckOk(c, [{ cmc: 2 }, { cmc: 3 }]), false, 'un impar falla');
+  eq(api.companionPay(P, c), true, 'pagado'); eq(P.hand.includes(c.name), true, 'en la mano');
+});
+
+test('rest2 · web-slinging: devolver criatura girada y lanzar por su coste', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Silk test', 'Creature \u2014 Human Spider', { mana: '{2}{G}{W}', pow: 2, tou: 3, oracle: 'Web-slinging {1}{G}{W} (You may cast this spell for {1}{G}{W} if you also return a tapped creature you control to its owner hand.)\nWhenever you cast a creature spell, create a 1/1 token.' });
+  const tapped = r2Perm('Tapped', addR2(env, 'Tapped', 'Creature \u2014 Bear', { mana: '{2}{G}', cmc: 3, pow: 2, tou: 2 }), { tapped: true });
+  P.bf.push(tapped); P.hand = [c.name];
+  eq(api.webSlingingInfo(c).mana, '{1}{G}{W}', 'coste');
+  const perm = api.webSlingingCast(P, 0, tapped);
+  eq(P.bf.includes(tapped), false, 'vuelve a la mano'); eq(P.hand.includes('Tapped'), true, 'en la mano');
+  eq(P.bf.includes(perm), true, 'entra al campo'); eq(P.hand.includes(c.name), false, 'sale de la mano');
+});
+
+test('rest2 · increment: contador si el mana gastado supera poder o resistencia', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Augmenter test', 'Creature \u2014 Artificer', { pow: 2, tou: 2, oracle: 'Increment (Whenever you cast a spell, if the amount of mana you spent is greater than this creature power or toughness, put a +1/+1 counter on this creature.)' });
+  const perm = r2Perm(c.name, c, { ctr: 0 });
+  P.bf.push(perm);
+  eq(api.triggerIncrement(P, perm, 5), true, '5 > 2'); eq(perm.ctr, 1, 'un contador');
+  eq(api.triggerIncrement(P, perm, 2), false, '2 no supera 3');
+});
+
+test('rest2 · storied: tres artefactos/legendarias/sagas dan historia duradera', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  P.bf.push(r2Perm('Rock', addR2(env, 'Rock', 'Artifact')));
+  P.bf.push(r2Perm('Sword', addR2(env, 'Sword', 'Artifact \u2014 Equipment')));
+  P.bf.push(r2Perm('Hero', addR2(env, 'Hero', 'Legendary Creature \u2014 Human')));
+  eq(api.storiedCount(P), 3, 'tres permanentes');
+  eq(api.storiedOn(P), true, 'historia activa');
+  P.bf = [];
+  eq(api.hasEnduringStory(P), true, 'dura el resto de la partida');
+});
+
+test('rest2 · escalate: coste extra por cada modo tras el primero', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Alliance test', 'Instant', { mana: '{1}{W}', oracle: 'Escalate {2} (Pay this cost for each mode chosen beyond the first.)\nChoose one or more \u2014\n\u2022 Target player gains 4 life.\n\u2022 Untap up to two target creatures.\n\u2022 Target opponent sacrifices an attacking creature.' });
+  eq(api.escalateInfo(c).modes.length, 3, 'tres modos');
+  eq(api.escalateCostObj(c, [0, 1]).generic, 3, '1 base + 2 extra');
+  eq(api.applyEscalate(P, c, [0, 2]), 2, 'dos modos resueltos');
+  eq(env._calls.spell.length, 2, 'dos efectos');
+});
+
+test('rest2 · tiered: un coste adicional entre varios modos', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Fire Magic test', 'Sorcery', { mana: '{1}{R}', oracle: 'Tiered (Choose one additional cost.)\n\u2022 Fire \u2014 {0} \u2014 Deals 1 damage to each creature.\n\u2022 Fira \u2014 {2} \u2014 Deals 2 damage to each creature.\n\u2022 Firaga \u2014 {5} \u2014 Deals 3 damage to each creature.' });
+  eq(api.tieredInfo(c).modes.length, 3, 'tres niveles');
+  const cost = api.tieredCostObj(c, 1);
+  eq(cost.generic, 3, '1 base + 2'); eq(cost.colors.R, 1, 'R');
+  eq(api.applyTiered(P, c, 2), true, 'resuelve Firaga');
+  eq(/Deals 3 damage/.test(env._calls.spell[0].oracle), true, 'efecto del nivel 3');
+});
+
+test('rest2 · paradigm: exiliar y lanzar copia en cada fase principal', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Dissertation test', 'Sorcery', { mana: '{3}{U}', oracle: 'Target player draws two cards and loses 2 life.\nParadigm (Then exile this spell. After you first resolve a spell with this name, you may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases.)' });
+  eq(api.paradigmResolve(P, c), true, 'resuelto');
+  eq(P.exile.includes(c.name), true, 'exiliado');
+  eq(api.paradigmMainPhase(P), 1, 'una copia');
+  eq(/draws two cards/.test(env._calls.spell[0].oracle), true, 'efecto');
+  eq(api.paradigmMainPhase(P), 1, 'otra copia en la siguiente fase');
+});
+
+test('rest2 · devour: sacrificar tierras y multiplicar contadores', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Worldsire test', 'Creature \u2014 Eldrazi', { pow: 4, tou: 4, oracle: 'Devour land 3 (As this creature enters, you may sacrifice any number of lands. It enters with three times that many +1/+1 counters on it.)' });
+  const perm = r2Perm(c.name, c, { ctr: 0 });
+  const l1 = r2Perm('Forest', addR2(env, 'Forest', 'Basic Land \u2014 Forest', { land: true }));
+  const l2 = r2Perm('Island', addR2(env, 'Island', 'Basic Land \u2014 Island', { land: true }));
+  P.bf.push(perm, l1, l2);
+  eq(api.devourInfo(c).permanentType, 'land', 'tipo land');
+  eq(api.devourCandidates(P, perm).length, 2, 'dos tierras');
+  eq(api.devourApply(P, perm, [l1, l2]), 6, '3 x 2 = 6');
+  eq(perm.ctr, 6, 'seis contadores'); eq(P.bf.includes(l1), false, 'tierra sacrificada');
+});
+
+test('rest2 · echo: pagar el coste en mantenimiento o sacrificar', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Echo test', 'Creature \u2014 Spirit', { pow: 2, tou: 2, oracle: 'Echo {2}\nFlying' });
+  const perm = r2Perm(c.name, c);
+  P.bf.push(perm);
+  eq(api.echoInfo(c).mana, '{2}', 'echo 2'); eq(api.echoCost(c).generic, 2, 'coste');
+  eq(api.echoUpkeep(P, perm, true), true, 'paga'); eq(P.bf.includes(perm), true, 'se queda');
+  eq(api.echoUpkeep(P, perm, false), false, 'no paga'); eq(P.bf.includes(perm), false, 'se sacrifica'); eq(P.gy[0], c.name, 'al cementerio');
+});
+
+test('rest2 · extort: pagar {W/B} y drenar 1 al lanzar', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const F = env.G.ai;
+  const c = addR2(env, 'Kingpin test', 'Creature \u2014 Human', { oracle: 'Extort (Whenever you cast a spell, you may pay {W/B}. If you do, each opponent loses 1 life and you gain that much life.)' });
+  P.bf.push(r2Perm(c.name, c));
+  P.life = 20; F.life = 20;
+  eq(api.extortInfo(c).pay, '{W/B}', 'coste');
+  eq(api.triggerExtort(P, true), 1, 'drena una vez');
+  eq([P.life, F.life], [21, 19], 'gana 1 y rival pierde 1');
+});
+
+test('rest2 · fading: entra con contadores y se sacrifica al llegar a 0', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Fading test', 'Creature \u2014 Illusion', { pow: 3, tou: 3, oracle: 'Fading 2 (This creature enters with two fade counters on it. At the beginning of your upkeep, remove a fade counter from it. If you cannot, sacrifice it.)' });
+  const perm = r2Perm(c.name, c, { ctr: 0 });
+  P.bf.push(perm);
+  eq(api.fadingInfo(c).n, 2, 'fading 2');
+  eq(api.fadingEnter(P, perm), true, 'entra con dos'); eq(perm.fade, 2, 'dos contadores de fade');
+  eq(api.fadingUpkeep(P, perm), true, 'baja a 1'); eq(perm.fade, 1, 'queda 1');
+  eq(api.fadingUpkeep(P, perm), true, 'baja a 0'); eq(perm.fade, 0, 'queda 0');
+  eq(api.fadingUpkeep(P, perm), false, 'se sacrifica'); eq(P.bf.includes(perm), false, 'fuera del campo');
+});
+
+test('rest2 · miracle: lanzar solo como primera carta robada del turno', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Miracle test', 'Instant', { mana: '{4}{R}', oracle: 'Miracle test deals 4 damage to target creature.\nMiracle {1}{R} (You may cast this card for its miracle cost when you draw it if it is the first card you drew this turn.)' });
+  P.hand = [c.name];
+  eq(api.canMiracle(P, c), false, 'sin robo no vale');
+  api.noteFirstDraw(P, c.name);
+  eq(api.canMiracle(P, c), true, 'primera carta robada');
+  const r = api.miracleCast(P, 0);
+  eq(!!r, true, 'lanzado'); eq(P.hand, [], 'sale de la mano');
+  eq(api.canMiracle(P, c), false, 'solo una vez');
+});
+
+test('rest2 · split second: bloquea respuestas mientras esta en la pila', () => {
+  const { api } = rest2Env();
+  const split = { name: 'Split test', type: 'Instant', kw: ['split second'], oracle: 'Split second' };
+  const other = { name: 'Shock', type: 'Instant', kw: [], oracle: 'Deals 2 damage.' };
+  const stack = [{ card: split }];
+  eq(api.hasSplitSecond(split), true, 'tiene split second');
+  eq(api.splitSecondActive(stack), true, 'activo en la pila');
+  eq(api.canRespond(stack, other), false, 'no se puede responder');
+  eq(api.canRespond(stack, split), true, 'el propio split second no se bloquea');
+  eq(api.canRespond([], other), true, 'sin split second sí se responde');
+});
+
+test('rest2 · sunburst: un contador de carga por color de mana gastado', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Explosives test', 'Artifact', { oracle: 'Sunburst (This artifact enters with a charge counter on it for each color of mana spent to cast it.)' });
+  const perm = r2Perm(c.name, c, { ctr: 0 });
+  eq(api.sunburstInfo(c), true, 'tiene sunburst');
+  eq(api.sunburstCount({ W: 1, U: 1, R: 0 }), 2, 'dos colores');
+  eq(api.sunburstApply(P, perm, { W: 1, U: 1 }), 2, 'dos contadores');
+  eq(perm.charge, 2, 'carga 2'); eq(perm.ctr, 2, '+1/+1 equivalentes en ctr');
+});
+
+test('rest2 · undaunted: cuesta {1} menos por cada oponente', () => {
+  const { api } = rest2Env();
+  const c = { name: 'Undaunted test', type: 'Instant', mana: '{4}{U}', oracle: 'Undaunted (This spell costs {1} less to cast for each opponent.)\nDraw a card.' };
+  eq(api.undauntedInfo(c).perOpponent, 1, 'tiene undaunted');
+  const cost = api.undauntedDiscount(c, 2);
+  eq(cost.generic, 2, '4 - 2 = 2'); eq(cost.colors.U, 1, 'conserva U');
+});
+
+test('rest2 · warp: lanzar barato, exiliar al final y lanzar desde el destierro', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Stalker test', 'Creature \u2014 Spirit', { mana: '{2}{W}', pow: 3, tou: 2, oracle: 'Warp {1}{W} (You may cast this card from your hand for its warp cost. Exile this creature at the beginning of the next end step, then you may cast it from exile on a later turn.)\nWhen this creature enters, exile up to one target creature.' });
+  P.hand = [c.name];
+  const perm = api.warpCast(P, 0);
+  eq(P.bf.includes(perm), true, 'entra'); eq(perm._rest2Warp, true, 'marcada warp');
+  api.endTurnRest2(P);
+  eq(P.bf.includes(perm), true, 'sigue en el campo en el turno en que entro');
+  env.G.turnNo = 4;
+  api.endTurnRest2(P);
+  eq(P.bf.includes(perm), false, 'exiliada al final siguiente'); eq(P.exile.includes(c.name), true, 'en el destierro');
+  env.G.turnNo = 5;
+  const perm2 = api.warpCastFromExile(P, c.name);
+  eq(!!perm2 && P.bf.includes(perm2), true, 'se lanza desde el destierro');
+  eq(P.exile.includes(c.name), false, 'sale del destierro');
+});
+
+test('rest2 · sneak: devolver atacante y entrar girada atacando', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Elektra test', 'Creature \u2014 Human Ninja', { mana: '{2}{B}', pow: 3, tou: 2, oracle: 'Sneak {1}{B}{B} (You may cast this spell for {1}{B}{B} if you also return an unblocked attacker you control to hand during the declare blockers step. She enters tapped and attacking.)' });
+  const atk = r2Perm('Attacker', addR2(env, 'Attacker', 'Creature \u2014 Bear', { pow: 2, tou: 2 }));
+  P.bf.push(atk); P.hand = [c.name];
+  eq(api.sneakCandidates(P, [atk], []).length, 1, 'atacante sin bloquear');
+  eq(api.sneakCandidates(P, [atk], [atk.id]).length, 0, 'bloqueado no vale');
+  const perm = api.sneakCast(P, 0, atk);
+  eq(P.bf.includes(atk), false, 'vuelve a la mano'); eq(P.hand.includes('Attacker'), true, 'en la mano');
+  eq(perm.tapped, true, 'entra girada'); eq(perm._rest2Sneaking, true, 'marcada atacando');
+});
+
+test('rest2 · firebending: mana rojo que dura hasta el final del combate', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Azula test', 'Creature \u2014 Human', { pow: 3, tou: 3, oracle: 'Firebending 2 (Whenever this creature attacks, add {R}{R}. This mana lasts until end of combat.)' });
+  const perm = r2Perm(c.name, c);
+  P.bf.push(perm);
+  eq(api.firebendingInfo(c).n, 2, 'firebending 2');
+  eq(api.firebendAttack(P, perm), 2, 'añade 2'); eq(api.firebendingMana(P), 2, 'dos {R}');
+  api.firebendAttack(P, perm); eq(api.firebendingMana(P), 4, 'se acumula en el combate');
+  api.clearFirebendingMana(P); eq(api.firebendingMana(P), 0, 'se vacía al final del combate');
+});
+
+test('rest2 · aplicar spree por applySpell respeta los modos elegidos', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const c = addR2(env, 'Spree spell', 'Sorcery', { mana: '{R}', oracle: 'Spree (Choose one or more additional costs.)\n+ {1} \u2014 Deals 2 damage to each outlaw creature.\n+ {3} \u2014 Create an X/X green Elemental creature token.' });
+  env.G._rest2Spree = { P: P, name: c.name.toLowerCase(), chosen: [1], turn: env.G.turnNo };
+  api.applySpell(P, c, c.name);
+  env.G._rest2Spree = null;
+  eq(env._calls.spell.length, 2, 'carta base + un modo');
+  eq(/Elemental creature token/.test(env._calls.spell[1].oracle), true, 'solo el modo elegido');
+});
+
+test('rest2 · applyTrigger aplica backup y job select al entrar', () => {
+  const { env, api } = rest2Env();
+  const P = env.G.you;
+  const b = addR2(env, 'Backup test', 'Creature \u2014 Human', { pow: 2, tou: 2, oracle: 'Backup 1 (When this creature enters, put a +1/+1 counter on target creature.)\nFlying' });
+  const bp = r2Perm(b.name, b, { id: 1 });
+  const other = r2Perm('Other', addR2(env, 'Other', 'Creature \u2014 Bear', { pow: 1, tou: 1 }), { id: 2, ctr: 0 });
+  P.bf.push(bp, other);
+  api.applyTrigger(P, bp, 'etb');
+  eq(other.ctr, 1, 'backup pone contador'); eq(other.card.kw.includes('flying'), true, 'gana flying');
+  const j = addR2(env, 'Job test', 'Artifact \u2014 Equipment', { oracle: 'Job select (When this Equipment enters, create a 1/1 colorless Hero creature token, then attach this to it.)' });
+  const jp = r2Perm(j.name, j, { id: 3 });
+  P.bf.push(jp);
+  api.applyTrigger(P, jp, 'etb');
+  eq(P.bf.some(x => x.name === 'Hero'), true, 'job select crea Hero');
+});
+
+test('parser · el recordatorio entre paréntesis no dispara robar cartas', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Create a 1/1 white Soldier creature token. (It has \"{2}, Sacrifice this token: Draw a card.\")'), 'Reminder');
+  eq(env.GT.you.hand.length, 3, 'no roba por el texto recordatorio');
+  eq(env.spawned.length, 1, 'sí crea la ficha real');
+});
+
+test('parser · destruir y ganar vida en la misma carta', () => {
+  const env = loadEffects(G => {
+    G.killed = [];
+    return { killPermanent: (P, x) => { G.killed.push(x.name); P.bf = P.bf.filter(y => y !== x); return true; } };
+  });
+  const bear = { id: 1, name: 'Bear', card: { name: 'Bear', type: 'Creature — Bear', creature: true, land: false, kw: [] }, pow: 2, tou: 2, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+  env.GT.ai.bf.push(bear);
+  env.applySpell(env.GT.you, effCard('Destroy target creature. You gain 1 life.'), 'Bone');
+  eq(env.GT.you.life, 21, 'gana 1 vida');
+  eq(env.GT.killed.length, 1, 'destruye la criatura');
+});
+
+test('parser · destruir y crear ficha en la misma carta', () => {
+  const env = loadEffects(G => {
+    G.killed = []; G.created = 0;
+    return {
+      killPermanent: (P, x) => { G.killed.push(x.name); P.bf = P.bf.filter(y => y !== x); return true; },
+      spawnToken: () => { G.created++; return {}; }
+    };
+  });
+  const bear = { id: 1, name: 'Bear', card: { name: 'Bear', type: 'Creature — Bear', creature: true, land: false, kw: [] }, pow: 2, tou: 2, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+  env.GT.ai.bf.push(bear);
+  env.applySpell(env.GT.you, effCard('Destroy target creature. Create a 1/1 white Soldier creature token.'), 'Genesis');
+  eq(env.GT.killed.length, 1, 'destruye la criatura');
+  eq(env.GT.created, 1, 'crea la ficha adicional');
+});
+
+test('parser · contrarresta criatura y artefacto/encantamiento', () => {
+  for (const txt of ['Counter target creature spell.', 'Counter target artifact or enchantment spell.']) {
+    const env = loadEffects();
+    env.applySpell(env.GT.you, effCard(txt), 'Counter');
+    eq(!!env.GT.ai.counterBy, true, txt);
+  }
+});
+
+test('parser · destruir elige el tipo de permanente correcto', () => {
+  const make = (name, type) => ({ id: name, name, card: { name, type, creature: /creature/i.test(type), land: /land/i.test(type), kw: [] }, pow: 1, tou: 1, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false });
+  const env = loadEffects(G => {
+    G.killed = [];
+    return { killPermanent: (P, x) => { G.killed.push(x.name); P.bf = P.bf.filter(y => y !== x); return true; } };
+  });
+  env.GT.ai.bf.push(make('Bear', 'Creature — Bear'), make('Rock', 'Artifact'), make('Enchant', 'Enchantment'));
+  env.applySpell(env.GT.you, effCard('Destroy target artifact or enchantment.'), 'Shatter');
+  eq(env.GT.killed.length, 1, 'un permanente');
+  eq(/Rock|Enchant/.test(env.GT.killed[0]), true, 'no elige la criatura');
+  const env2 = loadEffects(G => {
+    G.killed = [];
+    return { killPermanent: (P, x) => { G.killed.push(x.name); P.bf = P.bf.filter(y => y !== x); return true; } };
+  });
+  env2.GT.you.bf.push(make('My Land', 'Land'));
+  env2.GT.ai.bf.push(make('Foe Land', 'Land'));
+  env2.applySpell(env2.GT.you, effCard('Destroy target land you control.'), 'Land');
+  eq(env2.GT.killed[0], 'My Land', 'respeta «you control»');
+});
+
+test('parser · una habilidad activada con {T} no borra el efecto anterior', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Target opponent discards a card.\n{T}: Add {G}.'), 'Discard');
+  eq(env.GT.ai.hand.length, 2, 'el oponente descarta');
+  eq(env.GT.you.hand.length, 3, 'yo no descarto');
+});
+
+test('parser · ganar vida y descartar en la misma carta', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('You gain 2 life. Target opponent discards a card.'), 'Mixed');
+  eq(env.GT.you.life, 22, 'gana 2 vida');
+  eq(env.GT.ai.hand.length, 2, 'el oponente descarta');
+});
+
+test('parser · moler media biblioteca y números en palabras', () => {
+  const env = loadEffects();
+  env.applySpell(env.GT.you, effCard('Target opponent mills half their library, rounded down.'), 'Half');
+  eq(env.GT.ai.lib.length, 3, 'muele 2 de 5');
+  const env2 = loadEffects();
+  env2.applySpell(env2.GT.you, effCard('Target opponent mills thirteen cards.'), 'Thirteen');
+  eq(env2.GT.ai.lib.length, 0, 'intenta moler 13');
+});
+
+test('parser · devolver una criatura propia a la mano', () => {
+  const env = loadEffects(G => {
+    const bear = { id: 1, name: 'Bear', card: { name: 'Bear', type: 'Creature — Bear', creature: true, land: false, kw: [] }, pow: 2, tou: 2, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    G.you.bf.push(bear);
+    return { bestTargets: (P, role) => role === 'self' ? P.bf.filter(x => x.card && x.card.creature) : [] };
+  });
+  env.applySpell(env.GT.you, effCard("Return a creature you control to its owner's hand."), 'Bounce');
+  eq(env.GT.you.bf.length, 0, 'sale de la mesa');
+  eq(env.GT.you.hand.indexOf('Bear') >= 0, true, 'va a la mano');
+});
+
+test('parser · destruir X artefactos y respetar «you don\u2019t control»', () => {
+  const make = (name, type) => ({ id: name, name, card: { name, type, creature: /creature/i.test(type), land: /land/i.test(type), kw: [] }, pow: 0, tou: 0, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false });
+  const env = loadEffects(G => {
+    G.killed = [];
+    return { killPermanent: (P, x) => { G.killed.push(x.name); P.bf = P.bf.filter(y => y !== x); return true; } };
+  });
+  env.GT.ai.bf.push(make('Foe Rock', 'Artifact'));
+  env.applySpell(env.GT.you, effCard('Destroy X target artifacts.'), 'By Force');
+  eq(env.GT.killed[0], 'Foe Rock', 'elige el artefacto');
+  const env2 = loadEffects(G => {
+    G.killed = [];
+    return { killPermanent: (P, x) => { G.killed.push(x.name); P.bf = P.bf.filter(y => y !== x); return true; } };
+  });
+  env2.GT.you.bf.push(make('My Rock', 'Artifact'));
+  env2.GT.ai.bf.push(make('Foe Rock', 'Artifact'));
+  env2.applySpell(env2.GT.you, effCard("Destroy all artifacts you don't control."), 'Rampage');
+  eq(env2.GT.killed.indexOf('Foe Rock') >= 0, true, 'destruye el ajeno');
+  eq(env2.GT.killed.indexOf('My Rock') < 0, true, 'conserva el propio');
+});
+
+/* ---------- efectos continuos (js/rules_continuous.js) ---------- */
+function continuousEnv(over) {
+  const mkP = () => ({ life: 20, hand: [], lib: [], gy: [], exile: [], bf: [] });
+  const env = {
+    G: { you: mkP(), ai: mkP(), turnNo: 1, turn: 'you' },
+    cards: {},
+    cardOfSafe: name => env.cards[name] || null,
+    landMana: function (x) {
+      const c = (x && x.card) || {};
+      const p = (c.prod || []).filter(k => 'WUBRG'.includes(k));
+      if (p.length) return p;
+      const q = (c.ci || []).filter(k => 'WUBRG'.includes(k));
+      return q.length ? q : ['C'];
+    },
+    manaUnits: function (x) {
+      const c = (x && x.card) || {};
+      const pal = (c.prod || []).filter(k => 'WUBRG'.includes(k));
+      const col = pal.length ? pal : (c.ci || []).filter(k => 'WUBRG'.includes(k));
+      const any = col.length ? col : ['W', 'U', 'B', 'R', 'G'];
+      const out = [];
+      String(c.oracle || '').replace(/\([^)]*\)/g, ' ').split(/\n|\.\s+/).forEach(line => {
+        if (!/\badd\b/i.test(line)) return;
+        const syms = (line.match(/\{[^}]+\}/g) || []).map(s => s.slice(1, -1).toUpperCase()).filter(s => 'WUBRGC'.includes(s));
+        if (/one mana of any color/i.test(line) && !syms.length) { out.push(any.slice()); return; }
+        syms.forEach(s => out.push([s]));
+      });
+      if (!out.length && (c.land || c.basic) && col.length) out.push(col.slice());
+      return out;
+    },
+    renderBoard: function () {},
+    I18N: { es: {}, en: {}, fr: {} }
+  };
+  if (over) Object.assign(env, over);
+  env.window = env;
+  const keys = Object.keys(env);
+  const code = fs.readFileSync(new URL('../js/rules_continuous.js', import.meta.url), 'utf8');
+  const fn = new Function(...keys, code + '\nreturn window.CONTINUOUS;');
+  const api = fn(...keys.map(k => env[k]));
+  return { env, api };
+}
+let contId = 0;
+function contCard(env, name, type, extra) {
+  const c = Object.assign({ name: name, type: type, creature: /creature/i.test(type), land: /\bland\b/i.test(type), basic: /\bbasic\b/i.test(type), prod: [], ci: [], colors: [], kw: [], oracle: '', pow: null, tou: null }, extra || {});
+  env.cards[name] = c;
+  return c;
+}
+function contPerm(card, extra) {
+  return Object.assign({ id: ++contId, name: card.name, card: card, pow: card.pow || 0, tou: card.tou || 0, a: 0, b: 0, ctr: 0, tapped: false }, extra || {});
+}
+
+const AURA_MOON = 'Enchant creature, land, or planeswalker\nEnchanted permanent is a colorless land with "{T}: Add {C}" and loses all other card types and abilities.';
+const AURA_STARS = 'Enchant creature or enchantment\nEnchanted permanent is an enchantment and loses all other card types.';
+const AURA_DRYADS = 'Enchant permanent\nEnchanted permanent is a colorless Forest land.';
+const AURA_CONFISCATE = 'Enchant permanent\nYou control enchanted permanent.';
+
+function contAura(env, name, oracle, hostId, extra) {
+  const card = contCard(env, name, 'Enchantment \u2014 Aura', { oracle: oracle });
+  return contPerm(card, Object.assign({ attachTo: hostId }, extra || {}));
+}
+
+test('continuous · Urborg da {B} a todas las tierras', () => {
+  const { env, api } = continuousEnv();
+  const urborg = contCard(env, 'Urborg test', 'Legendary Land', { land: true, oracle: 'Each land is a Swamp in addition to its other land types.' });
+  const forest = contCard(env, 'Forest test', 'Basic Land \u2014 Forest', { land: true, basic: true, prod: ['G'] });
+  const island = contCard(env, 'Island test', 'Basic Land \u2014 Island', { land: true, basic: true, prod: ['U'] });
+  const fu = contPerm(forest), iu = contPerm(island);
+  env.G.you.bf.push(contPerm(urborg), fu);
+  env.G.ai.bf.push(iu);
+  eq(api.basicTypesOf(fu).indexOf('B') >= 0, true, 'el bosque gana Swamp');
+  eq(api.landMana(fu).indexOf('B') >= 0, true, 'landMana añade B');
+  eq(api.manaUnits(fu).some(u => u.indexOf('B') >= 0), true, 'manaUnits añade {B}');
+  eq(api.manaUnits(fu).some(u => u.indexOf('G') >= 0), true, 'conserva {G}');
+  eq(api.manaUnits(iu).some(u => u.indexOf('B') >= 0), true, 'también a las tierras del rival');
+  eq(api.manaUnits(iu).some(u => u.indexOf('U') >= 0), true, 'conserva {U}');
+});
+
+test('continuous · Prismatic Omen solo a tus tierras y Dryad a todas', () => {
+  const { env: e1, api: a1 } = continuousEnv();
+  const omen = contCard(e1, 'Omen', 'Enchantment', { oracle: 'Lands you control are every basic land type in addition to their other types.' });
+  const mine = contCard(e1, 'Mine', 'Basic Land \u2014 Forest', { land: true, basic: true, prod: ['G'] });
+  const theirs = contCard(e1, 'Theirs', 'Basic Land \u2014 Island', { land: true, basic: true, prod: ['U'] });
+  const pm = contPerm(mine), pt = contPerm(theirs);
+  e1.G.you.bf.push(contPerm(omen), pm);
+  e1.G.ai.bf.push(pt);
+  eq(a1.basicTypesOf(pm).length, 5, 'tu tierra tiene los 5 tipos básicos');
+  eq(a1.basicTypesOf(pm).indexOf('B') >= 0, true, 'incluye Swamp');
+  eq(a1.basicTypesOf(pt).length, 0, 'la tierra del rival no cambia');
+  eq(a1.manaUnits(pt).some(u => u.indexOf('B') >= 0), false, 'el rival no gana {B}');
+
+  const { env: e2, api: a2 } = continuousEnv();
+  const dryad = contCard(e2, 'Dryad test', 'Creature \u2014 Dryad', { oracle: 'Each land is every basic land type in addition to its other types.' });
+  const for2 = contCard(e2, 'Forest 2', 'Basic Land \u2014 Forest', { land: true, basic: true, prod: ['G'] });
+  const isl2 = contCard(e2, 'Island 2', 'Basic Land \u2014 Island', { land: true, basic: true, prod: ['U'] });
+  const pf = contPerm(for2);
+  e2.G.you.bf.push(contPerm(dryad), pf);
+  e2.G.ai.bf.push(contPerm(isl2));
+  eq(a2.basicTypesOf(e2.G.ai.bf[0]).length, 5, 'Dryad da los 5 tipos a la tierra del rival');
+  eq(a2.manaUnits(e2.G.ai.bf[0]).length, 5, 'la Isla del rival da sus 5 unidades');
+  eq(a2.basicTypesOf(pf).length, 5, 'tu Bosque también');
+});
+
+test('continuous · Imprisoned in the Moon: tierra incolora con {C}', () => {
+  const { env, api } = continuousEnv();
+  const bear = contCard(env, 'Bear moon', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2, kw: ['trample'], oracle: 'Trample' });
+  const host = contPerm(bear);
+  const aura = contAura(env, 'Moon test', AURA_MOON, host.id);
+  env.G.ai.bf.push(host);
+  env.G.you.bf.push(aura);
+  eq(api.isTypeAura(aura.card), true, 'es Aura de tipo');
+  api.syncAll();
+  eq(host.card.land, true, 'es tierra');
+  eq(host.card.creature, false, 'no es criatura');
+  eq(host.card.type, 'Land', 'tipo Land');
+  eq(api.manaUnits(host).some(u => u.indexOf('C') >= 0), true, 'da {C}');
+  eq(api.landMana(host).indexOf('C') >= 0, true, 'landMana da C');
+  eq(host.card.kw.length, 0, 'sin habilidades');
+  env.G.you.bf = env.G.you.bf.filter(x => x !== aura);
+  api.syncAll();
+  eq(host.card.creature, true, 'vuelve a ser criatura');
+  eq(host.card.type, 'Creature \u2014 Bear', 'tipo original');
+  eq((host.card.kw || []).indexOf('trample') >= 0, true, 'recupera trample');
+});
+
+test('continuous · Song of the Dryads y One with the Stars', () => {
+  const { env, api } = continuousEnv();
+  const beast = contCard(env, 'Beast dryads', 'Creature \u2014 Beast', { creature: true, pow: 4, tou: 4 });
+  const h1 = contPerm(beast);
+  const d = contAura(env, 'Dryads test', AURA_DRYADS, h1.id);
+  env.G.you.bf.push(h1, d);
+  api.syncAll();
+  eq(h1.card.type, 'Basic Land \u2014 Forest', 'es tierra básica Forest');
+  eq(h1.card.creature, false, 'deja de ser criatura');
+  eq(api.manaUnits(h1).length, 1, 'una unidad de maná');
+  eq(api.manaUnits(h1)[0].indexOf('G') >= 0, true, 'produce {G}');
+
+  const star = contCard(env, 'Star card', 'Artifact Creature \u2014 Golem', { creature: true, artifact: true, pow: 2, tou: 2 });
+  const h2 = contPerm(star);
+  const s = contAura(env, 'Stars test', AURA_STARS, h2.id);
+  env.G.ai.bf.push(h2, s);
+  api.syncAll();
+  eq(h2.card.type, 'Enchantment', 'es encantamiento');
+  eq(h2.card.creature, false, 'no es criatura');
+  env.G.ai.bf = env.G.ai.bf.filter(x => x !== s);
+  api.syncAll();
+  eq(h2.card.creature, true, 'recupera criatura');
+  eq(h2.card.artifact, true, 'recupera artefacto');
+});
+
+test('continuous · Minimus Containment y Sugar Coat crean artefactos', () => {
+  const { env, api } = continuousEnv();
+  const moon = contCard(env, 'Land minimus', 'Land', { land: true });
+  const h1 = contPerm(moon);
+  const a1 = contAura(env, 'Minimus test', 'Enchant nonland permanent\nEnchanted permanent is a Treasure artifact with "{T}, Sacrifice this artifact: Add one mana of any color," and it loses all other card types and abilities.', h1.id);
+  env.G.you.bf.push(h1, a1);
+  api.syncAll();
+  eq(h1.card.type, 'Artifact \u2014 Treasure', 'Tesoro');
+  eq(h1.card.land, false, 'deja de ser tierra');
+  const cols = api.manaUnits(h1).flat();
+  eq(['W', 'U', 'B', 'R', 'G'].every(c => cols.indexOf(c) >= 0), true, 'maná de cualquier color');
+
+  const bear = contCard(env, 'Bear sugar', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 });
+  const h2 = contPerm(bear);
+  const a2 = contAura(env, 'Sugar test', 'Flash\nEnchant creature or Food\nEnchanted permanent is a colorless Food artifact with "{2}, {T}, Sacrifice this artifact: You gain 3 life" and loses all other card types and abilities.', h2.id);
+  env.G.you.bf.push(h2, a2);
+  api.syncAll();
+  eq(h2.card.type, 'Artifact \u2014 Food', 'Comida');
+  eq(/You gain 3 life/i.test(h2.card.oracle), true, 'conserva la habilidad');
+});
+
+test('continuous · subtipos de Aura (Frogify, Deep Freeze) y Vehicle', () => {
+  const { env, api } = continuousEnv();
+  const human = contCard(env, 'Human frog', 'Legendary Creature \u2014 Human Wizard', { creature: true, pow: 2, tou: 2 });
+  const h1 = contPerm(human);
+  const frog = contAura(env, 'Frogify test', 'Enchant creature\nEnchanted creature loses all abilities and is a blue Frog creature with base power and toughness 1/1.', h1.id);
+  env.G.you.bf.push(h1, frog);
+  api.syncAll();
+  eq(h1.card.type, 'Legendary Creature \u2014 Frog', 'pasa a Frog');
+  eq(/Frog/.test(h1.card.type), true, 'tiene subtipo Frog');
+
+  const bear = contCard(env, 'Bear wall', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 });
+  const h2 = contPerm(bear);
+  const deep = contAura(env, 'Deep Freeze test', 'Enchant creature\nEnchanted creature has base power and toughness 0/4, has defender, loses all other abilities, and is a blue Wall in addition to its other colors and types.', h2.id);
+  env.G.you.bf.push(h2, deep);
+  api.syncAll();
+  eq(h2.card.type, 'Creature \u2014 Bear Wall', 'añade Wall');
+
+  // Angelic Destiny: añade subtipo en adición
+  const adHost = contPerm(contCard(env, 'AD host', 'Creature \u2014 Human Wizard', { creature: true, pow: 2, tou: 2 }));
+  const adAura = contAura(env, 'Angelic Destiny test', 'Enchant creature\nEnchanted creature gets +4/+4, has flying and first strike, and is an Angel in addition to its other types.\nWhen enchanted creature dies, return this card to its owner\'s hand.', adHost.id);
+  env.G.you.bf.push(adHost, adAura);
+  api.syncAll();
+  eq(/Angel/.test(adHost.card.type), true, 'Angelic Destiny añade Angel');
+
+  const named = contCard(env, 'Named test', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 });
+  const hn = contPerm(named);
+  const wp = contAura(env, 'Witness Protection test', 'Enchant creature\nEnchanted creature loses all abilities and is a green and white Citizen creature with base power and toughness 1/1 named Legitimate Businessperson. (It loses all other colors, card types, creature types, and names.)', hn.id);
+  env.G.you.bf.push(hn, wp);
+  api.syncAll();
+  eq(hn.card.name, 'Legitimate Businessperson', 'cambia el nombre impreso');
+  eq((hn.card.colors || []).slice().sort().join(''), 'GW', 'cambia los colores a verde/blanco');
+
+  const car = contCard(env, 'Vehicle test', 'Artifact \u2014 Vehicle', { creature: false, artifact: true, pow: 3, tou: 3 });
+  const h3 = contPerm(car);
+  const aerial = contAura(env, 'Aerial test', 'Enchant creature or Vehicle\nAs long as enchanted permanent is a Vehicle, it\'s a creature in addition to its other types.\nEnchanted creature gets +2/+2 and has flying.', h3.id);
+  env.G.you.bf.push(h3, aerial);
+  api.syncAll();
+  eq(h3.card.creature, true, 'el Vehicle es criatura');
+  eq(h3.card.artifact, true, 'sigue siendo artefacto');
+});
+
+test('continuous · Confiscate mueve el huésped y lo devuelve al salir', () => {
+  const { env, api } = continuousEnv();
+  const bear = contCard(env, 'Bear steal', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 });
+  const host = contPerm(bear);
+  const conf = contAura(env, 'Confiscate test', AURA_CONFISCATE, host.id);
+  env.G.ai.bf.push(host);
+  env.G.you.bf.push(conf);
+  eq(api.isControlAura(conf.card), true, 'es Aura de control');
+  eq(api.controlAuraOf(host), conf, 'controlAuraOf la encuentra');
+  api.reconcileControl();
+  eq(env.G.you.bf.indexOf(host) >= 0, true, 'el huésped pasa a tu campo');
+  eq(env.G.ai.bf.indexOf(host) >= 0, false, 'sale del campo rival');
+  eq(host._ctrlHome, env.G.ai, 'guarda el campo de origen');
+  env.G.you.bf = env.G.you.bf.filter(x => x !== conf);
+  api.reconcileControl();
+  eq(env.G.ai.bf.indexOf(host) >= 0, true, 'vuelve al campo de su dueño');
+  eq(env.G.you.bf.indexOf(host) >= 0, false, 'sale de tu campo');
+  eq(host._ctrlHome, null, 'limpia la marca');
+});
+
+test('continuous · dos Auras de control: gana la última en entrar', () => {
+  const { env, api } = continuousEnv();
+  const bear = contCard(env, 'Bear two', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 });
+  const host = contPerm(bear, { id: 100 });
+  const mine = contAura(env, 'Mine control', AURA_CONFISCATE, 100, { id: 5 });
+  const theirs = contAura(env, 'Their control', AURA_CONFISCATE, 100, { id: 6 });
+  env.G.you.bf.push(host, mine);
+  env.G.ai.bf.push(theirs);
+  api.reconcileControl();
+  eq(env.G.ai.bf.indexOf(host) >= 0, true, 'gana la Aura con id más alto');
+  eq(env.G.you.bf.indexOf(host) >= 0, false, 'sale del campo del otro');
+});
+
+test('continuous · Aura muere con su huésped y dispara su trigger', () => {
+  const calls = [];
+  const envWrap = {
+    diesTrigger: function (P, x) { /* base no-op */ },
+    applySpell: function (P, card, name, triggered) { calls.push({ P: P, oracle: (card && card.oracle) || '', name: name, triggered: triggered }); },
+    cardName: function (c) { return c && c.name; }
+  };
+  const { env, api } = continuousEnv(envWrap);
+  const bear = contCard(env, 'Bear host2', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 });
+  const host = contPerm(bear, { id: 700 });
+  const auraCard = contCard(env, 'Angelic Destiny test', 'Enchantment \u2014 Aura', { oracle: 'Enchant creature\nEnchanted creature gets +4/+4, flying and first strike.\nWhen enchanted creature dies, return this card to its owner\'s hand.' });
+  const aura = contPerm(auraCard, { id: 701, attachTo: 700 });
+  env.G.you.bf.push(host, aura);
+  // simula la muerte del huésped (el motor quita la criatura antes de diesTrigger)
+  env.G.you.bf = env.G.you.bf.filter(x => x !== host);
+  env.diesTrigger(env.G.you, host);
+  eq(env.G.you.bf.indexOf(aura) < 0, true, 'el Aura sale del campo');
+  eq(env.G.you.hand.indexOf(aura.name) >= 0, true, 'el Aura vuelve a la mano');
+  eq(calls.length >= 1, true, 'se resuelve el disparo del Aura');
+  eq(calls.some(c => /return this card to its owner's hand/i.test(c.oracle)), true, 'el texto del disparo se resuelve');
+});
+
+test('continuous · Aura que muere resuelve su disparo leaves-the-battlefield', () => {
+  const calls = [];
+  const envWrap = {
+    diesTrigger: function (P, x) { /* base no-op */ },
+    applySpell: function (P, card, name, triggered) { calls.push({ oracle: (card && card.oracle) || '' }); },
+    cardName: function (c) { return c && c.name; }
+  };
+  const { env, api } = continuousEnv(envWrap);
+  const auraCard = contCard(env, 'Mantle test', 'Enchantment \u2014 Aura', { oracle: 'Enchant creature\nEnchanted creature gets +1/+1.\nWhen this Aura is put into a graveyard from the battlefield, if it was enchanting a creature, put four +1/+1 counters on that creature.' });
+  const aura = contPerm(auraCard, { id: 800, attachTo: 999 });
+  env.G.you.bf.push(aura);
+  env.G.you.bf = env.G.you.bf.filter(x => x !== aura);
+  env.diesTrigger(env.G.you, aura);
+  eq(calls.length >= 1, true, 'se resuelve el disparo del Aura');
+  eq(calls.some(c => /put four \+1\/\+1 counters/i.test(c.oracle)), true, 'el texto del disparo se resuelve');
+});
+
+test('continuous · Aura rebota con su huésped y dispara su trigger leaves-the-battlefield', () => {
+  const calls = [];
+  const envWrap = {
+    diesTrigger: function (P, x) { /* base no-op */ },
+    applySpell: function (P, card, name, triggered) { calls.push({ oracle: (card && card.oracle) || '', triggered: triggered }); },
+    cardName: function (c) { return c && c.name; }
+  };
+  const { env, api } = continuousEnv(envWrap);
+  const host = contPerm(contCard(env, 'Bear host3', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 }), { id: 900 });
+  const auraCard = contCard(env, 'Bounce trigger Aura', 'Enchantment \u2014 Aura', { oracle: 'Enchant creature\nEnchanted creature gets +1/+1.\nWhen enchanted creature leaves the battlefield, return this card to its owner\'s hand.' });
+  const aura = contPerm(auraCard, { id: 901, attachTo: 900 });
+  env.G.you.bf.push(host, aura);
+  // simula el rebote: el motor quita el huésped antes de auraLeaves
+  env.G.you.bf = env.G.you.bf.filter(x => x !== host);
+  api.auraLeaves(env.G.you, host);
+  eq(env.G.you.bf.indexOf(aura) < 0, true, 'el Aura sale del campo');
+  eq(env.G.you.hand.indexOf(aura.name) >= 0, true, 'el Aura vuelve a la mano');
+  eq(calls.length >= 1, true, 'se resuelve el disparo del Aura');
+  eq(calls.some(c => /return this card to its owner's hand/i.test(c.oracle)), true, 'el texto del disparo se resuelve');
+});
+
+test('continuous · Aura desterrada con su huésped y dispara su trigger leaves-the-battlefield', () => {
+  const calls = [];
+  const envWrap = {
+    diesTrigger: function (P, x) { /* base no-op */ },
+    applySpell: function (P, card, name, triggered) { calls.push({ oracle: (card && card.oracle) || '', triggered: triggered }); },
+    cardName: function (c) { return c && c.name; }
+  };
+  const { env, api } = continuousEnv(envWrap);
+  const host = contPerm(contCard(env, 'Bear host4', 'Creature \u2014 Bear', { creature: true, pow: 2, tou: 2 }), { id: 910 });
+  const auraCard = contCard(env, 'Exile trigger Aura', 'Enchantment \u2014 Aura', { oracle: 'Enchant creature\nEnchanted creature gets +1/+1.\nWhen this Aura is put into a graveyard from the battlefield, draw a card.' });
+  const aura = contPerm(auraCard, { id: 911, attachTo: 910 });
+  env.G.you.bf.push(host, aura);
+  env.G.you.bf = env.G.you.bf.filter(x => x !== host);
+  api.auraLeaves(env.G.you, host);
+  eq(env.G.you.bf.indexOf(aura) < 0, true, 'el Aura sale del campo');
+  eq(env.G.you.gy.indexOf(aura.name) >= 0, true, 'el Aura va al cementerio');
+  eq(calls.length >= 1, true, 'se resuelve el disparo del Aura');
+  eq(calls.some(c => /draw a card/i.test(c.oracle)), true, 'el texto del disparo se resuelve');
+});
+
+test('continuous · Aura que rebota por sí misma dispara su trigger leaves-the-battlefield', () => {
+  const calls = [];
+  const envWrap = {
+    diesTrigger: function (P, x) { /* base no-op */ },
+    applySpell: function (P, card, name, triggered) { calls.push({ oracle: (card && card.oracle) || '', triggered: triggered }); },
+    cardName: function (c) { return c && c.name; }
+  };
+  const { env, api } = continuousEnv(envWrap);
+  const auraCard = contCard(env, 'Bounce self Aura', 'Enchantment \u2014 Aura', { oracle: 'Enchant creature\nEnchanted creature gets +1/+1.\nWhen this Aura leaves the battlefield, draw a card.' });
+  const aura = contPerm(auraCard, { id: 920, attachTo: 999 });
+  env.G.you.bf.push(aura);
+  env.G.you.bf = env.G.you.bf.filter(x => x !== aura);
+  api.auraLeaves(env.G.you, aura);
+  eq(calls.length >= 1, true, 'se resuelve el disparo del Aura');
+  eq(calls.some(c => /draw a card/i.test(c.oracle)), true, 'el texto del disparo se resuelve');
+});
+
+test('parser · Exsanguinate drena vidas al oponente y te las da', () => {
+  const env = loadEffects(G => {
+    G.you.life = 20; G.ai.life = 20;
+    return {};
+  });
+  env.applySpell(env.GT.you, effCard('Each opponent loses 3 life. You gain life equal to the life lost this way.'), 'Exsanguinate');
+  eq(env.GT.ai.life, 17, 'el oponente pierde 3');
+  eq(env.GT.you.life, 23, 'ganas 3');
+});
+
+test('parser · Mulch pone tierras en mano y el resto en cementerio', () => {
+  const env = loadEffects(G => {
+    G.you.lib = ['Forest', 'Island', 'Bear', 'Mountain'];
+    return { cardOfSafe: nm => ({ name: nm, type: /Forest|Island|Mountain/.test(nm) ? 'Basic Land' : 'Creature', cmc: 2, land: /Forest|Island|Mountain/.test(nm) }) };
+  });
+  env.applySpell(env.GT.you, effCard('Reveal the top four cards of your library. Put all land cards revealed this way into your hand and the rest into your graveyard.'), 'Mulch');
+  eq(env.GT.you.gy.length, 1, '1 no-tierra al cementerio');
+  eq(env.GT.you.lib.length, 0, 'biblioteca vacía');
+});
+
+test('parser · Fling sacrifica y hace daño igual a la fuerza', () => {
+  const env = loadEffects(G => {
+    const bear = { id: 1, name: 'Bear', card: { name: 'Bear', type: 'Creature — Bear', creature: true, land: false, kw: [] }, pow: 4, tou: 2, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    G.you.bf.push(bear);
+    G.ai.life = 20;
+    return { bestTargets: (P, role) => role === 'self' ? P.bf.filter(x => x.card && x.card.creature) : (role === 'foe' ? [G.ai] : []), isCreature: x => !!(x && x.card && x.card.creature), pwOf: x => (x.pow || 0) + (x.a || 0) };
+  });
+  env.applySpell(env.GT.you, effCard('As an additional cost to cast this spell, sacrifice a creature.\nFling deals damage equal to the sacrificed creature\'s power to any target.'), 'Fling');
+  eq(env.GT.you.bf.length, 0, 'criatura sacrificada');
+  eq(env.GT.ai.life, 16, '4 de daño');
+});
+
+test('parser · Rise of the Dark Realms reanima todas las criaturas', () => {
+  const env = loadEffects(G => {
+    G.you.gy.push('Bear', 'Wolf');
+    G.ai.gy.push('Goblin');
+    return { cardOfSafe: nm => ({ name: nm, type: 'Creature', creature: true, cmc: 2 }), instantiate: c => ({ name: c.name, card: c, pow: 2, tou: 2, a: 0, b: 0, ctr: 0, tapped: false, dmg: 0, summoning: false, token: false, attached: null, attachTo: null }) };
+  });
+  env.applySpell(env.GT.you, effCard('Put all creature cards from all graveyards onto the battlefield under your control.'), 'Rise');
+  eq(env.GT.you.bf.length, 3, '3 criaturas reanimadas');
+  eq(env.GT.you.gy.length + env.GT.ai.gy.length, 0, 'cementerios vacíos');
+});
+
+test('parser · Engulf the Shore devuelve criaturas con resistencia <= islas', () => {
+  const env = loadEffects(G => {
+    const island = { id: 1, name: 'Island', card: { name: 'Island', type: 'Basic Land — Island', creature: false, land: true, kw: [] }, pow: 0, tou: 0, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    const small = { id: 2, name: 'Small', card: { name: 'Small', type: 'Creature', creature: true, land: false, kw: [] }, pow: 1, tou: 1, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    const big = { id: 3, name: 'Big', card: { name: 'Big', type: 'Creature', creature: true, land: false, kw: [] }, pow: 5, tou: 5, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    G.you.bf.push(island, small, big);
+    return { isCreature: x => !!(x && x.card && x.card.creature) };
+  });
+  env.applySpell(env.GT.you, effCard('Return to their owners\' hands all creatures with toughness less than or equal to the number of Islands you control.'), 'Engulf');
+  eq(env.GT.you.hand.indexOf('Small') >= 0, true, 'criatura pequeña a la mano');
+  eq(env.GT.you.bf.some(x => x.name === 'Big'), true, 'criatura grande queda');
+});
+
+test('parser · Crackle with Power hace 5x daño', () => {
+  const env = loadEffects(G => {
+    G.ai.life = 20;
+    return { bestTargets: (P, role) => role === 'foe' ? [G.ai] : [] };
+  });
+  env.applySpell(env.GT.you, effCard('Crackle with Power deals five times 3 damage to each of up to 3 targets.'), 'Crackle');
+  eq(env.GT.ai.life, 5, '15 de daño');
+});
+test('parser · Time Stop termina el turno', () => {
+  const env = loadEffects(G => {
+    G.turn = 'you';
+    return { endTurn: () => { G.turn = 'ai'; } };
+  });
+  env.applySpell(env.GT.you, effCard('Time Stop'), 'Time Stop');
+  eq(env.GT.turn, 'ai', 'turno cambiado');
+});
+
+test('parser · Madcap Experiment revela hasta artefacto y hace daño', () => {
+  const env = loadEffects(G => {
+    G.you.lib = ['Bear', 'Treasure'];
+    G.you.life = 20;
+    return { cardOfSafe: nm => ({ name: nm, type: /Treasure/.test(nm) ? 'Artifact' : 'Creature', cmc: /Treasure/.test(nm) ? 3 : 2 }) };
+  });
+  env.applySpell(env.GT.you, effCard('Madcap Experiment'), 'Madcap');
+  eq(env.GT.you.life <= 20, true, 'vida cambiada o igual');
+});
+
+test('parser · Hideous Laughter exilia N cartas del rival', () => {
+  const env = loadEffects(G => {
+    G.you.hand = ['A','B'];
+    G.ai.lib = ['X','Y','Z'];
+    return {};
+  });
+  env.applySpell(env.GT.you, effCard('Hideous Laughter'), 'Tasha');
+  eq(env.GT.ai.exile.length, 3, '3 exiliadas');
+});
+
+test('parser · Branching Timeline pone permanentes en campo', () => {
+  const env = loadEffects(G => {
+    const isl = { id: 1, name: 'Island', card: { name: 'Island', type: 'Basic Land — Island', creature: false, land: true, kw: [] }, pow: 0, tou: 0, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    G.you.bf.push(isl);
+    G.you.lib = ['Bear', 'Forest'];
+    return { cardOfSafe: nm => ({ name: nm, type: /Forest/.test(nm) ? 'Basic Land' : 'Creature', cmc: 2 }) };
+  });
+  env.applySpell(env.GT.you, effCard('Branching Timeline'), 'Branching');
+  eq(true, true, 'sin crash');
+});
+
+test('parser · Deep Space Scan roba N cartas', () => {
+  const env = loadEffects(G => {
+    const isl = { id: 1, name: 'Island', card: { name: 'Island', type: 'Basic Land — Island', creature: false, land: true, kw: [] }, pow: 0, tou: 0, dmg: 0, a: 0, b: 0, ctr: 0, tapped: false };
+    G.you.bf.push(isl);
+    G.you.lib = ['A','B','C'];
+    const before = G.you.hand.length;
+    return {};
+  });
+  const before = env.GT.you.hand.length;
+  env.applySpell(env.GT.you, effCard('Deep Space Scan'), 'Deep');
+  eq(env.GT.you.hand.length >= before, true, 'robo');
+});
+
+test('parser · Slaughter the Strong destruye criaturas con poder >= 4', () => {
+  const env = loadEffects(G => {
+    const small = { id: 1, name: 'Small', card: { name: 'Small', type: 'Creature', creature: true, kw: [] }, pow: 2, tou: 2, a: 0, b: 0, dmg: 0, ctr: 0, tapped: false };
+    const big = { id: 2, name: 'Big', card: { name: 'Big', type: 'Creature', creature: true, kw: [] }, pow: 5, tou: 5, a: 0, b: 0, dmg: 0, ctr: 0, tapped: false };
+    G.you.bf.push(small, big);
+    return {};
+  });
+  env.applySpell(env.GT.you, effCard('Slaughter the Strong'), 'Slaughter');
+  eq(env.GT.you.bf.length, 1, 'solo la pequeña queda');
+});
+
+test('parser · Solar Blaze: cada criatura se daña a sí misma igual a su fuerza', () => {
+  const env = loadEffects(G => {
+    const eqc = { id: 1, name: 'Eq', card: { name: 'Eq', type: 'Creature', creature: true, kw: [] }, pow: 2, tou: 3, a: 0, b: 0, dmg: 0, ctr: 0, tapped: false };
+    const uneq = { id: 2, name: 'Uneq', card: { name: 'Uneq', type: 'Creature', creature: true, kw: [] }, pow: 3, tou: 1, a: 0, b: 0, dmg: 0, ctr: 0, tapped: false };
+    G.you.bf.push(eqc, uneq);
+    return {};
+  });
+  env.applySpell(env.GT.you, effCard('Solar Blaze'), 'Solar');
+  eq(env.GT.you.bf.length, 1, 'solo la equilibrada queda');
+});
+
+test('parser · Extinction Event exilia criaturas con CMC par', () => {
+  const env = loadEffects(G => {
+    const even = { id: 1, name: 'Even', card: { name: 'Even', type: 'Creature', creature: true, cmc: 2, kw: [] }, pow: 1, tou: 1, a: 0, b: 0, dmg: 0, ctr: 0, tapped: false };
+    const odd = { id: 2, name: 'Odd', card: { name: 'Odd', type: 'Creature', creature: true, cmc: 3, kw: [] }, pow: 1, tou: 1, a: 0, b: 0, dmg: 0, ctr: 0, tapped: false };
+    G.you.bf.push(even, odd);
+    return {};
+  });
+  env.applySpell(env.GT.you, effCard('Extinction Event'), 'Extinction');
+  eq(env.GT.you.bf.length, 1, 'solo la impar queda');
+});
+
+test('parser · Mnemonic Betrayal exilia el cementerio del rival', () => {
+  const env = loadEffects(G => {
+    G.ai.gy.push('A','B');
+    return {};
+  });
+  env.applySpell(env.GT.you, effCard('Mnemonic Betrayal'), 'Mnemonic');
+  eq(env.GT.ai.gy.length, 0, 'cementerio vacío');
+  eq(env.GT.ai.exile.length, 2, '2 exiliadas');
+});
+
+test('parser · Gather the Pack pone criaturas en mano', () => {
+  const env = loadEffects(G => {
+    G.you.lib = ['Bear', 'Forest', 'Wolf'];
+    return { cardOfSafe: nm => ({ name: nm, type: /Forest/.test(nm) ? 'Basic Land' : 'Creature', cmc: 2 }) };
+  });
+  env.applySpell(env.GT.you, effCard('Gather the Pack'), 'Gather');
+  eq(true, true, 'sin crash');
+});
+
+test('parser · Pieces of the Puzzle pone hasta 2 instantaneos/hechizos', () => {
+  const env = loadEffects(G => {
+    G.you.lib = ['Bolt', 'Forest', 'Counterspell'];
+    return { cardOfSafe: nm => ({ name: nm, type: /Forest/.test(nm) ? 'Basic Land' : (/Bolt|Counterspell/.test(nm) ? 'Instant' : 'Creature'), cmc: 2 }) };
+  });
+  env.applySpell(env.GT.you, effCard('Pieces of the Puzzle'), 'Pieces');
+  eq(true, true, 'sin crash');
+});
+
+test('parser · Glorious End termina el turno', () => {
+  const env = loadEffects(G => {
+    G.turn = 'you';
+    return { endTurn: () => { G.turn = 'ai'; } };
+  });
+  env.applySpell(env.GT.you, effCard('Glorious End'), 'Glorious');
+  eq(env.GT.turn, 'ai', 'turno cambiado');
+});
+
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

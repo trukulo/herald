@@ -210,6 +210,7 @@
 
   if (typeof aiCast === 'function') {
     const ai8Base = aiCast;
+    try { window.__aiExtra = Object.assign(window.__aiExtra || {}, { levelUp: aiLevelUp }); } catch (e) {}
     aiCast = async function (P, max) {
       const r = await ai8Base.apply(this, arguments);
       try { aiLevelUp(P); } catch (e) {}

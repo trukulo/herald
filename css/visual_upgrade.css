@@ -1,0 +1,282 @@
+/* v23 (rendimiento): quitados los backdrop-filter de cartas, zonas y panel lateral (decenas de capas de desenfoque
+   sobre fondos ya casi opacos). Se conservan solo los de ventanas modales y avisos. */
+/* ===== Mejora visual del tablero de juego =====
+   Capa adicional sobre board.css: cartas, zonas, animaciones y jerarquía visual.
+   No reemplaza reglas existentes, solo las refina. */
+
+:root {
+  --vu-glow: 0 0 18px rgba(227, 182, 75, 0.18);
+  --vu-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  --vu-shadow-deep: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --vu-radius: 10px;
+  --vu-transition: 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------- cartas en mano ---------- */
+.hcard {
+  border-radius: var(--vu-radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0b1118;
+  box-shadow: var(--vu-shadow);
+  transition: transform var(--vu-transition), border-color var(--vu-transition), box-shadow var(--vu-transition);
+  overflow: hidden;
+}
+.hcard:hover {
+  transform: translateY(-6px) scale(1.03);
+  border-color: var(--au);
+  box-shadow: var(--vu-shadow-deep), var(--vu-glow);
+  z-index: 10;
+}
+.hcard img {
+  border-radius: var(--vu-radius) var(--vu-radius) 0 0;
+}
+.hcard span {
+  background: linear-gradient(180deg, rgba(11, 17, 24, 0.95), rgba(11, 17, 24, 0.85));
+}
+.hcard.off {
+  opacity: 0.35;
+  filter: grayscale(0.8) brightness(0.7);
+  transform: none;
+}
+
+/* ---------- cartas en campo de batalla ---------- */
+.bcard {
+  border-radius: var(--vu-radius);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0b1118;
+  box-shadow: var(--vu-shadow);
+  transition: transform var(--vu-transition), border-color var(--vu-transition), box-shadow var(--vu-transition), filter var(--vu-transition);
+}
+.bcard:hover {
+  border-color: rgba(227, 182, 75, 0.5);
+  box-shadow: var(--vu-shadow-deep), 0 0 12px rgba(227, 182, 75, 0.12);
+  z-index: 5;
+}
+.bcard.sel {
+  outline: none;
+  border-color: var(--au);
+  box-shadow: 0 0 0 2px var(--au), var(--vu-glow), var(--vu-shadow-deep);
+}
+.bcard.tapped {
+  transform: rotate(90deg) scale(0.84);
+  margin: 0 14px;
+  opacity: 0.85;
+}
+.bcard.dead {
+  filter: grayscale(1) brightness(0.45);
+  opacity: 0.5;
+}
+.bcard .tag {
+  background: rgba(0, 0, 0, 0.85);
+  border: 1px solid rgba(227, 182, 75, 0.3);
+  border-radius: 5px;
+}
+.bcard .pt {
+  background: rgba(0, 0, 0, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 5px;
+  font-weight: 800;
+}
+.bcard .kw {
+  background: rgba(8, 12, 18, 0.6);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- zonas de juego ---------- */
+.jzone {
+  border-radius: 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+  transition: border-color var(--vu-transition), background var(--vu-transition);
+  min-height: 110px;
+}
+.jzone.jlands {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(100, 180, 100, 0.04), rgba(255, 255, 255, 0.01));
+}
+.jzone.jhand {
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(180deg, rgba(227, 182, 75, 0.04), rgba(255, 255, 255, 0.01));
+}
+.jzone.me {
+  border-color: rgba(227, 182, 75, 0.2);
+}
+.jzone.ai {
+  border-color: rgba(111, 180, 240, 0.2);
+}
+.jzone:hover {
+  border-color: rgba(255, 255, 255, 0.18);
+}
+.jempty {
+  font-style: italic;
+  opacity: 0.4;
+}
+
+/* ---------- panel lateral ---------- */
+.jside {
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(11, 17, 24, 0.95), rgba(8, 12, 18, 0.98));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: var(--vu-shadow);
+}
+.jlogbox {
+  border-radius: 12px;
+  background: rgba(8, 14, 21, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+.jlogbox .log div {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 2px 0;
+}
+.jlogbox .log div.you {
+  color: #8ec5ff;
+}
+.jlogbox .log div.ai {
+  color: #ffb89e;
+}
+.jlogbox .log div.sys {
+  color: var(--au2);
+  font-weight: 600;
+}
+
+/* ---------- dados de vida ---------- */
+.jdice {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #101822, #080e15);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: var(--vu-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: all var(--vu-transition);
+}
+.jdice.hit {
+  animation: jdiceHit 0.4s ease;
+}
+.jdice.gain {
+  animation: jdiceGain 0.4s ease;
+}
+@keyframes jdiceHit {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); box-shadow: 0 0 24px rgba(245, 85, 85, 0.4); }
+  100% { transform: scale(1); }
+}
+@keyframes jdiceGain {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); box-shadow: 0 0 24px rgba(85, 245, 139, 0.4); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- fase y turnos ---------- */
+.jphase .ph {
+  border-radius: 999px;
+  background: rgba(11, 17, 24, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: all var(--vu-transition);
+}
+.jphase .ph.on {
+  background: linear-gradient(180deg, var(--au2), var(--au));
+  color: #1a1305;
+  border-color: transparent;
+  box-shadow: 0 4px 16px rgba(227, 182, 75, 0.35);
+  transform: scale(1.05);
+}
+.jstatus {
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--au2);
+  text-shadow: 0 0 12px rgba(227, 182, 75, 0.25);
+}
+
+/* ---------- overlay y diálogos ---------- */
+.overlay {
+  backdrop-filter: blur(8px);
+  background: rgba(6, 9, 13, 0.85);
+}
+.dialog {
+  border-radius: 20px;
+  background: linear-gradient(180deg, #1a2432, #0e1620);
+  border: 1px solid rgba(227, 182, 75, 0.3);
+  box-shadow: var(--vu-shadow-deep), 0 0 40px rgba(227, 182, 75, 0.08);
+  backdrop-filter: blur(12px);
+}
+dialog {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #151e2a, #0c141d);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: var(--vu-shadow-deep);
+  backdrop-filter: blur(12px);
+}
+dialog::backdrop {
+  background: rgba(6, 9, 13, 0.75);
+  backdrop-filter: blur(4px);
+}
+
+/* ---------- toast ---------- */
+.toast {
+  border-radius: 14px;
+  background: linear-gradient(180deg, #1e2a3a, #131e2c);
+  border: 1px solid rgba(227, 182, 75, 0.4);
+  box-shadow: var(--vu-shadow-deep), 0 0 20px rgba(227, 182, 75, 0.1);
+  backdrop-filter: blur(8px);
+}
+
+/* ---------- zoom de carta ---------- */
+#cardZoom, #cardZoomInfo {
+  border-radius: 16px;
+  box-shadow: var(--vu-shadow-deep), 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- animaciones de entrada ---------- */
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.bcard, .hcard {
+  animation: cardEnter 0.25s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+
+/* ---------- mejoras de scroll ---------- */
+.jlogbox::-webkit-scrollbar,
+.jzone::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.jlogbox::-webkit-scrollbar-track,
+.jzone::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 3px;
+}
+.jlogbox::-webkit-scrollbar-thumb,
+.jzone::-webkit-scrollbar-thumb {
+  background: rgba(227, 182, 75, 0.25);
+  border-radius: 3px;
+}
+.jlogbox::-webkit-scrollbar-thumb:hover,
+.jzone::-webkit-scrollbar-thumb:hover {
+  background: rgba(227, 182, 75, 0.4);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 760px) {
+  .hcard:hover {
+    transform: none;
+  }
+  .bcard:hover {
+    transform: none;
+  }
+}
+
+/* ---------- reducción de movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .bcard, .hcard {
+    animation: none;
+  }
+}

@@ -40,9 +40,15 @@
   }
   function clearZones(){document.querySelectorAll('.fx-drop-target').forEach(z=>z.classList.remove('fx-drop-target'))}
 
+  /* v23: la inclinación solo con ratón (hover real) y con calidad media o alta; en táctil o con
+     calidad baja no hace nada (cada movimiento recalculaba estilos de la carta). */
+  const canTilt=()=>{
+    const h=document.documentElement.dataset.hfx;
+    return !reduce&&h!=='low'&&h!=='off'&&window.matchMedia&&window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  };
   document.addEventListener('pointermove',e=>{
     const el=cardAt(e);
-    if(el&&!dragging&&!reduce){
+    if(el&&!dragging&&canTilt()){
       const r=el.getBoundingClientRect();
       if(r.width&&r.height){
         const px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
@@ -111,22 +117,51 @@
 
   /* New cards enter one after the other: 24 ms of difference per place in the
      row, at most 8 steps (192 ms). A longer row would look slow. */
-  function markRender(){
-    document.querySelectorAll(SELECT).forEach(el=>{
-      if(el.dataset.fxSeen==='1')return;
-      el.dataset.fxSeen='1';
-      if(reduce){el.classList.add('entering');setTimeout(()=>el.classList.remove('entering'),60);return;}
-      const sib=el.parentNode?[...el.parentNode.children].indexOf(el):0;
-      const delay=Math.min(Math.max(sib,0),8)*24;
-      if(delay)el.style.setProperty('--mo-delay',delay+'ms');
-      el.classList.add('entering');
-      setTimeout(()=>{
-        el.classList.remove('entering');
-        el.style.removeProperty('--mo-delay');
-      },380+delay);
+  function enter(el){
+    if(el.dataset.fxSeen==='1')return;
+    el.dataset.fxSeen='1';
+    const h=document.documentElement.dataset.hfx;
+    if(reduce||h==='low'||h==='off')return;   /* sin animación de entrada en calidad baja */
+    const sib=el.parentNode?[...el.parentNode.children].indexOf(el):0;
+    const delay=Math.min(Math.max(sib,0),8)*24;
+    if(delay)el.style.setProperty('--mo-delay',delay+'ms');
+    el.classList.add('entering');
+    setTimeout(()=>{
+      el.classList.remove('entering');
+      el.style.removeProperty('--mo-delay');
+    },380+delay);
+  }
+  /* v23: antes cada mutación del documento (chispas, textos flotantes, líneas del registro…) hacía un
+     querySelectorAll sobre TODA la página. Ahora se anotan solo los nodos añadidos y se procesan una
+     vez por frame. */
+  const SEL_CARD='.card,.bcard,.hcard';
+  const pendingNodes=new Set();
+  let scheduled=0;
+  function flush(){
+    scheduled=0;
+    pendingNodes.forEach(n=>{
+      if(!n.isConnected)return;
+      if(n.matches&&n.matches(SEL_CARD))enter(n);
+      if(n.querySelectorAll)n.querySelectorAll(SEL_CARD).forEach(enter);
     });
+    pendingNodes.clear();
+  }
+  function markRender(){
+    document.querySelectorAll(SEL_CARD).forEach(enter);
   }
   markRender();
-  const observer=new MutationObserver(()=>markRender());
+  const observer=new MutationObserver(list=>{
+    for(const m of list){
+      for(const n of m.addedNodes){
+        if(n.nodeType!==1)continue;
+        /* ignora las capas de efectos y los avisos flotantes */
+        const c=n.className;
+        if(typeof c==='string'&&/(^|\s)(fx-juice-ripple|fx-float-note|fx-drag-ghost|hc-|hp-float|floatdmg|jparticle)/.test(c))continue;
+        if(n.id==='heraldCineFX')continue;
+        pendingNodes.add(n);
+      }
+    }
+    if(pendingNodes.size&&!scheduled)scheduled=requestAnimationFrame(flush);
+  });
   observer.observe(document.documentElement,{childList:true,subtree:true});
 })();

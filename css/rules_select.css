@@ -1,0 +1,38 @@
+/* ===== rules-select · selector modal con filtros y multiselección ===== */
+#rulesSelect{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;padding:14px;background:#02060bb8}
+#rulesSelect .rsel{position:relative;display:flex;flex-direction:column;width:min(460px,94vw);max-height:min(88vh,860px);background:#0d1420f8;border:1px solid #e8c57466;border-radius:14px;box-shadow:0 24px 70px #000d;padding:14px 16px 12px;font-family:'Hanken Grotesk',system-ui,sans-serif;color:#f0e6d2}
+#rulesSelect .rsel-hd{font:800 12px/1.2 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#e8c574;margin:0 26px 4px 0}
+#rulesSelect .rsel-sub{font-size:12px;line-height:1.45;color:#93a3b3;margin:0 26px 10px 0}
+#rulesSelect .rsel-art{display:flex;justify-content:center;margin:0 0 10px;padding:4px;background:#070b11;border:1px solid #ffffff12;border-radius:8px}
+#rulesSelect .rsel-art img{display:block;max-width:100%;max-height:32vh;border-radius:6px;object-fit:contain}
+#rulesSelect .rsel-q{width:100%;box-sizing:border-box;margin:0 0 8px;padding:7px 10px;border:1px solid #ffffff22;border-radius:7px;background:#08101a;color:#f0e6d2;font:500 12.5px 'Hanken Grotesk',system-ui,sans-serif;outline:none}
+#rulesSelect .rsel-q:focus{border-color:#e8c57488}
+#rulesSelect .rsel-chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:0 0 8px}
+#rulesSelect .rsel-chips button{border:1px solid #ffffff1f;background:#0b131b;color:#a9bccd;border-radius:999px;padding:3px 9px;font:600 10.5px/1.3 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+#rulesSelect .rsel-chips button:hover{border-color:#e8c57466;color:#e9dcc0}
+#rulesSelect .rsel-chips button.on{border-color:#e8c574;background:#241f14;color:#f4e3b8}
+#rulesSelect .rsel-sep{width:1px;height:16px;background:#ffffff22;margin:0 2px}
+#rulesSelect .rsel-opts{display:flex;flex-direction:column;gap:5px;overflow:auto;min-height:52px;padding-right:2px}
+#rulesSelect .rsel-opt{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid #e8c57433;background:#141c26;color:#f0e6d2;border-radius:7px;padding:7px 9px;font:600 12.5px/1.35 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+#rulesSelect .rsel-opt:hover:not(:disabled){background:#26201a;border-color:#e8c574}
+#rulesSelect .rsel-opt.sel{background:#2a2214;border-color:#e8c574;box-shadow:inset 0 0 0 1px #e8c57466}
+#rulesSelect .rsel-opt:disabled{opacity:.4;cursor:not-allowed}
+#rulesSelect .rsel-th{width:28px;height:39px;object-fit:cover;border-radius:3px;flex:0 0 auto}
+#rulesSelect .rsel-lab{flex:1;display:flex;flex-direction:column;gap:1px}
+#rulesSelect .rsel-lab small{font:500 10.5px/1.3 'Hanken Grotesk',system-ui,sans-serif;color:#93a3b3}
+#rulesSelect .rsel-ord{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e8c574;color:#1a1206;font:800 10px/1 'Hanken Grotesk',system-ui,sans-serif}
+#rulesSelect .rsel-empty{padding:14px;text-align:center;color:#7f92a3;font-size:12px}
+#rulesSelect .rsel-ft{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #ffffff14;flex-wrap:wrap}
+#rulesSelect .rsel-info{flex:1;min-width:120px;font:600 11px/1.3 'Hanken Grotesk',system-ui,sans-serif;color:#a9bccd}
+#rulesSelect .rsel-ft button{border:1px solid #e8c57455;background:#17202b;color:#f0e6d2;border-radius:7px;padding:6px 11px;font:700 11.5px/1.2 'Hanken Grotesk',system-ui,sans-serif;cursor:pointer}
+#rulesSelect .rsel-ft button:hover{border-color:#e8c574;background:#26201a}
+#rulesSelect .rsel-ft button:disabled{opacity:.4;cursor:not-allowed}
+#rulesSelect .rsel-ft .rsel-ok{border-color:#e8c574;background:#2a2214;color:#f4e3b8}
+#rulesSelect .rsel-x{position:absolute;top:9px;right:9px;width:22px;height:22px;border:1px solid #ffffff22;background:#101a26;color:#cfe3f5;border-radius:5px;line-height:1;cursor:pointer}
+/* botones de habilidad de las capas (saddle / station / …) sobre la carta */
+.rsel-act{position:absolute;left:3px;top:3px;z-index:7;border:1px solid #e8c57488;border-radius:5px;background:#101a26ee;color:#f3dca2;font:700 8.5px/1.2 'Hanken Grotesk',system-ui,sans-serif;padding:2px 4px;cursor:pointer;box-shadow:0 2px 6px #000a}
+.rsel-act:hover{background:#e8c574;color:#211706}
+@media (max-width:700px){
+  #rulesSelect{align-items:flex-end;padding:8px}
+  #rulesSelect .rsel{width:100%;max-width:100%;max-height:72vh}
+}

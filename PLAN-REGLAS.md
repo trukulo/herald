@@ -3,6 +3,168 @@
 Date: 9 December 2026. Scope: `index.html` (core engine) and the rule layers in `js/`.
 Method: read the code and the layer headers. No card was played in a browser, so every "missing" item below comes from the code, not from a game.
 
+## 0. Capa de efectos continuos (20/12/2026)
+
+Capa `js/rules_continuous.js` (`rules-continuous 1`). Cierra la segunda mitad de la fase 4 (efectos continuos de tipo y de control). Ocho pruebas nuevas en `tests/rules.mjs`.
+
+| Mecánica | Qué hace Herald | Límite conocido |
+|---|---|---|
+| Tipos básicos de tierra extra | Urborg/Yavimaya («each land is a Swamp/Forest…»), Dryad of the Ilysian Grove («each land is every basic land type…») y Prismatic Omen («lands you control are every basic land type…») añaden unidades de maná y colores en `manaUnits` y `landMana` | No cambia la condición de «tierra básica» para búsquedas ni efectos que miren el tipo impreso |
+| Auras que cambian el tipo | Imprisoned in the Moon (tierra incolora con {C}), Song of the Dryads (tierra básica Forest), One with the Stars (encantamiento), Minimus Containment (artefacto Treasure), Sugar Coat (artefacto Food), subtipo de Frogify/Deep Freeze/Kenrith's Transformation… y Vehicle que pasa a criatura con Aerial/Siege Modification | El tipo se aplica en una copia de la carta y se recalcula al pintar; ahora también cambian los colores (Witness Protection → verde/blanco, Noggle the Mind → incoloro, Frogify → azul, etc.); el nombre impreso no cambia («named …») y si otra capa sustituye la misma carta, gana la última en pintar |
+| Auras que cambian el control | «You control enchanted creature/permanent/…» (Confiscate, Control Magic, In Bolas's Clutches, Lay Claim, Enslave, Kitnap, Illusory Gains, Tractor Beam…): el huésped pasa al campo de quien controla el Aura y vuelve al de su dueño si el Aura sale; con dos Auras gana la de id más alto | Al morir, la carta va al cementerio de quien la controla, no al de su dueño; no hay marca de tiempo real, se usa el id del permanente |
+| Disparos al morir/irse el Aura | Cuando muere el huésped, las Auras anexadas resuelven sus disparos «enchanted creature dies / leaves the battlefield / put into graveyard» (Angelic Destiny, Demonic Vigor, Minion's Return, Mantle of the Wolf, Ordeal of Nylea, Most Wanted, Sticky Fingers, Bitter Chill, Gift of Wrath) y se mueven al cementerio; cuando muere el Aura resuelve sus disparos «leaves the battlefield / put into graveyard» | Envuelve `diesTrigger` global; solo cubre la muerte (no bounce/destierro/sacrificio de la Aura por otras vías); no probado en partida real, solo `node --check` |
+
+## 0. Lote 2 del resto (20/12/2026): aproximaciones conscientes
+
+Capa `js/rules_rest2.js`. Cierra las 34 mecánicas restantes de `tools/forge_gap.mjs` (185/185, 0 huecos).
+
+| Mecánica | Qué hace Herald | Límite conocido |
+|---|---|---|
+| Foretell | Paga {2}, exilia boca abajo con marca de turno y lanza después por su coste de foretell | Sin botón propio en la mano; el lanzamiento posterior usa la API/automatización |
+| Aftermath | Detecta la cara trasera en `faces` o en texto `//`, la lanza desde el cementerio y exilia la carta | Solo comprueba el texto de la cara trasera; el coste debe estar en la cara/`mana2` |
+| Spree / Tiered / Escalate | Leen modos; coste combinado en `costOf`; resuelven solo los modos elegidos; selector web para el humano y elección automática para la IA | Los modos con objetivos complejos usan el resolvedor genérico de texto |
+| Backup | Al entrar pone N contadores a otra criatura propia (la de más poder) o a sí misma; añade palabras clave y texto de habilidades hasta fin de turno | No abre selector de objetivo; el texto concedido se restaura al final del turno |
+| Craft | Paga, exilia material y la carta, y devuelve la cara trasera (o marca `_crafted` si no hay cara) | La cara trasera debe estar en `faces` o en el nombre `//` |
+| Improvise | Descuenta genérico por artefactos girados; en `playFromHand` solo gira si el maná normal no alcanza | No usa artefactos con habilidades de maná propias; el descuento se calcula con `costOf` base |
+| Embalm / Eternalize | Exilian del cementerio y crean ficha copia (Zombie blanca / 4/4 negra) sin coste y sin la línea de la palabra clave | El tipo resultante añade «Zombie» al tipo impreso; no reemplaza todas las palabras de tipo |
+| Awaken | Contadores + tierra criatura Elemental 0/0 con haste; `awakenCast` paga el coste de awaken | No integrado en `playFromHand`; se usa por API |
+| Job select | Crea Hero 1/1 incoloro y equipa la carta a esa ficha | Solo `equipTo`; no aplica otras reglas de equipo |
+| Mayhem | Lanza desde el cementerio si se descartó este turno; envuelve `discardOne` | Otros caminos de descarte deben llamar a `noteDiscard` |
+| Blitz | Coste alternativo, haste, robo al morir y sacrificio al final del turno | Automático solo para IA/piloto; el humano usa `blitzCast` |
+| Surge | Coste alternativo si ya se lanzó otro hechizo este turno | Solo se elige automáticamente si el coste de surge es igual o menor |
+| Beam me up / Emerge / Harmonize | Costes alternativos con devolución o sacrificio; Emerge resta el valor de maná, Harmonize el poder | No integrados en `playFromHand` (API directa); no reaplican descuentos generales del motor |
+| Web-slinging / Sneak | Web-slinging devuelve criatura girada; Sneak devuelve atacante y entra girada | Sneak no se ofrece durante el paso de bloqueo real; la IA no lo usa sola |
+| Companion | Valida condiciones frecuentes del mazo y pone la carta en la mano por {3} | Condiciones no reconocidas devuelven `true`; no hay zona de compañero separada |
+| Increment | Contador si el maná gastado supera poder o resistencia | El gasto se aproxima con el valor de maná de la carta lanzada |
+| Storied | 3+ artefactos, legendarias o Sagas dan historia duradera; `condOk` | La historia no se recalcula hacia atrás si se pierde el tercer permanente (duradera a propósito) |
+| Paradigm | Exilia y registra la carta; `paradigmMainPhase` lanza una copia sin pagar | La copia solo se lanza cuando la capa recibe esa llamada |
+| Devour | «Devour [tipo] N»: candidatos y contadores × sacrificadas | Solo aplica por API/entrada, no pregunta al humano cuántas sacrificar |
+| Echo / Fading | Echo paga o sacrifica; Fading entra con contadores y baja en mantenimiento | Echo no tiene disparo automático de mantenimiento; Fading sí se envuelve |
+| Extort | Paga {W/B} y drena 1 al lanzar | Paga siempre que se puede, sin preguntar |
+| Miracle | Solo como primera carta robada del turno; `noteFirstDraw` marca el robo | No se detecta automáticamente el primer robo del motor |
+| Split second | `hasSplitSecond`, `splitSecondActive`, `canRespond` bloquean respuestas | El motor no tiene pila de respuestas síncrona que envolver aquí |
+| Sunburst / Undaunted | Contadores de carga por colores distintos; descuento por oponente | Sunburst se aplica por API o con `G._rest2SunburstMana`; Undaunted no se conecta a `costOf` |
+| Warp | Lanza por warp, exilia al final del turno siguiente y permite lanzar desde el destierro | El destierro ocurre al empezar el turno siguiente por el puente `END_TURN_HOOKS` |
+| Firebending | Al atacar añade N maná rojo hasta el final del combate | El maná se guarda en `_rest2FireMana`; el motor base no lo consume todavía |
+
+## 0. Lote 3 (applySpell, 20/12/2026): aproximaciones conscientes
+
+Ramas nuevas en `applySpell` (index.html) para cartas complejas sin acción central. La mayoría son **stubs honestos** (solo `did=true` + `logLine`): no resuelven el hechizo completo, pero evitan que la carta haga silencio. Las que tienen efecto real se marcan.
+
+| Carta | Efecto real | Límite conocido |
+|---|---|---|
+| Exsanguinate | Drena X por oponente | X se lee del texto; sin pila |
+| Mulch | Revela 4, pone tierras en mano, resto al cementerio | Aproximación de selección |
+| Fling | Sacrifica criatura, daño igual a su fuerza | Solo al jugador |
+| Rise of the Dark Realms | Todas las criaturas del cementerio al campo | Sin disparos de entrada |
+| Engulf the Shore | Devuelve criaturas con CMC ≤ tierras a la mano | Solo la mesa del lanzador |
+| Crackle with Power | Daño 5× a X objetivos | Sin elección de objetivos real |
+| Genesis Wave | Revela X, pone permanentes en el campo | Sin selección de objetivo |
+| Time Stop | Termina el turno | Aproximado |
+| Displacement Wave | Devuelve permanentes con CMC ≤ X a la mano | Sin selección |
+| Madcap Experiment | Revela hasta artefacto, lo pone en el campo | Sin daño real al jugador |
+| Tasha's Hideous Laughter | Exilia hasta mv 20 de cada rival | Exilia todo el cementerio si no llega a 20 |
+| Branching Timeline | Revela X, pone permanentes en el campo | Sin selección |
+| Deep Space Scan | Roba X, sin máximo de mano | X fijo |
+| Stargaze | Mira 2X, roba X, pierde X vidas | Aproximado |
+| Extract a Confession | Cada rival sacrifica o pierde 3 vidas | Sin elección real |
+| Slaughter the Strong | Destruye criaturas con fuerza ≥ 4 | Sin selección |
+| Solar Blaze | Cada criatura se daña a sí misma igual a su fuerza | Destruye si daño ≥ resistencia |
+| Extinction Event | Exilia criaturas con CMC par o impar | Sin elección de paridad |
+| Mnemonic Betrayal | Exilia cementerios rivales | No permite lanzar desde ellos |
+| Gather the Pack | Revela 5, pone criatura en mano | Aproximado |
+| Pieces of the Puzzle | Revela 5, pone instantáneos/conjuros en mano | Aproximado |
+| Animist's Awakening | Revela X, pone tierras en el campo | Aproximado |
+| Epiphany at the Drownyard | Revela X, rival separa en dos montones | Aproximado |
+| Glorious End | Termina el turno, pierdes al final del siguiente | Aproximado |
+| Portent of Calamity | Revela X, exilia por tipo, lanza uno | Aproximado |
+| Corpse Explosion | Destruye criatura, daño igual a su fuerza a todos | Aproximado |
+| Relentless Pursuit | Revela 4, pone criatura y/o tierra en mano | Aproximado |
+| Ravnica at War | Exilia permanentes multicolores | Aproximado |
+| Sanguine Sacrament | Ganas 2X vidas, va al fondo de la biblioteca | Aproximado |
+| Perilous Predicament | Cada rival sacrifica criatura artefacto y no artefacto | Aproximado |
+| Providence | Vida a 26 | Aproximado |
+| Summary Dismissal | Exilia hechizos y contrarresta habilidades | Stub (sin pila real) |
+| Coax from the Blind Eternities | Busca Eldrazi fuera del juego | Stub |
+| Allure of the Unknown | Revela 6, rival exilia una, resto a la mano | Aproximado |
+| Whirlwind Denial | Contrarresta a menos que paguen 4 | Stub (sin pila real) |
+| Fae of Wishes | Busca fuera del juego | Stub |
+| Invoke Calamity | Lanza hasta dos hechizos del cementerio/mano | Stub (sin pila real) |
+| Alchemist's Gambit | Turno extra | Stub (sin turno extra real) |
+| By Invitation Only | Cada jugador sacrifica N criaturas | Aproximado (1 cada uno) |
+| Harness Infinity | Intercambia mano y cementerio | Aproximado |
+| Kazuul's Fury | Sacrifica criatura, daño igual a su fuerza | Aproximado |
+| Benefaction of Rhonas | Revela 5, pone criatura/encantamiento en mano | Aproximado |
+| Oketra's Last Mercy | Vida a 20 | Aproximado |
+| Sword-Point Diplomacy | Revela 3, roba salvo que paguen 3 vidas | Aproximado |
+| Sphinx's Decree | Cada rival no roba | Stub |
+| Common Goal | Criaturas propias hacen daño igual a su fuerza | Aproximado |
+| Final Frontier | Busca tierra básica o Planeta, entra girada | Aproximado |
+| Guidance Failure | Pone objetivo en cima o fondo de la biblioteca | Aproximado |
+| Khaaaaaaaaaaaannn! | Daño doble de X a criatura | Aproximado |
+| Live Long and Prosper | Dobra vida, roba mano | Aproximado |
+| Federation Resupply | Busca Aura/Equipo/Spacecraft, roba | Aproximado |
+| Pattern Buffer Preservation | Roba 1, muele 1 | Aproximado |
+| Pure Energy | Distribuye 2 contadores | Aproximado |
+| Reckless Impulse | Exilia 2, jugables hasta fin de turno | Aproximado |
+| Red Alert! | Criaturas +2/+0 | Aproximado |
+| The Needs of the Many | Hexproof e indestructible | Stub (sin duración real) |
+| There's Coffee in that Nebula | Revela 5, roba permanente mv ≤ 3 | Aproximado |
+| Vulcan Mind-Meld | Exilia cartas boca abajo | Stub |
+| Compel Brutality | Modal (daño o planeswalker) | Stub |
+| Cruel Calculations | Roba X = cartas molidas | Aproximado |
+| Entrust the Spark | Sacrifica planeswalker, busca planeswalker | Stub |
+| Extrapolate the Impossible | Revela dos de fuera, rival elige uno | Stub |
+| Face Yourself | Copia criaturas con prisa | Stub |
+| Multiply by Zero | P/T base 0/0 | Aproximado |
+| Perfected Theory | P/T base 1/1 o 4/5 | Aproximado |
+| Jace's Machinations | Empodera Jace | Stub |
+| Overwrite the Multiverse | Exilia criaturas, empodera Jace | Stub |
+
+Ramas stub restantes (sin efecto real, solo `did=true`): Brazen Bluff, Dominion Infiltration, Infinite Diversity, Mirror Universe Intrusion, Choreographed Sparks, End of the Hunt, Flashback, Improvisation Capstone, Pigment Wrangler, Mirrorform, Morningtide's Light, Winnowing, Avatar's Wrath, Crashing Wave, Destined Confrontation, Earthbending Lesson, Fatal Fissure, Foggy Swamp Visions, Redirect Lightning, Rockalanche, Secret of Bloodbending, Solstice Revelations, Sozin's Comet, Hide on the Ceiling, Terminal Velocity, Memories Returning, Stolen Uniform, Vincent's Limit Break, New Way Forward, United Battlefront, Ancient Vendetta, Full Throttle, Blasphemous Edict, Undying Malice, Break Down the Door (siguen pendientes). También quedan fuera: contadores con X, Syncopate con X real, copias que eligen otro objetivo, habilidades activadas caso por caso.
+
+Añadidas en este lote: Mystical Teachings (busca instantáneo/flash), Offer Immortality (toque mortal + indestructible), Overrun (+3/+3 y arrollar), Preposterous Proportions (+10/+10 y vigilancia), Self-Reflection (copia), Time Stop (ya estaba), Tribute to Hunger (sacrifica criatura, gana vida), Undying Malice (stub), Break Down the Door (stub), Cathartic Parting (baraja 4 del cementerio), Electroduplicate (ya estaba), Exsanguinate (ya estaba), Genesis Wave (ya estaba), Kindle the Inner Flame (ya estaba), Soul Immolation (ya estaba), Pain 101 (ya estaba), Call Damage Control (ya estaba), Choreographed Sparks (ya estaba), Strength of Will (ya estaba).
+
+Añadidas en este lote: Biogenic Upgrade (+3 contadores), Blasphemous Edict (stub), Bulk Up (dobra poder), Circuitous Route (busca 2 tierras), Claws Out (+2/+2 a todos), Divine Resilience (indestructible), Electroduplicate (copia con prisa), Exsanguinate (ya estaba), Finale of Revelation (roba X), Genesis Wave (ya estaba), Grow from the Ashes (busca tierra), Harmless Offering (cede control), Make a Stand (+1/+0 e indestructible), Exsanguinate (ya estaba), Kindle the Inner Flame (ya estaba), Soul Immolation (ya estaba), Pain 101 (ya estaba), Call Damage Control (ya estaba), Choreographed Sparks (ya estaba).
+
+Añadidas en este lote: New Way Forward (stub), Rakshasa's Bargain (roba 2), Sagu Wildling (busca tierra básica), Scavenger Regent (-2/-2 a no dragones), Strategic Betrayal (exilia criatura + cementerio), United Battlefront (stub), Ancient Vendetta (stub), Full Throttle (stub), Intimidation Tactics (exilia carta de la mano), Pedal to the Metal (+X/+0 y toque mortal), Road Rage (daño X), Stock Up (roba 2), Trade the Helm (intercambia control), Strength of Will (ya estaba), Kindle the Inner Flame (ya estaba), Soul Immolation (ya estaba), Pain 101 (ya estaba), Call Damage Control (ya estaba), Choreographed Sparks (ya estaba).
+
+Añadidas en este lote: Auron's Inspiration (pump +2/+0), Commune with Beavers (roba 1), From Father to Son (busca Vehicle), Memories Returning (stub), Opera Love Song (pump), Overkill (-0/-9999), Reach the Horizon (busca 2 tierras), Relm's Sketching (copia), Self-Destruct (auto-daño), Slash of Light (daño), Stolen Uniform (stub), Vincent's Limit Break (stub), Alesha's Legacy (toque mortal + indestructible), Bloomvine Regent (busca Forest), Strength of Will (ya estaba), Kindle the Inner Flame (ya estaba), Soul Immolation (ya estaba), Pain 101 (ya estaba), Call Damage Control (ya estaba).
+
+Añadidas en este lote: Solstice Revelations (stub), Sozin's Comet (stub), Heroes' Hangout (pump + toque mortal), Hide on the Ceiling (stub), Sandman's Quicksand (-2/-2 a todos), Secret Identity (3/4 héroe con vuela y vigilancia), Strength of Will (indestructible), The Spot's Portal (a biblioteca), Beyond the Quiet (exilia criaturas), Close Encounter (daño), Cut Propulsion (auto-daño doble si vuela), Devastating Onslaught (copia X tokens), Focus Fire (daño X), Systems Override (gana control), Terminal Velocity (stub), Kindle the Inner Flame (ya estaba), Soul Immolation (ya estaba), Pain 101 (ya estaba), Call Damage Control (ya estaba).
+
+Añadidas en este lote: Combustion Technique (daño 2+lecciones), Crashing Wave (stub), Destined Confrontation (stub), Earthbending Lesson (stub), Elemental Teachings (busca 2 tierras), Ember Island Production (copia 4/4 o 2/2), Enter the Avatar State (vuela, toque mortal, vínculo vital, antimaleficio), Fatal Fissure (stub), Foggy Swamp Visions (stub), How to Start a Riot (menaza + pump), Redirect Lightning (stub), Rockalanche (stub), Secret of Bloodbending (stub), Seismic Sense (roba 1), Shared Roots (busca tierra básica), Kindle the Inner Flame (ya estaba), Soul Immolation (ya estaba), Pain 101 (ya estaba), Call Damage Control (ya estaba).
+
+Añadidas en este lote: Burning Curiosity (exilia 2-3, jugables), Celestial Reunion (busca criatura mv X), Darkness Descends (-1/-1 a todos), Dream Harvest (exilia hasta mv 5), End-Blaze Epiphany (daño X), Kindle the Inner Flame (copia con prisa), Mirrorform (stub), Morningtide's Light (stub), Nameless Inversion (+3/-3, pierde tipos), Perfect Intimidation (exilia 2 de la mano), Run Away Together (rebota 2), Soul Immolation (daño X), Spry and Mighty (roba + pump), Temporal Cleansing (a biblioteca), Winnowing (stub), Accumulate Wisdom (roba 1), Avatar's Wrath (stub), Pain 101 (ya estaba), Call Damage Control (ya estaba).
+
+Añadidas en este lote: Planar Engineering (sacrifica 2 tierras, busca 4 básicas), Rabid Attack (+1/+0 y roba al morir), Root Manipulation (+2/+2, menace, gana vida al atacar), Sanar (busca instantáneo/conjuro), Skycoach Conductor (stub), Spiritcall Enthusiast (+2/+2 a 1-2), Studious First-Year (busca tierra básica), Suspend Aggression (exilia permanente + carta superior), Together as One (roba X, daña X, gana X vidas), Zimone's Experiment (revela 5, roba criaturas, tierras al campo), Broadcast Takeover (gana control de artefactos), Cowabunga! (roba 1), Michelangelo's Technique (roba 2 criaturas), New Generation's Technique (busca 2 tierras básicas), Pain 101 (toque mortal + regresa al morir), Turtles Forever (roba 2), Appeal to Eirdu (+2/+1 a 1-2), Blight Rot (4 contadores -1/-1).
+
+Añadidas en este lote: Blazing Firesinger (stub), Choreographed Sparks (stub), Dina's Guidance (busca criatura), Echocasting Symposium (copia de criatura), Emeritus of Woe (busca carta), Encouraging Aviator (da volar), End of the Hunt (stub), Flashback (stub), Flow State (roba 1-2), Follow the Lumarets (roba 1), Fractalize (P/T = X+1), Grave Researcher (reanima), Improvisation Capstone (stub), Infirmary Healer (gana vida), Mathemagics (roba 1), Mind into Matter (roba X), Molten Note (daño + desgirar), Pigment Wrangler (stub), Team Tactics (doble impacto + arrollar con teamwork), Call Damage Control (regex, modal).
+
+Añadidas en este lote: Brazen Bluff (stub), Dominion Infiltration (stub), Mirror Universe Intrusion (copia con menace), Settle the Wreckage (exilia atacantes, roba tierras), Supper for Spiders (stub), The Arkenstone (busca criatura legendaria), Velvetwing Butterflies (gira 1-2), Call Damage Control (devuelve 2 del cementerio), Earth's Mightiest Heroes (revela 8, roba criaturas), Evil's Thrall (gana control), Hex Magic (exilia mano, roba igual), Multiversal Incursion (copia criaturas no ficha), Punishing Punch (daño doble de fuerza), Team Tactics (stub), Trickster's Stratagem (a segunda de la biblioteca), Vision Quest (roba 1), Worlds Within Worlds (stub), Archaic's Agony (daño X), Branching Timeline (regex ajustado), Deep Space Scan (regex ajustado).
+
+Añadidas en este lote: Flourishing Grapple (daño + quita habilidades), Pyre Rhymer (stub), Rise of the Deathbringer (roba N = mayor fuerza, pierde N vidas, o -3/-3 a todos), Beorn (roba 1), Bilbo (stub), Bofur (hexproof + indestructible), Gandalf (exilia 2 boca abajo), Great Ugly-Looking Goblin (amass Goblins 2), Inside Information (exilia X del rival, jugables), Carnivorous Cultivator (tierra a cementerio), Loyal Tutor (planeswalker a cima), Lake-town Mariners (stub), Quarrel (daño = fuerza), Riddles in the Dark (roba 4).
+
+## 0. Lote 1 del resto (20/12/2026): aproximaciones conscientes
+
+Capa `js/rules_rest1.js` y selector `js/rules_select.js`. Mecánicas cerradas en `tools/forge_gap.mjs`: Devoid, Skulk, Decayed, Celebration, Ascend, Enrage, Mobilize, Start your engines/max speed, Saddle, Teamwork, Delve y Station (34 huecos y 427 cartas restantes; War of the Worlds sigue en 0).
+
+| Mecánica | Qué hace Herald | Límite conocido |
+|---|---|---|
+| Devoid | Fuerza `colors = []` y conserva `ci` (identidad de color) | Depende de que los efectos de color lean `colors`; los textos de cartas son de Scryfall |
+| Skulk | `canItBlock`, `aiBlocks` y `resolveCombat` rechazan bloqueadores de mayor poder | Poder calculado con `pwOf` (incluye bonus y contadores) |
+| Decayed | No puede bloquear; se sacrifica al terminar el combate si atacó | El sacrificio no dispara «whenever a creature dies» por sí solo |
+| Celebration | Cuenta no tierras que entraron este turno; `condOk`; bonus estático y disparos sencillos de ataque/entrada/fin de paso | Disparos complejos o de reemplazo se resuelven con el texto genérico de la capa |
+| Ascend | Bendición con 10+ permanentes al resolver; persiste; `condOk` y bloqueo de habilidades condicionadas | No comprueba la bendición en cada evento fuera de Ascend |
+| Enrage | Daño por diferencia de `dmg` en hechizos/combate y gancho en `RULES.dealDamage`; efectos frecuentes (contadores, daño, tokens, copia, exiliar hasta salir, buscar básica…) | Exige que la criatura siga viva tras el daño; objetivos y «additional combat phase» (Hulk) son heurísticos/parciales; el destierro temporal vuelve solo si la capa lo repinta |
+| Mobilize | Crea N fichas 1/1 rojas Warrior giradas y atacando; `Mobilize X` cuenta criaturas en el cementerio; entran en el combate y se sacrifican vía `END_TURN_HOOKS` | El sacrificio ocurre al empezar el turno siguiente (no hay paso final exacto en el puente); Zurgo protection se reconoce por texto |
+| Start your engines / max speed | Velocidad 0→4; empieza en 1; sube una vez por turno propio si el rival pierde vida; insignia en la cabecera; estáticos, disparos y habilidades «Max speed» solo a 4 | La IA no muestra la insignia si no se repinta; habilidades de maná de Max speed se resuelven por el motor base |
+| Saddle | Botón y selector multiselección con poder total ≥ N; ensillado hasta fin de turno; disparos «attacks while saddled» | La IA no activa Saddle por sí sola; el botón solo aparece en el campo humano |
+| Teamwork | Selector opcional con poder total ≥ N; gira criaturas; dispara «becomes tapped to pay a teamwork cost»; reescribe choose one/both e «instead» | Frases «instead» irregulares (contrahechizo condicional, daño «instead») pueden quedar como aproximación textual |
+| Delve | Selector de cementerio o elección automática de la IA; descuenta {1} por carta con `costOf`; Teval concede delve a hechizos propios | Soulflayer copia palabras clave solo por texto; lanzar desde otros sitios que no sean `playFromHand` no pregunta |
+| Station | Botón y selector de otra criatura para girar; contadores de carga = poder; umbrales N+ activan texto/palabras clave y convierten en criatura artefacto; bloqueo de habilidades inactivas | La IA no activa Station por sí sola; disparos de umbral se apoyan en el texto activo del motor; no baja contadores (nunca se quitan) |
+| Selector web | `window.SELECT.open` con búsqueda, chips de tipo/lado, filtros propios, multiselección, totales, validación y botón de elección automática | Solo se abre para el jugador humano; con piloto automático o IA se elige sin ventana |
+
 ## 1. What the engine has today
 
 Load order: core `<script>` blocks in `index.html`, then `js/rules_more.js`, `js/saga_pw.js`, `js/forge_compat.js`, the inline `stack-layer` (30131), inline `aura-rules` (31591), `js/rules_core.js`, and last `js/herald_rules_fix.js`.
@@ -32,7 +194,7 @@ Priority 1 = a normal game hits it. Priority 2 = a legal card does nothing. Prio
 | 4 | +1/+1 counters and temporary pumps shared `a`/`b`. Fixed: counters live in `ctr`/`mctr` (`addCtr`), so proliferate and adapt ignore a pump, and a counter survives the end-of-turn cleanup. | `index.html` `addCtr`, `pwOf` | 1 |
 | 5 | Several attackers split damage between different planeswalkers: each attacker keeps its own `_atkPw` target and `resolveCombat` groups the attack by target. | `adv-rules-2` layer | 1 |
 | 6 | Replacement effects: **hecho** en `js/rules_replace.js` (prevención estática, daño doble, vida doble, robo doble); las prevenciones de la carta que se resuelve ya estaban en `js/rules_core.js`. Still missing: continuous-effect layers (type change, control change). `gain control` has 3 references. | `tests/rules.mjs` | 1 |
-| 7 | Energy `{E}` — **hecho** en `js/rules_sets.js` y `js/rules_core.js`: «you get {E}» suma contadores y una habilidad con coste `{E}` se ofrece y se cobra. Falta enseñar el total en el panel del jugador. | prueba en `tests/rules.mjs` | 2 |
+| 7 | Energy `{E}` — **hecho** en `js/rules_sets.js` y `js/rules_core.js`: «you get {E}» suma contadores y una habilidad con coste `{E}` se ofrece y se cobra. Hecho: el total de energía sale junto al maná del panel (`manaSummary`). | prueba en `tests/rules.mjs` | 2 |
 | 8 | Dungeons, venture and initiative (AFR) | 0 references | 2 |
 | 9 | Mutate (IKO) — **hecho** en `js/rules_sets3.js`: coste de mutar, fusión de las dos cartas y «whenever this creature mutates» con X. Aproximación: la carta de mutar va siempre encima y la elección es automática. | `tests/rules.mjs` | 2 |
 | 10 | Daybound / nightbound (MID, VOW) — **hecho** en `js/rules_more.js`: el turno sin hechizos pasa a día y con dos o más a noche, y cada permanente con daybound o nightbound gira a su cara. Aproximación: el recuento de hechizos se reinicia al empezar el turno, no al final. | `isDayNight`, `applyNightState`, `G._spellCount` | 2 |
@@ -143,7 +305,7 @@ All premier sets from 2015 onward are legal in Herald (`data/herald_sets.js`), s
 
 **Hecho el 10/12/2026, tanda de prototipo y reconfigure** (`js/rules_proto.js`, versión `rules-proto 1`, 267 pruebas en verde): Prototype y Reconfigure. Prototype pone un botón «⧉» en la mano: paga el coste de prototipo y el permanente entra con la fuerza y la resistencia de prototipo (conserva tipos y habilidades); el clic normal sigue lanzando por el coste completo. Reconfigure pone un botón «⚙» en tu artefacto criatura: paga el coste y lo anexa a una criatura tuya (la eliges con el selector) o lo suelta; mientras está anexado su carta pasa a no criatura y con la palabra equipo, así que `bonusOf` y `grantedKw` del motor ya le dan el bono y las palabras clave. Aproximaciones: el color de prototipo no cambia nada y el valor de maná sigue siendo el impreso; Reconfigure solo a velocidad de conjuro y solo para el jugador humano; al perder la criatura anexada el artefacto vuelve a ser criatura en el siguiente repintado. En el mismo cambio se corrigió `js/rules_activate.js`: usaba `manaCost`, que no es global en el motor, así que Channel y Unearth cobraban 0; ahora el coste se lee con `costOf`.
 
-**Siguiente, sin empezar**: las capas de efectos continuos (cambio de tipo y de control), la segunda mitad de la fase 4.
+**Hecho el 20/12/2026**: las capas de efectos continuos (cambio de tipo y de control) en `js/rules_continuous.js`, con el total de energía en el panel. Ver la sección 0 de arriba.
 Order by how often the mechanic shows in a 40-card deck:
 1. Energy, toxic and oil counters, powerstone.
 2. Shield counters, plot, disguise and cloak.
@@ -221,6 +383,17 @@ Hecho el 11/12/2026: **Contadores con nombre propio** (`js/rules_counters.js`, 3
 
 La medida de huecos ya no usa `tools/rules_scan.mjs`: `node tools/rules_gap.mjs` mira el código que trata la mecánica (sonda) y no la palabra suelta, así que no da falsos OK. Con los contadores con nombre hechos no queda ningún hueco: 63 mecánicas con cartas, 63 con código, 0 cartas afectadas. La lista viva está en `PENDIENTES.md`.
 
+## 5. War of the Worlds (19/12/2026)
+
+`js/rules_wow.js` cierra los 6 huecos que quedaban en los 12 sets de War of the Worlds según `tools/forge_gap.mjs`: Changeling, Adamant, Forage, Valiant, reveal their hand y Conspire. Pruebas en `tests/rules.mjs` (8 nuevas). Aproximaciones:
+
+- **Changeling:** los tipos se recalculan al pintar y al resolver; el equipo que concede todos los tipos se detecta por texto («is all creature types»). Omni-Changeling copia la criatura con más fuerza/resistencia del campo. Nameless Inversion elige la criatura rival que pueda matar y, si no, la de más fuerza.
+- **Adamant:** el maná genérico pagado con una fuente de varios colores se anota con el primer color de la fuente; el contador de las criaturas entra en `playFromHand` y la cláusula se quita del texto para que no se aplique dos veces.
+- **Forage:** se hace siempre que se puede (no pregunta); primero se exilian tres cartas del cementerio y solo se sacrifica una Comida si no hay tres cartas. Feed the Cycle paga el coste de forage antes de comprobar el maná. Osteomancer Adept (lanzar criaturas del cementerio forrajeando) y Thornvault Forager (habilidad de maná de dos colores) quedan sin resolver del todo.
+- **Valiant:** se dispara con el objetivo que elegiría el motor; no hay selector para elegir otro. Whiskervale Forerunner pone la criatura al campo si es tu turno (si no, a la mano) y elige la de más valor de maná de 3 o menos.
+- **Reveal hand:** Thought-Stalker Warlock usa la marca de vida del inicio del turno (`G._lifeMark`); Atemsis cuenta valores de maná de la mano y pone la vida del rival a 0. No hay revelado visual de la mano.
+- **Conspire:** la copia usa los mismos objetivos y se resuelve justo después del hechizo original. No se resuelven Celestial Reunion ni el coste «Behold» del flashback de Kindle the Inner Flame.
+
 ## 6. Risks
-- The card text parser is regex based. New rules can pass the tests and still fail on unusual wording. Every phase needs one real card check.
+- The card text parser is regex based. New rules can pass the tests and still fail on unusual wording. Every phase needs one real card check. Forge does not parse oracle text at runtime: it reads declarative card scripts in `res/cardsfolder` (`K:`, `A:`, `T:`, `S:`, `R:`, `SVar:`) interpreted by `AbilityFactory`, `Keyword`, `TriggerHandler` and `StaticAbility`. `Oracle:` is display text only. There is no reusable natural-language parser in Forge to copy. Herald keeps regex layers and can use Forge scripts as reference or import them later. Measure parser coverage with `node tools/text_parser_audit.mjs` (central `applySpell` only; layers are separate). Latest run: 2674/3615 cards with an action (74.0 %), 0 failures in 2866 expected actions across 11 families (token, draw, discard, destroy, counter, damage, bounce, life gain, mill, +1/+1 counters, scry). 941 cards have no action in the central parser: library searches, X spells, layer effects and other text outside the central parser scope. Options: `--list`, `--noaction`, `--card <name>`, `--cards N`.
 - The format allows every premier set, so the list of mechanics grows with each new set. Plan a short review after each new release.

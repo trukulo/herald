@@ -1,0 +1,23 @@
+/* Herald v22 · capa cinematográfica. Solo presentación; las animaciones las lanza js/board_cinematic_v21.js con WAAPI. */
+#heraldCineFX{position:fixed;inset:0;z-index:100500;pointer-events:none;overflow:hidden;perspective:1000px;contain:layout paint}
+/* carta real oculta mientras su copia vuela o embiste (el JS siempre la restaura) */
+#jTable .bcard.hc-pending{opacity:0!important}
+
+.hc-flight{position:fixed;transform-style:preserve-3d;will-change:transform;border-radius:9px;box-shadow:0 22px 50px #000a,0 0 22px color-mix(in srgb,var(--hc-a),transparent 35%)}
+.hc-face{position:absolute;inset:0;border-radius:inherit;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;text-align:center;color:#fff;font:800 12px/1.1 system-ui,sans-serif;background:linear-gradient(145deg,#293847,#101820);box-shadow:inset 0 0 0 1px #fff7,inset 0 0 18px #0008}
+.hc-face img{width:100%;height:100%;object-fit:cover;display:block}
+.hc-back{transform:rotateY(180deg);background:center/cover no-repeat linear-gradient(160deg,#243244,#0b1118)}
+
+.hc-shadow{position:fixed;height:14px;border-radius:50%;background:radial-gradient(ellipse,#000c 0,#0000 70%);will-change:transform,opacity}
+.hc-orb{position:fixed;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--hc-a) 30%,var(--hc-b) 55%,transparent 72%);box-shadow:0 0 22px var(--hc-a),0 0 44px var(--hc-b);will-change:transform,opacity}
+.hc-flash{position:fixed;inset:0;mix-blend-mode:screen;will-change:opacity}
+
+/* impacto reutilizable: contenedor sin tamaño; núcleo, anillos y chispas centrados en él */
+.hc-burst{position:fixed;width:0;height:0}
+.hc-core,.hc-ring,.hc-spark{position:absolute;left:0;top:0;display:block}
+.hc-core{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--hc-a) 28%,var(--hc-b) 55%,transparent 74%);box-shadow:0 0 14px var(--hc-a)}
+.hc-ring{width:18px;height:18px;border-radius:50%;border:2px solid var(--hc-a);box-sizing:border-box}
+.hc-ring+.hc-ring{border-color:var(--hc-b)}
+.hc-spark{width:5px;height:5px;border-radius:50%;background:var(--hc-c);box-shadow:0 0 8px var(--hc-a),0 0 16px var(--hc-b)}
+
+@media (prefers-reduced-motion:reduce){#heraldCineFX{display:none!important}#jTable .bcard.hc-pending{opacity:1!important}}

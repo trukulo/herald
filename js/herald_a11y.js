@@ -137,12 +137,29 @@
     });
   }
 
-  var pending = false;
+  var pending = false, lastSweep = 0;
   function sweep() {
-    pending = false;
+    pending = false; lastSweep = Date.now();
     skipLink(); nav(); dialogs(); labels(); cards(); toasts(); watchLife(); manageFocus();
   }
-  function schedule() { if (pending) return; pending = true; (window.requestAnimationFrame || setTimeout)(sweep, 16); }
+  /* v23 (rendimiento): durante una partida las animaciones añaden y quitan nodos y clases sin parar; el
+     barrido (varios querySelectorAll sobre toda la página) iba en cada frame. Ahora se ignoran los
+     cambios de las capas de efectos y, jugando, se espacia a un barrido cada 350 ms como mucho. */
+  function noisy(r) {
+    var t = r.target;
+    if (!t || t.nodeType !== 1) return false;
+    if (t.id === 'heraldCineFX' || (t.closest && t.closest('#heraldCineFX'))) return true;
+    /* cambios de clase de una carta (inclinación, hover, girada, entrada…): no afectan a nada de lo que barre esto */
+    if (r.type === 'attributes' && t.classList && (t.classList.contains('bcard') || t.classList.contains('hcard'))) return true;
+    return false;
+  }
+  function schedule(recs) {
+    if (pending) return;
+    if (recs && recs.length && recs.every(noisy)) return;
+    pending = true;
+    var wait = (document.body.classList.contains('playing')) ? Math.max(16, 350 - (Date.now() - lastSweep)) : 16;
+    setTimeout(function () { (window.requestAnimationFrame || setTimeout)(sweep, 0); }, wait);
+  }
   new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
   /* cambios de clase (pestaña activa, ventana abierta) no añaden nodos: se vigilan aparte y solo esos atributos */
   new MutationObserver(schedule).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });

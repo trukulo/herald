@@ -53,6 +53,26 @@ def read_youtube_txt(video_path):
     return {"title": title, "description": description}, tags
 
 
+def read_meta_file(path):
+    """Lee TITLE (main), DESCRIPTION y TAGS de un archivo youtube.txt dado."""
+    lines = open(path, encoding="utf-8").read().replace("\r\n", "\n").split("\n")
+    sections = {}
+    cur = None
+    for ln in lines:
+        s = ln.strip()
+        if s in ("TITLE (main)", "TITLE (alternatives)", "DESCRIPTION", "TAGS"):
+            cur = s
+            sections[cur] = []
+        elif cur is not None:
+            sections[cur].append(ln)
+    body = [x for x in sections.get("TITLE (main)", []) if x.strip()]
+    title = body[0].strip() if body else ""
+    desc = "\n".join(sections.get("DESCRIPTION", [])).strip()
+    tags_raw = " ".join(sections.get("TAGS", [])).strip()
+    tags = [t.strip() for t in tags_raw.split(",") if t.strip()]
+    return {"title": title, "description": desc}, tags
+
+
 def open_context(pw, headless=False):
     os.makedirs(PROFILE, exist_ok=True)
     args = ["--start-maximized", "--disable-blink-features=AutomationControlled"]
@@ -168,44 +188,64 @@ def _fill_input(page, selectors, value, desc):
 
 
 def set_schedule(page, schedule):
-    """schedule: 'YYYY-MM-DD HH:MM' en la zona horaria local del canal."""
+    """schedule: 'YYYY-MM-DD HH:MM' en la zona horaria local del canal.
+
+    Sirve para el dialogo de subida y para la pestana de edicion de un video.
+    El calendario solo pinta unos pocos meses; si el mes objetivo no esta,
+    se pulsa 'mes siguiente' hasta que aparezca.
+    """
     import datetime
     dt = datetime.datetime.strptime(schedule, "%Y-%m-%d %H:%M")
     months = ["ene", "feb", "mar", "abr", "may", "jun",
               "jul", "ago", "sep", "oct", "nov", "dic"]
     mon = months[dt.month - 1]
-    # Expandir la seccion Programar.
-    page.locator('#second-container-expand-button').first.click(timeout=8000)
-    time.sleep(2)
-    # Abrir el calendario y elegir el dia del mes correcto.
-    page.locator('#datepicker-trigger').first.click(timeout=8000)
+    needle = ("%s %d" % (mon, dt.year)).lower()
+    # Expandir la seccion Programar (solo en el dialogo de subida).
+    try:
+        exp = page.locator('#second-container-expand-button').first
+        if exp.count() and exp.is_visible(timeout=1500):
+            exp.click(timeout=8000)
+            time.sleep(2)
+    except Exception:
+        pass
+    # Abrir el calendario y avanzar hasta el mes correcto.
+    page.locator('#datepicker-trigger:visible').first.click(timeout=8000)
     time.sleep(1.5)
-    clicked = page.evaluate(
-        """([mon, year, day]) => {
-            const labels = Array.from(document.querySelectorAll('.calendar-month-label'));
-            const needle = (mon + ' ' + year).toLowerCase();
-            const lab = labels.find(l => l.innerText.trim().toLowerCase() === needle);
-            if (!lab) return {ok:false, why:'month not found', labels: labels.map(l=>l.innerText.trim())};
-            const box = lab.parentElement;
-            const days = Array.from(box.querySelectorAll('.calendar-day'));
-            const d = days.find(x => x.innerText.trim() === String(day) && !x.classList.contains('disabled') && !x.classList.contains('invisible'));
-            if (!d) return {ok:false, why:'day not found'};
-            d.click();
-            return {ok:true};
-        }""",
-        [mon, dt.year, dt.day],
-    )
+    clicked = {"ok": False}
+    for _ in range(24):
+        clicked = page.evaluate(
+            """([needle, day]) => {
+                const labels = Array.from(document.querySelectorAll('.calendar-month-label'))
+                    .filter(l => l.getBoundingClientRect().width > 0);
+                const lab = labels.find(l => l.innerText.trim().toLowerCase() === needle);
+                if (!lab) return {ok:false, why:'month not found'};
+                const box = lab.parentElement;
+                const days = Array.from(box.querySelectorAll('.calendar-day'));
+                const d = days.find(x => x.innerText.trim() === String(day) && !x.classList.contains('disabled') && !x.classList.contains('invisible'));
+                if (!d) return {ok:false, why:'day not found', day: day};
+                d.click();
+                return {ok:true};
+            }""",
+            [needle, dt.day],
+        )
+        if clicked.get("ok") or clicked.get("why") != "month not found":
+            break
+        nxt = page.locator('#next-month:visible')
+        if nxt.count() == 0:
+            break
+        nxt.first.click()
+        time.sleep(1.0)
     if not clicked.get("ok"):
-        raise RuntimeError("No se pudo elegir la fecha en el calendario: %s" % clicked)
+        raise RuntimeError("No se pudo elegir la fecha %s en el calendario: %s" % (schedule, clicked))
     time.sleep(1.2)
     # Hora: escribir y elegir la opcion exacta de la lista.
     time_label = "%d:%02d" % (dt.hour, dt.minute)
-    ti = page.locator('#time-of-day-container input').first
+    ti = page.locator('#time-of-day-container input:visible').first
     ti.click(timeout=5000)
     ti.fill(time_label)
     time.sleep(1)
     picked = False
-    items = page.locator('tp-yt-paper-item')
+    items = page.locator('tp-yt-paper-item:visible')
     for i in range(items.count()):
         try:
             el = items.nth(i)
@@ -218,7 +258,8 @@ def set_schedule(page, schedule):
     if not picked:
         raise RuntimeError("No se encontro la hora %s en la lista" % time_label)
     time.sleep(1.2)
-    model = page.locator('ytcp-visibility-scheduler').first.evaluate("e => e.model")
+    sched = page.locator('ytcp-visibility-scheduler:visible').first
+    model = sched.evaluate("e => e.model")
     ok_date = (model.get("date", {}).get("year") == dt.year and
                model.get("date", {}).get("month") == dt.month - 1 and
                model.get("date", {}).get("day") == dt.day)
@@ -230,11 +271,12 @@ def set_schedule(page, schedule):
 
 def wait_upload_complete(page, timeout=1200):
     """Espera a que la subida termine. Devuelve (ok, url).
-    ok es True si aparece el texto de subida hecha O si el dialogo ya se cerro
-    (por ejemplo, cuando la programacion se guarda sola). La url se lee
+    ok es True si aparece el texto de subida hecha, si el dialogo ya se cerro
+    o si YouTube confirma que el video queda programado. La url se lee
     durante la espera, porque el dialogo puede desaparecer al terminar."""
     end = time.time() + timeout
     url = None
+    last_note = 0
     while time.time() < end:
         try:
             if url is None:
@@ -243,13 +285,20 @@ def wait_upload_complete(page, timeout=1200):
         except Exception:
             text = ""
         if re.search(r"Subida completada|Upload complete|Empezar[aá] a procesarse|"
-                     r"V[ií]deo subido|Video uploaded|Procesando|Processing", text, re.I):
+                     r"V[ií]deo subido|Video uploaded|Procesando|Processing|"
+                     r"Comprobaciones completadas|Checks complete|"
+                     r"Se ha programado|Se est[aá] procesando|se configurar[aá] como",
+                     text, re.I):
             return True, url
         try:
             if page.locator("ytcp-uploads-dialog").count() == 0:
                 return True, url
         except Exception:
             pass
+        if time.time() - last_note >= 20:
+            last_note = time.time()
+            tail = " ".join(text.split())[-200:]
+            print("  ... esperando: %s" % tail, flush=True)
         time.sleep(3)
     return False, url
 
@@ -404,6 +453,13 @@ def upload(args):
         print("Subiendo... esperando a que termine la subida.", flush=True)
         done, url = wait_upload_complete(page, timeout=min(args.timeout, 1200))
         print("Subida terminada: %s" % done, flush=True)
+        if not done:
+            print("AVISO: la subida no se confirmo a tiempo; no se guarda en el historial.", flush=True)
+            try:
+                ctx.close()
+            except Exception:
+                pass
+            return 3
         if url is None:
             url = find_video_url(page)
         # Si el dialogo ya se cerro (la programacion quedo guardada), no hay
@@ -415,6 +471,7 @@ def upload(args):
             visible = False
         if visible:
             btn.click(timeout=15000)
+            print("Boton de confirmar pulsado.", flush=True)
         else:
             print("El dialogo ya estaba cerrado; no hace falta pulsar el boton.", flush=True)
         time.sleep(5)
@@ -439,6 +496,167 @@ def upload(args):
         return 0 if url else 2
 
 
+def edit(args):
+    """Cambia titulo/descripcion y programa (o no) un video ya subido."""
+    m = re.search(r"(?:youtu\.be/|[?&]v=)([\w-]{11})", args.video)
+    vid = m.group(1) if m else args.video.strip()
+    meta, file_tags = ({}, [])
+    if args.meta:
+        meta, file_tags = read_meta_file(args.meta)
+    title = args.title or meta.get("title")
+    if args.description_file:
+        description = open(args.description_file, encoding="utf-8").read()
+    elif args.description is not None:
+        description = args.description
+    else:
+        description = meta.get("description", "")
+    if not title and not description and not args.schedule:
+        sys.exit("Nada que cambiar: da --meta, --title, --description o --schedule")
+
+    with sync_playwright() as pw:
+        ctx = open_context(pw, headless=args.headless)
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.set_default_timeout(30000)
+        page.goto("https://studio.youtube.com/video/%s/edit" % vid,
+                  wait_until="domcontentloaded", timeout=120000)
+        ensure_studio(page)
+        time.sleep(5)
+        if "accounts.google.com" in page.url:
+            ctx.close()
+            sys.exit("No hay sesion de YouTube. Ejecuta primero: python tools/youtube_browser.py login")
+        print("Abriendo editor de", vid, flush=True)
+        if title:
+            el = page.locator('#title-textarea #textbox').first
+            el.wait_for(state="visible", timeout=30000)
+            el.click()
+            page.keyboard.press("Control+A")
+            el.fill(title[:100])
+            page.keyboard.press("Tab")
+            time.sleep(0.8)
+            print("Titulo puesto:", title, flush=True)
+        if description:
+            el = page.locator('#description-textarea #textbox').first
+            el.wait_for(state="visible", timeout=30000)
+            el.click()
+            page.keyboard.press("Control+A")
+            el.fill(description[:5000])
+            page.keyboard.press("Tab")
+            time.sleep(0.8)
+            print("Descripcion puesta (%d caracteres)" % len(description[:5000]), flush=True)
+        if args.schedule:
+            page.locator("text=Visibilidad").first.click(timeout=10000)
+            time.sleep(2)
+            page.get_by_text("Programar", exact=True).first.click(timeout=8000)
+            time.sleep(2)
+            set_schedule(page, args.schedule)
+            done = page.locator('ytcp-button:visible:has-text("Hecho")').first
+            if done.count():
+                done.click(timeout=8000)
+                time.sleep(2)
+        print("Guardando...", flush=True)
+        page.locator('#save').first.click(timeout=15000)
+        ok = False
+        for _ in range(30):
+            time.sleep(1.5)
+            try:
+                body = page.locator("body").inner_text()
+            except Exception:
+                body = ""
+            if re.search(r"Cambios guardados|Se han guardado|V[ií]deo (?:actualizado|guardado)|"
+                         r"Changes saved|Video updated|Saved", body, re.I):
+                ok = True
+                break
+        print("Guardado:", ok, flush=True)
+        time.sleep(2)
+        url = "https://youtu.be/%s" % vid
+        if args.schedule:
+            entry = {"video": args.video_file or url, "title": title or "", "url": url,
+                     "privacy": "public", "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                     "scheduled": args.schedule + " Europe/Madrid"}
+            with open(os.path.join(HERE, "youtube_uploads.jsonl"), "a", encoding="utf-8") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        ctx.close()
+        return 0 if ok else 2
+
+
+def resume_draft(args):
+    """Completa un borrador ya subido: elige Programar y guarda la fecha."""
+    raw = args.video_id.split("udvid=")[-1] if "udvid=" in args.video_id else args.video_id
+    m = re.search(r"([\w-]{11})", raw)
+    vid = m.group(1) if m else raw.strip()
+    with sync_playwright() as pw:
+        ctx = open_context(pw, headless=args.headless)
+        page = ctx.pages[0] if ctx.pages else ctx.new_page()
+        page.set_default_timeout(30000)
+        page.goto(STUDIO, wait_until="domcontentloaded", timeout=120000)
+        ensure_studio(page)
+        time.sleep(4)
+        if not is_logged_in(page):
+            ctx.close()
+            sys.exit("No hay sesion de YouTube. Ejecuta primero: python tools/youtube_browser.py login")
+        page.locator('a[href$="/videos/upload"]').first.click(timeout=15000)
+        time.sleep(4)
+        ch = re.search(r"/channel/([\w-]+)/", page.url)
+        if not ch:
+            ctx.close()
+            sys.exit("No se pudo leer el canal: " + page.url)
+        url = ("https://studio.youtube.com/channel/%s/videos/upload?d=ud&udvid=%s"
+               % (ch.group(1), vid))
+        page.goto(url, wait_until="domcontentloaded", timeout=120000)
+        ensure_studio(page)
+        page.locator('#title-textarea #textbox').first.wait_for(state="visible", timeout=120000)
+        print("Borrador abierto:", vid, flush=True)
+        for step in range(8):
+            try:
+                if page.locator('#privacy-radios').first.is_visible(timeout=1000):
+                    break
+            except Exception:
+                pass
+            nxt = page.locator('#next-button').first
+            nxt.wait_for(state="visible", timeout=15000)
+            for _ in range(90):
+                if nxt.is_enabled():
+                    break
+                time.sleep(1)
+            print("Paso", step + 1, "-> Siguiente", flush=True)
+            nxt.click(timeout=15000)
+            time.sleep(2)
+        page.locator('#privacy-radios').first.wait_for(state="visible", timeout=10000)
+        set_schedule(page, args.schedule)
+        done, _url = wait_upload_complete(page, timeout=120)
+        time.sleep(2)
+        btn = page.locator('#done-button').first
+        clicked = False
+        try:
+            if btn.count() > 0 and btn.is_visible(timeout=3000) and btn.is_enabled(timeout=1000):
+                btn.click(timeout=15000)
+                clicked = True
+        except Exception:
+            pass
+        print("Boton Programar pulsado:", clicked, flush=True)
+        ok = False
+        for _ in range(20):
+            time.sleep(1.5)
+            try:
+                body = page.locator("body").inner_text()
+            except Exception:
+                body = ""
+            if re.search(r"Se ha programado|se configurar[aá] como|programado para", body, re.I):
+                ok = True
+                break
+        print("Programado:", ok, flush=True)
+        print("URL: https://youtu.be/%s" % vid)
+        entry = {"video": args.video_file or ("https://youtu.be/%s" % vid),
+                 "title": "", "url": "https://youtu.be/%s" % vid,
+                 "privacy": "public", "at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                 "scheduled": args.schedule + " Europe/Madrid"}
+        with open(os.path.join(HERE, "youtube_uploads.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        time.sleep(2)
+        ctx.close()
+        return 0 if ok else 2
+
+
 def main():
     ap = argparse.ArgumentParser(description="Sube videos a YouTube Studio con Chrome.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -455,9 +673,27 @@ def main():
     up.add_argument("--meta", help="Archivo youtube.txt con TITLE, DESCRIPTION y TAGS")
     up.add_argument("--timeout", type=int, default=3600)
     up.add_argument("--headless", action="store_true", help="Sin ventana de Chrome")
+    ed = sub.add_parser("edit", help="Cambiar titulo/descripcion o programar un video ya subido")
+    ed.add_argument("video", help="ID del video o URL")
+    ed.add_argument("--video-file", help="Ruta local del video (para el registro)")
+    ed.add_argument("--meta", help="Archivo youtube.txt con TITLE, DESCRIPTION y TAGS")
+    ed.add_argument("--title")
+    ed.add_argument("--description")
+    ed.add_argument("--description-file")
+    ed.add_argument("--schedule", help="Fecha y hora local del canal: YYYY-MM-DD HH:MM")
+    ed.add_argument("--headless", action="store_true", help="Sin ventana de Chrome")
+    rd = sub.add_parser("resume", help="Completar y programar un borrador ya subido")
+    rd.add_argument("video_id", help="ID del borrador (udvid=...) o enlace")
+    rd.add_argument("--video-file", help="Ruta local del video (para el registro)")
+    rd.add_argument("--schedule", required=True, help="Fecha y hora local del canal: YYYY-MM-DD HH:MM")
+    rd.add_argument("--headless", action="store_true", help="Sin ventana de Chrome")
     args = ap.parse_args()
     if args.cmd == "login":
         rc = login(args.timeout)
+    elif args.cmd == "edit":
+        rc = edit(args)
+    elif args.cmd == "resume":
+        rc = resume_draft(args)
     else:
         rc = upload(args)
     sys.exit(rc)

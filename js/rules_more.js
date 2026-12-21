@@ -407,8 +407,8 @@
     if (autoPilot()) {
       let k = opts.findIndex(o => o && !o.dis);
       if (k < 0) k = 0;
-      /* banco de partidas: se elige al instante */
-      if (window.__simFast) { box.remove(); try { cb(k); } catch (e) {} return box; }
+      /* banco de partidas o piloto automático: se elige al instante para no bloquear */
+      if (window.__simFast || (typeof G !== 'undefined' && G && G.auto)) { box.remove(); try { cb(k); } catch (e) {} return box; }
       const ab = box.querySelector('[data-i="' + k + '"]');
       if (ab) { ab.classList.add('ai'); ab.style.outline = '2px solid #e8cf91'; ab.style.outlineOffset = '2px'; }
       setTimeout(() => { if (box.parentNode) { box.remove(); cb(k); } }, 700);
@@ -618,9 +618,10 @@
 
   /* «si fue estimulado»: se queda o se va la frase entera */
   function stripKicked(text) {
-    return String(text || '').split('\n').map(line =>
-      line.replace(/(?:^|[.!?]\s+)(?:if (?:this spell|this creature|it) was kicked,)[^.!?]*[.!?]?/gi, ' ')
-    ).join('\n').replace(/\s{2,}/g, ' ').trim();
+    /* Se elimina la frase entera que contiene «was kicked»: la condición y su
+       consecuencia van juntas («When X enters, if it was kicked, do Y»). */
+    return String(text || '').replace(/[^.!?]*\bwas kicked\b[^.!?]*[.!?]?/gi, ' ')
+      .replace(/\s{2,}/g, ' ').trim();
   }
   function keepKicked(text) {
     return String(text || '').replace(/if (?:this spell|this creature|it) was kicked,\s*/gi, '').replace(/\binstead\b/gi, '');
@@ -1419,13 +1420,26 @@
     return true;
   }
 
+  function costToManaStr(co) {
+    if (!co) return '';
+    let s = '';
+    if (co.generic) s += '{' + co.generic + '}';
+    Object.keys(co.colors || {}).forEach(k => { for (let i = 0; i < (co.colors[k] || 0); i++) s += '{' + k + '}'; });
+    return s;
+  }
   function castingCall(P, idx, kickCost, extraCost) {
     const nm = (P.hand || [])[idx];
     if (!nm) return false;
     const card = cardOf2(nm);
-    const extra = mergeCosts(kickCost, extraCost);
-    EXTRA = extra ? { name: low(nm), cost: extra } : null;
+    /* el coste de estímulo se cobra de verdad: se suma al maná de la carta
+       mientras se lanza, como en offspring, para que no se dispare el efecto
+       sin pagar. El contemplar (behold) sigue por la vía EXTRA. */
+    EXTRA = extraCost ? { name: low(nm), cost: extraCost } : null;
     G._kicked = kickCost ? low(nm) : null;
+    const hadMana = card ? card.mana : null;
+    if (kickCost && card) {
+      card.mana = String(card.mana || '') + costToManaStr(kickCost);
+    }
     const spec = spectacleCost(card);
     const useSpec = !!(spec && spectacleOK(P));
     const specMana = useSpec ? (textOf(card).match(/spectacle ((?:\{[^}]+\})+)/i) || [])[1] || '' : '';
@@ -1433,6 +1447,7 @@
     try {
       r = withConvoke(P, card, () => playBase.apply(null, [P, idx, false]));
     } finally {
+      if (kickCost && card) card.mana = hadMana;
       EXTRA = null; G._kicked = null;
     }
     if (r) {
@@ -1979,6 +1994,39 @@
     renderBoard = function () {
       const r = rbBase.apply(this, arguments);
       paintMore();
+      return r;
+    };
+  }
+
+  /* Disparadores «whenever another [type] you control enters» que crean fichas
+     (Lathliss, etc.): se disparan para los demás permanentes cuando entra una
+     criatura que cumple el filtro. Solo fichas, para no duplicar capas ya
+     existentes (vida, Mentor, Alliance). */
+  if (typeof applyTrigger === 'function') {
+    const anotherEnterBase = applyTrigger;
+    applyTrigger = function (P, perm, kind) {
+      const r = anotherEnterBase.apply(this, arguments);
+      if (P && perm && kind === 'etb' && isCrea(perm)) {
+        (P.bf || []).forEach(src => {
+          if (!src || src === perm || !src.card) return;
+          const o = String(textOf(src.card) || '').replace(/\n/g, ' ');
+          o.split(/\.\s+/).forEach(sRaw => {
+            const s = sRaw.trim();
+            const m = s.match(/whenever another (nontoken )?([a-z ]+?) you control enters(?: the battlefield)?(?: under your control)?,?\s*(.+)$/i);
+            if (!m) return;
+            const needNontoken = !!m[1];
+            const typeFilter = String(m[2] || '').trim().toLowerCase();
+            const effect = String(m[3] || '').trim();
+            if (!effect || !/create [^.]* token/i.test(effect)) return;
+            if (needNontoken && perm.token) return;
+            if (typeFilter && typeFilter !== 'creature' && typeFilter !== 'creatures') {
+              const typeLine = String((perm.card && perm.card.type) || '').toLowerCase();
+              if (typeLine.indexOf(typeFilter) < 0) return;
+            }
+            try { applySpell(P, Object.assign({}, src.card, { oracle: effect }), nameOf(src), true, src); } catch (e) {}
+          });
+        });
+      }
       return r;
     };
   }

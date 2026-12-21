@@ -1,0 +1,92 @@
+/* Herald · pantalla «Jugar» ordenada (ver js/herald_play_hub.js). Sin animaciones infinitas ni filtros. */
+
+/* una sola columna: los modos ya no se apilan en la rejilla de dos columnas */
+html body:not(.playing) #jugar.on:not(.playing),
+html.fmt-captain body:not(.playing) #jugar.on:not(.playing){display:block!important;grid-template-columns:minmax(0,1fr)!important}
+#jugar.playing #jHub,body.playing #jHub{display:none!important}
+
+#jHub{margin-top:14px}
+#jHub h2,#jHub h3,#jHub h4{margin:0}
+
+/* cabecera */
+#jHub .hub-hero{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  padding:18px;border:1px solid #e3b64b55;border-radius:var(--r,14px);background:linear-gradient(135deg,#2a2412,#161d27 60%)}
+#jHub .hub-hero h2{font:850 26px/1.1 'Fraunces',serif;color:#f3d489}
+#jHub .hub-hero p{margin:6px 0 0;max-width:560px;color:#d8d3c4;font-size:14.5px;line-height:1.45}
+#jHub .hub-start{margin:0;flex:1 1 100%;padding:9px 12px;border-radius:10px;background:#e3b64b1f;border:1px solid #e3b64b55;color:#f3d489;font-size:13.5px;font-weight:600}
+
+/* cómo se juega */
+#jHub .hub-how{margin-top:12px;border:1px solid var(--ln,#2b3a4c);border-radius:12px;background:#141c26;padding:2px 14px}
+#jHub .hub-how summary{cursor:pointer;padding:11px 0;font-weight:700;color:#f3d489;font-size:14.5px}
+#jHub .hub-how h4{margin:10px 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#93a0b1}
+#jHub .hub-turn{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#jHub .hub-turn li{display:flex;gap:9px;align-items:flex-start;padding:10px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff10}
+#jHub .hub-turn b{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#e3b64b;color:#1a1305;font-size:13px}
+#jHub .hub-turn strong{display:block;font-size:14px}
+#jHub .hub-turn span{display:block;margin-top:2px;font-size:12.5px;color:#b6c0cb;line-height:1.35}
+#jHub .hub-rules{margin:0;padding-left:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px;font-size:13px;color:#d0d6dd;line-height:1.4}
+#jHub .hub-note{margin:10px 0 12px;font-size:12.5px;color:#93a0b1}
+
+/* tarjetas de modo */
+#jHub .hub-h{margin:18px 0 10px;font-size:16px}
+#jHub .hub-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#jHub .hub-card{position:relative;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:pointer;
+  padding:16px 14px 14px;border-radius:14px;border:2px solid var(--ln,#2b3a4c);background:#161d27;color:var(--tx,#eae6da);font:inherit;
+  transition:border-color .15s,transform .15s}
+#jHub .hub-card:hover{border-color:#e3b64b88;transform:translateY(-2px)}
+#jHub .hub-card:focus-visible{outline:3px solid #8db9d8;outline-offset:2px}
+#jHub .hub-card.on{border-color:#e3b64b;background:linear-gradient(180deg,#2a2412,#161d27)}
+#jHub .hub-card.reco{border-color:#e3b64b99}
+#jHub .hub-ico{font-size:28px;line-height:1}
+#jHub .hub-card strong{font:800 18px/1.1 'Fraunces',serif}
+#jHub .hub-tag{align-self:flex-start;padding:2px 9px;border-radius:99px;background:#e3b64b22;color:#f3d489;font-size:11.5px;font-weight:700}
+#jHub .hub-d{font-size:12.8px;line-height:1.4;color:#c4ccd5;flex:1}
+#jHub .hub-card dl{margin:4px 0 0;display:grid;gap:3px}
+#jHub .hub-card dl div{display:flex;gap:7px;font-size:12px;color:#aeb8c4}
+#jHub .hub-card dt{flex:none;width:18px}
+#jHub .hub-card dd{margin:0}
+#jHub .hub-pick{margin-top:8px;padding:7px 10px;border-radius:8px;text-align:center;font-weight:700;font-size:13px;background:#ffffff0c;border:1px solid var(--ln,#2b3a4c)}
+#jHub .hub-card.on .hub-pick{background:#e3b64b;color:#1a1305;border-color:#e3b64b}
+#jHub .hub-badge{position:absolute;top:-11px;left:12px;padding:3px 10px;border-radius:99px;background:#e3b64b;color:#1a1305;
+  font:800 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.04em;font-style:normal;text-transform:uppercase}
+#jHub .hub-badge.sm{position:static;display:inline-block;margin-left:8px;vertical-align:middle}
+
+/* panel del modo elegido: solo uno visible */
+#jHub .hub-pane{display:none;margin-top:14px}
+#jHub .hub-pane.hub-on{display:block}
+#jHub .hub-steps{padding:16px 18px;border:1px solid var(--ln,#2b3a4c);border-bottom:0;border-radius:var(--r,14px) var(--r,14px) 0 0;background:#131a23}
+#jHub .hub-steps-h{display:flex;gap:12px;align-items:flex-start}
+#jHub .hub-steps-h>span{font-size:30px;line-height:1}
+#jHub .hub-steps-h h3{font:800 20px 'Fraunces',serif}
+#jHub .hub-steps-h p{margin:4px 0 0;font-size:13.5px;color:#c4ccd5;line-height:1.45;max-width:640px}
+#jHub .hub-steps-t{margin:14px 0 6px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:#93a0b1}
+#jHub .hub-steps-l{list-style:none;counter-reset:s;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+#jHub .hub-steps-l li{counter-increment:s;display:flex;gap:8px;align-items:flex-start;flex:1 1 200px;padding:9px 11px;border-radius:10px;background:#ffffff08;border:1px solid #ffffff10;font-size:13px;line-height:1.35}
+#jHub .hub-steps-l li:before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e3b64b;color:#1a1305;font-weight:800;font-size:12px}
+/* los paneles existentes van pegados a la cabecera del modo y sin su propio título duplicado */
+#jHub .hub-slot>.panel,#jHub .hub-slot>.horde-box{margin-top:0!important;border-radius:0 0 var(--r,14px) var(--r,14px);border-top:1px dashed var(--ln,#2b3a4c)}
+#jHub #jDaily{border-left:1px solid var(--ln,#2b3a4c)}
+#jHub #jDaily>.row:first-child>div:first-child .eyebrow,
+#jHub #jDaily>.row:first-child>div:first-child h3,
+#jHub #jCampaign>.row:first-child>div:first-child .eyebrow,
+#jHub #jCampaign>.row:first-child>div:first-child h3,
+#jHub #jSetup>h3,#jHub #jSetup>p.sm.mu{display:none}
+#jHub #jDaily .btn#jdPlay,#jHub #jCampaign .btn#cmPlay,#jHub #jSetup #jStart{font-size:16px;padding:12px 22px}
+
+#jHub .hub-more{margin-top:16px;border:1px solid var(--ln,#2b3a4c);border-radius:12px;background:#141c26;padding:2px 14px}
+#jHub .hub-more summary{cursor:pointer;padding:11px 0;font-weight:700;color:#aeb8c4;font-size:14px}
+#jHub .hub-more-body{padding-bottom:12px}
+#jHub .hub-more-body>.panel{margin-top:10px!important}
+
+@media(max-width:980px){
+  #jHub .hub-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #jHub .hub-turn{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:560px){
+  #jHub .hub-hero{padding:14px}
+  #jHub .hub-hero h2{font-size:22px}
+  #jHub .hub-cards{grid-template-columns:1fr}
+  #jHub .hub-turn,#jHub .hub-rules{grid-template-columns:1fr}
+  #jHub .hub-card dl{display:none}
+}
+@media(prefers-reduced-motion:reduce){#jHub *{transition:none!important}}

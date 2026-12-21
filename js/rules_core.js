@@ -759,9 +759,9 @@
         if (!oracle.trim()) return true;
       }
     }
-    if (/counter target (?:noncreature )?spell/i.test(lowOracle)) {
+    if (/counter target [^.]*\bspell\b/i.test(lowOracle)) {
       P._counterReady = true;
-      oracle=stripClause(oracle,/counter target (?:noncreature )?spell[^.]*\.?/i);changed=true;
+      oracle=stripClause(oracle,/counter target [^.]*\bspell\b[^.]*\.?/i);changed=true;
       log('Contrarresta preparada: '+(srcName||cardNameOf(card)),who(P));
       if(!oracle.trim())return true;
     }
@@ -2000,11 +2000,136 @@
       try { log(`${cardNameOf(src.card)}: pays ${m[2]} and draws ${n} card${n === 1 ? '' : 's'}.`, who(P)); } catch (e) {}
     });
   }
+  /* ---------- Wildborn Preserver ----------
+     «Whenever another non-Human creature you control enters, you may pay {X}.
+     When you do, put X +1/+1 counters on this creature.» */
+  function wildbornEtb(P, perm) {
+    if (!P || !perm || !isCrea(perm)) return;
+    (P.bf || []).forEach(src => {
+      if (!src || src === perm || !src.card) return;
+      const o = low(enText(src.card));
+      if (!/whenever another non-human creature you control enters/i.test(o)) return;
+      const isHuman = /\bhuman\b/i.test(String((perm.card && perm.card.type) || ''));
+      if (isHuman) return;
+      let maxX = 0;
+      try {
+        for (let x = 8; x >= 1; x--) {
+          if (typeof canPay === 'function' && canPay(P, { generic: x, colors: {} }, 0)) { maxX = x; break; }
+        }
+      } catch (e) { maxX = 0; }
+      if (maxX <= 0) return;
+      let X = maxX;
+      if (P === G.you) {
+        try {
+          const ans = prompt('Wildborn Preserver: pay {X} (0-' + maxX + ') to put X +1/+1 counters?', String(maxX));
+          if (ans === null) return;
+          const n = parseInt(ans, 10);
+          if (!isFinite(n) || n <= 0) return;
+          X = Math.min(n, maxX);
+        } catch (e) { return; }
+      }
+      try { if (typeof canPay === 'function' && !canPay(P, { generic: X, colors: {} }, 0)) return; } catch (e) { return; }
+      try { if (typeof payMana === 'function') payMana(P, { generic: X, colors: {} }, 0); } catch (e) { return; }
+      try { if (typeof addCtr === 'function') addCtr(src, X); } catch (e) { try { src.ctr = (src.ctr || 0) + X; } catch (e2) {} }
+      try { log(`${cardNameOf(src.card)}: pays {${X}} and gets ${X} +1/+1 counter${X === 1 ? '' : 's'}.`, who(P)); } catch (e) {}
+    });
+  }
+
+  /* ---------- Pelt Collector ----------
+     «Whenever another creature you control enters or dies, if that creature's
+     power is greater than this creature's, put a +1/+1 counter on this creature.» */
+  function peltCollectorCheck(P, src, other) {
+    if (!src || !other || !src.card || !other.card) return;
+    if (src === other) return;
+    const o = low(enText(src.card));
+    if (!/whenever another creature you control enters or dies/i.test(o)) return;
+    const otherPow = typeof pOf === 'function' ? pOf(other) : (other.pow || 0);
+    const srcPow = typeof pOf === 'function' ? pOf(src) : (src.pow || 0);
+    if (otherPow <= srcPow) return;
+    try { if (typeof addCtr === 'function') addCtr(src, 1); else src.ctr = (src.ctr || 0) + 1; } catch (e) {}
+    try { log(`${cardNameOf(src.card)}: +1/+1 counter.`, who(P)); } catch (e) {}
+  }
+  function peltCollectorEtb(P, perm) {
+    if (!P || !perm || !isCrea(perm)) return;
+    (P.bf || []).forEach(src => { peltCollectorCheck(P, src, perm); });
+  }
+
+  /* ---------- Sage of the Falls ----------
+     «Whenever this creature or another non-Human creature you control enters,
+     you may draw a card. If you do, discard a card.» */
+  /* ---------- Bristlebane Battler ----------
+     «Whenever another creature you control enters while this creature has a
+     -1/-1 counter on it, remove a -1/-1 counter from this creature.» */
+  function bristlebaneEtb(P, perm) {
+    if (!P || !perm || !isCrea(perm)) return;
+    (P.bf || []).forEach(src => {
+      if (!src || src === perm || !src.card) return;
+      const o = low(enText(src.card));
+      if (!/whenever another creature you control enters while this creature has a -1\/-1 counter/i.test(o)) return;
+      // check if src has a -1/-1 counter
+      if (!(src.mctr && src.mctr > 0)) return;
+      try { src.mctr = (src.mctr || 0) - 1; } catch (e) {}
+      try { log(`${cardNameOf(src.card)}: removes a -1/-1 counter.`, who(P)); } catch (e) {}
+    });
+  }
+
+  function sageEtb(P, perm) {
+    if (!P || !perm || !isCrea(perm)) return;
+    (P.bf || []).forEach(src => {
+      if (!src || src === perm || !src.card) return;
+      const o = low(enText(src.card));
+      if (!/whenever this creature or another non-human creature you control enters/i.test(o)) return;
+      const isHuman = /\bhuman\b/i.test(String((perm.card && perm.card.type) || ''));
+      if (isHuman) return;
+      let doDraw = false;
+      if (P === G.you) {
+        try { doDraw = confirm('Sage of the Falls: draw a card and discard a card?'); } catch (e) { doDraw = false; }
+      } else {
+        // AI: draw if hand not too full
+        doDraw = (P.hand || []).length < 7;
+      }
+      if (!doDraw) return;
+      try { if (typeof draw === 'function') draw(P, 1); } catch (e) {}
+      try {
+        // discard worst card
+        if (P.hand && P.hand.length > 0) {
+          let worstIdx = 0, worstScore = Infinity;
+          P.hand.forEach((n, i) => {
+            const c = (typeof cardOfSafe === 'function') ? cardOfSafe(n) : null;
+            const sc = c ? (c.cmc || 0) : 0;
+            if (sc < worstScore) { worstScore = sc; worstIdx = i; }
+          });
+          if (typeof discardOne === 'function') discardOne(P, worstIdx);
+          else if (P.hand) P.hand.splice(worstIdx, 1);
+        }
+      } catch (e) {}
+      try { log(`${cardNameOf(src.card)}: draws and discards.`, who(P)); } catch (e) {}
+    });
+  }
+
   if (typeof applyTrigger === 'function') {
     const mentorBase = applyTrigger;
     applyTrigger = function (P, perm, kind) {
       const r = mentorBase.apply(this, arguments);
-      if (kind === 'etb') { try { mentorEtb(P, perm); } catch (e) {} }
+      if (kind === 'etb') {
+        try { mentorEtb(P, perm); } catch (e) {}
+        try { wildbornEtb(P, perm); } catch (e) {}
+        try { peltCollectorEtb(P, perm); } catch (e) {}
+        try { sageEtb(P, perm); } catch (e) {}
+        try { bristlebaneEtb(P, perm); } catch (e) {}
+      }
+      return r;
+    };
+  }
+
+  /* Pelt Collector: muerte de otra criatura */
+  if (typeof diesTrigger === 'function') {
+    const diesBase = diesTrigger;
+    diesTrigger = function (P, x) {
+      const r = diesBase.apply(this, arguments);
+      try {
+        (P.bf || []).forEach(src => { peltCollectorCheck(P, src, x); });
+      } catch (e) {}
       return r;
     };
   }

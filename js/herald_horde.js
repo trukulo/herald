@@ -120,7 +120,7 @@
   function g() { try { return (typeof G !== 'undefined' && G) ? G : null; } catch (e) { return null; } }
   function log(s, who) { try { logLine(s, who || 'sys'); } catch (e) {} }
   function paint() { try { renderBoard(); } catch (e) {} try { hud(); } catch (e) {} }
-  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, typeof window.__aiPace === 'function' ? window.__aiPace(ms) : ms); }); }
 
   /* ---------- progreso ---------- */
   function read() {

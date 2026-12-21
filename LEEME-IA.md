@@ -63,3 +63,6 @@ hace falta conexión. Lo ya guardado en el navegador funciona sin red.
   Pendiente por familias: `INFORME-MONO.md`.
 - Habilidades perennes y acciones de palabra clave: `js/rules_evergreen.js` (bloqueos legales, Fight, Equipar).
   Auditoría: `python3 tools/evergreen_check.py`; pruebas de Node: `node tests/rules_evergreen.mjs`.
+- Tarea en bucle de reglas de Forge (sets 2015 → hoy, primero los 12 sets de
+  War of the Worlds): `TAREA-FORGE.md`. Se mide con `node tools/forge_gap.mjs`,
+  que usa `tools/forge_keywords.json` (copia de `Keyword.java` de Card-Forge/forge).
