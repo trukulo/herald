@@ -43,17 +43,20 @@
       Object.assign(I18N.es, {
         'rsai.respond': 'La IA responde con {c}.',
         'rsai.end': 'La IA lanza {c} al final de tu turno.',
-        'rsai.skip': 'La IA guarda el instantáneo: no hay un buen objetivo.'
+        'rsai.skip': 'La IA guarda el instantáneo: no hay un buen objetivo.',
+        'rsai.pump': 'La IA lanza {c}: {t} obtiene +{a}/+{b}.'
       });
       Object.assign(I18N.en, {
         'rsai.respond': 'The AI responds with {c}.',
         'rsai.end': 'The AI casts {c} at the end of your turn.',
-        'rsai.skip': 'The AI keeps the instant: there is no good target.'
+        'rsai.skip': 'The AI keeps the instant: there is no good target.',
+        'rsai.pump': 'The AI casts {c}: {t} gets +{a}/+{b}.'
       });
       Object.assign(I18N.fr, {
         'rsai.respond': 'L’IA répond avec {c}.',
         'rsai.end': 'L’IA lance {c} à la fin de votre tour.',
-        'rsai.skip': 'L’IA garde l’éphémère : pas de bonne cible.'
+        'rsai.skip': 'L’IA garde l’éphémère : pas de bonne cible.',
+        'rsai.pump': 'L’IA lance {c} : {t} gagne +{a}/+{b}.'
       });
     }
   } catch (e) {}
@@ -204,6 +207,115 @@
     };
   }
 
+  /* ---------- 3 · trucos de combate ---------- */
+  function pumpOf(card){
+    if (!card || isCounter(card)) return null;
+    const o = low(EN(card));
+    if (!/until end of turn/.test(o)) return null;
+    const m = o.match(/target (?:attacking |blocking |nontoken )?creature (?:you control )?gets \+(\d+)\/\+(\d+)(?: and [^.]*?)? until end of turn/);
+    if (!m) return null;
+    const da = parseInt(m[1], 10), db = parseInt(m[2], 10);
+    if (!isFinite(da) || !isFinite(db) || (da <= 0 && db <= 0)) return null;
+    return { a: da, b: db };
+  }
+  function pnum(x){ try { return typeof pwOf === 'function' ? (Number(pwOf(x)) || 0) : (Number(x && x.pow) || 0); } catch (e){ return 0; } }
+  function tnum(x){ try { return typeof thOf === 'function' ? (Number(thOf(x)) || 0) : (Number(x && x.tou) || 0); } catch (e){ return 0; } }
+  function pumpCands(P){
+    var out = [];
+    if (!P || !Array.isArray(P.hand)) return out;
+    P.hand.forEach(function(nm, idx){
+      let c = null;
+      try { c = cardOfSafe(nm); } catch (e){ c = null; }
+      if (!c || !isQuick(c) || !payable(P, c)) return;
+      const b = pumpOf(c);
+      if (!b) return;
+      out.push({ idx: idx, name: nm, card: c, boost: b, score: b.a + b.b });
+    });
+    out.sort(function(x, y){ return y.score - x.score; });
+    return out;
+  }
+  function applyPump(P, cand, perm){
+    if (!P || !cand || !perm) return false;
+    const cost = typeof costOf === 'function' ? costOf(cand.card) : null;
+    if (typeof canPay === 'function' && typeof costOf === 'function' && !canPay(P, cost, 0)) return false;
+    if (typeof payMana === 'function' && !payMana(P, cost, 0)) return false;
+    if (!Array.isArray(P.hand) || P.hand[cand.idx] == null) return false;
+    P.hand.splice(cand.idx, 1);
+    if (!Array.isArray(P.gy)) P.gy = [];
+    P.gy.push(cand.name);
+    perm.a = (Number(perm.a) || 0) + cand.boost.a;
+    perm.b = (Number(perm.b) || 0) + cand.boost.b;
+    log(T('rsai.pump', { c: nameOf(cand.card), t: nameOf(perm.card), a: cand.boost.a, b: cand.boost.b }), P === G.ai ? 'ai' : 'you');
+    try { if (typeof renderBoard === 'function') renderBoard(); } catch (e){}
+    return true;
+  }
+  /* La IA ataca: sube un atacante si con el truco mata, sobrevive o gana el combate. */
+  function pumpCombat(P, foe, attackers, blocks){
+    if (!G || G.over || !P || !foe) return 0;
+    if (typeof window !== 'undefined' && window.__simFast) return 0;
+    const list = (attackers || []).filter(x => x && x.card);
+    if (!list.length) return 0;
+    const cands = pumpCands(P);
+    if (!cands.length) return 0;
+    const foeLife = Number(foe.life) || 0;
+    const ordered = list.slice().sort(function(x, y){ return pnum(y) - pnum(x); });
+    for (let i = 0; i < ordered.length; i++){
+      const a = ordered[i];
+      const ids = [].concat(blocks && blocks[a.id] != null ? blocks[a.id] : []);
+      const bs = ids.map(function(id){ return (foe.bf || []).find(function(x){ return String(x.id) === String(id); }); }).filter(Boolean);
+      for (let j = 0; j < cands.length; j++){
+        const cand = cands[j];
+        let good = false;
+        if (!bs.length){
+          const boosted = pnum(a) + cand.boost.a;
+          if (boosted >= foeLife && boosted > pnum(a)) good = true;
+          else if (foeLife <= 9 && pnum(a) >= 2 && cand.boost.a >= 2) good = true;
+        } else {
+          const dmg = bs.reduce(function(s, b){ return s + pnum(b); }, 0);
+          const tou = bs.reduce(function(s, b){ return s + tnum(b); }, 0);
+          const killOld = pnum(a) >= tou;
+          const killNew = pnum(a) + cand.boost.a >= tou;
+          const diesOld = dmg >= tnum(a);
+          const diesNew = dmg >= tnum(a) + cand.boost.b;
+          if (!killOld && killNew) good = true;
+          if (diesOld && !diesNew) good = true;
+        }
+        if (good && applyPump(P, cand, a)) return 1;
+      }
+    }
+    return 0;
+  }
+  /* La IA bloquea: sube un bloqueador que sobrevive o que pasa a matar al atacante. */
+  function pumpDefense(P, foe, attackers, blocks){
+    if (!G || G.over || !P || !foe) return 0;
+    if (typeof window !== 'undefined' && window.__simFast) return 0;
+    const cands = pumpCands(P);
+    if (!cands.length) return 0;
+    const list = (attackers || []).filter(x => x && x.card);
+    for (let i = 0; i < list.length; i++){
+      const a = list[i];
+      const ids = [].concat(blocks && blocks[a.id] != null ? blocks[a.id] : []);
+      const bs = ids.map(function(id){ return (P.bf || []).find(function(x){ return String(x.id) === String(id); }); }).filter(Boolean);
+      for (let k = 0; k < bs.length; k++){
+        const b = bs[k];
+        for (let j = 0; j < cands.length; j++){
+          const cand = cands[j];
+          let good = false;
+          const dmg = pnum(a);
+          const bPow = pnum(b) + cand.boost.a;
+          const blockerDiesOld = dmg >= tnum(b);
+          const blockerDiesNew = dmg >= tnum(b) + cand.boost.b;
+          const killsOld = pnum(b) >= tnum(a);
+          const killsNew = bPow >= tnum(a);
+          if (!killsOld && killsNew && !blockerDiesNew) good = true;
+          if (blockerDiesOld && !blockerDiesNew && killsNew) good = true;
+          if (good && applyPump(P, cand, b)) return 1;
+        }
+      }
+    }
+    return 0;
+  }
+
   /* ---------- gancho de la pila ---------- */
   if (typeof window !== 'undefined') {
     window.AI_INSTANT = {
@@ -215,7 +327,10 @@
       playable,
       instantScore,
       isQuick,
-      playerCanRespond
+      playerCanRespond,
+      pumpOf,
+      pumpCombat,
+      pumpDefense
     };
   }
 })();

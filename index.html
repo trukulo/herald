@@ -754,12 +754,13 @@
 <style>@import url("css/visual_upgrade.css?v=20261222z");</style>
 
 <style>@import url("css/board2.css");</style>
+<style id="guides-css">@import url("css/herald_guides.css?v=20261222c");</style>
 
 <style id="gamepad-support-css">@import url("css/gamepad_support.css?v=20261128f");</style>
 
 <script id="gamepad-support" src="js/gamepad_support.js?v=20261128f"></script>
 
-<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261222e"></script>
+<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261222f"></script>
 <script id="battle-test" src="js/battle_test.js?v=20261212e"></script>
 
 <script id="bracket-rules" src="js/bracket_rules.js?v=20261129a"></script>
@@ -915,6 +916,8 @@ window.__CAPTAIN_ONLY=true;
     <button data-go="sobres" data-i18n="nav.packs">Mazos</button>
 
     <button data-go="sets" data-i18n="nav.sets">Sets</button>
+
+    <button data-go="guias" data-i18n="nav.guides">Guías</button>
 
     <button data-go="jugar" data-i18n="nav.play">Jugar</button>
 
@@ -1996,6 +1999,32 @@ window.__CAPTAIN_ONLY=true;
   <div id="ccSets" class="panel flat" style="margin-top:12px"></div>
 
   <div id="ccStudy" class="panel flat" style="margin-top:12px"></div>
+
+</section>
+
+<section id="guias">
+
+  <div class="row" style="justify-content:space-between;align-items:flex-end">
+
+    <div><span class="eyebrow" data-i18n="guides.eyebrow">Guías de set</span><h1 style="font-size:clamp(30px,4.6vw,50px)" data-i18n="guides.title">Guías</h1></div>
+
+  </div>
+
+  <p class="lede" data-i18n="guides.desc">Guías en PDF de los sets analizados, con la valoración carta a carta. Los sets con vídeo tienen también su guía en YouTube.</p>
+
+  <div id="guidesGrid" class="guides-grid"></div>
+
+  <div class="overlay" id="guideView" role="dialog" aria-modal="true" aria-label="Guía">
+
+    <div class="dialog">
+
+      <div class="gv-head"><b id="guideViewTitle"></b><a id="guideViewOpen" class="btn sm sec" target="_blank" rel="noopener" data-i18n="guides.newTab">Abrir en nueva pestaña</a><button class="btn sm sec" id="guideViewClose" type="button" data-i18n="guides.close">Cerrar</button></div>
+
+      <div class="gv-body" id="guideViewBody"></div>
+
+    </div>
+
+  </div>
 
 </section>
 
@@ -15632,6 +15661,8 @@ async function attackStep(){
 
   const blocks=aiBlocks(attackers,G.ai,G.you);
 
+  try{ if(window.AI_INSTANT&&typeof window.AI_INSTANT.pumpDefense==='function') window.AI_INSTANT.pumpDefense(G.ai,G.you,attackers,blocks); }catch(e){}
+
   logLine(t('game.attackYou',{l:attackers.map(a=>cardName(a.card)).join(', ')}),'you');
 
   attackers.forEach(a=>applyTrigger(G.you,a,'attack'));
@@ -15822,6 +15853,28 @@ async function aiAttack(P,defP){
 
 }
 
+async function aiFinishCombat(P){
+
+  if(G.over)return;
+
+  P=P||G.ai;
+
+  try{ await aiCast(P,4); }catch(e){}
+
+  if(G.seats&&G.seats.length>2){
+
+    try{endStepTriggers(P);clearTemp(P);G._diedTurn=false;G._attacked=false}catch(e){}
+
+    advanceTurn();
+
+  }else{
+
+    finishAiTurn();
+
+  }
+
+}
+
 function finishAiTurn(){
 
   if(G.over)return;
@@ -15888,6 +15941,9 @@ async function aiTurn(){
 
   if(pending)return;
 
+  /* segunda fase principal: gastar el maná que haya sobrado */
+  await aiCast(P,4);
+
   if(!FAST)await sleep(600);
 
   finishAiTurn();
@@ -15906,9 +15962,39 @@ async function aiTurnForSeat(seatIdx){
 
   try{upkeepTriggers(P);clearTemp(P);G._diedTurn=false;G._attacked=false}catch(e){}
 
-  const defSeat=0; /* por ahora la IA ataca al jugador humano */
+  let defSeat=0; /* en multijugador ataca al rival más débil, no siempre al asiento 0 */
 
-  const D=G.seats[defSeat];
+  if(G.seats&&G.seats.length>2){
+
+    const cand=[];
+
+    for(let i=0;i<G.seats.length;i++){
+
+      if(i===seatIdx)continue;
+
+      if(G.alive&&G.alive[i]===false)continue;
+
+      cand.push(i);
+
+    }
+
+    if(cand.length){
+
+      cand.sort((a,b)=>{
+
+        const pa=G.seats[a],pb=G.seats[b];
+
+        return (Number(pa&&pa.life)||0)-(Number(pb&&pb.life)||0) || (a===0?-1:1);
+
+      });
+
+      defSeat=cand[0];
+
+    }
+
+  }
+
+  const D=G.seats[defSeat]||G.seats[0];
 
   const FAST = !!(window.__simFast || (G && G.auto));
 
@@ -15931,6 +16017,9 @@ async function aiTurnForSeat(seatIdx){
   const pending=await aiAttack(P,D);
 
   if(pending)return;
+
+  /* segunda fase principal */
+  await aiCast(P,4);
 
   await sleep(600);
 
@@ -15979,6 +16068,10 @@ async function autoPlayYou(){
   if(G.over)return;
 
   if(G.selected.size)await attackStep();else{G.phase='main2';renderPhase()}
+
+  if(G.over)return;
+
+  await aiCast(P,4);
 
   if(!FAST)await sleep(420);
 
@@ -17667,9 +17760,11 @@ function startBlocks(attackers){
 
     G.pending=null;
 
+    try{ if(window.AI_INSTANT&&typeof window.AI_INSTANT.pumpCombat==='function') window.AI_INSTANT.pumpCombat(G.ai,G.you,attackers,blocks); }catch(e){}
+
     resolveCombat(G.ai,G.you,attackers,blocks);
 
-    setTimeout(finishAiTurn,320);
+    setTimeout(function(){ aiFinishCombat(G.ai); },320);
 
   };
 
@@ -26819,7 +26914,7 @@ paintAudit();
 
   G._diedTurn=false;G._attacked=false;G._src=null;
 
-  window.__setRules={protInfo,protectsFrom,gateText,castTriggers,landfallTriggers,renownTriggers,
+  window.__setRules={protInfo,protectsFrom,srcInfo,gateText,castTriggers,landfallTriggers,renownTriggers,
 
     upkeepTriggers,endStepTriggers,creatureEtbTriggers,lifeGainTriggers,drawTriggers,attackTriggers,untargetable};
 
@@ -35989,7 +36084,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script src="js/rules_sets7.js?v=20261210a"></script>
 <style id="rules-sets8-css">@import url("css/rules_sets8.css?v=20261210a");</style>
 <script src="js/rules_sets8.js?v=20261222e"></script>
-<script src="js/rules_ai_instant.js?v=20261212d"></script>
+<script src="js/rules_ai_instant.js?v=20261222a"></script>
 <style id="rules-sets9-css">@import url("css/rules_sets9.css?v=20261210b");</style>
 <script src="js/rules_sets9.js?v=20261222e"></script>
 <script id="rules-replace" src="js/rules_replace.js?v=20261210d"></script>
@@ -36074,3 +36169,4 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script id="board-perf-v23" src="js/board_perf_v23.js?v=20261222z"></script>
 <style id="herald-play-hub-css">@import url("css/herald_play_hub.css?v=20261222b");</style>
 <script id="herald-play-hub" src="js/herald_play_hub.js?v=20261222b"></script>
+<script id="herald-guides" src="js/herald_guides.js?v=20261222c"></script>

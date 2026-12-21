@@ -1,0 +1,21 @@
+/* ===== guides · guías de set en PDF y vídeo ===== */
+.guides-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+.guide-card{background:linear-gradient(180deg,#18212c,#121a24);border:1px solid var(--ln,#2b3a4c);border-radius:var(--r,14px);padding:16px;display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden}
+.guide-card:before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--au,#e3b64b),transparent);opacity:.5}
+.guide-card .gcode{font:700 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;color:var(--au,#e3b64b);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.guide-card .gcode .gbadge{border:1px solid #e3b64b55;background:#e3b64b12;border-radius:999px;padding:2px 8px}
+.guide-card h3{margin:0;font:600 19px Fraunces,serif}
+.guide-card .gmeta{color:var(--mu,#93a0b1);font-size:13px}
+.guide-card .gmeta .gv{margin-left:6px;color:var(--au,#e3b64b);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.guide-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.guide-actions .gfull{flex:1 1 auto;justify-content:center;text-align:center;text-decoration:none;display:inline-flex;align-items:center}
+#guideView .dialog{max-width:1200px;width:min(1200px,96vw);max-height:92vh;padding:14px;display:flex;flex-direction:column;gap:10px}
+#guideView.gv-pdf{padding:0}
+#guideView.gv-pdf .dialog{width:100vw;max-width:none;height:100vh;max-height:100vh;border:0;border-radius:0;padding:10px 14px}
+#guideView.gv-pdf .gv-body{min-height:0;border-radius:8px}
+#guideView .gv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#guideView .gv-head b{font:600 16px Fraunces,serif;flex:1 1 200px}
+#guideView .gv-head .btn{text-decoration:none;display:inline-flex;align-items:center}
+#guideView .gv-body{position:relative;flex:1;min-height:60vh;background:#06090d;border-radius:10px;overflow:hidden}
+#guideView .gv-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+@media(max-width:600px){#guideView .gv-body{min-height:54vh}}

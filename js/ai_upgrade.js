@@ -91,8 +91,20 @@
 
   function diffFor(P){
     var s = g();
-    if (!s || !s.ai || P !== s.ai) return 'normal';   /* el piloto juega normal */
-    return s.diff || 'normal';
+    if (!s) return 'normal';
+    if (s.ai === P) return s.diff || 'normal';
+    /* el piloto automático del jugador usa la dificultad elegida */
+    if (s.you === P && (s.auto || (typeof window !== 'undefined' && window.__simFast))) return s.diff || 'normal';
+    return 'normal';
+  }
+  /* protección (CR 702.16): una criatura protegida no bloquea ni es bloqueada por la calidad nombrada */
+  function protectsBlock(a, b){
+    try {
+      if (window.combatProtects) return !!(window.combatProtects(a.card, b.card) || window.combatProtects(b.card, a.card));
+      var R = window.RULES;
+      if (R && typeof R.protectedFrom === 'function') return !!(R.protectedFrom(a, b.card) || R.protectedFrom(b, a.card));
+    } catch (e){}
+    return false;
   }
   /* v23 · gasto de maná de la IA: en vez de lanzar siempre la carta mejor puntuada y ver qué queda, se busca el
      conjunto de hasta 4 cartas (entre las 7 mejor puntuadas) que se puede pagar a la vez gastando MÁS maná, y
@@ -295,6 +307,7 @@
     var l = (open || []).filter(function(b){
       if (hid(b, "can't block")) return false;
       if (fly && !(hid(b, 'flying') || hid(b, 'reach'))) return false;
+      if (protectsBlock(a, b)) return false;
       return true;
     });
     if (hid(a, 'menace') && l.length < 2) return [];
@@ -617,6 +630,7 @@
         var ids = [].concat(out[id]);
         var ok = ids.filter(function(bid){
           var b = ((defP && defP.bf) || []).find(function(x){ return x.id === bid; });
+          if (a && b && protectsBlock(a, b)) return false;
           return !a || !b || !R || !R.canItBlock || R.canItBlock(a, b);
         });
         if (a && hid(a, 'menace') && ok.length < 2) ok = [];
@@ -653,6 +667,8 @@
     if(!FAST) await wait(300);
     if (s.over) return;
     if (s.selected.size) await attackStep(); else { s.phase = 'main2'; renderPhase(); }
+    if (s.over) return;
+    await aiCast(P, 4);                       /* segunda fase principal: gastar lo que sobre */
     if(!FAST) await wait(350);
     endTurn();
   }
@@ -671,6 +687,8 @@
       return true;
     }
     var blocks = defP === s.you ? aiBlocks(chosen, s.you, P) : {};
+    /* truco de combate: subir un atacante si cambia el resultado */
+    try { if (window.AI_INSTANT && typeof window.AI_INSTANT.pumpCombat === 'function') window.AI_INSTANT.pumpCombat(P, defP, chosen, blocks); } catch (e){}
     var life = defP === s.you ? document.querySelector('#jLifeYou') : document.querySelector('#jLifeAi');
     chosen.forEach(function(a, i){
       setTimeout(function(){
@@ -1076,5 +1094,5 @@
 
   if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(whenReady, 100);
   else document.addEventListener('DOMContentLoaded', function(){ setTimeout(whenReady, 100); });
-  window.__aiUpgrade = { active: true, version: '20261222e', evaluateCombat: evaluateCombat, attackOk: attackOk, riskTolerance: riskTolerance, legalBlocks: legalBlocks, pickPwTarget: pickPwTarget, install: whenReady };
+  window.__aiUpgrade = { active: true, version: '20261222f', evaluateCombat: evaluateCombat, attackOk: attackOk, riskTolerance: riskTolerance, legalBlocks: legalBlocks, pickPwTarget: pickPwTarget, install: whenReady };
 })();
