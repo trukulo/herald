@@ -91,6 +91,7 @@ def js_packs(cards_js):
                 "pt": ("%s/%s" % (c["pow"], c["tou"])
                        if c.get("pow") is not None and c.get("tou") is not None else ""),
                 "rarity": c.get("rarity"), "role": bc.role(fake),
+                "dead": bc._lint_card(fake),
                 "text": orc.replace("\n", " "), "img": c.get("img", ""),
                 "score": round(sc, 2),
                 "stars": bc.star(sc, "creature" if "Creature" in typ else "spell"),

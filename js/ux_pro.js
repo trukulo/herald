@@ -36,7 +36,7 @@
     }).observe(nav, { attributes: true, subtree: true, attributeFilter: ['class'] });
   }
   window.addEventListener('resize', function () { measure(); centerActive(); }, { passive: true });
-  window.addEventListener('langchange', function () { setTimeout(measure, 50); });
+  document.addEventListener('langchange', function () { setTimeout(measure, 50); });
   window.addEventListener('load', function () { measure(); centerActive(); });
   measure();
 })();

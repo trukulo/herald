@@ -7663,12 +7663,12 @@
     "faces": []
    },
    {
-    "name": "Lucky Offering",
-    "type": "Sorcery",
-    "oracle": "Destroy target artifact with mana value 3 or less. You gain 3 life.",
-    "en": "Destroy target artifact with mana value 3 or less. You gain 3 life.",
-    "cmc": 1,
-    "mana": "{W}",
+    "name": "Spirited Companion",
+    "type": "Enchantment Creature — Dog",
+    "oracle": "When this creature enters, draw a card.",
+    "en": "When this creature enters, draw a card.",
+    "cmc": 2.0,
+    "mana": "{1}{W}",
     "colors": [
      "W"
     ],
@@ -7676,20 +7676,20 @@
      "W"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
+    "pow": 1,
+    "tou": 1,
     "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/2/4/24bbdeb0-9165-4874-a853-d19c20c250ef.jpg?1783923916",
-    "sm": "https://cards.scryfall.io/small/front/2/4/24bbdeb0-9165-4874-a853-d19c20c250ef.jpg?1783923916",
+    "img": "https://cards.scryfall.io/normal/front/5/a/5aa91a9e-2fe2-43bc-aa9c-cfb8a71829ff.jpg?1783923912",
+    "sm": "https://cards.scryfall.io/small/front/5/a/5aa91a9e-2fe2-43bc-aa9c-cfb8a71829ff.jpg?1783923912",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.22,
+    "price": 0.34,
     "faces": []
    },
    {
@@ -7755,12 +7755,12 @@
     "faces": []
    },
    {
-    "name": "Kitsune Ace",
-    "type": "Creature — Fox Pilot",
-    "oracle": "Whenever a Vehicle you control attacks, choose one —\n• That Vehicle gains first strike until end of turn.\n• Untap this creature.",
-    "en": "Whenever a Vehicle you control attacks, choose one —\n• That Vehicle gains first strike until end of turn.\n• Untap this creature.",
-    "cmc": 2,
-    "mana": "{1}{W}",
+    "name": "Ao, the Dawn Sky",
+    "type": "Legendary Creature — Dragon Spirit",
+    "oracle": "Flying, vigilance\nWhen Ao dies, choose one —\n• Look at the top seven cards of your library. Put any number of nonland permanent cards with total mana value 4 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.\n• Put two +1/+1 counters on each permanent you control that's a creature or Vehicle.",
+    "en": "Flying, vigilance\nWhen Ao dies, choose one —\n• Look at the top seven cards of your library. Put any number of nonland permanent cards with total mana value 4 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order.\n• Put two +1/+1 counters on each permanent you control that's a creature or Vehicle.",
+    "cmc": 5.0,
+    "mana": "{3}{W}{W}",
     "colors": [
      "W"
     ],
@@ -7768,42 +7768,15 @@
      "W"
     ],
     "prod": [],
-    "pow": 2,
-    "tou": 2,
-    "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
-    "sm": "https://cards.scryfall.io/small/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
-    "loyalty": null,
-    "defense": null,
-    "legendary": false,
-    "land": false,
-    "creature": true,
-    "basic": false,
-    "set": "neo",
-    "price": 0.19,
-    "faces": []
-   },
-   {
-    "name": "Light-Paws, Emperor's Voice",
-    "type": "Legendary Creature — Fox Advisor",
-    "oracle": "Whenever an Aura you control enters, if you cast it, you may search your library for an Aura card with mana value less than or equal to that Aura and with a different name than each Aura you control, put that card onto the battlefield attached to Light-Paws, then shuffle.",
-    "en": "Whenever an Aura you control enters, if you cast it, you may search your library for an Aura card with mana value less than or equal to that Aura and with a different name than each Aura you control, put that card onto the battlefield attached to Light-Paws, then shuffle.",
-    "cmc": 2,
-    "mana": "{1}{W}",
-    "colors": [
-     "W"
+    "pow": 5,
+    "tou": 4,
+    "rarity": "mythic",
+    "kw": [
+     "flying",
+     "vigilance"
     ],
-    "ci": [
-     "W"
-    ],
-    "prod": [],
-    "pow": 2,
-    "tou": 2,
-    "rarity": "rare",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/3/9/39555a72-a57b-45ee-9222-ce3b9e8de126.jpg?1791803693",
-    "sm": "https://cards.scryfall.io/small/front/3/9/39555a72-a57b-45ee-9222-ce3b9e8de126.jpg?1791803693",
+    "img": "https://cards.scryfall.io/normal/front/8/d/8d2c4063-7322-4041-a870-b95598a03e29.jpg?1783923928",
+    "sm": "https://cards.scryfall.io/small/front/8/d/8d2c4063-7322-4041-a870-b95598a03e29.jpg?1783923928",
     "loyalty": null,
     "defense": null,
     "legendary": true,
@@ -7811,7 +7784,37 @@
     "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 1.64,
+    "price": 0.46,
+    "faces": []
+   },
+   {
+    "name": "Wanderer's Intervention",
+    "type": "Instant",
+    "oracle": "Wanderer's Intervention deals 4 damage to target attacking or blocking creature.",
+    "en": "Wanderer's Intervention deals 4 damage to target attacking or blocking creature.",
+    "cmc": 2.0,
+    "mana": "{1}{W}",
+    "colors": [
+     "W"
+    ],
+    "ci": [
+     "W"
+    ],
+    "prod": [],
+    "pow": null,
+    "tou": null,
+    "rarity": "common",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/4/3/43708ec9-a85a-4244-86b4-67b30b41d854.jpg?1783923911",
+    "sm": "https://cards.scryfall.io/small/front/4/3/43708ec9-a85a-4244-86b4-67b30b41d854.jpg?1783923911",
+    "loyalty": null,
+    "defense": null,
+    "legendary": false,
+    "land": false,
+    "creature": false,
+    "basic": false,
+    "set": "neo",
+    "price": 0.15,
     "faces": []
    },
    {
@@ -8331,12 +8334,12 @@
     "faces": []
    },
    {
-    "name": "Moonfolk Puzzlemaker",
-    "type": "Artifact Creature — Moonfolk Wizard",
-    "oracle": "Flying\nWhenever this creature becomes tapped, scry 1.",
-    "en": "Flying\nWhenever this creature becomes tapped, scry 1.",
-    "cmc": 3,
-    "mana": "{2}{U}",
+    "name": "Mirrorshell Crab",
+    "type": "Artifact Creature — Crab",
+    "oracle": "Ward {3} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)\nChannel — {2}{U}, Discard this card: Counter target spell or ability unless its controller pays {3}.",
+    "en": "Ward {3} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.)\nChannel — {2}{U}, Discard this card: Counter target spell or ability unless its controller pays {3}.",
+    "cmc": 7.0,
+    "mana": "{5}{U}{U}",
     "colors": [
      "U"
     ],
@@ -8344,15 +8347,15 @@
      "U"
     ],
     "prod": [],
-    "pow": 1,
-    "tou": 4,
+    "pow": 5,
+    "tou": 7,
     "rarity": "common",
     "kw": [
-     "scry",
-     "flying"
+     "ward",
+     "channel"
     ],
-    "img": "https://cards.scryfall.io/normal/front/c/9/c9fa6d4c-78dc-4b40-9ce8-a0e593d4001f.jpg?1783923899",
-    "sm": "https://cards.scryfall.io/small/front/c/9/c9fa6d4c-78dc-4b40-9ce8-a0e593d4001f.jpg?1783923899",
+    "img": "https://cards.scryfall.io/normal/front/0/3/0394c8df-2e8a-4477-93b7-569934d7b936.jpg?1783923900",
+    "sm": "https://cards.scryfall.io/small/front/0/3/0394c8df-2e8a-4477-93b7-569934d7b936.jpg?1783923900",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -8360,7 +8363,7 @@
     "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.2,
+    "price": 0.25,
     "faces": []
    },
    {
@@ -8403,12 +8406,12 @@
     "faces": []
    },
    {
-    "name": "Anchor to Reality",
-    "type": "Sorcery",
-    "oracle": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nSearch your library for an Equipment or Vehicle card, put that card onto the battlefield, then shuffle. If it has mana value less than the sacrificed permanent's mana value, scry 2.",
-    "en": "As an additional cost to cast this spell, sacrifice an artifact or creature.\nSearch your library for an Equipment or Vehicle card, put that card onto the battlefield, then shuffle. If it has mana value less than the sacrificed permanent's mana value, scry 2.",
-    "cmc": 4,
-    "mana": "{2}{U}{U}",
+    "name": "Network Disruptor",
+    "type": "Artifact Creature — Moonfolk Rogue",
+    "oracle": "Flying\nWhen this creature enters, tap target permanent.",
+    "en": "Flying\nWhen this creature enters, tap target permanent.",
+    "cmc": 1.0,
+    "mana": "{U}",
     "colors": [
      "U"
     ],
@@ -8416,22 +8419,22 @@
      "U"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "uncommon",
+    "pow": 1,
+    "tou": 1,
+    "rarity": "common",
     "kw": [
-     "scry"
+     "flying"
     ],
-    "img": "https://cards.scryfall.io/normal/front/5/8/58141ad0-32ea-4e07-a133-ff7812d58c0e.jpg?1783923909",
-    "sm": "https://cards.scryfall.io/small/front/5/8/58141ad0-32ea-4e07-a133-ff7812d58c0e.jpg?1783923909",
+    "img": "https://cards.scryfall.io/normal/front/5/a/5a37719a-2a87-4870-8f25-12544ca2f2cf.jpg?1783923897",
+    "sm": "https://cards.scryfall.io/small/front/5/a/5a37719a-2a87-4870-8f25-12544ca2f2cf.jpg?1783923897",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.21,
+    "price": 0.17,
     "faces": []
    },
    {
@@ -8521,11 +8524,11 @@
     ]
    },
    {
-    "name": "Replication Specialist",
-    "type": "Creature — Moonfolk Artificer",
-    "oracle": "Flying\nWhenever a nontoken artifact you control enters, you may pay {1}{U}. If you do, create a token that's a copy of that artifact.",
-    "en": "Flying\nWhenever a nontoken artifact you control enters, you may pay {1}{U}. If you do, create a token that's a copy of that artifact.",
-    "cmc": 5,
+    "name": "Saiba Trespassers",
+    "type": "Artifact Creature — Moonfolk Rogue",
+    "oracle": "Channel — {3}{U}, Discard this card: Tap up to two target creatures you don't control. Those creatures don't untap during their controller's next untap step.",
+    "en": "Channel — {3}{U}, Discard this card: Tap up to two target creatures you don't control. Those creatures don't untap during their controller's next untap step.",
+    "cmc": 5.0,
     "mana": "{4}{U}",
     "colors": [
      "U"
@@ -8535,13 +8538,13 @@
     ],
     "prod": [],
     "pow": 3,
-    "tou": 4,
-    "rarity": "uncommon",
+    "tou": 5,
+    "rarity": "common",
     "kw": [
-     "flying"
+     "channel"
     ],
-    "img": "https://cards.scryfall.io/normal/front/4/7/475bb3b5-b648-460c-b0ea-89ecfe0ff226.jpg?1783923895",
-    "sm": "https://cards.scryfall.io/small/front/4/7/475bb3b5-b648-460c-b0ea-89ecfe0ff226.jpg?1783923895",
+    "img": "https://cards.scryfall.io/normal/front/c/3/c3dd7f1a-5d43-4218-a9d8-7cc4f6a18ecd.jpg?1783923894",
+    "sm": "https://cards.scryfall.io/small/front/c/3/c3dd7f1a-5d43-4218-a9d8-7cc4f6a18ecd.jpg?1783923894",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -8549,7 +8552,7 @@
     "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.11,
+    "price": 0.17,
     "faces": []
    }
   ],
@@ -8689,12 +8692,12 @@
     "faces": []
    },
    {
-    "name": "You Are Already Dead",
+    "name": "Lethal Exploit",
     "type": "Instant",
-    "oracle": "Destroy target creature that was dealt damage this turn.\nDraw a card.",
-    "en": "Destroy target creature that was dealt damage this turn.\nDraw a card.",
-    "cmc": 1,
-    "mana": "{B}",
+    "oracle": "Target creature gets -2/-2 until end of turn. It gets an additional -1/-1 until end of turn for each modified creature you controlled as you cast this spell. (Equipment, Auras you control, and counters are modifications.)",
+    "en": "Target creature gets -2/-2 until end of turn. It gets an additional -1/-1 until end of turn for each modified creature you controlled as you cast this spell. (Equipment, Auras you control, and counters are modifications.)",
+    "cmc": 2.0,
+    "mana": "{1}{B}",
     "colors": [
      "B"
     ],
@@ -8706,8 +8709,8 @@
     "tou": null,
     "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/7/6/768727ce-4f84-4527-8d69-3c9b7877b748.jpg?1783923872",
-    "sm": "https://cards.scryfall.io/small/front/7/6/768727ce-4f84-4527-8d69-3c9b7877b748.jpg?1783923872",
+    "img": "https://cards.scryfall.io/normal/front/8/d/8d8edf8f-c2bd-4fd1-8abf-d3162e068b17.jpg?1783923883",
+    "sm": "https://cards.scryfall.io/small/front/8/d/8d8edf8f-c2bd-4fd1-8abf-d3162e068b17.jpg?1783923883",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -8715,7 +8718,7 @@
     "creature": false,
     "basic": false,
     "set": "neo",
-    "price": 0.23,
+    "price": 0.14,
     "faces": []
    },
    {
@@ -8914,11 +8917,11 @@
     "faces": []
    },
    {
-    "name": "Unforgiving One",
-    "type": "Creature — Spirit",
-    "oracle": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature attacks, return target creature card with mana value X or less from your graveyard to the battlefield, where X is the number of modified creatures you control. (Equipment, Auras you control, and counters are modifications.)",
-    "en": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature attacks, return target creature card with mana value X or less from your graveyard to the battlefield, where X is the number of modified creatures you control. (Equipment, Auras you control, and counters are modifications.)",
-    "cmc": 3,
+    "name": "Biting-Palm Ninja",
+    "type": "Creature — Human Ninja",
+    "oracle": "Ninjutsu {2}{B}\nThis creature enters with a menace counter on it.\nWhenever this creature deals combat damage to a player, you may remove a menace counter from it. When you do, that player reveals their hand and you choose a nonland card from it. Exile that card.",
+    "en": "Ninjutsu {2}{B}\nThis creature enters with a menace counter on it.\nWhenever this creature deals combat damage to a player, you may remove a menace counter from it. When you do, that player reveals their hand and you choose a nonland card from it. Exile that card.",
+    "cmc": 3.0,
     "mana": "{2}{B}",
     "colors": [
      "B"
@@ -8927,14 +8930,14 @@
      "B"
     ],
     "prod": [],
-    "pow": 2,
+    "pow": 3,
     "tou": 3,
-    "rarity": "uncommon",
+    "rarity": "rare",
     "kw": [
-     "menace"
+     "ninjutsu"
     ],
-    "img": "https://cards.scryfall.io/normal/front/c/f/cfb20c08-a84a-4773-a90c-fb007b94644b.jpg?1783923873",
-    "sm": "https://cards.scryfall.io/small/front/c/f/cfb20c08-a84a-4773-a90c-fb007b94644b.jpg?1783923873",
+    "img": "https://cards.scryfall.io/normal/front/3/0/3017df51-67ae-4c3d-8210-086f83bc2040.jpg?1783923890",
+    "sm": "https://cards.scryfall.io/small/front/3/0/3017df51-67ae-4c3d-8210-086f83bc2040.jpg?1783923890",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -8942,7 +8945,7 @@
     "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.29,
+    "price": 0.33,
     "faces": []
    },
    {
@@ -8976,12 +8979,12 @@
     "faces": []
    },
    {
-    "name": "Okiba Salvage",
-    "type": "Sorcery",
-    "oracle": "Return target creature or Vehicle card from your graveyard to the battlefield. Then put two +1/+1 counters on that permanent if you control an artifact and an enchantment.",
-    "en": "Return target creature or Vehicle card from your graveyard to the battlefield. Then put two +1/+1 counters on that permanent if you control an artifact and an enchantment.",
-    "cmc": 5,
-    "mana": "{4}{B}",
+    "name": "Nezumi Prowler",
+    "type": "Artifact Creature — Rat Ninja",
+    "oracle": "Ninjutsu {1}{B} ({1}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhen this creature enters, target creature you control gains deathtouch and lifelink until end of turn.",
+    "en": "Ninjutsu {1}{B} ({1}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhen this creature enters, target creature you control gains deathtouch and lifelink until end of turn.",
+    "cmc": 2.0,
+    "mana": "{1}{B}",
     "colors": [
      "B"
     ],
@@ -8989,20 +8992,22 @@
      "B"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
+    "pow": 3,
+    "tou": 1,
     "rarity": "uncommon",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/d/9/d9e4485d-c208-46b4-9b5d-48e55e2ee182.jpg?1783923877",
-    "sm": "https://cards.scryfall.io/small/front/d/9/d9e4485d-c208-46b4-9b5d-48e55e2ee182.jpg?1783923877",
+    "kw": [
+     "ninjutsu"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/c/a/ca911e9a-bd04-4531-a81e-3485e9cbe89e.jpg?1783923879",
+    "sm": "https://cards.scryfall.io/small/front/c/a/ca911e9a-bd04-4531-a81e-3485e9cbe89e.jpg?1783923879",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.14,
+    "price": 0.23,
     "faces": []
    },
    {
@@ -9239,12 +9244,12 @@
     "faces": []
    },
    {
-    "name": "Sokenzan Smelter",
-    "type": "Creature — Goblin Artificer",
-    "oracle": "At the beginning of combat on your turn, you may pay {1} and sacrifice an artifact. If you do, create a 3/1 red Construct artifact creature token with haste.",
-    "en": "At the beginning of combat on your turn, you may pay {1} and sacrifice an artifact. If you do, create a 3/1 red Construct artifact creature token with haste.",
-    "cmc": 2,
-    "mana": "{1}{R}",
+    "name": "Thundering Raiju",
+    "type": "Creature — Spirit",
+    "oracle": "Haste\nWhenever this creature attacks, put a +1/+1 counter on target creature you control. Then this creature deals X damage to each opponent, where X is the number of modified creatures you control other than this creature. (Equipment, Auras you control, and counters are modifications.)",
+    "en": "Haste\nWhenever this creature attacks, put a +1/+1 counter on target creature you control. Then this creature deals X damage to each opponent, where X is the number of modified creatures you control other than this creature. (Equipment, Auras you control, and counters are modifications.)",
+    "cmc": 4.0,
+    "mana": "{2}{R}{R}",
     "colors": [
      "R"
     ],
@@ -9252,12 +9257,14 @@
      "R"
     ],
     "prod": [],
-    "pow": 2,
-    "tou": 2,
-    "rarity": "uncommon",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/7/5/758724f9-93c9-4178-ae40-3fefc75a010e.jpg?1783923858",
-    "sm": "https://cards.scryfall.io/small/front/7/5/758724f9-93c9-4178-ae40-3fefc75a010e.jpg?1783923858",
+    "pow": 3,
+    "tou": 3,
+    "rarity": "rare",
+    "kw": [
+     "haste"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/e/c/ec1a2920-6d39-4276-921c-65cc16a45f17.jpg?1783923858",
+    "sm": "https://cards.scryfall.io/small/front/e/c/ec1a2920-6d39-4276-921c-65cc16a45f17.jpg?1783923858",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -9265,16 +9272,16 @@
     "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.25,
+    "price": 0.37,
     "faces": []
    },
    {
-    "name": "Ambitious Assault",
-    "type": "Instant",
-    "oracle": "Creatures you control get +2/+0 until end of turn. If you control a modified creature, draw a card. (Equipment, Auras you control, and counters are modifications.)",
-    "en": "Creatures you control get +2/+0 until end of turn. If you control a modified creature, draw a card. (Equipment, Auras you control, and counters are modifications.)",
-    "cmc": 3,
-    "mana": "{2}{R}",
+    "name": "Atsushi, the Blazing Sky",
+    "type": "Legendary Creature — Dragon Spirit",
+    "oracle": "Flying, trample\nWhen Atsushi dies, choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Create three Treasure tokens.",
+    "en": "Flying, trample\nWhen Atsushi dies, choose one —\n• Exile the top two cards of your library. Until the end of your next turn, you may play those cards.\n• Create three Treasure tokens.",
+    "cmc": 4.0,
+    "mana": "{2}{R}{R}",
     "colors": [
      "R"
     ],
@@ -9282,20 +9289,24 @@
      "R"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/d/0/d00d618d-abad-475b-b938-e111282ea1c3.jpg?1783923871",
-    "sm": "https://cards.scryfall.io/small/front/d/0/d00d618d-abad-475b-b938-e111282ea1c3.jpg?1783923871",
+    "pow": 4,
+    "tou": 4,
+    "rarity": "mythic",
+    "kw": [
+     "flying",
+     "treasure",
+     "trample"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/7/3/73b64c17-8a52-4d9d-a28b-7e0e945be059.jpg?1783923871",
+    "sm": "https://cards.scryfall.io/small/front/7/3/73b64c17-8a52-4d9d-a28b-7e0e945be059.jpg?1783923871",
     "loyalty": null,
     "defense": null,
-    "legendary": false,
+    "legendary": true,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.18,
+    "price": 0.81,
     "faces": []
    },
    {
@@ -9487,12 +9498,12 @@
     "faces": []
    },
    {
-    "name": "Explosive Singularity",
-    "type": "Sorcery",
-    "oracle": "As an additional cost to cast this spell, you may tap any number of untapped creatures you control. This spell costs {1} less to cast for each creature tapped this way.\nExplosive Singularity deals 10 damage to any target.",
-    "en": "As an additional cost to cast this spell, you may tap any number of untapped creatures you control. This spell costs {1} less to cast for each creature tapped this way.\nExplosive Singularity deals 10 damage to any target.",
-    "cmc": 10,
-    "mana": "{8}{R}{R}",
+    "name": "Kami's Flare",
+    "type": "Instant",
+    "oracle": "Kami's Flare deals 3 damage to target creature or planeswalker. Kami's Flare also deals 2 damage to that permanent's controller if you control a modified creature. (Equipment, Auras you control, and counters are modifications.)",
+    "en": "Kami's Flare deals 3 damage to target creature or planeswalker. Kami's Flare also deals 2 damage to that permanent's controller if you control a modified creature. (Equipment, Auras you control, and counters are modifications.)",
+    "cmc": 2.0,
+    "mana": "{1}{R}",
     "colors": [
      "R"
     ],
@@ -9502,10 +9513,10 @@
     "prod": [],
     "pow": null,
     "tou": null,
-    "rarity": "mythic",
+    "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/e/6/e6cdd822-44a1-4d58-9de4-69fc56eae255.jpg?1783923869",
-    "sm": "https://cards.scryfall.io/small/front/e/6/e6cdd822-44a1-4d58-9de4-69fc56eae255.jpg?1783923869",
+    "img": "https://cards.scryfall.io/normal/front/b/e/bef5d58e-b490-4682-9a44-12cd61a94c0f.jpg?1783923863",
+    "sm": "https://cards.scryfall.io/small/front/b/e/bef5d58e-b490-4682-9a44-12cd61a94c0f.jpg?1783923863",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -9513,7 +9524,7 @@
     "creature": false,
     "basic": false,
     "set": "neo",
-    "price": 0.41,
+    "price": 0.13,
     "faces": []
    }
   ],
@@ -9749,44 +9760,11 @@
     "faces": []
    },
    {
-    "name": "Roaring Earth",
-    "type": "Enchantment",
-    "oracle": "Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature or Vehicle you control.\nChannel — {X}{G}{G}, Discard this card: Put X +1/+1 counters on target land you control. It becomes a 0/0 green Spirit creature with haste. It's still a land.",
-    "en": "Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature or Vehicle you control.\nChannel — {X}{G}{G}, Discard this card: Put X +1/+1 counters on target land you control. It becomes a 0/0 green Spirit creature with haste. It's still a land.",
-    "cmc": 2,
-    "mana": "{1}{G}",
-    "colors": [
-     "G"
-    ],
-    "ci": [
-     "G"
-    ],
-    "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "uncommon",
-    "kw": [
-     "channel",
-     "landfall"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/8/c/8cbdd88e-c532-4fc0-a1fe-8aa0c26d1092.jpg?1783923842",
-    "sm": "https://cards.scryfall.io/small/front/8/c/8cbdd88e-c532-4fc0-a1fe-8aa0c26d1092.jpg?1783923842",
-    "loyalty": null,
-    "defense": null,
-    "legendary": false,
-    "land": false,
-    "creature": false,
-    "basic": false,
-    "set": "neo",
-    "price": 0.34,
-    "faces": []
-   },
-   {
-    "name": "Fade into Antiquity",
-    "type": "Sorcery",
-    "oracle": "Exile target artifact or enchantment.",
-    "en": "Exile target artifact or enchantment.",
-    "cmc": 3,
+    "name": "Kodama of the West Tree",
+    "type": "Legendary Creature — Spirit",
+    "oracle": "Reach\nModified creatures you control have trample. (Equipment, Auras you control, and counters are modifications.)\nWhenever a modified creature you control deals combat damage to a player, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+    "en": "Reach\nModified creatures you control have trample. (Equipment, Auras you control, and counters are modifications.)\nWhenever a modified creature you control deals combat damage to a player, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+    "cmc": 3.0,
     "mana": "{2}{G}",
     "colors": [
      "G"
@@ -9795,20 +9773,55 @@
      "G"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/5/5/55174ab7-9f2e-42e5-a61b-57458cfd33f3.jpg?1783923851",
-    "sm": "https://cards.scryfall.io/small/front/5/5/55174ab7-9f2e-42e5-a61b-57458cfd33f3.jpg?1783923851",
+    "pow": 3,
+    "tou": 3,
+    "rarity": "mythic",
+    "kw": [
+     "reach"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/e/f/ef1e1dff-b559-441d-8df3-b6a418066aca.jpg?1783923845",
+    "sm": "https://cards.scryfall.io/small/front/e/f/ef1e1dff-b559-441d-8df3-b6a418066aca.jpg?1783923845",
     "loyalty": null,
     "defense": null,
-    "legendary": false,
+    "legendary": true,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.17,
+    "price": 19.61,
+    "faces": []
+   },
+   {
+    "name": "Kura, the Boundless Sky",
+    "type": "Legendary Creature — Dragon Spirit",
+    "oracle": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+    "en": "Flying, deathtouch\nWhen Kura dies, choose one —\n• Search your library for up to three land cards, reveal them, put them into your hand, then shuffle.\n• Create an X/X green Spirit creature token, where X is the number of lands you control.",
+    "cmc": 5.0,
+    "mana": "{3}{G}{G}",
+    "colors": [
+     "G"
+    ],
+    "ci": [
+     "G"
+    ],
+    "prod": [],
+    "pow": 4,
+    "tou": 4,
+    "rarity": "mythic",
+    "kw": [
+     "deathtouch",
+     "flying"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/0/6/06b25752-26be-4189-bc8b-828db6f0e612.jpg?1783923843",
+    "sm": "https://cards.scryfall.io/small/front/0/6/06b25752-26be-4189-bc8b-828db6f0e612.jpg?1783923843",
+    "loyalty": null,
+    "defense": null,
+    "legendary": true,
+    "land": false,
+    "creature": true,
+    "basic": false,
+    "set": "neo",
+    "price": 2.18,
     "faces": []
    },
    {
@@ -9991,12 +10004,12 @@
     "faces": []
    },
    {
-    "name": "Tales of Master Seshiro // Seshiro's Living Legacy",
-    "type": "Enchantment — Saga // Enchantment Creature — Snake Warrior",
-    "oracle": "(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Put a +1/+1 counter on target creature or Vehicle you control. It gains vigilance until end of turn.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.\nVigilance, haste",
-    "en": "(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Put a +1/+1 counter on target creature or Vehicle you control. It gains vigilance until end of turn.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.\nVigilance, haste",
-    "cmc": 5,
-    "mana": "{4}{G}",
+    "name": "Spring-Leaf Avenger",
+    "type": "Creature — Insect Ninja",
+    "oracle": "Ninjutsu {3}{G} ({3}{G}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhenever this creature deals combat damage to a player, return target permanent card from your graveyard to your hand.",
+    "en": "Ninjutsu {3}{G} ({3}{G}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.)\nWhenever this creature deals combat damage to a player, return target permanent card from your graveyard to your hand.",
+    "cmc": 5.0,
+    "mana": "{3}{G}{G}",
     "colors": [
      "G"
     ],
@@ -10004,16 +10017,14 @@
      "G"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "common",
+    "pow": 6,
+    "tou": 5,
+    "rarity": "rare",
     "kw": [
-     "vigilance",
-     "transform",
-     "haste"
+     "ninjutsu"
     ],
-    "img": "https://cards.scryfall.io/normal/front/5/1/512bc867-3a86-4da2-93f0-dd76d6a6f30d.jpg?1783923845",
-    "sm": "https://cards.scryfall.io/small/front/5/1/512bc867-3a86-4da2-93f0-dd76d6a6f30d.jpg?1783923845",
+    "img": "https://cards.scryfall.io/normal/front/7/4/74b1ba9c-ee62-461f-8422-f791274e2f1c.jpg?1783923840",
+    "sm": "https://cards.scryfall.io/small/front/7/4/74b1ba9c-ee62-461f-8422-f791274e2f1c.jpg?1783923840",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -10021,29 +10032,8 @@
     "creature": true,
     "basic": false,
     "set": "neo",
-    "price": 0.11,
-    "faces": [
-     {
-      "name": "Tales of Master Seshiro",
-      "type": "Enchantment — Saga",
-      "oracle": "(As this Saga enters and after your draw step, add a lore counter.)\nI, II — Put a +1/+1 counter on target creature or Vehicle you control. It gains vigilance until end of turn.\nIII — Exile this Saga, then return it to the battlefield transformed under your control.",
-      "mana": "{4}{G}",
-      "pow": null,
-      "tou": null,
-      "loyalty": null,
-      "img": "https://cards.scryfall.io/normal/front/5/1/512bc867-3a86-4da2-93f0-dd76d6a6f30d.jpg?1783923845"
-     },
-     {
-      "name": "Seshiro's Living Legacy",
-      "type": "Enchantment Creature — Snake Warrior",
-      "oracle": "Vigilance, haste",
-      "mana": "",
-      "pow": 5,
-      "tou": 5,
-      "loyalty": null,
-      "img": "https://cards.scryfall.io/normal/back/5/1/512bc867-3a86-4da2-93f0-dd76d6a6f30d.jpg?1783923845"
-     }
-    ]
+    "price": 0.33,
+    "faces": []
    }
   ]
  },
@@ -22503,12 +22493,12 @@
     "faces": []
    },
    {
-    "name": "Makeshift Battalion",
-    "type": "Creature — Human Soldier",
-    "oracle": "Battalion — Whenever this creature and at least two other creatures attack, put a +1/+1 counter on this creature.",
-    "en": "Battalion — Whenever this creature and at least two other creatures attack, put a +1/+1 counter on this creature.",
-    "cmc": 3,
-    "mana": "{2}{W}",
+    "name": "Baneslayer Angel",
+    "type": "Creature — Angel",
+    "oracle": "Flying, first strike, lifelink, protection from Demons and from Dragons",
+    "en": "Flying, first strike, lifelink, protection from Demons and from Dragons",
+    "cmc": 5,
+    "mana": "{3}{W}{W}",
     "colors": [
      "W"
     ],
@@ -22516,14 +22506,17 @@
      "W"
     ],
     "prod": [],
-    "pow": 3,
-    "tou": 2,
-    "rarity": "common",
+    "pow": 5,
+    "tou": 5,
+    "rarity": "mythic",
     "kw": [
-     "battalion"
+     "flying",
+     "lifelink",
+     "first strike",
+     "protection"
     ],
-    "img": "https://cards.scryfall.io/normal/front/3/1/31a500e6-01f5-4a3a-8839-68b9b515e919.jpg?1783930738",
-    "sm": "https://cards.scryfall.io/small/front/3/1/31a500e6-01f5-4a3a-8839-68b9b515e919.jpg?1783930738",
+    "img": "https://cards.scryfall.io/normal/front/4/b/4bd3014b-94bb-4a9f-92cf-239a2dcc7e97.jpg?1783930746",
+    "sm": "https://cards.scryfall.io/small/front/4/b/4bd3014b-94bb-4a9f-92cf-239a2dcc7e97.jpg?1783930746",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -22531,16 +22524,16 @@
     "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.15,
+    "price": 5.06,
     "faces": []
    },
    {
-    "name": "Vryn Wingmare",
-    "type": "Creature — Pegasus",
-    "oracle": "Flying\nNoncreature spells cost {1} more to cast.",
-    "en": "Flying\nNoncreature spells cost {1} more to cast.",
-    "cmc": 3,
-    "mana": "{2}{W}",
+    "name": "Speaker of the Heavens",
+    "type": "Creature — Human Cleric",
+    "oracle": "Vigilance, lifelink (Attacking doesn't cause this creature to tap. Damage dealt by this creature also causes you to gain that much life.)\n{T}: Create a 4/4 white Angel creature token with flying. Activate only if you have at least 7 life more than your starting life total and only as a sorcery.",
+    "en": "Vigilance, lifelink (Attacking doesn't cause this creature to tap. Damage dealt by this creature also causes you to gain that much life.)\n{T}: Create a 4/4 white Angel creature token with flying. Activate only if you have at least 7 life more than your starting life total and only as a sorcery.",
+    "cmc": 1,
+    "mana": "{W}",
     "colors": [
      "W"
     ],
@@ -22548,14 +22541,15 @@
      "W"
     ],
     "prod": [],
-    "pow": 2,
+    "pow": 1,
     "tou": 1,
-    "rarity": "uncommon",
+    "rarity": "rare",
     "kw": [
-     "flying"
+     "lifelink",
+     "vigilance"
     ],
-    "img": "https://cards.scryfall.io/normal/front/1/7/17b59819-4746-4c67-b6e5-4157d498a065.jpg?1783930731",
-    "sm": "https://cards.scryfall.io/small/front/1/7/17b59819-4746-4c67-b6e5-4157d498a065.jpg?1783930731",
+    "img": "https://cards.scryfall.io/normal/front/1/f/1f44b96a-8498-414a-a4ac-54c80dfa9f23.jpg?1783930732",
+    "sm": "https://cards.scryfall.io/small/front/1/f/1f44b96a-8498-414a-a4ac-54c80dfa9f23.jpg?1783930732",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -22563,7 +22557,7 @@
     "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.33,
+    "price": 0.39,
     "faces": []
    },
    {
@@ -22661,12 +22655,12 @@
     "faces": []
    },
    {
-    "name": "Rambunctious Mutt",
-    "type": "Creature — Dog",
-    "oracle": "When this creature enters, destroy target artifact or enchantment an opponent controls.",
-    "en": "When this creature enters, destroy target artifact or enchantment an opponent controls.",
-    "cmc": 5,
-    "mana": "{3}{W}{W}",
+    "name": "Falconer Adept",
+    "type": "Creature — Human Soldier",
+    "oracle": "Whenever this creature attacks, create a 1/1 white Bird creature token with flying that's tapped and attacking.",
+    "en": "Whenever this creature attacks, create a 1/1 white Bird creature token with flying that's tapped and attacking.",
+    "cmc": 4,
+    "mana": "{3}{W}",
     "colors": [
      "W"
     ],
@@ -22674,12 +22668,12 @@
      "W"
     ],
     "prod": [],
-    "pow": 3,
-    "tou": 4,
-    "rarity": "common",
+    "pow": 2,
+    "tou": 3,
+    "rarity": "uncommon",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/3/f/3f602ecc-c264-4f3e-adeb-d0186668653e.jpg?1783930737",
-    "sm": "https://cards.scryfall.io/small/front/3/f/3f602ecc-c264-4f3e-adeb-d0186668653e.jpg?1783930737",
+    "img": "https://cards.scryfall.io/normal/front/f/b/fb4733e6-6fe2-4460-ac9f-82feb583d790.jpg?1783930741",
+    "sm": "https://cards.scryfall.io/small/front/f/b/fb4733e6-6fe2-4460-ac9f-82feb583d790.jpg?1783930741",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -22687,7 +22681,7 @@
     "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.28,
+    "price": 0.14,
     "faces": []
    }
   ],
@@ -23021,42 +23015,12 @@
     "faces": []
    },
    {
-    "name": "Wishcoin Crab",
-    "type": "Creature — Crab",
-    "oracle": "",
-    "en": "",
-    "cmc": 4,
-    "mana": "{3}{U}",
-    "colors": [
-     "U"
-    ],
-    "ci": [
-     "U"
-    ],
-    "prod": [],
-    "pow": 2,
-    "tou": 5,
-    "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/3/4/348955a0-e988-48d7-a6a0-a8045fcffd25.jpg?1783930713",
-    "sm": "https://cards.scryfall.io/small/front/3/4/348955a0-e988-48d7-a6a0-a8045fcffd25.jpg?1783930713",
-    "loyalty": null,
-    "defense": null,
-    "legendary": false,
-    "land": false,
-    "creature": true,
-    "basic": false,
-    "set": "m21",
-    "price": 0.25,
-    "faces": []
-   },
-   {
-    "name": "Discontinuity",
+    "name": "Unsubstantiate",
     "type": "Instant",
-    "oracle": "During your turn, this spell costs {2}{U}{U} less to cast.\nEnd the turn. (Exile all spells and abilities from the stack, including this card. The player whose turn it is discards down to their maximum hand size. Damage wears off, and \"this turn\" and \"until end of turn\" effects end.)",
-    "en": "During your turn, this spell costs {2}{U}{U} less to cast.\nEnd the turn. (Exile all spells and abilities from the stack, including this card. The player whose turn it is discards down to their maximum hand size. Damage wears off, and \"this turn\" and \"until end of turn\" effects end.)",
-    "cmc": 6,
-    "mana": "{3}{U}{U}{U}",
+    "oracle": "Return target spell or creature to its owner's hand.",
+    "en": "Return target spell or creature to its owner's hand.",
+    "cmc": 2,
+    "mana": "{1}{U}",
     "colors": [
      "U"
     ],
@@ -23066,10 +23030,10 @@
     "prod": [],
     "pow": null,
     "tou": null,
-    "rarity": "mythic",
+    "rarity": "uncommon",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/b/3/b33ba0a8-04e9-4df6-af20-a3ca4470cdcc.jpg?1783930730",
-    "sm": "https://cards.scryfall.io/small/front/b/3/b33ba0a8-04e9-4df6-af20-a3ca4470cdcc.jpg?1783930730",
+    "img": "https://cards.scryfall.io/normal/front/2/d/2dc0bafd-debc-4b62-9fe0-56b4aad02484.jpg?1783930714",
+    "sm": "https://cards.scryfall.io/small/front/2/d/2dc0bafd-debc-4b62-9fe0-56b4aad02484.jpg?1783930714",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -23077,7 +23041,41 @@
     "creature": false,
     "basic": false,
     "set": "m21",
-    "price": 0.88,
+    "price": 0.27,
+    "faces": []
+   },
+   {
+    "name": "Stormwing Entity",
+    "type": "Creature — Elemental",
+    "oracle": "This spell costs {2}{U} less to cast if you've cast an instant or sorcery spell this turn.\nFlying\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhen this creature enters, scry 2.",
+    "en": "This spell costs {2}{U} less to cast if you've cast an instant or sorcery spell this turn.\nFlying\nProwess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhen this creature enters, scry 2.",
+    "cmc": 5,
+    "mana": "{3}{U}{U}",
+    "colors": [
+     "U"
+    ],
+    "ci": [
+     "U"
+    ],
+    "prod": [],
+    "pow": 3,
+    "tou": 3,
+    "rarity": "rare",
+    "kw": [
+     "scry",
+     "flying",
+     "prowess"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/0/5/0540ee72-6370-4f70-9526-6f441b3cac1e.jpg?1783930718",
+    "sm": "https://cards.scryfall.io/small/front/0/5/0540ee72-6370-4f70-9526-6f441b3cac1e.jpg?1783930718",
+    "loyalty": null,
+    "defense": null,
+    "legendary": false,
+    "land": false,
+    "creature": true,
+    "basic": false,
+    "set": "m21",
+    "price": 0.27,
     "faces": []
    },
    {
@@ -23144,12 +23142,12 @@
     "faces": []
    },
    {
-    "name": "Waker of Waves",
-    "type": "Creature — Whale",
-    "oracle": "Creatures your opponents control get -1/-0.\n{1}{U}, Discard this card: Look at the top two cards of your library. Put one of them into your hand and the other into your graveyard.",
-    "en": "Creatures your opponents control get -1/-0.\n{1}{U}, Discard this card: Look at the top two cards of your library. Put one of them into your hand and the other into your graveyard.",
-    "cmc": 7,
-    "mana": "{5}{U}{U}",
+    "name": "Ghostly Pilferer",
+    "type": "Creature — Spirit Rogue",
+    "oracle": "Whenever this creature becomes untapped, you may pay {2}. If you do, draw a card.\nWhenever an opponent casts a spell from anywhere other than their hand, draw a card.\nDiscard a card: This creature can't be blocked this turn.",
+    "en": "Whenever this creature becomes untapped, you may pay {2}. If you do, draw a card.\nWhenever an opponent casts a spell from anywhere other than their hand, draw a card.\nDiscard a card: This creature can't be blocked this turn.",
+    "cmc": 2,
+    "mana": "{1}{U}",
     "colors": [
      "U"
     ],
@@ -23157,12 +23155,12 @@
      "U"
     ],
     "prod": [],
-    "pow": 7,
-    "tou": 7,
-    "rarity": "uncommon",
+    "pow": 2,
+    "tou": 1,
+    "rarity": "rare",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/a/b/abb47990-a5a9-4a22-a8bb-d229b17132c6.jpg?1783930714",
-    "sm": "https://cards.scryfall.io/small/front/a/b/abb47990-a5a9-4a22-a8bb-d229b17132c6.jpg?1783930714",
+    "img": "https://cards.scryfall.io/normal/front/2/8/2810631f-c55c-4947-a26f-4d3ce76024b3.jpg?1783930726",
+    "sm": "https://cards.scryfall.io/small/front/2/8/2810631f-c55c-4947-a26f-4d3ce76024b3.jpg?1783930726",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -23170,7 +23168,7 @@
     "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.3,
+    "price": 1.46,
     "faces": []
    }
   ],
@@ -23280,44 +23278,12 @@
     "sm": "https://cards.scryfall.io/small/front/3/0/30b3d647-3546-4ade-b395-f2370750a7a6.jpg?1783930643"
    },
    {
-    "name": "Archfiend's Vessel",
-    "type": "Creature — Human Cleric",
-    "oracle": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)\nWhen this creature enters, if it entered from your graveyard or you cast it from your graveyard, exile it. If you do, create a 5/5 black Demon creature token with flying.",
-    "en": "Lifelink (Damage dealt by this creature also causes you to gain that much life.)\nWhen this creature enters, if it entered from your graveyard or you cast it from your graveyard, exile it. If you do, create a 5/5 black Demon creature token with flying.",
-    "cmc": 1,
-    "mana": "{B}",
-    "colors": [
-     "B"
-    ],
-    "ci": [
-     "B"
-    ],
-    "prod": [],
-    "pow": 1,
-    "tou": 1,
-    "rarity": "uncommon",
-    "kw": [
-     "lifelink"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/8/3/83437022-ba00-4370-83c2-ce1260336fcc.jpg?1783930712",
-    "sm": "https://cards.scryfall.io/small/front/8/3/83437022-ba00-4370-83c2-ce1260336fcc.jpg?1783930712",
-    "loyalty": null,
-    "defense": null,
-    "legendary": false,
-    "land": false,
-    "creature": true,
-    "basic": false,
-    "set": "m21",
-    "price": 0.24,
-    "faces": []
-   },
-   {
-    "name": "Witch's Cauldron",
-    "type": "Artifact",
-    "oracle": "{1}{B}, {T}, Sacrifice a creature: You gain 1 life and draw a card.",
-    "en": "{1}{B}, {T}, Sacrifice a creature: You gain 1 life and draw a card.",
-    "cmc": 1,
-    "mana": "{B}",
+    "name": "Liliana, Waker of the Dead",
+    "type": "Legendary Planeswalker — Liliana",
+    "oracle": "+1: Each player discards a card. Each opponent who can't loses 3 life.\n−3: Target creature gets -X/-X until end of turn, where X is the number of cards in your graveyard.\n−7: You get an emblem with \"At the beginning of combat on your turn, put target creature card from a graveyard onto the battlefield under your control. It gains haste.\"",
+    "en": "+1: Each player discards a card. Each opponent who can't loses 3 life.\n−3: Target creature gets -X/-X until end of turn, where X is the number of cards in your graveyard.\n−7: You get an emblem with \"At the beginning of combat on your turn, put target creature card from a graveyard onto the battlefield under your control. It gains haste.\"",
+    "cmc": 4,
+    "mana": "{2}{B}{B}",
     "colors": [
      "B"
     ],
@@ -23327,18 +23293,48 @@
     "prod": [],
     "pow": null,
     "tou": null,
-    "rarity": "uncommon",
+    "rarity": "mythic",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/d/4/d43a3eb7-3daf-4667-b824-1f5d801c9341.jpg?1783930697",
-    "sm": "https://cards.scryfall.io/small/front/d/4/d43a3eb7-3daf-4667-b824-1f5d801c9341.jpg?1783930697",
-    "loyalty": null,
+    "img": "https://cards.scryfall.io/normal/front/e/3/e329a3e2-6702-4758-8aac-c3017e77b619.jpg?1783930705",
+    "sm": "https://cards.scryfall.io/small/front/e/3/e329a3e2-6702-4758-8aac-c3017e77b619.jpg?1783930705",
+    "loyalty": "4",
     "defense": null,
-    "legendary": false,
+    "legendary": true,
     "land": false,
     "creature": false,
     "basic": false,
     "set": "m21",
-    "price": 0.25,
+    "price": 3.11,
+    "faces": []
+   },
+   {
+    "name": "Massacre Wurm",
+    "type": "Creature — Phyrexian Wurm",
+    "oracle": "When this creature enters, creatures your opponents control get -2/-2 until end of turn.\nWhenever a creature an opponent controls dies, that player loses 2 life.",
+    "en": "When this creature enters, creatures your opponents control get -2/-2 until end of turn.\nWhenever a creature an opponent controls dies, that player loses 2 life.",
+    "cmc": 6,
+    "mana": "{3}{B}{B}{B}",
+    "colors": [
+     "B"
+    ],
+    "ci": [
+     "B"
+    ],
+    "prod": [],
+    "pow": 6,
+    "tou": 5,
+    "rarity": "mythic",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/e/3/e3185b01-0d91-4927-98e9-bc9df6c20917.jpg?1783930703",
+    "sm": "https://cards.scryfall.io/small/front/e/3/e3185b01-0d91-4927-98e9-bc9df6c20917.jpg?1783930703",
+    "loyalty": null,
+    "defense": null,
+    "legendary": false,
+    "land": false,
+    "creature": true,
+    "basic": false,
+    "set": "m21",
+    "price": 4.8,
     "faces": []
    },
    {
@@ -23404,12 +23400,12 @@
     "faces": []
    },
    {
-    "name": "Tavern Swindler",
-    "type": "Creature — Human Rogue",
-    "oracle": "{T}, Pay 3 life: Flip a coin. If you win the flip, you gain 6 life.",
-    "en": "{T}, Pay 3 life: Flip a coin. If you win the flip, you gain 6 life.",
+    "name": "Grasp of Darkness",
+    "type": "Instant",
+    "oracle": "Target creature gets -4/-4 until end of turn.",
+    "en": "Target creature gets -4/-4 until end of turn.",
     "cmc": 2,
-    "mana": "{1}{B}",
+    "mana": "{B}{B}",
     "colors": [
      "B"
     ],
@@ -23417,20 +23413,20 @@
      "B"
     ],
     "prod": [],
-    "pow": 2,
-    "tou": 2,
-    "rarity": "uncommon",
+    "pow": null,
+    "tou": null,
+    "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/d/0/d00850e4-6be3-4246-ae45-c0e990e6d6e1.jpg?1783930700",
-    "sm": "https://cards.scryfall.io/small/front/d/0/d00850e4-6be3-4246-ae45-c0e990e6d6e1.jpg?1783930700",
+    "img": "https://cards.scryfall.io/normal/front/7/7/7737b578-8ae3-4846-b508-93ef40f25244.jpg?1783930706",
+    "sm": "https://cards.scryfall.io/small/front/7/7/7737b578-8ae3-4846-b508-93ef40f25244.jpg?1783930706",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": true,
+    "creature": false,
     "basic": false,
     "set": "m21",
-    "price": 0.28,
+    "price": 0.16,
     "faces": []
    },
    {
@@ -23755,10 +23751,10 @@
     "sm": "https://cards.scryfall.io/small/front/b/9/b92c8925-ecfc-4ece-b83a-f12e98a938ab.jpg?1783930645"
    },
    {
-    "name": "Crash Through",
-    "type": "Sorcery",
-    "oracle": "Creatures you control gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)\nDraw a card.",
-    "en": "Creatures you control gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.)\nDraw a card.",
+    "name": "Shock",
+    "type": "Instant",
+    "oracle": "Shock deals 2 damage to any target.",
+    "en": "Shock deals 2 damage to any target.",
     "cmc": 1,
     "mana": "{R}",
     "colors": [
@@ -23772,8 +23768,8 @@
     "tou": null,
     "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/8/2/8257c205-00cd-4d41-bd58-098575ea2343.jpg?1783930692",
-    "sm": "https://cards.scryfall.io/small/front/8/2/8257c205-00cd-4d41-bd58-098575ea2343.jpg?1783930692",
+    "img": "https://cards.scryfall.io/normal/front/5/9/59fa8e8d-bcb8-47bf-b71a-df11c8d0f2c9.jpg?1783930686",
+    "sm": "https://cards.scryfall.io/small/front/5/9/59fa8e8d-bcb8-47bf-b71a-df11c8d0f2c9.jpg?1783930686",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -23781,7 +23777,7 @@
     "creature": false,
     "basic": false,
     "set": "m21",
-    "price": 0.23,
+    "price": 0.27,
     "faces": []
    },
    {
@@ -23999,12 +23995,12 @@
     "faces": []
    },
    {
-    "name": "Turret Ogre",
-    "type": "Creature — Ogre Warrior",
-    "oracle": "Reach (This creature can block creatures with flying.)\nWhen this creature enters, if you control another creature with power 4 or greater, this creature deals 2 damage to each opponent.",
-    "en": "Reach (This creature can block creatures with flying.)\nWhen this creature enters, if you control another creature with power 4 or greater, this creature deals 2 damage to each opponent.",
-    "cmc": 4,
-    "mana": "{3}{R}",
+    "name": "Terror of the Peaks",
+    "type": "Creature — Dragon",
+    "oracle": "Flying\nSpells your opponents cast that target this creature cost an additional 3 life to cast.\nWhenever another creature you control enters, this creature deals damage equal to that creature's power to any target.",
+    "en": "Flying\nSpells your opponents cast that target this creature cost an additional 3 life to cast.\nWhenever another creature you control enters, this creature deals damage equal to that creature's power to any target.",
+    "cmc": 5,
+    "mana": "{3}{R}{R}",
     "colors": [
      "R"
     ],
@@ -24012,14 +24008,14 @@
      "R"
     ],
     "prod": [],
-    "pow": 4,
-    "tou": 3,
-    "rarity": "common",
+    "pow": 5,
+    "tou": 4,
+    "rarity": "mythic",
     "kw": [
-     "reach"
+     "flying"
     ],
-    "img": "https://cards.scryfall.io/normal/front/d/4/d47e9653-2a3a-4d37-8f3d-3dab4f468338.jpg?1783930681",
-    "sm": "https://cards.scryfall.io/small/front/d/4/d47e9653-2a3a-4d37-8f3d-3dab4f468338.jpg?1783930681",
+    "img": "https://cards.scryfall.io/normal/front/4/3/432ecd5f-966f-4403-a973-51e175a524a0.jpg?1783930684",
+    "sm": "https://cards.scryfall.io/small/front/4/3/432ecd5f-966f-4403-a973-51e175a524a0.jpg?1783930684",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -24027,7 +24023,7 @@
     "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.05,
+    "price": 31.16,
     "faces": []
    },
    {
@@ -24063,12 +24059,12 @@
     "faces": []
    },
    {
-    "name": "Pitchburn Devils",
-    "type": "Creature — Devil",
-    "oracle": "When this creature dies, it deals 3 damage to any target.",
-    "en": "When this creature dies, it deals 3 damage to any target.",
-    "cmc": 5,
-    "mana": "{4}{R}",
+    "name": "Scorching Dragonfire",
+    "type": "Instant",
+    "oracle": "Scorching Dragonfire deals 3 damage to target creature or planeswalker. If that creature or planeswalker would die this turn, exile it instead.",
+    "en": "Scorching Dragonfire deals 3 damage to target creature or planeswalker. If that creature or planeswalker would die this turn, exile it instead.",
+    "cmc": 2,
+    "mana": "{1}{R}",
     "colors": [
      "R"
     ],
@@ -24076,20 +24072,20 @@
      "R"
     ],
     "prod": [],
-    "pow": 3,
-    "tou": 3,
+    "pow": null,
+    "tou": null,
     "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/f/b/fbd306cf-6625-4414-b9e5-4b909bb1bb13.jpg?1783930686",
-    "sm": "https://cards.scryfall.io/small/front/f/b/fbd306cf-6625-4414-b9e5-4b909bb1bb13.jpg?1783930686",
+    "img": "https://cards.scryfall.io/normal/front/a/9/a9a1cce7-1472-42fc-bfd3-c9ed9e563f03.jpg?1783930685",
+    "sm": "https://cards.scryfall.io/small/front/a/9/a9a1cce7-1472-42fc-bfd3-c9ed9e563f03.jpg?1783930685",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": true,
+    "creature": false,
     "basic": false,
     "set": "m21",
-    "price": 0.15,
+    "price": 0.21,
     "faces": []
    },
    {
@@ -24231,12 +24227,12 @@
     "sm": "https://cards.scryfall.io/small/front/3/2/3279314f-d639-4489-b2ab-3621bb3ca64b.jpg?1783930641"
    },
    {
-    "name": "Skyway Sniper",
-    "type": "Creature — Elf Archer",
-    "oracle": "Reach (This creature can block creatures with flying.)\n{2}{G}: This creature deals 1 damage to target creature with flying.",
-    "en": "Reach (This creature can block creatures with flying.)\n{2}{G}: This creature deals 1 damage to target creature with flying.",
-    "cmc": 1,
-    "mana": "{G}",
+    "name": "Garruk's Gorehorn",
+    "type": "Creature — Beast",
+    "oracle": "",
+    "en": "",
+    "cmc": 5,
+    "mana": "{4}{G}",
     "colors": [
      "G"
     ],
@@ -24244,14 +24240,12 @@
      "G"
     ],
     "prod": [],
-    "pow": 1,
-    "tou": 2,
-    "rarity": "uncommon",
-    "kw": [
-     "reach"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/1/7/1776f5b4-1292-460f-9719-e1b603cee46c.jpg?1783930666",
-    "sm": "https://cards.scryfall.io/small/front/1/7/1776f5b4-1292-460f-9719-e1b603cee46c.jpg?1783930666",
+    "pow": 7,
+    "tou": 3,
+    "rarity": "common",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/3/9/3928bbce-87b7-4b28-9af4-20362935c909.jpg?1783930677",
+    "sm": "https://cards.scryfall.io/small/front/3/9/3928bbce-87b7-4b28-9af4-20362935c909.jpg?1783930677",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -24259,7 +24253,7 @@
     "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.27,
+    "price": 0.21,
     "faces": []
    },
    {
@@ -24293,12 +24287,12 @@
     "faces": []
    },
    {
-    "name": "Return to Nature",
-    "type": "Instant",
-    "oracle": "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Exile target card from a graveyard.",
-    "en": "Choose one —\n• Destroy target artifact.\n• Destroy target enchantment.\n• Exile target card from a graveyard.",
-    "cmc": 2,
-    "mana": "{1}{G}",
+    "name": "Elder Gargaroth",
+    "type": "Creature — Beast",
+    "oracle": "Reach, vigilance, trample\nWhenever this creature attacks or blocks, choose one —\n• Create a 3/3 green Beast creature token.\n• You gain 3 life.\n• Draw a card.",
+    "en": "Reach, vigilance, trample\nWhenever this creature attacks or blocks, choose one —\n• Create a 3/3 green Beast creature token.\n• You gain 3 life.\n• Draw a card.",
+    "cmc": 5,
+    "mana": "{3}{G}{G}",
     "colors": [
      "G"
     ],
@@ -24306,20 +24300,24 @@
      "G"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/3/f/3f1b4490-d96d-4448-835b-6cc453c1f344.jpg?1783930669",
-    "sm": "https://cards.scryfall.io/small/front/3/f/3f1b4490-d96d-4448-835b-6cc453c1f344.jpg?1783930669",
+    "pow": 6,
+    "tou": 6,
+    "rarity": "mythic",
+    "kw": [
+     "reach",
+     "vigilance",
+     "trample"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/d/5/d51269cf-a333-4a64-94cd-245798d840d2.jpg?1783930678",
+    "sm": "https://cards.scryfall.io/small/front/d/5/d51269cf-a333-4a64-94cd-245798d840d2.jpg?1783930678",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.34,
+    "price": 2.51,
     "faces": []
    },
    {
@@ -24383,10 +24381,10 @@
     "faces": []
    },
    {
-    "name": "Fungal Rebirth",
-    "type": "Instant",
-    "oracle": "Return target permanent card from your graveyard to your hand. If a creature died this turn, create two 1/1 green Saproling creature tokens.",
-    "en": "Return target permanent card from your graveyard to your hand. If a creature died this turn, create two 1/1 green Saproling creature tokens.",
+    "name": "Llanowar Visionary",
+    "type": "Creature — Elf Druid",
+    "oracle": "When this creature enters, draw a card.\n{T}: Add {G}.",
+    "en": "When this creature enters, draw a card.\n{T}: Add {G}.",
     "cmc": 3,
     "mana": "{2}{G}",
     "colors": [
@@ -24396,20 +24394,20 @@
      "G"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "uncommon",
+    "pow": 2,
+    "tou": 2,
+    "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/4/0/4037e3b2-cb62-4f88-943d-3edcd6827c23.jpg?1783930677",
-    "sm": "https://cards.scryfall.io/small/front/4/0/4037e3b2-cb62-4f88-943d-3edcd6827c23.jpg?1783930677",
+    "img": "https://cards.scryfall.io/normal/front/d/6/d6e23afa-7e08-4049-baf0-d4d0134ba2c8.jpg?1783930671",
+    "sm": "https://cards.scryfall.io/small/front/d/6/d6e23afa-7e08-4049-baf0-d4d0134ba2c8.jpg?1783930671",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "m21",
-    "price": 0.34,
+    "price": 0.22,
     "faces": []
    },
    {
@@ -27153,12 +27151,12 @@
     "sm": "https://cards.scryfall.io/small/front/4/b/4be96696-aff8-4ef9-97dc-8221ef745de9.jpg?1783930647"
    },
    {
-    "name": "Resolute Watchdog",
-    "type": "Creature � Dog",
-    "oracle": "Defender\n{1}, Sacrifice this creature: Target creature you control gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
-    "en": "Defender\n{1}, Sacrifice this creature: Target creature you control gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
-    "cmc": 1,
-    "mana": "{W}",
+    "name": "Prowling Caracal",
+    "type": "Creature — Cat",
+    "oracle": "",
+    "en": "",
+    "cmc": 2.0,
+    "mana": "{1}{W}",
     "colors": [
      "W"
     ],
@@ -27166,14 +27164,12 @@
      "W"
     ],
     "prod": [],
-    "pow": 1,
-    "tou": 3,
-    "rarity": "uncommon",
-    "kw": [
-     "defender"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/5/6/56d86909-b7f3-4a46-9904-e173853b79f1.jpg?1783933717",
-    "sm": "https://cards.scryfall.io/small/front/5/6/56d86909-b7f3-4a46-9904-e173853b79f1.jpg?1783933717",
+    "pow": 3,
+    "tou": 1,
+    "rarity": "common",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/c/5/c5382fc4-3384-449e-a83f-43a59158d55b.jpg?1783933719",
+    "sm": "https://cards.scryfall.io/small/front/c/5/c5382fc4-3384-449e-a83f-43a59158d55b.jpg?1783933719",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -27181,7 +27177,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.33,
+    "price": 0.1,
     "faces": []
    },
    {
@@ -27307,12 +27303,12 @@
     "faces": []
    },
    {
-    "name": "Expose to Daylight",
-    "type": "Instant",
-    "oracle": "Destroy target artifact or enchantment. Scry 1.",
-    "en": "Destroy target artifact or enchantment. Scry 1.",
-    "cmc": 3,
-    "mana": "{2}{W}",
+    "name": "Concordia Pegasus",
+    "type": "Creature — Pegasus",
+    "oracle": "Flying",
+    "en": "Flying",
+    "cmc": 2.0,
+    "mana": "{1}{W}",
     "colors": [
      "W"
     ],
@@ -27320,22 +27316,22 @@
      "W"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
+    "pow": 1,
+    "tou": 3,
     "rarity": "common",
     "kw": [
-     "scry"
+     "flying"
     ],
-    "img": "https://cards.scryfall.io/normal/front/0/9/094c2ac3-040f-41fe-9a37-c037d90baec0.jpg?1783933723",
-    "sm": "https://cards.scryfall.io/small/front/0/9/094c2ac3-040f-41fe-9a37-c037d90baec0.jpg?1783933723",
+    "img": "https://cards.scryfall.io/normal/front/8/a/8a7fdf7b-022c-4900-9344-9b13d41c1604.jpg?1783933722",
+    "sm": "https://cards.scryfall.io/small/front/8/a/8a7fdf7b-022c-4900-9344-9b13d41c1604.jpg?1783933722",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.06,
+    "price": 0.07,
     "faces": []
    },
    {
@@ -27496,12 +27492,12 @@
     "faces": []
    },
    {
-    "name": "Archway Angel",
-    "type": "Creature � Angel",
-    "oracle": "Flying\nWhen this creature enters, you gain 2 life for each Gate you control.",
-    "en": "Flying\nWhen this creature enters, you gain 2 life for each Gate you control.",
-    "cmc": 6,
-    "mana": "{5}{W}",
+    "name": "Civic Stalwart",
+    "type": "Creature — Elephant Soldier",
+    "oracle": "When this creature enters, creatures you control get +1/+1 until end of turn.",
+    "en": "When this creature enters, creatures you control get +1/+1 until end of turn.",
+    "cmc": 4.0,
+    "mana": "{3}{W}",
     "colors": [
      "W"
     ],
@@ -27510,13 +27506,11 @@
     ],
     "prod": [],
     "pow": 3,
-    "tou": 4,
-    "rarity": "uncommon",
-    "kw": [
-     "flying"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/b/2/b209d219-b946-4226-a8b4-65a5f3837fac.jpg?1783933726",
-    "sm": "https://cards.scryfall.io/small/front/b/2/b209d219-b946-4226-a8b4-65a5f3837fac.jpg?1783933726",
+    "tou": 3,
+    "rarity": "common",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/a/a/aa981489-4301-43f6-b1d7-2aa42e00cf75.jpg?1783933724",
+    "sm": "https://cards.scryfall.io/small/front/a/a/aa981489-4301-43f6-b1d7-2aa42e00cf75.jpg?1783933724",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -27524,7 +27518,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.25,
+    "price": 0.04,
     "faces": []
    }
   ],
@@ -27729,11 +27723,11 @@
     "faces": []
    },
    {
-    "name": "Persistent Petitioners",
-    "type": "Creature � Human Advisor",
-    "oracle": "{1}, {T}: Target player mills a card. (They put the top card of their library into their graveyard.)\nTap four untapped Advisors you control: Target player mills twelve cards.\nA deck can have any number of cards named Persistent Petitioners.",
-    "en": "{1}, {T}: Target player mills a card. (They put the top card of their library into their graveyard.)\nTap four untapped Advisors you control: Target player mills twelve cards.\nA deck can have any number of cards named Persistent Petitioners.",
-    "cmc": 2,
+    "name": "Faerie Duelist",
+    "type": "Creature — Faerie Rogue",
+    "oracle": "Flash\nFlying\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
+    "en": "Flash\nFlying\nWhen this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
+    "cmc": 2.0,
     "mana": "{1}{U}",
     "colors": [
      "U"
@@ -27743,13 +27737,14 @@
     ],
     "prod": [],
     "pow": 1,
-    "tou": 3,
+    "tou": 2,
     "rarity": "common",
     "kw": [
-     "mill"
+     "flying",
+     "flash"
     ],
-    "img": "https://cards.scryfall.io/normal/front/e/9/e93f0c57-eb80-4dde-bdb0-326970491621.jpg?1783933707",
-    "sm": "https://cards.scryfall.io/small/front/e/9/e93f0c57-eb80-4dde-bdb0-326970491621.jpg?1783933707",
+    "img": "https://cards.scryfall.io/normal/front/a/7/a7da9c9b-aeef-4f48-bc8f-39425841cc8c.jpg?1783933709",
+    "sm": "https://cards.scryfall.io/small/front/a/7/a7da9c9b-aeef-4f48-bc8f-39425841cc8c.jpg?1783933709",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -27757,7 +27752,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 1.08,
+    "price": 0.1,
     "faces": []
    },
    {
@@ -27855,12 +27850,12 @@
     "faces": []
    },
    {
-    "name": "Coral Commando",
-    "type": "Creature � Merfolk Warrior",
-    "oracle": "",
-    "en": "",
-    "cmc": 3,
-    "mana": "{2}{U}",
+    "name": "Chillbringer",
+    "type": "Creature — Elemental",
+    "oracle": "Flying\nWhen this creature enters, tap target creature an opponent controls. It doesn't untap during its controller's next untap step.",
+    "en": "Flying\nWhen this creature enters, tap target creature an opponent controls. It doesn't untap during its controller's next untap step.",
+    "cmc": 5.0,
+    "mana": "{4}{U}",
     "colors": [
      "U"
     ],
@@ -27869,11 +27864,13 @@
     ],
     "prod": [],
     "pow": 3,
-    "tou": 2,
+    "tou": 3,
     "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/8/8/889cc2a0-d9a6-4368-92e0-055a7d7bf9d1.jpg?1783933710",
-    "sm": "https://cards.scryfall.io/small/front/8/8/889cc2a0-d9a6-4368-92e0-055a7d7bf9d1.jpg?1783933710",
+    "kw": [
+     "flying"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/1/5/158547fa-7313-4e77-949f-afc68ebfb022.jpg?1783933712",
+    "sm": "https://cards.scryfall.io/small/front/1/5/158547fa-7313-4e77-949f-afc68ebfb022.jpg?1783933712",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -27881,7 +27878,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.03,
+    "price": 0.05,
     "faces": []
    },
    {
@@ -27950,12 +27947,12 @@
     "faces": []
    },
    {
-    "name": "Humongulus",
-    "type": "Creature � Homunculus",
-    "oracle": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)",
-    "en": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)",
-    "cmc": 5,
-    "mana": "{4}{U}",
+    "name": "Precognitive Perception",
+    "type": "Instant",
+    "oracle": "Draw three cards.\nAddendum — If you cast this spell during your main phase, instead scry 3, then draw three cards.",
+    "en": "Draw three cards.\nAddendum — If you cast this spell during your main phase, instead scry 3, then draw three cards.",
+    "cmc": 5.0,
+    "mana": "{3}{U}{U}",
     "colors": [
      "U"
     ],
@@ -27963,22 +27960,23 @@
      "U"
     ],
     "prod": [],
-    "pow": 2,
-    "tou": 5,
-    "rarity": "common",
+    "pow": null,
+    "tou": null,
+    "rarity": "rare",
     "kw": [
-     "hexproof"
+     "scry",
+     "addendum"
     ],
-    "img": "https://cards.scryfall.io/normal/front/2/1/21982dc7-4f79-4251-8382-95cd1f627e0f.jpg?1783933709",
-    "sm": "https://cards.scryfall.io/small/front/2/1/21982dc7-4f79-4251-8382-95cd1f627e0f.jpg?1783933709",
+    "img": "https://cards.scryfall.io/normal/front/7/2/724fd1ea-05ad-497c-9989-825ada48e684.jpg?1783933707",
+    "sm": "https://cards.scryfall.io/small/front/7/2/724fd1ea-05ad-497c-9989-825ada48e684.jpg?1783933707",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": true,
+    "creature": false,
     "basic": false,
     "set": "rna",
-    "price": 0.11,
+    "price": 0.31,
     "faces": []
    },
    {
@@ -28150,12 +28148,12 @@
     "faces": []
    },
    {
-    "name": "Thirsting Shade",
-    "type": "Creature � Shade",
-    "oracle": "Lifelink\n{2}{B}: This creature gets +1/+1 until end of turn.",
-    "en": "Lifelink\n{2}{B}: This creature gets +1/+1 until end of turn.",
-    "cmc": 1,
-    "mana": "{B}",
+    "name": "Pestilent Spirit",
+    "type": "Creature — Spirit",
+    "oracle": "Menace, deathtouch\nInstant and sorcery spells you control have deathtouch. (Any amount of damage they deal to a creature is enough to destroy it.)",
+    "en": "Menace, deathtouch\nInstant and sorcery spells you control have deathtouch. (Any amount of damage they deal to a creature is enough to destroy it.)",
+    "cmc": 3.0,
+    "mana": "{2}{B}",
     "colors": [
      "B"
     ],
@@ -28163,14 +28161,15 @@
      "B"
     ],
     "prod": [],
-    "pow": 1,
-    "tou": 1,
-    "rarity": "common",
+    "pow": 3,
+    "tou": 2,
+    "rarity": "rare",
     "kw": [
-     "lifelink"
+     "menace",
+     "deathtouch"
     ],
-    "img": "https://cards.scryfall.io/normal/front/a/9/a920c2e6-4a1f-487c-ad3f-b772443f0633.jpg?1783933688",
-    "sm": "https://cards.scryfall.io/small/front/a/9/a920c2e6-4a1f-487c-ad3f-b772443f0633.jpg?1783933688",
+    "img": "https://cards.scryfall.io/normal/front/5/f/5f9a0387-5116-484b-bb2b-064bd42e7fff.jpg?1783933691",
+    "sm": "https://cards.scryfall.io/small/front/5/f/5f9a0387-5116-484b-bb2b-064bd42e7fff.jpg?1783933691",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -28178,7 +28177,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.12,
+    "price": 0.4,
     "faces": []
    },
    {
@@ -28245,12 +28244,12 @@
     "faces": []
    },
    {
-    "name": "Noxious Groodion",
-    "type": "Creature � Beast",
-    "oracle": "Deathtouch",
-    "en": "Deathtouch",
-    "cmc": 3,
-    "mana": "{2}{B}",
+    "name": "The Haunt of Hightower",
+    "type": "Legendary Creature — Vampire",
+    "oracle": "Flying, lifelink\nWhenever The Haunt of Hightower attacks, defending player discards a card.\nWhenever a card is put into an opponent's graveyard from anywhere, put a +1/+1 counter on The Haunt of Hightower.",
+    "en": "Flying, lifelink\nWhenever The Haunt of Hightower attacks, defending player discards a card.\nWhenever a card is put into an opponent's graveyard from anywhere, put a +1/+1 counter on The Haunt of Hightower.",
+    "cmc": 6.0,
+    "mana": "{4}{B}{B}",
     "colors": [
      "B"
     ],
@@ -28258,22 +28257,23 @@
      "B"
     ],
     "prod": [],
-    "pow": 2,
-    "tou": 2,
-    "rarity": "common",
+    "pow": 3,
+    "tou": 3,
+    "rarity": "mythic",
     "kw": [
-     "deathtouch"
+     "flying",
+     "lifelink"
     ],
-    "img": "https://cards.scryfall.io/normal/front/b/6/b6cb3d78-1a60-4e9b-b387-afeb58677536.jpg?1783933692",
-    "sm": "https://cards.scryfall.io/small/front/b/6/b6cb3d78-1a60-4e9b-b387-afeb58677536.jpg?1783933692",
+    "img": "https://cards.scryfall.io/normal/front/6/1/61a908e8-6952-46c0-94ec-3962b7a4caef.jpg?1783933608",
+    "sm": "https://cards.scryfall.io/small/front/6/1/61a908e8-6952-46c0-94ec-3962b7a4caef.jpg?1783933608",
     "loyalty": null,
     "defense": null,
-    "legendary": false,
+    "legendary": true,
     "land": false,
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.1,
+    "price": 0.0,
     "faces": []
    },
    {
@@ -28465,11 +28465,11 @@
     "faces": []
    },
    {
-    "name": "Debtors' Transport",
-    "type": "Creature � Thrull",
-    "oracle": "Afterlife 2 (When this creature dies, create two 1/1 white and black Spirit creature tokens with flying.)",
-    "en": "Afterlife 2 (When this creature dies, create two 1/1 white and black Spirit creature tokens with flying.)",
-    "cmc": 6,
+    "name": "Consign to the Pit",
+    "type": "Sorcery",
+    "oracle": "Destroy target creature. Consign to the Pit deals 2 damage to that creature's controller.",
+    "en": "Destroy target creature. Consign to the Pit deals 2 damage to that creature's controller.",
+    "cmc": 6.0,
     "mana": "{5}{B}",
     "colors": [
      "B"
@@ -28478,22 +28478,20 @@
      "B"
     ],
     "prod": [],
-    "pow": 5,
-    "tou": 3,
+    "pow": null,
+    "tou": null,
     "rarity": "common",
-    "kw": [
-     "afterlife"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/7/c/7cd03b99-d62e-428a-9e0d-097f1227a4da.jpg?1783933694",
-    "sm": "https://cards.scryfall.io/small/front/7/c/7cd03b99-d62e-428a-9e0d-097f1227a4da.jpg?1783933694",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/0/9/09991fad-4282-4a17-bfb1-03eaa13502df.jpg?1783933695",
+    "sm": "https://cards.scryfall.io/small/front/0/9/09991fad-4282-4a17-bfb1-03eaa13502df.jpg?1783933695",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": true,
+    "creature": false,
     "basic": false,
     "set": "rna",
-    "price": 0.05,
+    "price": 0.03,
     "faces": []
    }
   ],
@@ -28603,12 +28601,12 @@
     "sm": "https://cards.scryfall.io/small/front/b/9/b92c8925-ecfc-4ece-b83a-f12e98a938ab.jpg?1783930645"
    },
    {
-    "name": "Deface",
+    "name": "Ragefire",
     "type": "Sorcery",
-    "oracle": "Choose one �\n� Destroy target artifact.\n� Destroy target creature with defender.",
-    "en": "Choose one �\n� Destroy target artifact.\n� Destroy target creature with defender.",
-    "cmc": 1,
-    "mana": "{R}",
+    "oracle": "Ragefire deals 3 damage to target creature.",
+    "en": "Ragefire deals 3 damage to target creature.",
+    "cmc": 2.0,
+    "mana": "{1}{R}",
     "colors": [
      "R"
     ],
@@ -28620,8 +28618,8 @@
     "tou": null,
     "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/4/3/43df9f41-944e-4cf3-ac80-524eadac221d.jpg?1783933684",
-    "sm": "https://cards.scryfall.io/small/front/4/3/43df9f41-944e-4cf3-ac80-524eadac221d.jpg?1783933684",
+    "img": "https://cards.scryfall.io/normal/front/c/b/cb13420d-d295-4000-9c38-fa5d10e06ece.jpg?1783933608",
+    "sm": "https://cards.scryfall.io/small/front/c/b/cb13420d-d295-4000-9c38-fa5d10e06ece.jpg?1783933608",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -28629,7 +28627,7 @@
     "creature": false,
     "basic": false,
     "set": "rna",
-    "price": 0.12,
+    "price": 0.14,
     "faces": []
    },
    {
@@ -28789,12 +28787,12 @@
     "faces": []
    },
    {
-    "name": "Gates Ablaze",
-    "type": "Sorcery",
-    "oracle": "Gates Ablaze deals X damage to each creature, where X is the number of Gates you control.",
-    "en": "Gates Ablaze deals X damage to each creature, where X is the number of Gates you control.",
-    "cmc": 3,
-    "mana": "{2}{R}",
+    "name": "Skarrgan Hellkite",
+    "type": "Creature — Dragon",
+    "oracle": "Riot (This creature enters with your choice of a +1/+1 counter or haste.)\nFlying\n{3}{R}: This creature deals 2 damage divided as you choose among one or two targets. Activate only if this creature has a +1/+1 counter on it.",
+    "en": "Riot (This creature enters with your choice of a +1/+1 counter or haste.)\nFlying\n{3}{R}: This creature deals 2 damage divided as you choose among one or two targets. Activate only if this creature has a +1/+1 counter on it.",
+    "cmc": 5.0,
+    "mana": "{3}{R}{R}",
     "colors": [
      "R"
     ],
@@ -28802,20 +28800,23 @@
      "R"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
-    "rarity": "uncommon",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/2/b/2b574b44-01e1-4197-99bd-57e54aebc5ff.jpg?1783933682",
-    "sm": "https://cards.scryfall.io/small/front/2/b/2b574b44-01e1-4197-99bd-57e54aebc5ff.jpg?1783933682",
+    "pow": 4,
+    "tou": 4,
+    "rarity": "mythic",
+    "kw": [
+     "flying",
+     "riot"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/b/e/be941a2e-4eb0-45b3-9da0-834053907a65.jpg?1783933678",
+    "sm": "https://cards.scryfall.io/small/front/b/e/be941a2e-4eb0-45b3-9da0-834053907a65.jpg?1783933678",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.27,
+    "price": 0.38,
     "faces": []
    },
    {
@@ -28852,12 +28853,12 @@
     "faces": []
    },
    {
-    "name": "Rubble Reading",
-    "type": "Sorcery",
-    "oracle": "Destroy target land. Scry 2.",
-    "en": "Destroy target land. Scry 2.",
-    "cmc": 4,
-    "mana": "{3}{R}",
+    "name": "Scorchmark",
+    "type": "Instant",
+    "oracle": "Scorchmark deals 2 damage to target creature. If that creature would die this turn, exile it instead.",
+    "en": "Scorchmark deals 2 damage to target creature. If that creature would die this turn, exile it instead.",
+    "cmc": 2.0,
+    "mana": "{1}{R}",
     "colors": [
      "R"
     ],
@@ -28868,11 +28869,9 @@
     "pow": null,
     "tou": null,
     "rarity": "common",
-    "kw": [
-     "scry"
-    ],
-    "img": "https://cards.scryfall.io/normal/front/8/a/8ace095a-3ea9-4121-8ffb-5b3612b96985.jpg?1783933678",
-    "sm": "https://cards.scryfall.io/small/front/8/a/8ace095a-3ea9-4121-8ffb-5b3612b96985.jpg?1783933678",
+    "kw": [],
+    "img": "https://cards.scryfall.io/normal/front/2/a/2a14834f-78ae-4ca5-9ce0-5b928ad3d76c.jpg?1783933677",
+    "sm": "https://cards.scryfall.io/small/front/2/a/2a14834f-78ae-4ca5-9ce0-5b928ad3d76c.jpg?1783933677",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -28880,7 +28879,7 @@
     "creature": false,
     "basic": false,
     "set": "rna",
-    "price": 0.19,
+    "price": 0.09,
     "faces": []
    },
    {
@@ -29214,12 +29213,12 @@
     "faces": []
    },
    {
-    "name": "Sagittars' Volley",
-    "type": "Instant",
-    "oracle": "Destroy target creature with flying. Sagittars' Volley deals 1 damage to each creature with flying your opponents control.",
-    "en": "Destroy target creature with flying. Sagittars' Volley deals 1 damage to each creature with flying your opponents control.",
-    "cmc": 3,
-    "mana": "{2}{G}",
+    "name": "Territorial Boar",
+    "type": "Creature — Boar",
+    "oracle": "Whenever a creature you control with power 4 or greater enters, this creature gets +1/+1 and gains vigilance until end of turn.",
+    "en": "Whenever a creature you control with power 4 or greater enters, this creature gets +1/+1 and gains vigilance until end of turn.",
+    "cmc": 2.0,
+    "mana": "{1}{G}",
     "colors": [
      "G"
     ],
@@ -29227,20 +29226,20 @@
      "G"
     ],
     "prod": [],
-    "pow": null,
-    "tou": null,
+    "pow": 2,
+    "tou": 2,
     "rarity": "common",
     "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/d/3/d3104cad-e684-4bd7-b26b-5aa862f7a2b3.jpg?1783933665",
-    "sm": "https://cards.scryfall.io/small/front/d/3/d3104cad-e684-4bd7-b26b-5aa862f7a2b3.jpg?1783933665",
+    "img": "https://cards.scryfall.io/normal/front/5/e/5e9ddae7-7e7c-46c7-ad7d-9a686c256b9d.jpg?1783933662",
+    "sm": "https://cards.scryfall.io/small/front/5/e/5e9ddae7-7e7c-46c7-ad7d-9a686c256b9d.jpg?1783933662",
     "loyalty": null,
     "defense": null,
     "legendary": false,
     "land": false,
-    "creature": false,
+    "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.06,
+    "price": 0.04,
     "faces": []
    },
    {
@@ -29274,12 +29273,12 @@
     "faces": []
    },
    {
-    "name": "Axebane Beast",
-    "type": "Creature � Beast",
-    "oracle": "",
-    "en": "",
-    "cmc": 4,
-    "mana": "{3}{G}",
+    "name": "Trollbred Guardian",
+    "type": "Creature — Troll Frog Warrior",
+    "oracle": "{2}{G}: Adapt 2. (If this creature has no +1/+1 counters on it, put two +1/+1 counters on it.)\nEach creature you control with a +1/+1 counter on it has trample.",
+    "en": "{2}{G}: Adapt 2. (If this creature has no +1/+1 counters on it, put two +1/+1 counters on it.)\nEach creature you control with a +1/+1 counter on it has trample.",
+    "cmc": 5.0,
+    "mana": "{4}{G}",
     "colors": [
      "G"
     ],
@@ -29287,12 +29286,14 @@
      "G"
     ],
     "prod": [],
-    "pow": 3,
-    "tou": 4,
-    "rarity": "common",
-    "kw": [],
-    "img": "https://cards.scryfall.io/normal/front/2/f/2f420b35-1f73-41c8-a15f-1aee4af0999c.jpg?1783933673",
-    "sm": "https://cards.scryfall.io/small/front/2/f/2f420b35-1f73-41c8-a15f-1aee4af0999c.jpg?1783933673",
+    "pow": 5,
+    "tou": 5,
+    "rarity": "uncommon",
+    "kw": [
+     "adapt"
+    ],
+    "img": "https://cards.scryfall.io/normal/front/8/e/8e3e51f6-7091-4cf3-86a3-b8c5946f3796.jpg?1783933662",
+    "sm": "https://cards.scryfall.io/small/front/8/e/8e3e51f6-7091-4cf3-86a3-b8c5946f3796.jpg?1783933662",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -29300,7 +29301,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.08,
+    "price": 0.21,
     "faces": []
    },
    {
@@ -29366,11 +29367,11 @@
     "faces": []
    },
    {
-    "name": "Mammoth Spider",
-    "type": "Creature � Spider",
-    "oracle": "Reach (This creature can block creatures with flying.)",
-    "en": "Reach (This creature can block creatures with flying.)",
-    "cmc": 5,
+    "name": "Rampaging Rendhorn",
+    "type": "Creature — Beast",
+    "oracle": "Riot (This creature enters with your choice of a +1/+1 counter or haste.)",
+    "en": "Riot (This creature enters with your choice of a +1/+1 counter or haste.)",
+    "cmc": 5.0,
     "mana": "{4}{G}",
     "colors": [
      "G"
@@ -29379,14 +29380,14 @@
      "G"
     ],
     "prod": [],
-    "pow": 3,
-    "tou": 5,
+    "pow": 4,
+    "tou": 4,
     "rarity": "common",
     "kw": [
-     "reach"
+     "riot"
     ],
-    "img": "https://cards.scryfall.io/normal/front/9/a/9a684871-ff6e-4474-82da-30757c324c73.jpg?1783933668",
-    "sm": "https://cards.scryfall.io/small/front/9/a/9a684871-ff6e-4474-82da-30757c324c73.jpg?1783933668",
+    "img": "https://cards.scryfall.io/normal/front/1/2/12c1b820-0f06-41f6-804f-5c98f60c1529.jpg?1783933667",
+    "sm": "https://cards.scryfall.io/small/front/1/2/12c1b820-0f06-41f6-804f-5c98f60c1529.jpg?1783933667",
     "loyalty": null,
     "defense": null,
     "legendary": false,
@@ -29394,7 +29395,7 @@
     "creature": true,
     "basic": false,
     "set": "rna",
-    "price": 0.18,
+    "price": 0.04,
     "faces": []
    },
    {

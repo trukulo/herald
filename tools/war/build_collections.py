@@ -12,10 +12,23 @@ Usage: python tools/war/build_collections.py
 import json
 import os
 import re
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, "effectcraft", "cache")
 OUT = os.path.join(ROOT, "data", "war", "collections.json")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+try:
+    import pool_lint
+    _lint_card = pool_lint.lint_card
+except Exception:      # sin el linter, la curación sigue funcionando
+    pool_lint = None
+
+
+    def _lint_card(card, pool_types=None):
+        return None
+
 
 COLORS = ["W", "U", "B", "R", "G"]
 NAME = {"W": "White", "U": "Blue", "B": "Black", "R": "Red", "G": "Green"}
@@ -81,6 +94,8 @@ def num(x):
 def role(card):
     t = (card.get("oracle_text") or "").lower()
     tl = card["type_line"]
+    if _lint_card(card):
+        return "dead"      # carta muerta por mecanica ausente: no cuenta como interaccion
     if "Creature" not in tl:
         if "Enchant" in tl and "Aura" in tl:
             return "aura"
@@ -175,6 +190,7 @@ def record(c):
         "pt": ("%s/%s" % (c.get("power"), c.get("toughness"))) if c.get("power") else "",
         "rarity": c.get("rarity"),
         "role": role(c),
+        "dead": _lint_card(c),
         "text": (c.get("oracle_text") or "").replace("\n", " "),
         "img": img,
         "score": round(s, 2),
@@ -226,7 +242,8 @@ def pick_spells(cards, n=4):
 
 def pack_stats(pack):
     creatures = pack["creatures"]
-    removal = sum(1 for s in pack["spells"] if s["role"] in ("removal", "counter", "answer"))
+    removal = sum(1 for s in pack["spells"]
+                  if s["role"] in ("removal", "counter", "answer") and not s.get("dead"))
     evasion = sum(1 for c in creatures if "flying" in c["text"].lower()
                   or "menace" in c["text"].lower() or "trample" in c["text"].lower())
     body = sum(float(c["pt"].split("/")[0]) + float(c["pt"].split("/")[1]) for c in creatures if c["pt"])

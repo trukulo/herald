@@ -3,6 +3,14 @@
 Date: 9 December 2026. Scope: `index.html` (core engine) and the rule layers in `js/`.
 Method: read the code and the layer headers. No card was played in a browser, so every "missing" item below comes from the code, not from a game.
 
+## 0. Sagas, ninjutsu y activadas sin `renderBoard` (22/12/2026)
+
+| Mecánica | Qué hace Herald | Límite conocido |
+|---|---|---|
+| Sagas en banco y simulador | `js/saga_pw.js` expone `window.SAGA_PW`; `js/battle_test.js` llama a `seed()` al empezar el turno y tras lanzar hechizos, y a `tick()` al llegar a la fase principal. La web sigue avanzando desde `renderBoard` (idempotente) | `tick()` se llama al llegar a la fase principal (después del robo), igual que en la web; no hay ventana de destierro/respuesta entre capítulos |
+| Ninjutsu de la IA | `NINJUTSU.aiAttack(P, chosen)` cambia el peor atacante (no girado) por el mejor ninja de la mano si su coste se puede pagar y su valor (cmc + fuerza + resistencia) supera al del atacante que vuelve. Se usa en `ai_upgrade.js` y en `simCombat` del arnés | Se hace antes de declarar bloqueadores (como el botón); no se cambia por un ninja igual o peor; como máximo 2 ninjas por combate y un ninja recién entrado no se vuelve a cambiar; el disparo «enters from your hand, if attacking» no se cumple |
+| Channel, resurgir y reconfigurar | `aiChannel`, `aiUnearth` y `aiReconfigure` valen para la IA rival y el piloto automático en su turno | Sin piloto automático el asiento humano no recibe acciones de la IA; reconfigurar sigue siendo solo en fase principal |
+
 ## 0. Capa de efectos continuos (20/12/2026)
 
 Capa `js/rules_continuous.js` (`rules-continuous 1`). Cierra la segunda mitad de la fase 4 (efectos continuos de tipo y de control). Ocho pruebas nuevas en `tests/rules.mjs`.
@@ -392,8 +400,35 @@ La medida de huecos ya no usa `tools/rules_scan.mjs`: `node tools/rules_gap.mjs`
 - **Forage:** se hace siempre que se puede (no pregunta); primero se exilian tres cartas del cementerio y solo se sacrifica una Comida si no hay tres cartas. Feed the Cycle paga el coste de forage antes de comprobar el maná. Osteomancer Adept (lanzar criaturas del cementerio forrajeando) y Thornvault Forager (habilidad de maná de dos colores) quedan sin resolver del todo.
 - **Valiant:** se dispara con el objetivo que elegiría el motor; no hay selector para elegir otro. Whiskervale Forerunner pone la criatura al campo si es tu turno (si no, a la mano) y elige la de más valor de maná de 3 o menos.
 - **Reveal hand:** Thought-Stalker Warlock usa la marca de vida del inicio del turno (`G._lifeMark`); Atemsis cuenta valores de maná de la mano y pone la vida del rival a 0. No hay revelado visual de la mano.
+- **X en hechizos (21/12/2026):** la X pagada llega a `applySpell` como `card.x` y también cambiada en el texto. Vale para la cantidad de objetivos de destruir/exiliar y para las ramas que leen `card.x`. Sigue aproximado: buscar en la biblioteca por valor de maná X, crear copias con X, las «March of …» (coste de exiliar cartas), repartir X contadores entre varias criaturas y exiliar las X primeras cartas sin poder jugarlas. Se mide con `node tools/x_probe.mjs`.
+- **Bucle de correcciones (21/12/2026):** aproximaciones nuevas. «Expose the Culprit» solo marca la acción. «Hustle» marca la criatura con `mustAttack`, pero la IA no lo respeta al elegir atacantes. «Another Round» no cambia nada visible. «Finale of Promise» devuelve a la mano hasta dos instantáneos o conjuros del cementerio; no los lanza sin pagar. «March of Swirling Mist» no saca las criaturas de fase. El coste «collect evidence» y «improvise» no se cobran. Las copias con X eligen tus permanentes, no los del rival.
 - **Conspire:** la copia usa los mismos objetivos y se resuelve justo después del hechizo original. No se resuelven Celestial Reunion ni el coste «Behold» del flashback de Kindle the Inner Flame.
 
-## 6. Risks
+## 6. Lote 2: tutores y costes adicionales (22/12/2026)
+
+Hecho: 25 cartas que no hacían nada. Las aproximo así:
+
+- **Tutores** (`search your library`): se coge la primera carta de la biblioteca que encaja con el tipo que pide el texto. Si dice «onto the battlefield», la tierra o criatura entra girada cuando el texto lo pide; si dice «into your graveyard», va al cementerio. Cuenta: «up to N» limita las cartas que se cogen.
+- **Demonic Bargain:** las trece de arriba al cementerio y una carta a la mano.
+- **Final Parting:** una carta a la mano y otra al cementerio.
+- **Fork in the Road:** dos tierras, una a la mano y otra al cementerio.
+- **Harvest Season:** X tierras básicas giradas al campo, con X de `card.x`.
+- **Emergent Ultimatum:** exilia tres cartas y pone dos en la mano; no se lanzan sin pagar.
+- **Beseech the Mirror:** exilia la carta y la pone en la mano; no paga la rebaja de bargain.
+- **Costes adicionales:** el motor de prueba no cobra el coste (sacrificio, descarte, exilio, revelar) y solo resuelve el efecto. Nahiri's Sacrifice reparte X de daño; Draconic Intervention hace X a cada criatura que no sea Dragón; Channeled Force roba X y hace X; Charge of the Forever-Beast hace daño igual a la fuerza de la criatura revelada; Ruthless Disposal da -13/-13 a dos criaturas; Vincent's Limit Break deja la criatura en 3/2 y vuelve al morir.
+- Medida con el tablero falso afinado: de 267 a 248 sin efecto con el tablero nuevo y a **223** tras el lote.
+
+## 7. Lote 3: modificadores, daño con X y exilio (22/12/2026)
+
+Hecho: 20 cartas más. Aproximaciones:
+
+- **-X/-X:** X sale de `card.x` cuando el texto lleva X; Flunk usa 7 menos las cartas en la mano del controlador; Faerie Fencing suma -3 si controlas un Hada; Terror Tide cuenta las cartas del cementerio.
+- **Daño con X:** Calamitous Cave-In cuenta Cuevas en el campo y en el cementerio; Frantic Firebolt suma 2 más los instantáneos y conjuros del cementerio; Triumphant Chomp usa 2 o la fuerza del Dinosaurio mayor.
+- **Fuerza y resistencia base:** se cambia `pow`/`tou` del permanente. Los cambios de tipo (Dragón, Dinosaurio artefacto, tierra animada) se hacen sobre una copia de la carta para no tocar la caché.
+- **Daño igual a la fuerza:** usa la fuerza del permanente propio que el motor elige; Callous Sell-Sword sacrifica después esa criatura.
+- **Investigar:** Officious Interrogation crea una pista en vez de X; On the Job y Out Cold crean una cada una.
+- Medida con capas: de 223 a **201** cartas sin efecto.
+
+## 8. Risks
 - The card text parser is regex based. New rules can pass the tests and still fail on unusual wording. Every phase needs one real card check. Forge does not parse oracle text at runtime: it reads declarative card scripts in `res/cardsfolder` (`K:`, `A:`, `T:`, `S:`, `R:`, `SVar:`) interpreted by `AbilityFactory`, `Keyword`, `TriggerHandler` and `StaticAbility`. `Oracle:` is display text only. There is no reusable natural-language parser in Forge to copy. Herald keeps regex layers and can use Forge scripts as reference or import them later. Measure parser coverage with `node tools/text_parser_audit.mjs` (central `applySpell` only; layers are separate). Latest run: 2674/3615 cards with an action (74.0 %), 0 failures in 2866 expected actions across 11 families (token, draw, discard, destroy, counter, damage, bounce, life gain, mill, +1/+1 counters, scry). 941 cards have no action in the central parser: library searches, X spells, layer effects and other text outside the central parser scope. Options: `--list`, `--noaction`, `--card <name>`, `--cards N`.
 - The format allows every premier set, so the list of mechanics grows with each new set. Plan a short review after each new release.

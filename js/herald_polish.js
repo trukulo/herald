@@ -1,24 +1,29 @@
 /* Herald · pulido rápido: tooltips en montones, pista de atajo y botón "volver arriba". */
 (function(){
   'use strict';
-  var es=(document.documentElement.lang||'es').slice(0,2)==='es';
-  var tips={Lib:es?'Biblioteca':'Library',Gy:es?'Cementerio':'Graveyard',Ex:es?'Exilio':'Exile',Cmd:es?'Zona de mando':'Command zone'};
+  var L=(document.documentElement.lang||'es').slice(0,2);
+  if(['es','en','fr'].indexOf(L)<0)L='es';
+  var tips=L==='fr'
+    ?{Lib:'Bibliothèque',Gy:'Cimetière',Ex:'Exil',Cmd:'Zone de commandement'}
+    :(L==='en'
+      ?{Lib:'Library',Gy:'Graveyard',Ex:'Exile',Cmd:'Command zone'}
+      :{Lib:'Biblioteca',Gy:'Cementerio',Ex:'Exilio',Cmd:'Zona de mando'});
   ['Ai','My'].forEach(function(w){Object.keys(tips).forEach(function(k){
     var el=document.getElementById('j'+w+k);
-    if(el&&!el.title)el.title=tips[k]+(w==='Ai'?(es?' · IA':' · AI'):(es?' · tuya':' · yours'));
+    if(el&&!el.title)el.title=tips[k]+(w==='Ai'?(L==='fr'?' · IA':(L==='en'?' · AI':' · IA')):(L==='fr'?' · à vous':(L==='en'?' · yours':' · tuya')));
   });});
 
   var next=document.getElementById('jNext');
   if(next&&!document.getElementById('hpKeyHint')){
     var h=document.createElement('span');h.id='hpKeyHint';
-    h.innerHTML=(es?'o pulsa ':'or press ')+'<kbd>'+(es?'Espacio':'Space')+'</kbd>';
+    h.innerHTML=(L==='fr'?'ou appuyez sur ':L==='en'?'or press ':'o pulsa ')+'<kbd>'+(L==='fr'?'Espace':L==='en'?'Space':'Espacio')+'</kbd>';
     next.insertAdjacentElement('afterend',h);
     var sync=function(){h.style.display=next.offsetParent?'':'none'};
     sync();new MutationObserver(sync).observe(next,{attributes:true,attributeFilter:['style','class']});
   }
 
   var t=document.createElement('button');
-  t.id='hpTop';t.type='button';t.textContent='↑';t.setAttribute('aria-label',es?'Volver arriba':'Back to top');
+  t.id='hpTop';t.type='button';t.textContent='↑';t.setAttribute('aria-label',L==='fr'?'Retour en haut':L==='en'?'Back to top':'Volver arriba');
   t.onclick=function(){window.scrollTo({top:0})};
   document.body.appendChild(t);
   var tick=false;
@@ -31,7 +36,8 @@
 /* ================= RONDA 2 ================= */
 (function(){
   'use strict';
-  var es=(document.documentElement.lang||'es').slice(0,2)==='es';
+  var L=(document.documentElement.lang||'es').slice(0,2);
+  if(['es','en','fr'].indexOf(L)<0)L='es';
 
   /* números flotantes + aviso de vida baja */
   ['jLifeYou','jLifeAi'].forEach(function(id){
@@ -66,21 +72,22 @@
   if(jt)new MutationObserver(function(){if(!jt.offsetParent)seen.clear()}).observe(jt,{attributes:true,attributeFilter:['style','class']});
 
   /* ayuda de atajos: botón ? y tecla ? */
-  var rows=[['1 – 5',es?'Ir a Inicio, Formato, Mazos, Jugar, Imprimir':'Go to Home, Format, Decks, Play, Print'],
-    [es?'Espacio / N':'Space / N',es?'Siguiente fase (en la partida)':'Next phase (in game)'],
-    ['/',es?'Ir al primer campo de búsqueda':'Focus first search field'],
-    ['Ctrl + K',es?'Búsqueda rápida':'Quick search'],
-    ['?',es?'Mostrar / ocultar esta ayuda':'Show / hide this help'],
-    ['Esc',es?'Cerrar':'Close']];
+  var rows=[
+    ['1 – 5',L==='fr'?'Aller à Accueil, Format, Mazos, Jouer, Imprimer':(L==='en'?'Go to Home, Format, Decks, Play, Print':'Ir a Inicio, Formato, Mazos, Jugar, Imprimir')],
+    [L==='fr'?'Espace / N':(L==='en'?'Space / N':'Espacio / N'),L==='fr'?'Phase suivante (en partie)':(L==='en'?'Next phase (in game)':'Siguiente fase (en la partida)')],
+    ['/',L==='fr'?'Aller au premier champ de recherche':(L==='en'?'Focus first search field':'Ir al primer campo de búsqueda')],
+    ['Ctrl + K',L==='fr'?'Recherche rapide':(L==='en'?'Quick search':'Búsqueda rápida')],
+    ['?',L==='fr'?'Afficher / masquer cette aide':(L==='en'?'Show / hide this help':'Mostrar / ocultar esta ayuda')],
+    ['Esc',L==='fr'?'Fermer':(L==='en'?'Close':'Cerrar')]];
   var h=document.createElement('div');h.id='hpHelp';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');
-  h.innerHTML='<div class="card"><h3>'+(es?'Atajos de teclado':'Keyboard shortcuts')+'</h3><dl>'+
+  h.innerHTML='<div class="card"><h3>'+(L==='fr'?'Raccourcis':(L==='en'?'Keyboard shortcuts':'Atajos de teclado'))+'</h3><dl>'+
     rows.map(function(r){return'<dt><kbd>'+r[0]+'</kbd></dt><dd>'+r[1]+'</dd>'}).join('')+
-    '</dl><div class="x">'+(es?'Pulsa Esc o haz clic fuera para cerrar':'Press Esc or click outside to close')+'</div></div>';
+    '</dl><div class="x">'+(L==='fr'?'Appuyez sur Échap ou cliquez en dehors pour fermer':(L==='en'?'Press Esc or click outside to close':'Pulsa Esc o haz clic fuera para cerrar'))+'</div></div>';
   document.body.appendChild(h);
   function tog(on){h.classList.toggle('on',on===undefined?!h.classList.contains('on'):on)}
   h.addEventListener('click',function(e){if(e.target===h)tog(false)});
   var b=document.createElement('button');b.id='hpHelpBtn';b.type='button';b.textContent='?';
-  b.title=es?'Atajos de teclado':'Keyboard shortcuts';b.setAttribute('aria-label',b.title);
+  b.title=L==='fr'?'Raccourcis clavier':(L==='en'?'Keyboard shortcuts':'Atajos de teclado');b.setAttribute('aria-label',b.title);
   b.onclick=function(){tog()};document.body.appendChild(b);
   addEventListener('keydown',function(e){
     var t=e.target,typing=t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);

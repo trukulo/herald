@@ -6,6 +6,7 @@
 (function () {
   'use strict';
   var ES = String(document.documentElement.lang || 'es').slice(0, 2) !== 'en';
+  var FR = String(document.documentElement.lang || 'es').slice(0, 2) === 'fr';
   var COLORS = ['W', 'U', 'B', 'R', 'G'];
 
   function note(msg, bad) {
@@ -100,20 +101,20 @@
   }
   /* si el navegador no deja escribir el portapapeles, el enlace sale en un cuadro */
   function showLink(url) {
-    try { window.prompt(ES ? 'Copia el enlace del mazo:' : 'Copy the deck link:', url); } catch (e) {}
+    try { window.prompt(FR ? 'Copiez le lien du deck :' : (ES ? 'Copia el enlace del mazo:' : 'Copy the deck link:'), url); } catch (e) {}
   }
   function copyLink(col) {
     return linkFor(col).then(function (url) {
       return copyText(url).then(function () {
-        note(ES ? 'Enlace copiado: ábrelo para cargar el mazo.' : 'Link copied: open it to load the deck.');
+        note(FR ? 'Lien copié : ouvrez-le pour charger le deck.' : (ES ? 'Enlace copiado: ábrelo para cargar el mazo.' : 'Link copied: open it to load the deck.'));
         return url;
       }, function () {
         showLink(url);
-        note(ES ? 'El navegador no dejó copiar solo: copia el enlace del cuadro.' : 'The browser did not copy it: copy the link from the box.');
+        note(FR ? 'Le navigateur n’a pas copié : copiez le lien depuis la boîte.' : (ES ? 'El navegador no dejó copiar solo: copia el enlace del cuadro.' : 'The browser did not copy it: copy the link from the box.'));
         return url;
       });
     }).catch(function (e) {
-      note((ES ? 'No se pudo crear el enlace: ' : 'Could not make the link: ') + ((e && e.message) || e), true);
+      note((FR ? 'Impossible de créer le lien : ' : (ES ? 'No se pudo crear el enlace: ' : 'Could not make the link: ')) + ((e && e.message) || e), true);
     });
   }
   function apply(col) {
@@ -132,11 +133,11 @@
   function loadHash(hash) {
     var m = /^#?(?:deck|d)=([^&]+)$/.exec(String(hash || ''));
     if (!m) return false;
-    note(ES ? 'Cargando el mazo del enlace…' : 'Loading the deck from the link…');
+    note(FR ? 'Chargement du deck depuis le lien…' : (ES ? 'Cargando el mazo del enlace…' : 'Loading the deck from the link…'));
     decode(m[1]).then(apply).then(function () {
-      note(ES ? 'Mazo cargado desde el enlace. Guárdalo para conservarlo.' : 'Deck loaded from the link. Save it to keep it.');
+      note(FR ? 'Deck chargé depuis le lien. Enregistrez-le pour le garder.' : (ES ? 'Mazo cargado desde el enlace. Guárdalo para conservarlo.' : 'Deck loaded from the link. Save it to keep it.'));
     }).catch(function () {
-      note(ES ? 'El enlace del mazo está roto o usa un formato que este navegador no lee.' : 'The deck link is broken or uses a format this browser cannot read.', true);
+      note(FR ? 'Le lien du deck est cassé ou utilise un format que ce navigateur ne lit pas.' : (ES ? 'El enlace del mazo está roto o usa un formato que este navegador no lee.' : 'The deck link is broken or uses a format this browser cannot read.'), true);
     });
     return true;
   }

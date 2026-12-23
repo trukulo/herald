@@ -4,9 +4,11 @@
 Para cada set principal desde 2015 baja las cartas de Scryfall (una por carta,
 sin variantes de arte) y calcula:
 
-  * precio del set: suma de una copia de cada carta única, en USD y no foil.
+  * precio del set: suma de una copia de cada carta monocolor seleccionable
+    para Heraldo (pool legal: identidad de color exactamente uno, sin tierras
+    ni cartas de The List), en USD y no foil.
   * precio sin el top 3: esa suma menos las tres cartas más caras. Así se ve
-    lo que cuesta el set cuando el dinero no lo ponen tres bombas.
+    lo que cuesta el pool cuando el dinero no lo ponen tres bombas.
   * tipos de carta por color del pool legal: criaturas, instantáneos,
     conjuros, encantamientos, artefactos, planeswalkers y otros. Pool legal =
     identidad de color exactamente uno (monocolor), sin tierras no básicas y
@@ -27,7 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 import tempfile
 
-CACHE = os.path.join(tempfile.gettempdir(), "herald_set_cache")
+CACHE = os.path.join(ROOT, "effectcraft", "cache")
 OUT_PRICES = os.path.join(ROOT, "data", "herald_prices.js")
 OUT_TYPES = os.path.join(ROOT, "data", "herald_types.js")
 UA = "HeraldSetData/1.0 (fan format web tool)"
@@ -53,6 +55,11 @@ def load_codes():
         if str(s.get("released") or "")[:4] < "2015":
             continue
         if s.get("code") in ("PLST", "SLD"):
+            continue
+        # solo colecciones jugables: 12 cartas legales o mas de cada color, la misma
+        # regla que usa la tabla. Los sets anunciados a medias no se descargan.
+        colors = s.get("colors") or {}
+        if any(int(colors.get(c) or 0) < 12 for c in COLORS):
             continue
         out.append(s["code"])
     return out
@@ -122,8 +129,15 @@ def main():
                 continue
             if c.get("promo") or c.get("digital"):
                 continue
+            if "thelist" in (c.get("promo_types") or []):
+                continue
             uniq.setdefault(c.get("name"), c)
-        rows = sorted(uniq.values(), key=usd, reverse=True)
+        # pool legal de Heraldo: hechizos monocolor (sin tierras ni incoloras)
+        pool = [c for c in uniq.values()
+                if len(c.get("color_identity") or []) == 1
+                and c.get("color_identity")[0] in COLORS
+                and "land" not in str(c.get("type_line") or "").lower()]
+        rows = sorted(pool, key=usd, reverse=True)
         total = sum(usd(c) for c in rows)
         top3 = rows[:3]
         top3_sum = sum(usd(c) for c in top3)
@@ -152,7 +166,8 @@ def main():
 
     upd = time.strftime("%Y-%m-%d")
     hdr_p = ("/* Precios orientativos de cada set: Scryfall, una copia de cada carta unica, USD sin foil.\n"
-             "   \"set\" = todas las cartas de la coleccion; \"noTop3\" = lo mismo sin las tres cartas mas caras\n"
+             "   \"set\" = cartas monocolor seleccionables para Heraldo (sin tierras ni The List);\n"
+             "   \"noTop3\" = lo mismo sin las tres cartas mas caras\n"
              "   (\"top3\" y \"top3Names\" dicen cuanto y cuales). Generado por tools/herald_set_data.py el %s. */\n" % upd)
     open(OUT_PRICES, "w", encoding="utf-8").write(
         hdr_p + "window.__HERALD_PRICES=" + json.dumps(prices, ensure_ascii=False, sort_keys=True) + ";\n")
@@ -161,6 +176,12 @@ def main():
     open(OUT_TYPES, "w", encoding="utf-8").write(
         hdr_t + "window.__HERALD_TYPES=" + json.dumps(types, ensure_ascii=False, sort_keys=True) + ";\n")
     print("sets:", len(prices))
+    # añade "deck" (precio de una buena colección Herald) con el criterio de js/pack_ai.js
+    try:
+        import subprocess
+        subprocess.run(["node", os.path.join(HERE, "herald_deck_prices.mjs")], check=False)
+    except Exception as e:  # noqa: BLE001
+        print("aviso: no se pudo calcular Precio Deck:", e)
 
 
 if __name__ == "__main__":

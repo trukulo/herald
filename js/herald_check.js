@@ -12,8 +12,9 @@
 
   var COLORS = ['W', 'U', 'B', 'R', 'G'], PER = 20;
   var ES = String(document.documentElement.lang || 'es').slice(0, 2) !== 'en';
-  var COLOR_NAME = { W: ES ? 'Blanco' : 'White', U: ES ? 'Azul' : 'Blue', B: ES ? 'Negro' : 'Black',
-    R: ES ? 'Rojo' : 'Red', G: ES ? 'Verde' : 'Green' };
+  var FR = String(document.documentElement.lang || 'es').slice(0, 2) === 'fr';
+  var COLOR_NAME = { W: FR ? 'Blanc' : (ES ? 'Blanco' : 'White'), U: FR ? 'Bleu' : (ES ? 'Azul' : 'Blue'), B: FR ? 'Noir' : (ES ? 'Negro' : 'Black'),
+    R: FR ? 'Rouge' : (ES ? 'Rojo' : 'Red'), G: FR ? 'Vert' : (ES ? 'Verde' : 'Green') };
   var BASIC = { plains: 'W', island: 'U', swamp: 'B', mountain: 'R', forest: 'G',
     llanura: 'W', isla: 'U', pantano: 'B', montana: 'R', 'montaña': 'R', bosque: 'G' };
 
@@ -86,14 +87,14 @@
 
     var problems = [], total = 0;
     unknown.forEach(function (n) {
-      problems.push((ES ? 'No está en ' : 'Not in ') + code.toUpperCase() + ': «' + n + '»');
+      problems.push((FR ? 'Pas dans ' : (ES ? 'No está en ' : 'Not in ')) + code.toUpperCase() + ': «' + n + '»');
     });
     notLegal.forEach(function (n) {
-      problems.push('«' + n + '» ' + (ES ? 'no es una carta monocolor legal del set.' : 'is not a legal single-colour card of the set.'));
+      problems.push('«' + n + '» ' + (FR ? 'n’est pas une carte monocolore légale du set.' : (ES ? 'no es una carta monocolor legal del set.' : 'is not a legal single-colour card of the set.')));
     });
     wrong.forEach(function (w) {
-      problems.push('«' + w.name + '» ' + (ES ? 'es de color ' : 'is ') + COLOR_NAME[w.card] +
-        (ES ? ' y va en ' : ' and is listed under ') + COLOR_NAME[w.got] + '.');
+      problems.push('«' + w.name + '» ' + (FR ? 'est de couleur ' : (ES ? 'es de color ' : 'is ')) + COLOR_NAME[w.card] +
+        (FR ? ' et est listé sous ' : (ES ? ' y va en ' : ' and is listed under ')) + COLOR_NAME[w.got] + '.');
     });
     COLORS.forEach(function (c) {
       var list = packs[c], seen = {}, reps = [];
@@ -102,14 +103,14 @@
         if (BASIC[k]) return;                 /* las básicas sí se repiten: hasta 8 por sobre */
         if (seen[k]) { if (reps.indexOf(x.name) < 0) reps.push(x.name); } else seen[k] = 1;
       });
-      if (reps.length) problems.push(COLOR_NAME[c] + (ES ? ': repetidas ' : ': repeated ') + reps.map(function (n) { return '«' + n + '»'; }).join(', '));
+      if (reps.length) problems.push(COLOR_NAME[c] + (FR ? ' : doublons ' : (ES ? ': repetidas ' : ': repeated ')) + reps.map(function (n) { return '«' + n + '»'; }).join(', '));
       total += list.length;
-      if (list.length !== PER) problems.push(COLOR_NAME[c] + ': ' + list.length + '/' + PER + (ES ? ' cartas.' : ' cards.'));
+      if (list.length !== PER) problems.push(COLOR_NAME[c] + ': ' + list.length + '/' + PER + (FR ? ' cartes.' : (ES ? ' cartas.' : ' cards.')));
     });
 
     return { ok: problems.length === 0, packs: packs, problems: problems, total: total,
       counts: { W: packs.W.length, U: packs.U.length, B: packs.B.length, R: packs.R.length, G: packs.G.length },
-      set: code, name: ES ? 'Lista pegada' : 'Pasted list', lang: ES ? 'es' : 'en' };
+      set: code, name: FR ? 'Liste collée' : (ES ? 'Lista pegada' : 'Pasted list'), lang: FR ? 'fr' : (ES ? 'es' : 'en') };
   }
 
   /* nombre localizado (el de la carta de verdad) → nombre inglés del pool */
@@ -131,14 +132,14 @@
 
   function check(text, setCode) {
     var entries = entriesOf(text);
-    if (!entries.length) return Promise.reject(new Error(ES ? 'No hay cartas en la lista.' : 'There are no cards in the list.'));
+    if (!entries.length) return Promise.reject(new Error(FR ? 'Aucune carte dans la liste.' : (ES ? 'No hay cartas en la lista.' : 'There are no cards in the list.')));
     var code = String(setCode || '').trim().toLowerCase();
-    if (!/^[a-z0-9]{2,8}$/.test(code)) return Promise.reject(new Error(ES ? 'Escribe el código del set (por ejemplo fdn).' : 'Type the set code (for example fdn).'));
-    if (!window.HeraldCache) return Promise.reject(new Error(ES ? 'No se pudo cargar el set.' : 'Could not load the set.'));
+    if (!/^[a-z0-9]{2,8}$/.test(code)) return Promise.reject(new Error(FR ? 'Tapez le code du set (par exemple fdn).' : (ES ? 'Escribe el código del set (por ejemplo fdn).' : 'Type the set code (for example fdn).')));
+    if (!window.HeraldCache) return Promise.reject(new Error(FR ? 'Impossible de charger le set.' : (ES ? 'No se pudo cargar el set.' : 'Could not load the set.')));
     return window.HeraldCache.loadSetCards(code, {
-      offline: ES ? 'Sin conexión con Scryfall. Revisa tu conexión.' : 'No connection to Scryfall. Check your connection.',
-      empty: ES ? 'Scryfall no devolvió cartas de ese set.' : 'Scryfall returned no cards for that set.',
-      load: ES ? 'No se pudo cargar el set.' : 'Could not load the set.'
+      offline: FR ? 'Pas de connexion à Scryfall. Vérifiez votre connexion.' : (ES ? 'Sin conexión con Scryfall. Revisa tu conexión.' : 'No connection to Scryfall. Check your connection.'),
+      empty: FR ? 'Scryfall n’a renvoyé aucune carte pour ce set.' : (ES ? 'Scryfall no devolvió cartas de ese set.' : 'Scryfall returned no cards for that set.'),
+      load: FR ? 'Impossible de charger le set.' : (ES ? 'No se pudo cargar el set.' : 'Could not load the set.')
     }).then(function (pool) {
       return aliasFor(pool, code).then(function (a) { return report(entries, pool, code, a); });
     });
@@ -148,21 +149,22 @@
   var last = null;
 
   function boxHtml() {
-    return '<h3>' + (ES ? 'Comprobar una lista' : 'Check a list') + '</h3>' +
+    return '<h3>' + (FR ? 'Vérifier une liste' : (ES ? 'Comprobar una lista' : 'Check a list')) + '</h3>' +
       '<p class="mu xs" style="margin:4px 0 8px">' +
-      (ES ? 'Pega las 100 cartas, una por línea, con el color delante («W - Nombre») o sin él. Vale el nombre en inglés o en tu idioma. Se compara con las cartas legales del set.'
-          : 'Paste the 100 cards, one per line, with the colour first (“W - Name”) or without it. Names work in English or in your language. It is compared with the set’s legal cards.') +
+      (FR ? 'Collez les 100 cartes, une par ligne, avec la couleur devant (« W - Nom ») ou sans. Le nom fonctionne en anglais ou dans votre langue. Comparé aux cartes légales du set.'
+          : (ES ? 'Pega las 100 cartas, una por línea, con el color delante («W - Nombre») o sin él. Vale el nombre en inglés o en tu idioma. Se compara con las cartas legales del set.'
+          : 'Paste the 100 cards, one per line, with the colour first (“W - Name”) or without it. Names work in English or in your language. It is compared with the set’s legal cards.')) +
       '</p>' +
       '<textarea id="ccCheckText" rows="8" spellcheck="false" autocomplete="off" ' +
         'placeholder="W - Llanura — Plains&#10;W - Angel of Vitality&#10;…" ' +
         'style="width:100%;font:12px/1.5 ui-monospace,monospace;resize:vertical"></textarea>' +
       '<div class="row tight" style="margin-top:8px;align-items:center">' +
         '<input id="ccCheckSet" maxlength="8" autocomplete="off" placeholder="fdn" style="width:90px" ' +
-          'aria-label="' + (ES ? 'Set' : 'Set') + '">' +
-        '<button class="btn" type="button" id="ccCheckRun">' + (ES ? 'Comprobar' : 'Check') + '</button>' +
+          'aria-label="' + (FR ? 'Set' : (ES ? 'Set' : 'Set')) + '">' +
+        '<button class="btn" type="button" id="ccCheckRun">' + (FR ? 'Vérifier' : (ES ? 'Comprobar' : 'Check')) + '</button>' +
         '<button class="btn sec sm" type="button" id="ccCheckLoad" style="display:none">' +
-          (ES ? 'Cargar en el editor' : 'Load in the editor') + '</button>' +
-        '<span class="mu xs">' + (ES ? 'Un set: cinco sobres de 20 cartas' : 'One set: five packs of 20 cards') + '</span>' +
+          (FR ? 'Charger dans l’éditeur' : (ES ? 'Cargar en el editor' : 'Load in the editor')) + '</button>' +
+        '<span class="mu xs">' + (FR ? 'Un set : cinq boosters de 20 cartes' : (ES ? 'Un set: cinco sobres de 20 cartas' : 'One set: five packs of 20 cards')) + '</span>' +
       '</div>' +
       '<div id="ccCheckOut" style="margin-top:8px"></div>';
   }
@@ -179,12 +181,12 @@
     var load = document.getElementById('ccCheckLoad');
     if (load) load.style.display = res.ok ? '' : 'none';
     if (res.ok) {
-      say('<b>' + (ES ? 'Lista válida' : 'Valid list') + ':</b> ' + res.total + ' ' +
-        (ES ? 'cartas, 20 por color.' : 'cards, 20 per colour.') + ' ' + res.set.toUpperCase());
+      say('<b>' + (FR ? 'Liste valide' : (ES ? 'Lista válida' : 'Valid list')) + ':</b> ' + res.total + ' ' +
+        (FR ? 'cartes, 20 par couleur.' : (ES ? 'cartas, 20 por color.' : 'cards, 20 per colour.')) + ' ' + res.set.toUpperCase());
       return;
     }
-    var head = '<b>' + (ES ? 'Faltan cosas' : 'Problems') + ':</b> ' + res.total + ' ' +
-      (ES ? 'cartas leídas (' : 'cards read (') +
+    var head = '<b>' + (FR ? 'Problèmes' : (ES ? 'Faltan cosas' : 'Problems')) + ':</b> ' + res.total + ' ' +
+      (FR ? 'cartes lues (' : (ES ? 'cartas leídas (' : 'cards read (')) +
       COLORS.map(function (c) { return c + ' ' + res.counts[c]; }).join(' · ') + ').';
     say(head + '<ul style="margin:6px 0 0 18px;padding:0">' +
       res.problems.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>', true);
@@ -194,7 +196,7 @@
     var ta = document.getElementById('ccCheckText');
     var setEl = document.getElementById('ccCheckSet');
     var set = setEl && setEl.value ? setEl.value : (window.__capColl && window.__capColl.current ? window.__capColl.current().set : '');
-    say(ES ? 'Leyendo la lista…' : 'Reading the list…');
+    say(FR ? 'Lecture de la liste…' : (ES ? 'Leyendo la lista…' : 'Reading the list…'));
     var load = document.getElementById('ccCheckLoad');
     if (load) load.style.display = 'none';
     check(ta ? ta.value : '', set).then(show).catch(function (e) {
@@ -211,7 +213,7 @@
     document.getElementById('ccCheckLoad').addEventListener('click', function () {
       if (!last || !last.ok || !window.__capColl || !window.__capColl.loadShared) return;
       window.__capColl.loadShared(last).then(function () {
-        say(ES ? 'Lista cargada en el editor. Pulsa «Guardar colección» para conservarla.' : 'List loaded in the editor. Press “Save collection” to keep it.');
+        say(FR ? 'Liste chargée dans l’éditeur. Appuyez sur “Enregistrer la collection” pour la garder.' : (ES ? 'Lista cargada en el editor. Pulsa «Guardar colección» para conservarla.' : 'List loaded in the editor. Press “Save collection” to keep it.'));
       });
     });
   }
@@ -240,6 +242,7 @@
       var txt = ta ? ta.value : '';
       var r = typeof prev === 'function' ? prev.apply(this, arguments) : undefined;
       ES = String(document.documentElement.lang || 'es').slice(0, 2) !== 'en';
+      FR = String(document.documentElement.lang || 'es').slice(0, 2) === 'fr';
       last = null;
       /* el editor se vuelve a montar: el panel se rehace después, con su texto */
       setTimeout(function () {

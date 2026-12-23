@@ -11,6 +11,7 @@
   function ok(){return typeof G!=='undefined'&&G&&G.you}
   function lang(){try{return (typeof LANG!=='undefined'&&LANG)||document.documentElement.lang||'es'}catch(e){return 'es'}}
   var ES=lang().slice(0,2)==='es';
+  var FR=lang().slice(0,2)==='fr';
   function seats(){return (G.seats&&G.seats.length)?G.seats:[G.you,G.ai]}
   function say(txt,P){try{logLine(txt,P===G.you?'you':'ai')}catch(e){}}
   function nameOf(n){try{var c=cardOfSafe(n);return c?cardName(c):n}catch(e){return n}}
@@ -70,9 +71,9 @@
     legendAsk = true;
     var ov = document.createElement('div'); ov.id = 'hpLegend'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
     var card = document.createElement('div'); card.className = 'card';
-    var h = document.createElement('h3'); h.textContent = ES ? 'Regla de las leyendas' : 'Legend rule';
+    var h = document.createElement('h3'); h.textContent = FR ? 'Règle des légendes' : (ES ? 'Regla de las leyendas' : 'Legend rule');
     var p = document.createElement('p');
-    p.textContent = (ES ? 'Tienes dos copias de «' : 'You control two copies of “') + cardName(list[0].card) + (ES ? '». Elige cuál conservas; la otra va al cementerio.' : '”. Choose which to keep; the other goes to the graveyard.');
+    p.textContent = (FR ? 'Vous contrôlez deux copies de «' : (ES ? 'Tienes dos copias de «' : 'You control two copies of “')) + cardName(list[0].card) + (FR ? '». Choisissez laquelle garder ; l’autre va au cimetière.' : (ES ? '». Elige cuál conservas; la otra va al cementerio.' : '”. Choose which to keep; the other goes to the graveyard.'));
     var grid = document.createElement('div'); grid.className = 'grid';
     list.forEach(function (x, i) {
       var b = document.createElement('button'); b.type = 'button'; b.className = 'dc';
@@ -81,7 +82,7 @@
       var info = document.createElement('span'); info.className = 'lg-i';
       var pt = ''; try { if (isCreature(x)) pt = pwOf(x) + '/' + thOf(x); } catch (e) {}
       var eq = (P.bf || []).filter(function (y) { return y && y.equipTo === x.id; }).length;
-      info.textContent = (pt ? pt : '') + (x.a || x.b ? ' (' + (x.a >= 0 ? '+' : '') + (x.a || 0) + '/' + (x.b >= 0 ? '+' : '') + (x.b || 0) + ')' : '') + (eq ? ' · ' + (ES ? 'equipo ' : 'equip ') + eq : '') + (i === 0 ? '' : '') ;
+      info.textContent = (pt ? pt : '') + (x.a || x.b ? ' (' + (x.a >= 0 ? '+' : '') + (x.a || 0) + '/' + (x.b >= 0 ? '+' : '') + (x.b || 0) + ')' : '') + (eq ? ' · ' + (FR ? 'équipement ' : (ES ? 'equipo ' : 'equip ')) + eq : '') + (i === 0 ? '' : '') ;
       b.appendChild(info);
       b.addEventListener('click', function () {
         removeLegendCopies(P, x, list);
@@ -179,7 +180,7 @@
       var n=P.hand.splice(i,1)[0];
       if(n==null)return;
       P.gy.push(n);
-      say((ES?'{p} descarta {c}.':'{p} discards {c}.').replace('{p}',P.name||'').replace('{c}',nameOf(n)),P);
+      say((FR?'{p} défausse {c}.':(ES?'{p} descarta {c}.':'{p} discards {c}.')).replace('{p}',P.name||'').replace('{c}',nameOf(n)),P);
     });
   }
   function discardAuto(P,n){for(var k=0;k<n&&P.hand.length;k++)doDiscard(P,[pickDiscard(P)])}
@@ -194,9 +195,9 @@
     var grid=document.createElement('div');grid.className='grid';
     var go=document.createElement('button');go.className='btn';go.type='button';
     function paint(){
-      h.textContent=ES?('Descarta '+n+(n===1?' carta':' cartas')):('Discard '+n+(n===1?' card':' cards'));
-      sub.textContent=(ES?'Tienes más de 7 cartas al acabar el turno. Elegidas: ':'You have more than 7 cards at end of turn. Selected: ')+sel.size+' / '+n;
-      go.textContent=ES?'Descartar':'Discard';go.disabled=sel.size!==n;
+      h.textContent=FR?('Défaussez '+n+(n===1?' carte':' cartes')):(ES?('Descarta '+n+(n===1?' carta':' cartas')):('Discard '+n+(n===1?' card':' cards')));
+      sub.textContent=(FR?'Vous avez plus de 7 cartes à la fin du tour. Choisies : ': (ES?'Tienes más de 7 cartas al acabar el turno. Elegidas: ':'You have more than 7 cards at end of turn. Selected: '))+sel.size+' / '+n;
+      go.textContent=FR?'Défausser':(ES?'Descartar':'Discard');go.disabled=sel.size!==n;
       Array.prototype.forEach.call(grid.children,function(b,i){b.classList.toggle('on',sel.has(i))});
     }
     P.hand.forEach(function(name,i){

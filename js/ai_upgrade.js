@@ -587,8 +587,9 @@
     var s = g();
     if (s && s.noSpellsFor === P) return false;                 /* «los jugadores no pueden lanzar hechizos» */
     try {
-      if (s && P === s.ai){
+      if (s) {
         var A = window.ACTIVATE, PR = window.PROTO;
+        /* las capas deciden si P es la IA o el piloto automático (antes solo el rival) */
         if (A && A.aiUnearth) A.aiUnearth(P);                   /* rules_activate: resurgir y canalizar */
         if (A && A.aiChannel) A.aiChannel(P);
         if (PR && PR.aiReconfigure) PR.aiReconfigure(P);        /* rules_proto: reconfigurar */
@@ -679,6 +680,7 @@
     try { if (window.__aiExtra && window.__aiExtra.combatBegin) window.__aiExtra.combatBegin(P); } catch (e){}
     var chosen = planAttackers(P, defP);
     if (!chosen.length) return false;
+    try { if (window.NINJUTSU && typeof window.NINJUTSU.aiAttack === 'function') window.NINJUTSU.aiAttack(P, chosen); } catch (e) {}
     pickPwTarget(P, defP, chosen);
     logLine(t('game.attackAI', { p: P.name, l: chosen.map(function(a){ return cardName(a.card); }).join(', ') }), P === s.you ? 'you' : 'ai');
     chosen.forEach(function(a){ applyTrigger(P, a, 'attack'); });

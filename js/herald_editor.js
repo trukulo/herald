@@ -10,6 +10,7 @@
   var sec = document.getElementById('sobres');
   if (!sec) return;
   var ES = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2) === 'es';
+  var FR = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2) === 'fr';
   function $(id) { return document.getElementById(id); }
   function div(cls) { var d = document.createElement('div'); d.className = cls; return d; }
 
@@ -31,7 +32,7 @@
     var head = document.querySelector('#t-coll .hp-colhead');
     if (head) {
       var on = wrap.querySelector('button[data-c]:not(.sec)');
-      head.textContent = (ES ? 'Tu sobre · ' : 'Your pack · ') + (on ? on.textContent : '');
+      head.textContent = (FR ? 'Votre paquet · ' : (ES ? 'Tu sobre · ' : 'Your pack · ')) + (on ? on.textContent : '');
     }
   }
 
@@ -71,12 +72,12 @@
     act.appendChild(hintEl);
     act.appendChild(saveBtn);
     bar.appendChild(act);
-    saveBtn.title = ES ? 'Guardar (Ctrl+S)' : 'Save (Ctrl+S)';
+    saveBtn.title = FR ? 'Enregistrer (Ctrl+S)' : (ES ? 'Guardar (Ctrl+S)' : 'Save (Ctrl+S)');
     /* banco de partidas: prueba el mazo que se está editando */
     var bTest = document.createElement('button');
     bTest.type = 'button'; bTest.className = 'btn sec sm'; bTest.id = 'ccTest';
-    bTest.textContent = ES ? '▶ Probar mazo' : '▶ Test deck';
-    bTest.title = ES ? 'Juega partidas de prueba con este mazo, sin mover la mesa' : 'Play test games with this deck';
+    bTest.textContent = FR ? '▶ Tester le deck' : (ES ? '▶ Probar mazo' : '▶ Test deck');
+    bTest.title = FR ? 'Jouez des parties test avec ce deck, sans toucher la table' : (ES ? 'Juega partidas de prueba con este mazo, sin mover la mesa' : 'Play test games with this deck');
     bTest.addEventListener('click', function () {
       if (typeof window.openDeckTest === 'function') window.openDeckTest();
     });
@@ -84,8 +85,8 @@
     /* copiar la colección a texto: solo nombres, en inglés y en su idioma */
     var bCopy = document.createElement('button');
     bCopy.type = 'button'; bCopy.className = 'btn sec sm'; bCopy.id = 'ccCopy';
-    bCopy.textContent = ES ? 'Copiar lista' : 'Copy list';
-    bCopy.title = ES ? 'Copia los nombres por color («W - nombre en tu idioma — nombre en inglés»), ordenados por tu idioma' : 'Copies the names by colour (“W - your language name — English name”), sorted by your language';
+    bCopy.textContent = FR ? 'Copier la liste' : (ES ? 'Copiar lista' : 'Copy list');
+    bCopy.title = FR ? 'Copie les noms par couleur («W - nom dans votre langue — nom en anglais»), triés par votre langue' : (ES ? 'Copia los nombres por color («W - nombre en tu idioma — nombre en inglés»), ordenados por tu idioma' : 'Copies the names by colour (“W - your language name — English name”), sorted by your language');
     bCopy.addEventListener('click', function () {
       if (window.__capColl && window.__capColl.copyCurrent) window.__capColl.copyCurrent();
     });
@@ -93,8 +94,8 @@
     /* enlace para compartir: el mazo viaja en el ancla, sin servidor */
     var bShare = document.createElement('button');
     bShare.type = 'button'; bShare.className = 'btn sec sm'; bShare.id = 'ccShare';
-    bShare.textContent = ES ? '🔗 Enlace' : '🔗 Link';
-    bShare.title = ES ? 'Copia un enlace que abre esta colección en otro navegador (el mazo va dentro del enlace)' : 'Copies a link that opens this collection in another browser (the deck is inside the link)';
+    bShare.textContent = FR ? '🔗 Lien' : (ES ? '🔗 Enlace' : '🔗 Link');
+    bShare.title = FR ? 'Copie un lien qui ouvre cette collection dans un autre navigateur (le deck est dans le lien)' : (ES ? 'Copia un enlace que abre esta colección en otro navegador (el mazo va dentro del enlace)' : 'Copies a link that opens this collection in another browser (the deck is inside the link)');
     bShare.addEventListener('click', function () {
       try { window.__heraldShare.copy(window.__capColl.current()); } catch (e) {}
     });
@@ -105,7 +106,7 @@
     det.className = 'hp-meta';
     det.open = !hasName;
     var sum = document.createElement('summary');
-    sum.textContent = ES ? 'Colección, nombre y set' : 'Collection, name & set';
+    sum.textContent = FR ? 'Collection, nom et set' : (ES ? 'Colección, nombre y set' : 'Collection, name & set');
     det.appendChild(sum);
     det.appendChild(fieldPick);
     det.appendChild(rowMeta);
@@ -122,13 +123,13 @@
     var tools = div('hp-tools');
     var bAuto = document.createElement('button');
     bAuto.type = 'button'; bAuto.className = 'btn sm'; bAuto.id = 'ccAutoFill';
-    bAuto.textContent = '✨ ' + tt('autoFill', ES ? 'Completar con criterio' : 'Complete with criteria');
+    bAuto.textContent = '✨ ' + tt('autoFill', FR ? 'Compléter avec critères' : (ES ? 'Completar con criterio' : 'Complete with criteria'));
     bAuto.title = tt('autoFillTip', '');
     bAuto.addEventListener('click', function () { if (C() && C().autoFill) C().autoFill(); setTimeout(syncUndo, 0); });
     var bUndo = document.createElement('button');
     bUndo.type = 'button'; bUndo.className = 'btn sec sm'; bUndo.id = 'ccUndo'; bUndo.disabled = true;
-    bUndo.textContent = '↶ ' + tt('undo', ES ? 'Deshacer' : 'Undo');
-    bUndo.title = (ES ? 'Deshacer (Ctrl+Z)' : 'Undo (Ctrl+Z)');
+    bUndo.textContent = '↶ ' + tt('undo', FR ? 'Annuler' : (ES ? 'Deshacer' : 'Undo'));
+    bUndo.title = (FR ? 'Annuler (Ctrl+Z)' : (ES ? 'Deshacer (Ctrl+Z)' : 'Undo (Ctrl+Z)'));
     bUndo.addEventListener('click', function () { if (C() && C().undo) C().undo(); setTimeout(syncUndo, 0); });
     tools.appendChild(bAuto); tools.appendChild(bUndo);
     left.appendChild(tools);

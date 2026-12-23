@@ -26,7 +26,7 @@
       rulesTitle: 'Las reglas del formato en 2 minutos',
       rules: ['Una colección es una expansión principal de Magic.', 'Cinco paquetes de 20 cartas, uno por color.',
         'En cada partida mezclas dos paquetes: 40 cartas.', 'Eliges un heraldo (una criatura) que empieza en la zona de mando.',
-        'Empiezas con 2 tierras básicas fijas a la vista, 5 cartas en mano y 20 vidas.', 'Sin cartas de otros sets, multicolor ni incoloras (salvo básicas).'],
+        'Empiezas con 2 tierras básicas fijas a la vista, 5 cartas en mano y 20 vidas.', 'Sin cartas de otros sets, ni multicolores ni incoloras (salvo básicas). Los artefactos de color sí entran.'],
       tutorial: 'La primera partida trae una guía sobre la mesa; luego puedes repetirla con «?».',
       stepsTitle: 'Cómo se prepara', more: 'Tu historial y estadísticas',
       go: 'Elegir este modo', chosen: 'Modo elegido',
@@ -57,7 +57,7 @@
       rulesTitle: 'The format rules in 2 minutes',
       rules: ['A collection is one main Magic expansion.', 'Five packs of 20 cards, one per colour.',
         'Each game you mix two packs: 40 cards.', 'You pick a herald (a creature) that starts in the command zone.',
-        'You start with 2 fixed basic lands in view, 5 cards in hand and 20 life.', 'No cards from other sets, multicolour or colourless (basic lands aside).'],
+        'You start with 2 fixed basic lands in view, 5 cards in hand and 20 life.', 'No cards from other sets, no multicolour or colourless cards (basic lands aside). Coloured artifacts do count.'],
       tutorial: 'Your first match has a guide on the table; you can replay it later with “?”.',
       stepsTitle: 'How to set it up', more: 'Your history and stats',
       go: 'Choose this mode', chosen: 'Selected mode',
@@ -88,7 +88,7 @@
       rulesTitle: 'Les règles du format en 2 minutes',
       rules: ['Une collection est une extension principale de Magic.', 'Cinq paquets de 20 cartes, un par couleur.',
         'À chaque partie, deux paquets : 40 cartes.', 'Vous choisissez un héraut (une créature) qui commence en zone de commandement.',
-        'Vous commencez avec 2 terrains de base fixes visibles, 5 cartes en main et 20 points de vie.', 'Pas de cartes d’autres sets, multicolores ou incolores (sauf terrains de base).'],
+        'Vous commencez avec 2 terrains de base fixes visibles, 5 cartes en main et 20 points de vie.', 'Pas de cartes d’autres sets, ni multicolores ni incolores (sauf terrains de base). Les artefacts de couleur comptent.'],
       tutorial: 'La première partie a un guide sur la table ; vous pourrez le rejouer avec « ? ».',
       stepsTitle: 'Comment préparer', more: 'Votre historique et statistiques',
       go: 'Choisir ce mode', chosen: 'Mode choisi',
@@ -241,7 +241,7 @@
     }
   }
 
-  window.addEventListener('langchange', function () { paint(); });
+  document.addEventListener('langchange', function () { paint(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   window.addEventListener('load', mount);
   window.HeraldPlayHub = { select: select, mode: function () { return cur; } };

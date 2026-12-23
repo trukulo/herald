@@ -7,8 +7,7 @@
    atributos o nodos propios, nunca los que observan (sin bucles). */
 (function () {
   'use strict';
-  var LG = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2);
-  if (['es', 'en', 'fr'].indexOf(LG) < 0) LG = 'es';
+  function LG() { var l = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2); return (['es','en','fr'].indexOf(l) >= 0) ? l : 'es'; }
   var TX = {
     es: { ai: 'Turno de la IA', more: '+{n} más', close: 'Cerrar', stats: 'Resumen de la partida', turns: 'Turnos', time: 'Duración', life: 'Vida final',
       creatures: 'Criaturas en juego', gy: 'Cementerio', lib: 'Biblioteca', cmd: 'Heraldo lanzado', you: 'Tú', them: 'IA', poison: 'Veneno', compactOn: 'Modo compacto', compactOff: 'Modo normal', compactTip: 'Cartas más pequeñas para pantallas bajas' },
@@ -17,7 +16,7 @@
     fr: { ai: 'Tour de l’IA', more: '+{n} de plus', close: 'Fermer', stats: 'Résumé de la partie', turns: 'Tours', time: 'Durée', life: 'Vie finale',
       creatures: 'Créatures en jeu', gy: 'Cimetière', lib: 'Bibliothèque', cmd: 'Héraut lancé', you: 'Vous', them: 'IA', poison: 'Poison', compactOn: 'Mode compact', compactOff: 'Mode normal', compactTip: 'Cartes plus petites pour écrans bas' }
   };
-  function T() { return TX[LG]; }
+  function T() { return TX[LG()]; }
   function $(id) { return document.getElementById(id); }
   function ok() { return typeof G !== 'undefined' && G && G.you && G.ai; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

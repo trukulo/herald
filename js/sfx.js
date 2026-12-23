@@ -79,13 +79,14 @@
     if(document.getElementById('sfxToggle')) return;
     const b=document.createElement('button');
     b.id='sfxToggle'; b.type='button'; b.textContent=muted?'🔇':'🔊';
-    b.setAttribute('aria-label','Sonido');
+    try { var _sl = String(document.documentElement.lang || 'es').slice(0, 2); b.setAttribute('aria-label', _sl === 'en' ? 'Sound' : (_sl === 'fr' ? 'Son' : 'Sonido')); } catch (e) { b.setAttribute('aria-label', 'Sonido'); }
     Object.assign(b.style,{position:'fixed',bottom:'14px',left:'14px',zIndex:999999,width:'34px',height:'34px',borderRadius:'50%',border:'1px solid rgba(255,255,255,.2)',background:'rgba(0,0,0,.6)',color:'#fff',cursor:'pointer',fontSize:'16px',lineHeight:'1',padding:'0'});
     b.addEventListener('click',e=>{e.stopPropagation(); window.SFX.setMuted(!muted);});
     (document.body||document.documentElement).appendChild(b);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', makeToggle, {once:true});
   else makeToggle();
+  try { document.addEventListener('langchange', function(){ var b=document.getElementById('sfxToggle'); if(!b) return; var _sl=String(document.documentElement.lang||'es').slice(0,2); b.setAttribute('aria-label', _sl==='en'?'Sound':(_sl==='fr'?'Son':'Sonido')); }); } catch(e) {}
 
   // observers
   let lastLife={you:0,ai:0}, lastHand=-1, lastAiHand=-1, lastYouBf=-1, lastYouLand=-1, lastAiBf=-1, lastOver=false, logSeen=0, lastTurnText='', lastMull=false;

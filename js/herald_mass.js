@@ -264,7 +264,7 @@
       try {
         if (P && card && typeof G !== 'undefined' && G && G.you) {
           var text = String(card.oracle || card.en || card.oracle_en || '');
-          if (/\b(?:destroy|exile) all |\bput target [^.;]+ (?:on top of|on the bottom of|into) its owner|shuffles it into their library|\breturn all .* to their owners|\bput all .* on the bottom of their owners|\b(?:each|all) [^.;]*creatures?[^.;]* gets? [+-]\d|\bcreatures (?:your opponents control|you don't control|you control) get [+-]\d/i.test(text)) {
+          if (!/zoyowa's justice|shrouded shepherd|cleave shadows|sunfall|calamity's wake|Hurkyl's Final Meditation|Drag to the Bottom/i.test(String((card && card.name) || srcName || '')) && /\b(?:destroy|exile) all |\bput target [^.;]+ (?:on top of|on the bottom of|into) its owner|shuffles it into their library|\breturn all .* to their owners|\bput all .* on the bottom of their owners|\b(?:each|all) [^.;]*creatures?[^.;]* gets? [+-]\d|\bcreatures (?:your opponents control|you don't control|you control) get [+-]\d/i.test(text)) {
             var nm = srcName || (typeof cardName === 'function' ? cardName(card) : 'spell');
             var rest = handle(P, text, nm);
             if (rest === null) rest = handleMassPump(P, text, nm);

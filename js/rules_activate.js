@@ -382,8 +382,15 @@
   /* ============================================================
      2b · LA IA TAMBIÉN LAS USA
      ============================================================ */
+  /* la IA rival o el piloto automático, en SU turno: antes solo G.ai */
+  function aiPlays(P) {
+    if (!P || !G || G.over) return false;
+    if (P !== G.ai && !(G.auto && P === G.you)) return false;
+    return G.turn === (P === G.you ? 'you' : 'ai');
+  }
+
   function aiChannel(P) {
-    if (!P || !G || G.over || P !== G.ai || G.turn !== 'ai') return 0;
+    if (!aiPlays(P)) return 0;
     let n = 0;
     for (let i = (P.hand || []).length - 1; i >= 0; i--) {
       const card = cardFrom(P, i);
@@ -400,7 +407,7 @@
   }
 
   function aiUnearth(P) {
-    if (!P || !G || G.over || P !== G.ai || G.turn !== 'ai') return 0;
+    if (!aiPlays(P)) return 0;
     const pool = ((P.gy) || []).filter(nm => canUnearth(P, nm));
     if (!pool.length) return 0;
     pool.sort((a, b) => {
@@ -485,7 +492,7 @@
   if (typeof aiCast === 'function') {
     const castBase = aiCast;
     aiCast = async function (P, max) {
-      try { if (P && P === G.ai) { aiUnearth(P); aiChannel(P); } } catch (e) {}
+      try { if (P && (P === G.ai || (G.auto && P === G.you))) { aiUnearth(P); aiChannel(P); } } catch (e) {}
       return castBase.apply(this, arguments);
     };
   }

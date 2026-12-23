@@ -88,15 +88,13 @@
       grpCreature: 'Criaturas', grpInstant: 'Instantáneos', grpSorcery: 'Conjuros', grpEnchantment: 'Encantamientos',
       grpArtifact: 'Artefactos', grpPlaneswalker: 'Planeswalkers', grpLand: 'Tierras', grpOther: 'Otras',
       setsTitle: 'Colecciones jugables: expansiones principales desde 2015', setsHint: 'Solo expansiones principales (premier sets) desde 2015 y con al menos 12 cartas legales por color: 8 básicas completan el paquete.', setsHerald: 'Heraldo', yes: 'Sí', no: 'No', details: 'Colores, rarezas y tipos', setsFilter: 'Filtrar set…', notPremier: '«{s}» no es una expansión principal (premier set). Vale cualquier set de tipo expansión o core; no valen Masters, Commander, Jumpstart, Secret Lair, The List ni mini-sets como Aftermath.', notPremierBadge: 'Set no principal',
-      setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceNoTop3: 'Precio sin top 3',
-      setsStrength: 'Fuerza', setsStrengthNone: 'Sin datos',
-      setsStrengthTip: '{n} partidas simuladas entre las 10 parejas del set y las de los otros 15 ({d}).',
-      setsStrengthNote: 'Fuerza: estrellas según el porcentaje de victorias en simulaciones IA contra los otros 15 sets (5 ≥ 57 %, 4 ≥ 53 %, 3 ≥ 48 %, 2 ≥ 45 %, 1 < 45 %; media del campo 50 %).',
+      setsDifficulty: 'Dificultad', setsPriceSet: 'Precio set', setsPriceNoTop3: 'Precio sin top 3', setsPriceDeck: 'Precio Deck',
       diffTitle: 'Dificultad estimada para montar la colección según el mínimo de cartas legales por color.',
       diff1: 'Muy fácil', diff2: 'Fácil', diff3: 'Media', diff4: 'Difícil', diff5: 'Muy difícil',
-      setsPriceHint: 'Precios orientativos en USD: una copia de cada carta única del set (sin variantes de arte). «Precio set» suma todas las cartas; «Precio sin top 3» resta las tres cartas más caras del set, para ver lo que cuesta sin las bombas.',
-      priceTitle: 'Precio de una copia de cada carta única en USD según Scryfall ({d}).', priceNoData: 'Sin datos de precio', setsPriceUpdated: 'Precios actualizados: {d}.',
-      noTop3Title: 'Precio del set menos sus tres cartas más caras: {top}. Las tres suman {sum}.',
+      setsPriceHint: 'Precios orientativos en USD según Scryfall. «Precio Deck» es una buena colección Herald del set: 60 hechizos legales (12 por color, elegidos con el criterio del generador de sobres) más 40 tierras básicas. «Precio set» suma una copia de cada carta monocolor seleccionable para Heraldo (sin tierras, multicolor ni incoloras); «Precio sin top 3» resta las tres cartas más caras de ese pool.',
+      deckTitle: 'Precio orientativo de una buena colección Herald del set: 60 hechizos legales elegidos con el criterio del generador de sobres (12 por color) más 40 tierras básicas, en USD según Scryfall ({d}).',
+      priceTitle: 'Precio de una copia de cada carta monocolor seleccionable para Heraldo, en USD según Scryfall ({d}).', priceNoData: 'Sin datos de precio', setsPriceUpdated: 'Precios actualizados: {d}.',
+      noTop3Title: 'Precio set menos sus tres cartas más caras: {top}. Las tres suman {sum}.',
       tpCreature: 'criaturas', tpInstant: 'instantáneos', tpSorcery: 'conjuros', tpEnchantment: 'encantamientos',
       tpArtifact: 'artefactos', tpPlaneswalker: 'planeswalkers', tpOther: 'otras', tpNone: 'sin datos de tipos',
       addOne: '+1', removeOne: '−1', removeAll: '✕',
@@ -146,14 +144,12 @@
       grpCreature: 'Creatures', grpInstant: 'Instants', grpSorcery: 'Sorceries', grpEnchantment: 'Enchantments',
       grpArtifact: 'Artifacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Lands', grpOther: 'Other',
       setsTitle: 'Playable collections: premier sets since 2015', setsHint: 'Only premier sets from 2015 on, with at least 12 legal cards per colour: 8 basics complete the pack.', setsHerald: 'Herald', yes: 'Yes', no: 'No', details: 'Colours, rarities and types', setsFilter: 'Filter set…', notPremier: '“{s}” is not a premier set. Any expansion or core set works; Masters, Commander, Jumpstart, Secret Lair, The List and mini-sets such as Aftermath do not.', notPremierBadge: 'Not a premier set',
-      setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceNoTop3: 'Price without top 3',
-      setsStrength: 'Strength', setsStrengthNone: 'No data',
-      setsStrengthTip: '{n} games simulated between the set\u2019s 10 pairs and those of the other 15 sets ({d}).',
-      setsStrengthNote: 'Strength: stars from the win rate in AI simulations against the other 15 sets (5 ≥ 57 %, 4 ≥ 53 %, 3 ≥ 48 %, 2 ≥ 45 %, 1 < 45 %; the field averages 50 %).',
+      setsDifficulty: 'Difficulty', setsPriceSet: 'Set price', setsPriceNoTop3: 'Price without top 3', setsPriceDeck: 'Deck price',
       diffTitle: 'Estimated difficulty for building the collection, based on the minimum legal cards per colour.',
       diff1: 'Very easy', diff2: 'Easy', diff3: 'Medium', diff4: 'Hard', diff5: 'Very hard',
-      setsPriceHint: 'Indicative USD prices: one copy of each unique card in the set (no art variants). “Set price” adds every card; “Price without top 3” takes away the three most expensive cards, to show the set without its bombs.',
-      priceTitle: 'Price of one copy of each unique card in USD, from Scryfall ({d}).', priceNoData: 'No price data', setsPriceUpdated: 'Prices updated: {d}.',
+      setsPriceHint: 'Indicative USD prices from Scryfall. “Deck price” is a good Herald collection for the set: 60 legal spells (12 per colour, chosen with the pack generator’s criteria) plus 40 basic lands. “Set price” adds one copy of every monocolour card you can pick for Herald (no lands, multicolour or colourless cards); “Price without top 3” takes away the three most expensive cards in that pool.',
+      deckTitle: 'Indicative price of a good Herald collection for the set: 60 legal spells chosen with the pack generator’s criteria (12 per colour) plus 40 basic lands, in USD from Scryfall ({d}).',
+      priceTitle: 'Price of one copy of each monocolour Herald-pickable card in USD, from Scryfall ({d}).', priceNoData: 'No price data', setsPriceUpdated: 'Prices updated: {d}.',
       noTop3Title: 'Set price minus its three most expensive cards: {top}. The three add up to {sum}.',
       tpCreature: 'creatures', tpInstant: 'instants', tpSorcery: 'sorceries', tpEnchantment: 'enchantments',
       tpArtifact: 'artifacts', tpPlaneswalker: 'planeswalkers', tpOther: 'other', tpNone: 'no type data',
@@ -166,6 +162,25 @@
       tplMin: 'at least 6 cards at cost 3 or less, one creature at cost 4 or more to close games and serve as herald, 2 spells that remove, slow or draw, and everything monocolour from the same set.'
     },
     fr: {
+      tab: 'Éditeur de collection', eyebrow: 'Cinq boosters, un set', title: 'Collections',
+      pick: 'Charger une collection', newC: 'Nouveau', none: 'Nouvelle collection…', newTitle: 'Nouvelle collection', del: 'Supprimer',
+      name: 'Nom', set: 'Set', load: 'Charger le set',
+      add: 'Ajouter une carte du set…', fill: 'Remplir avec des bases', basic: '+ base',
+      save: 'Enregistrer la collection',
+      loading: 'Chargement de {set}…', poolOk: '{set} · {n} cartes légales ({by})',
+      errLoad: 'Appuyez sur « Charger le set » pour récupérer les cartes.',
+      errNotInSet: '« {n} » n’est pas une carte monocolore légale dans {set}.',
+      errFull: 'Ce paquet a déjà 20 cartes.',
+      errDup: '« {n} » est déjà dans ce paquet.', errSet: 'Code de set invalide (2-8 lettres ou chiffres).',
+      errOffline: 'pas de connexion à Scryfall. Vérifiez votre connexion et réessayez.',
+      errEmpty: 'Scryfall n’a renvoyé aucune carte pour ce set.',
+      errCount: 'Il faut 20 cartes par couleur pour enregistrer : {list}.',
+      saved: 'Collection « {name} » enregistrée. « Préparer une partie » peut la voir.',
+      needName: 'Donnez un nom à la collection.',
+      confirmDel: 'Supprimer « {name} » ? Irréversible.',
+      deleted: 'Collection supprimée.', full: 'Le paquet {c} est plein (20/20).',
+      empty: 'Ce paquet est vide : ajoutez des cartes du set ou remplissez avec des bases.',
+      hint: '{n}/100 cartes',
       filterPlaceholder: 'Filtrer la liste…',
       typeAll: 'Type : tous', typeCreature: 'Créature', typeInstant: 'Éphémère', typeSorcery: 'Rituel',
       typeEnchantment: 'Enchantement', typeArtifact: 'Artefact', typeLand: 'Terrain', typePlaneswalker: 'Planeswalker',
@@ -185,14 +200,12 @@
       grpCreature: 'Créatures', grpInstant: 'Éphémères', grpSorcery: 'Rituels', grpEnchantment: 'Enchantements',
       grpArtifact: 'Artefacts', grpPlaneswalker: 'Planeswalkers', grpLand: 'Terrains', grpOther: 'Autres',
       setsTitle: 'Collections jouables : extensions principales depuis 2015', setsHint: 'Uniquement les extensions principales depuis 2015, avec au moins 12 cartes légales par couleur : 8 terrains de base complètent le paquet.', setsHerald: 'Héraut', yes: 'Oui', no: 'Non', details: 'Couleurs, raretés et types', setsFilter: 'Filtrer le set…', notPremier: '« {s} » n’est pas une extension principale. Tout set de type extension ou core convient ; Masters, Commander, Jumpstart, Secret Lair, The List et les mini-sets comme Aftermath sont exclus.', notPremierBadge: 'Set non principal',
-      setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceNoTop3: 'Prix sans top 3',
-      setsStrength: 'Force', setsStrengthNone: 'Sans données',
-      setsStrengthTip: '{n} parties simulées entre les 10 paires du set et celles des 15 autres sets ({d}).',
-      setsStrengthNote: 'Force : étoiles d\u2019après le taux de victoire en simulation IA contre les 15 autres sets (5 ≥ 57 %, 4 ≥ 53 %, 3 ≥ 48 %, 2 ≥ 45 %, 1 < 45 % ; moyenne du terrain 50 %).',
+      setsDifficulty: 'Difficulté', setsPriceSet: 'Prix du set', setsPriceNoTop3: 'Prix sans top 3', setsPriceDeck: 'Prix du deck',
       diffTitle: 'Difficulté estimée pour monter la collection selon le minimum de cartes légales par couleur.',
       diff1: 'Très facile', diff2: 'Facile', diff3: 'Moyenne', diff4: 'Difficile', diff5: 'Très difficile',
-      setsPriceHint: 'Prix indicatifs en USD : une copie de chaque carte unique du set (sans variantes d’art). « Prix du set » additionne toutes les cartes ; « Prix sans top 3 » retire les trois cartes les plus chères, pour voir le set sans ses bombes.',
-      priceTitle: 'Prix d’une copie de chaque carte unique en USD selon Scryfall ({d}).', priceNoData: 'Pas de données de prix', setsPriceUpdated: 'Prix actualisés : {d}.',
+      setsPriceHint: 'Prix indicatifs en USD selon Scryfall. « Prix du deck » est une bonne collection Héraut du set : 60 sorts légaux (12 par couleur, choisis avec le critère du générateur de paquets) plus 40 terrains de base. « Prix du set » additionne une copie de chaque carte monocolore sélectionnable pour Héraut (sans terrains, multicolores ni incolores) ; « Prix sans top 3 » retire les trois cartes les plus chères de ce pool.',
+      deckTitle: 'Prix indicatif d’une bonne collection Héraut du set : 60 sorts légaux choisis avec le critère du générateur de paquets (12 par couleur) plus 40 terrains de base, en USD selon Scryfall ({d}).',
+      priceTitle: 'Prix d’une copie de chaque carte monocolore sélectionnable pour Héraut, en USD selon Scryfall ({d}).', priceNoData: 'Pas de données de prix', setsPriceUpdated: 'Prix actualisés : {d}.',
       noTop3Title: 'Prix du set moins ses trois cartes les plus chères : {top}. Les trois font {sum}.',
       tpCreature: 'créatures', tpInstant: 'éphémères', tpSorcery: 'rituels', tpEnchantment: 'enchantements',
       tpArtifact: 'artefacts', tpPlaneswalker: 'planeswalkers', tpOther: 'autres', tpNone: 'pas de données de types',
@@ -929,7 +942,7 @@
     list.forEach(function (c) { priceTotal += priceOf(c); });
     wrap.innerHTML =
       '<div class="panel flat" style="margin-top:4px"><h3 style="margin:0 0 6px">' + esc(t('analysisTitle')) + '</h3>' +
-      '<div class="mu xs" style="margin-bottom:6px">' + list.length + '/' + PER + ' cartas</div>' +
+      '<div class="mu xs" style="margin-bottom:6px">' + list.length + '/' + PER + ' ' + (lang==='fr'?'cartes':(lang==='en'?'cards':'cartas')) + '</div>' +
       '<div style="display:flex;align-items:flex-end;gap:4px;min-height:78px;margin:8px 0 8px;padding-top:8px;overflow:visible">' + bars + '</div>' +
       '<div class="row tight" style="flex-wrap:wrap;gap:4px;margin-bottom:4px">' + typeRows + '</div>' +
       '<div class="row tight" style="flex-wrap:wrap;gap:4px;margin-bottom:8px">' + heur + '</div>' +
@@ -982,104 +995,59 @@
     if (!box) return;
     var D = window.__HERALD_STUDY;
     if (!D) { box.innerHTML = ''; return; }
-    function listHtml(list, idx) {
-      var h = '<div class="study-list" id="st-' + list.id + '"' + (idx ? ' hidden' : '') + '>' +
-        '<p class="mu xs" style="margin:0 0 10px">' + esc(list.note) + '</p>' +
-        '<div style="overflow:auto;border:1px solid #ffffff12;border-radius:8px">' +
-        '<table class="cc-sets study-top" style="width:100%;border-collapse:collapse;font-size:12px">' +
-        '<thead><tr><th style="width:34px">#</th><th style="text-align:left">Expansión</th><th style="width:56px">Año</th>' +
-        '<th style="width:82px">Coste</th><th style="text-align:left">Por qué destaca con estas restricciones</th></tr></thead><tbody>';
-      list.top.forEach(function (r) {
-        h += '<tr>' +
-          '<td style="color:var(--au);font-weight:700">' + r.n + '</td>' +
-          '<td style="text-align:left"><b>' + esc(r.code) + '</b> ' + esc(r.name) + '</td>' +
-          '<td>' + esc(String(r.year)) + '</td>' +
-          '<td style="white-space:nowrap">' + esc(r.cost) + '</td>' +
-          '<td class="why">' + esc(r.why) + '</td>' +
-          '</tr>';
-      });
-      h += '</tbody></table></div>';
-      list.tiers.forEach(function (tier) {
-        h += '<div class="study-tier tone-' + esc(tier.tone) + '">' +
-          '<div class="th"><span class="rank">' + esc(tier.rank) + '</span><b>' + esc(tier.label) + '</b>' +
-          '<span class="mu xs">' + esc(tier.note) + '</span><span class="cost">' + esc(tier.cost) + '</span></div>' +
-          '<p class="mu xs" style="margin:6px 0 0">' + esc(tier.why) + '</p>' +
-          '<div class="chips">';
-        tier.sets.forEach(function (s) {
-          h += '<span class="chip"><b>' + esc(s.code) + '</b>' + esc(s.name) + '<em>' + esc(String(s.year)) + '</em></span>';
-        });
-        h += '</div></div>';
-      });
-      h += '</div>';
-      return h;
-    }
-    var html = '<div class="study">' +
-      '<span class="eyebrow">Estudio de sets · 2015–2026</span>' +
-      '<h3 style="margin:6px 0 4px;font-size:clamp(22px,3vw,30px)">¿Qué set juega mejor?</h3>' +
-      '<p class="mu sm" style="margin:0 0 4px">' + esc(D.scope) + ' Dos rankings con las mismas restricciones del formato, del mejor al peor set para jugar a Heraldo.</p>' +
-      '<div class="study-warn"><span style="color:var(--au);font-weight:700;white-space:nowrap">Teoría</span>' +
-      '<span>' + esc(D.warning) + '</span></div>' +
-      '<p class="mu xs" style="margin:0 0 4px">' + esc(D.method) + '</p>' +
-      '<div class="study-tabs">';
-    D.lists.forEach(function (l, i) {
-      html += '<button class="btn sm' + (i ? '' : ' on') + '" type="button" data-st="' + esc(l.id) + '">' +
-        esc(l.tag) + ' · ' + esc(l.title) + '</button>';
+    var L = String((typeof LANG !== 'undefined' && LANG) || (typeof window.LANG !== 'undefined' && window.LANG) || 'es').slice(0, 2).toLowerCase();
+    function pick(x) { if (x && typeof x === 'object') return x[L] || x.es || x.en || ''; return x == null ? '' : x; }
+    var rows = (D.sets || []).slice().sort(function (a, b) {
+      return Number(a.year) - Number(b.year) || String(a.name).localeCompare(String(b.name));
     });
-    html += '</div>';
-    D.lists.forEach(function (l, i) { html += listHtml(l, i); });
-    html += '<p class="mu xs" style="margin:12px 0 0">' + esc(D.gap) + '</p>' +
-      '<p class="mu xs" style="margin:6px 0 0">Actualizado el ' + esc(D.updated) + ' · estudio preliminar, sujeto a cambios tras las primeras pruebas en mesa.</p>' +
+    var lblYear = L === 'en' ? 'Year' : (L === 'fr' ? 'Année' : 'Año');
+    var lblCost = L === 'en' ? 'Cost' : (L === 'fr' ? 'Coût' : 'Coste');
+    var lblWhy = L === 'en' ? 'Why it stands out' : (L === 'fr' ? 'Pourquoi il se démarque' : 'Por qué destaca');
+    var lblExp = L === 'en' ? 'Expansion' : (L === 'fr' ? 'Extension' : 'Expansión');
+    var closing = L === 'en' ? 'preliminary study, subject to change after the first table tests.' : (L === 'fr' ? 'étude préliminaire, susceptible d’évoluer après les premiers tests en table.' : 'estudio preliminar, sujeto a cambios tras las primeras pruebas en mesa.');
+    var html = '<div class="study">' +
+      '<span class="eyebrow">Sets · 2015–2026</span>' +
+      '<h3 style="margin:6px 0 4px;font-size:clamp(22px,3vw,30px)">' + esc(pick(D.title)) + '</h3>' +
+      '<p class="mu sm" style="margin:0 0 4px">' + esc(pick(D.scope)) + ' ' + esc(pick(D.note)) + '</p>' +
+      '<p class="mu xs" style="margin:0 0 8px">' + esc(pick(D.method)) + '</p>' +
+      '<div style="overflow:auto;border:1px solid #ffffff12;border-radius:8px">' +
+      '<table class="cc-sets study-top" style="width:100%;border-collapse:collapse;font-size:12px">' +
+      '<thead><tr><th style="text-align:left">' + esc(lblExp) + '</th><th style="width:56px">' + esc(lblYear) + '</th>' +
+      '<th style="width:82px">' + esc(lblCost) + '</th><th style="text-align:left">' + esc(lblWhy) + '</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr>' +
+        '<td style="text-align:left"><b>' + esc(r.code) + '</b> ' + esc(r.name) + '</td>' +
+        '<td>' + esc(String(r.year)) + '</td>' +
+        '<td style="white-space:nowrap">' + esc(r.cost) + '</td>' +
+        '<td class="why">' + esc(pick(r.why)) + '</td>' +
+        '</tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="mu xs" style="margin:12px 0 0">' + esc(pick(D.gap)) + '</p>' +
+      '<p class="mu xs" style="margin:6px 0 0">' + esc(pick(D.updatedLabel)) + ' ' + esc(D.updated) + ' · ' + esc(closing) + '</p>' +
       '</div>';
     box.innerHTML = html;
-    var tabs = box.querySelectorAll('.study-tabs [data-st]');
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].addEventListener('click', function () {
-        var id = this.getAttribute('data-st');
-        for (var j = 0; j < tabs.length; j++) tabs[j].classList.toggle('on', tabs[j] === this);
-        var lists = box.querySelectorAll('.study-list');
-        for (var k = 0; k < lists.length; k++) lists[k].hidden = (lists[k].id !== 'st-' + id);
-      });
-    }
   }
+
+  try { document.addEventListener('langchange', function () { try { if (el('ccStudy')) renderStudy(); } catch (e) {} }); } catch (e) {}
 
   function renderSets() {
     var wrap = el('ccSets');
     if (!wrap) return;
     /* Solo colecciones jugables: al menos 12 cartas legales por color
        (las 8 tierras básicas completan el paquete de 20). */
-    /* Fuerza medida en simulaciones IA (`js/set_ratings.js`). Se calcula antes
-       de ordenar: los sets medidos van primero. */
-    var RAT = null;
-    try { RAT = window.__setRatings ? window.__setRatings.report() : null; } catch (e) { RAT = null; }
-    var bySet = {};
-    if (RAT && RAT.rows) RAT.rows.forEach(function (r) { bySet[String(r.set).toUpperCase()] = r; });
     var list = SET_STATS.filter(function (s) {
       if (EXCLUDED_SETS[String(s.code || '').toUpperCase()]) return false;
       if (s.premier === false) return false;
       if (String(s.released || '').slice(0, 4) < '2015') return false;
       return ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
     }).sort(function (a, b) {
-      var ra = bySet[String(a.code || '').toUpperCase()] ? 1 : 0;
-      var rb = bySet[String(b.code || '').toUpperCase()] ? 1 : 0;
-      if (ra !== rb) return rb - ra;
-      if (ra && rb) return bySet[String(b.code).toUpperCase()].wr - bySet[String(a.code).toUpperCase()].wr;
       return String(b.released || '').localeCompare(String(a.released || ''));
     });
     var lastPrice = Object.keys(SET_PRICES).map(function (k) {
       return SET_PRICES[k] && SET_PRICES[k].updated;
     }).filter(Boolean).sort().pop() || '';
     var priceHint = t('setsPriceHint') + (lastPrice ? ' ' + t('setsPriceUpdated', { d: lastPrice }) : '');
-    function strengthCell(code) {
-      var r = bySet[String(code).toUpperCase()];
-      if (!r) return '<span class="mu xs">' + esc(t('setsStrengthNone')) + '</span>';
-      var stars = '';
-      for (var i = 0; i < 5; i++) stars += i < r.stars ? '★' : '☆';
-      var when = r.games && RAT.at ? new Date(RAT.at).toLocaleDateString() : '';
-      var tip = t('setsStrengthTip', { n: r.games, d: when });
-      var pc = (Math.round(r.wr * 1000) / 10).toFixed(1).replace('.', ',');
-      return '<span title="' + esc(tip) + '" style="white-space:nowrap"><b style="color:#f0c040;letter-spacing:1px">' + stars +
-        '</b><br><span class="mu xs">' + pc + ' %</span></span>';
-    }
     var html = '<div class="mu xs" style="margin-bottom:8px">' + esc(t('setsHint')) + '</div>' +
       '<div class="row tight" style="margin:0 0 8px;align-items:center">' +
         '<input id="ccSetFilter" autocomplete="off" placeholder="' + esc(t('setsFilter')) + '" style="flex:1;min-width:180px">' +
@@ -1087,7 +1055,7 @@
       '</div>' +
       '<div style="max-height:560px;overflow:auto;border:1px solid #ffffff12;border-radius:8px">' +
       '<table class="cc-sets" style="width:100%;border-collapse:collapse;font-size:12px">' +
-      '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsStrength')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th title="' + esc(t('setsPriceNoTop3')) + '">' + esc(t('setsPriceNoTop3')) + '</th></tr></thead>';
+      '<thead><tr><th style="text-align:left">Set</th><th>Total</th><th>W</th><th>U</th><th>B</th><th>R</th><th>G</th><th>' + esc(t('setsHerald')) + '</th><th>' + esc(t('setsDifficulty')) + '</th><th title="' + esc(t('deckTitle', { d: lastPrice })) + '">' + esc(t('setsPriceDeck')) + '</th><th>' + esc(t('setsPriceSet')) + '</th><th title="' + esc(t('setsPriceNoTop3')) + '">' + esc(t('setsPriceNoTop3')) + '</th></tr></thead>';
     list.forEach(function (s) {
       var ok = ['W','U','B','R','G'].every(function (c) { return (s.colors[c] || 0) >= MIN_PACK_NONBASIC; });
       var price = SET_PRICES[s.code] || null;
@@ -1105,8 +1073,8 @@
         '<td>' + s.total + '</td>' +
         '<td>' + s.colors.W + '</td><td>' + s.colors.U + '</td><td>' + s.colors.B + '</td><td>' + s.colors.R + '</td><td>' + s.colors.G + '</td>' +
         '<td>' + (ok ? esc(t('yes')) : esc(t('no'))) + '</td>' +
-        '<td style="text-align:center">' + strengthCell(s.code) + '</td>' +
         '<td style="text-align:center">' + diffHtml(setDifficulty(s)) + '</td>' +
+        '<td style="text-align:right" title="' + esc(t('deckTitle', { d: (price && price.updated) || lastPrice })) + '"><b style="color:var(--au,#e3b64b)">' + (price && price.deck != null ? '$' + Number(price.deck).toFixed(2) : '<span class="mu xs">—</span>') + '</b></td>' +
         '<td style="text-align:right">' + moneyCell(price && price.set, price && price.updated) + '</td>' +
         '<td style="text-align:right" title="' + esc(noTop3Title) + '">' + (price && price.noTop3 != null ? '$' + Number(price.noTop3).toFixed(2) : '<span class="mu xs">—</span>') + '</td>' +
         '</tr>' +
@@ -1117,8 +1085,7 @@
         '</tbody>';
     });
     html += '</table></div>' +
-      '<div class="mu xs" style="margin-top:6px">' + esc(priceHint) + '</div>' +
-      '<div class="mu xs" style="margin-top:4px">' + esc(t('setsStrengthNote')) + '</div>';
+      '<div class="mu xs" style="margin-top:6px">' + esc(priceHint) + '</div>';
     wrap.innerHTML = html;
     var filter = el('ccSetFilter'), count = el('ccSetCount');
     function applyFilter() {
@@ -1145,7 +1112,7 @@
       var packs = col.packs || {};
       var total = Object.keys(packs).reduce(function (s, k) { return s + (packs[k] || []).length; }, 0);
       return '<div class="hgen-savedrow"><div class="hgen-savedinfo"><b>' + esc(col.name || 'Colección') +
-        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' cartas' +
+        '</b><span class="mu xs">' + esc(String(col.set || '?').toUpperCase()) + ' · ' + total + ' ' + (lang==='fr'?'cartes':(lang==='en'?'cards':'cartas')) +
         (isPremier(col.set) ? '' : ' · <b style="color:#e0613f">' + esc(t('notPremierBadge')) + '</b>') + '</span></div>' +
         '<div class="hgen-savedacts"><button type="button" class="btn sec sm" data-ccact="load" data-i="' + i + '">Cargar</button>' +
         '<button type="button" class="btn sec sm" data-ccact="dup" data-i="' + i + '">' + esc(t('dupBtn')) + '</button>' +

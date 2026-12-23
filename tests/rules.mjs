@@ -1592,6 +1592,85 @@ test('«discard your hand» empties the hand', () => {
   eq(env.GT.you.gy.length, 3, 'the old hand went to the graveyard');
 });
 
+test('lote 3: Slice from the Shadows da -X/-X al objetivo', () => {
+  const tg = { name: 'Bear', pow: 4, tou: 4, card: { name: 'Bear', type: 'Creature' } };
+  const env = loadEffects({ bestTargets: () => [tg] });
+  env.applySpell(env.GT.you, { name: 'Slice from the Shadows', type: 'Instant', x: 2,
+    oracle: 'Target creature gets -X/-X until end of turn.' }, 'Slice from the Shadows');
+  eq(tg.pow, 2, 'power drops by X');
+  eq(tg.tou, 2, 'toughness drops by X');
+});
+
+test('lote 3: Square Up deja la criatura en 4/4', () => {
+  const tg = { name: 'Bear', pow: 1, tou: 1, card: { name: 'Bear', type: 'Creature' } };
+  const env = loadEffects({ bestTargets: () => [tg] });
+  env.applySpell(env.GT.you, { name: 'Square Up', type: 'Instant',
+    oracle: 'Target creature has base power and toughness 4/4 until end of turn.' }, 'Square Up');
+  eq(tg.pow, 4, 'power is 4');
+  eq(tg.tou, 4, 'toughness is 4');
+});
+
+test('lote 3: Expel exilia una criatura girada del rival', () => {
+  const foeBear = { name: 'Foe Bear', tapped: true, pow: 2, tou: 2, card: { name: 'Foe Bear', type: 'Creature' } };
+  const env = loadEffects();
+  env.GT.ai.bf = [foeBear];
+  env.applySpell(env.GT.you, { name: 'Expel', type: 'Instant', oracle: 'Exile target tapped creature.' }, 'Expel');
+  eq(env.GT.ai.bf.length, 0, 'the creature leaves the battlefield');
+  eq(env.GT.ai.gy.length, 1, 'the card goes to the graveyard');
+});
+
+test('lote 3: On the Job da +2/+1 y crea una pista', () => {
+  const mine = { name: 'Bear', pow: 2, tou: 2, card: { name: 'Bear', type: 'Creature' } };
+  const env = loadEffects();
+  env.GT.you.bf = [mine];
+  env.applySpell(env.GT.you, { name: 'On the Job', type: 'Instant',
+    oracle: 'Creatures you control get +2/+1 until end of turn. Investigate.' }, 'On the Job');
+  eq(mine.a, 2, 'the creature gets +2 power');
+  eq(env.spawned.length, 1, 'a Clue token is created');
+});
+
+test('lote 3: Cosmic Hunger hace dano igual a la fuerza', () => {
+  const src = { name: 'Mine', pow: 3, a: 0, card: { name: 'Mine', type: 'Creature' } };
+  const tg = { name: 'Foe', dmg: 0, tou: 5, card: { name: 'Foe', type: 'Creature' } };
+  const env = loadEffects({ bestTargets: (P, side) => (side === 'you' ? [src] : [tg]) });
+  env.applySpell(env.GT.you, { name: 'Cosmic Hunger', type: 'Instant',
+    oracle: 'Target creature you control deals damage equal to its power to another target creature, planeswalker, or battle.' }, 'Cosmic Hunger');
+  eq(tg.dmg, 3, 'the target takes damage equal to the power');
+});
+
+test('lote 2: Final Parting pone una carta en la mano y otra en el cementerio', () => {
+  const env = loadEffects({ cardOfSafe: nm => ({ name: nm, cmc: 2, type: /Land/.test(nm) ? 'Land' : 'Creature' }) });
+  env.GT.you.lib = ['Land A', 'Creature B', 'Creature C'];
+  env.applySpell(env.GT.you, { name: 'Final Parting', type: 'Sorcery', x: 2,
+    oracle: 'Search your library for two cards. Put one into your hand and the other into your graveyard. Then shuffle.' }, 'Final Parting');
+  eq(env.GT.you.hand.length, 4, 'one card goes to the hand');
+  eq(env.GT.you.gy.length, 1, 'one card goes to the graveyard');
+  eq(env.GT.you.lib.length, 1, 'the library shrinks by two');
+});
+
+test('lote 2: Harvest Season pone X tierras basicas giradas al campo', () => {
+  const env = loadEffects({ cardOfSafe: nm => ({ name: nm, cmc: 2, type: 'Basic Land' }) });
+  env.GT.you.lib = ['Forest A', 'Forest B', 'Forest C'];
+  env.applySpell(env.GT.you, { name: 'Harvest Season', type: 'Sorcery', x: 2,
+    oracle: 'Search your library for up to X basic land cards, where X is the number of tapped creatures you control, put those cards onto the battlefield tapped, then shuffle.' }, 'Harvest Season');
+  eq(env.GT.you.bf.length, 2, 'two lands enter the battlefield');
+  eq(env.GT.you.bf.every(p => p.tapped), true, 'the lands enter tapped');
+});
+
+test('lote 2: Draconic Intervention hace X de dano a las criaturas que no son Dragon', () => {
+  const bear = { name: 'Bear', dmg: 0, tou: 4, pow: 2, card: { name: 'Bear', type: 'Creature' } };
+  const dragon = { name: 'Dragon', dmg: 0, tou: 4, pow: 4, card: { name: 'Dragon', type: 'Creature — Dragon' } };
+  const env = loadEffects({
+    bestTargets: () => [],
+    cardOfSafe: nm => ({ name: nm, cmc: 2, type: 'Creature' }),
+  });
+  env.GT.ai.bf = [bear, dragon];
+  env.applySpell(env.GT.you, { name: 'Draconic Intervention', type: 'Sorcery', x: 3,
+    oracle: 'As an additional cost to cast this spell, exile an instant or sorcery card from your graveyard. Draconic Intervention deals X damage to each non-Dragon creature, where X is the exiled card. Exile Draconic Intervention.' }, 'Draconic Intervention');
+  eq(bear.dmg, 3, 'the non-Dragon creature takes the damage');
+  eq(dragon.dmg, 0, 'the Dragon takes nothing');
+});
+
 test('«each player discards» takes one card from each player', () => {
   const env = loadEffects();
   env.applySpell(env.GT.you, effCard('Each player discards a card.'), 'Mind Rot');
@@ -2737,7 +2816,7 @@ test('Blast Zone destroys each nonland permanent of that mana value', () => {
 /* ---------- Ninjutsu (js/rules_ninjutsu.js) ---------- */
 const ninjSrc = fs.readFileSync(new URL('../js/rules_ninjutsu.js', import.meta.url), 'utf8');
 const NINJA_CARD = {
-  name: 'Nashi', type: 'Legendary Creature — Rat Ninja', creature: true, kw: [],
+  name: 'Nashi', type: 'Legendary Creature — Rat Ninja', creature: true, kw: [], cmc: 6, pow: 5, tou: 5,
   oracle: 'Ninjutsu {3}{B} ({3}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.) Whenever Nashi deals combat damage to a player, exile the top card of that player\u2019s library.'
 };
 function loadNinj(over) {
@@ -3016,7 +3095,7 @@ function loadAct(over) {
   };
   const r = fn(win, G, (P, card) => { spells.push(card.oracle); return true; }, () => {},
     n => cards[n] || null, inst, card => ({ raw: (card && card.mana) || '', generic: 0, colors: {} }),
-    () => opt.canPay !== false,
+    (P, mana) => opt.canPay !== false && !(opt.castBlocked && mana && mana.raw === opt.castBlocked),
     (P, mana) => { paid.push(mana.raw); return true; },
     c => (c && c.name) || '', txt => logs.push(txt), k => k,
     { es: {}, en: {}, fr: {} }, () => {},
@@ -7272,6 +7351,200 @@ test('parser · Glorious End termina el turno', () => {
   eq(env.GT.turn, 'ai', 'turno cambiado');
 });
 
+
+/* ---------- X en hechizos: cantidad de objetivos y X con la carta ---------- */
+function loadXEnv() {
+  return loadEffects(GT => {
+    const art = n => ({ name: n, card: { name: n, type: 'Artifact' }, pow: 0, tou: 0 });
+    GT.ai.bf = [art('A'), art('B'), art('C')];
+    GT.you.bf = [art('D')];
+    return {
+      killPermanent: (Q, p) => { Q.bf = Q.bf.filter(x => x !== p); return true; },
+      pwOf: () => 0, thOf: () => 0, bestTargets: () => []
+    };
+  });
+}
+
+test('X real · «destroy 3 target artifacts» destruye tres artefactos', () => {
+  const env = loadXEnv();
+  env.applySpell(env.GT.you, effCard('Destroy 3 target artifacts.'), 'By Force');
+  eq(env.GT.ai.bf.length, 0, 'los tres del rival');
+  eq(env.GT.you.bf.length, 1, 'tu artefacto sigue');
+});
+
+test('Whir of Invention busca un artefacto de valor X o menos al campo', () => {
+  const env = loadEffects(() => ({
+    cardOfSafe: nm => ({ name: nm, type: /Rock/.test(nm) ? 'Artifact' : 'Creature', cmc: /Rock/.test(nm) ? 3 : 5 })
+  }));
+  env.GT.you.lib = ['Bear', 'Rock', 'Big'];
+  env.applySpell(env.GT.you, { name: 'Whir of Invention', type: 'Sorcery', oracle: 'Search your library for an artifact card with mana value X or less, put it onto the battlefield, then shuffle.', x: 3 }, 'Whir');
+  eq(env.GT.you.bf.length, 1, 'un artefacto al campo');
+  eq(env.GT.you.bf[0].name, 'Rock', 'el artefacto');
+});
+
+test('Spinning Wheel Kick hace dano igual a la fuerza a X criaturas', () => {
+  const env = loadEffects(GT => {
+    const cr = n => ({ name: n, card: { name: n, type: 'Creature' }, pow: 2, tou: 2, dmg: 0 });
+    GT.you.bf = [Object.assign(cr('Mine'), { pow: 4 })];
+    GT.ai.bf = [cr('A'), cr('B'), cr('C')];
+    return { bestTargets: (P, role) => (role === 'you' ? GT.you.bf : GT.ai.bf), pwOf: p => p.pow || 0, thOf: () => 2 };
+  });
+  env.applySpell(env.GT.you, { name: 'Spinning Wheel Kick', type: 'Sorcery', oracle: 'Target creature you control deals damage equal to its power to each of X target creatures and/or planeswalkers.', x: 2 }, 'Kick');
+  eq(env.GT.ai.bf[0].dmg, 4, 'primera con 4 de dano');
+  eq(env.GT.ai.bf[1].dmg, 4, 'segunda con 4 de dano');
+  eq(env.GT.ai.bf[2].dmg, 0, 'tercera intacta');
+});
+
+test('Doppelgang crea X copias de cada uno de X permanentes', () => {
+  const env = loadEffects(GT => {
+    GT.you.bf = [
+      { name: 'Elf', card: { name: 'Elf', type: 'Creature' }, pow: 1, tou: 1 },
+      { name: 'Rock', card: { name: 'Rock', type: 'Artifact' }, pow: 0, tou: 0 }
+    ];
+  });
+  env.applySpell(env.GT.you, { name: 'Doppelgang', type: 'Sorcery', oracle: 'For each of X target permanents, create X tokens that are copies of that permanent.', x: 2 }, 'Doppelgang');
+  eq(env.spawned.length, 4, '2 copias de 2 permanentes');
+});
+
+test('Break Out pone al campo la criatura de valor 2 o menos', () => {
+  const env = loadEffects(() => ({
+    cardOfSafe: nm => ({ name: nm, type: /Bear/.test(nm) ? 'Creature — Bear' : (/Rock/.test(nm) ? 'Artifact' : 'Sorcery'), cmc: /Bear/.test(nm) ? 2 : 4 })
+  }));
+  env.GT.you.lib = ['Rock', 'Sorcery A', 'Bear', 'Rock B', 'Sorcery B', 'Rock C', 'Rest'];
+  env.applySpell(env.GT.you, effCard('Look at the top six cards of your library. You may reveal a creature card from among them. If that card has mana value 2 or less, you may put it onto the battlefield and it gains haste until end of turn. Put the rest on the bottom of your library in a random order.'), 'Break Out');
+  eq(env.GT.you.bf.length, 1, 'una criatura al campo');
+  eq(env.GT.you.bf[0].name, 'Bear', 'la criatura pequena');
+  eq(env.GT.you.lib.length, 6, 'quedan seis en la biblioteca');
+});
+
+test('Analyze the Pollen busca una tierra basica y la pone en la mano', () => {
+  const env = loadEffects(() => ({
+    cardOfSafe: nm => ({ name: nm, type: /Forest/.test(nm) ? 'Basic Land — Forest' : 'Creature', cmc: 2 })
+  }));
+  env.GT.you.lib = ['Bear', 'Forest', 'Bear'];   /* la bruja: lib es L1..L5, aqui se cambia */
+  env.applySpell(env.GT.you, effCard('Search your library for a basic land card, reveal it, put it into your hand, then shuffle.'), 'Analyze the Pollen');
+  eq(env.GT.you.hand.includes('Forest'), true, 'la tierra va a la mano');
+  eq(env.GT.you.lib.includes('Forest'), false, 'sale de la biblioteca');
+});
+
+test('Thunder Salvo suma los otros hechizos del turno', () => {
+  const mk = () => ({ name: 'Test', type: 'Sorcery', oracle: 'Thunder Salvo deals X damage to target creature, where X is 2 plus the number of other spells you\u2019ve cast this turn.' });
+  const env = loadEffects(GT => {
+    const bear = () => ({ name: 'Bear', card: { name: 'Bear', type: 'Creature' }, pow: 2, tou: 2, dmg: 0 });
+    GT.ai.bf = [bear(), bear()];
+    GT.turnNo = 3;
+    GT.you.spellsStamp = 3; GT.you.spellsCast = 4;   /* este hechizo es el cuarto */
+    return { bestTargets: (P, role) => (role === 'foe' ? GT.ai.bf : GT.you.bf), pwOf: () => 2, thOf: () => 2 };
+  });
+  env.applySpell(env.GT.you, mk(), 'Thunder Salvo');
+  eq(env.GT.ai.bf[0].dmg, 5, '2 + 3 otros hechizos');
+});
+
+test('X real · «destroy X target artifacts» usa la X de la carta', () => {
+  const env = loadXEnv();
+  env.applySpell(env.GT.you, { name: 'By Force', type: 'Sorcery', oracle: 'Destroy X target artifacts.', x: 2 }, 'By Force');
+  eq(env.GT.ai.bf.length, 1, 'queda uno de tres');
+});
+
+
+test('the AI uses ninjutsu to swap a weak attacker for a ninja', () => {
+  const env = loadNinj();
+  env.G.auto = true; env.G.turn = 'ai'; env.G.phase = 'main1';
+  env.G.ai.hand = ['Nashi']; env.G.ai.deck = [];
+  const bear = nPerm('Bear', { card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '', cmc: 2, pow: 2, tou: 2 } });
+  env.G.ai.bf = [bear];
+  const chosen = [bear];
+  eq(env.N.aiAttack(env.G.ai, chosen), 1, 'used');
+  eq(env.G.ai.hand, ['Bear'], 'attacker back in hand');
+  eq(chosen.length, 1, 'one attacker');
+  eq(chosen[0].name, 'Nashi', 'ninja attacks');
+  eq([chosen[0].tapped, chosen[0].attacking], [true, true], 'tapped and attacking');
+  eq(env.paid, ['{3}{B}'], 'cost paid');
+});
+test('the AI does not use ninjutsu when the ninja is not better', () => {
+  const env = loadNinj();
+  env.G.auto = true; env.G.turn = 'ai'; env.G.phase = 'main1';
+  env.G.ai.hand = ['Nashi']; env.G.ai.deck = [];
+  const big = nPerm('Bear', { card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '', cmc: 7, pow: 8, tou: 8 } });
+  env.G.ai.bf = [big];
+  const chosen = [big];
+  eq(env.N.aiAttack(env.G.ai, chosen), 0, 'not used');
+  eq(env.G.ai.hand, ['Nashi'], 'card stays in hand');
+  eq(chosen[0], big, 'attacker stays');
+});
+test('the AI does not use ninjutsu for the human without autopilot', () => {
+  const env = loadNinj();
+  env.G.auto = false; env.G.turn = 'you'; env.G.phase = 'main1';
+  env.G.you.hand = ['Nashi']; env.G.you.deck = [];
+  const bear = nPerm('Bear', { card: { name: 'Bear', type: 'Creature — Bear', creature: true, kw: [], oracle: '', cmc: 2, pow: 2, tou: 2 } });
+  env.G.you.bf = [bear];
+  const chosen = [bear];
+  eq(env.N.aiAttack(env.G.you, chosen), 0, 'not used');
+  eq(env.G.you.hand, ['Nashi'], 'card stays in hand');
+});
+test('channel is used for the autopilot seat too', () => {
+  const env = loadAct({ castBlocked: '{3}{R}' });
+  env.G.auto = true; env.G.turn = 'you'; env.G.phase = 'main1';
+  env.G.you.hand = ['Twinshot Sniper'];
+  eq(env.A.aiChannel(env.G.you), 1, 'channel used');
+  eq(env.G.you.hand, [], 'card left the hand');
+  eq(env.G.you.gy, ['Twinshot Sniper'], 'card in the graveyard');
+  eq(env.paid, ['{1}{R}'], 'channel cost paid');
+});
+test('channel is not used for the human without autopilot', () => {
+  const env = loadAct({ castBlocked: '{3}{R}' });
+  env.G.auto = false; env.G.turn = 'you'; env.G.phase = 'main1';
+  env.G.you.hand = ['Twinshot Sniper'];
+  eq(env.A.aiChannel(env.G.you), 0, 'not used');
+  eq(env.G.you.hand, ['Twinshot Sniper'], 'card stays');
+});
+
+/* ---------- complejas pendientes ---------- */
+test('complejas: Toxin Analysis da deathtouch/lifelink y crea pista', () => {
+  const tg = { name: 'Bear', pow: 2, tou: 2, kw: [], card: { name: 'Bear', type: 'Creature' } };
+  const env = loadEffects({ bestTargets: () => [tg] });
+  env.applySpell(env.GT.you, { name: 'Toxin Analysis', type: 'Instant', oracle: 'Target creature gains deathtouch and lifelink until end of turn. Investigate.' }, 'Toxin Analysis');
+  eq(tg.kw.includes('deathtouch'), true, 'deathtouch');
+  eq(tg.kw.includes('lifelink'), true, 'lifelink');
+  eq(env.spawned.length, 1, 'clue');
+});
+
+test('complejas: Family Reunion da +1/+1 a tus criaturas', () => {
+  const mine = { name: 'Bear', pow: 2, tou: 2, a: 0, b: 0, kw: [], card: { name: 'Bear', type: 'Creature' } };
+  const env = loadEffects();
+  env.GT.you.bf = [mine];
+  env.applySpell(env.GT.you, { name: 'Family Reunion', type: 'Instant', oracle: 'Choose one — \n• Creatures you control get +1/+1 until end of turn.\n• Creatures you control gain hexproof until end of turn.' }, 'Family Reunion');
+  eq(mine.a, 1, '+1 power');
+  eq(mine.b, 1, '+1 toughness');
+});
+
+test('complejas: In the Presence of Ages roba criatura y/o tierra', () => {
+  const env = loadEffects({ cardOfSafe: nm => ({ name: nm, type: /Land/.test(nm) ? 'Land' : (/Creature/.test(nm) ? 'Creature' : 'Sorcery'), cmc: 2 }) });
+  env.GT.you.lib = ['Creature A', 'Land B', 'Card C', 'Card D'];
+  env.applySpell(env.GT.you, { name: 'In the Presence of Ages', type: 'Sorcery', oracle: 'Reveal the top four cards of your library. You may put a creature card and/or a land card from among them into your hand. Put the rest into your graveyard.' }, 'In the Presence of Ages');
+  eq(env.GT.you.hand.length, 5, 'two cards to hand');
+  eq(env.GT.you.gy.length, 2, 'two to graveyard');
+  eq(env.GT.you.lib.length, 0, 'library empty');
+});
+
+test('complejas: Zoyowa\'s Justice mueve el objetivo a la biblioteca', () => {
+  const tgt = { name: 'Bear', pow: 2, tou: 2, card: { name: 'Bear', type: 'Creature', cmc: 2 } };
+  const env = loadEffects({ cardOfSafe: nm => ({ name: nm, type: 'Sorcery', cmc: 1 }) });
+  env.GT.you.bf = [tgt];
+  env.GT.you.lib = ['X', 'Y', 'Z'];
+  env.applySpell(env.GT.you, { name: "Zoyowa's Justice", type: 'Sorcery', oracle: "The owner of target artifact or creature with mana value 1 or greater shuffles it into their library. Then that player discovers X, where X is its mana value." }, "Zoyowa's Justice");
+  eq(env.GT.you.bf.length, 0, 'leaves battlefield');
+  eq(env.GT.you.lib.includes('Bear'), true, 'in library');
+});
+
+test('complejas: Aquatic Alchemist pone hechizo en cima', () => {
+  const env = loadEffects({ cardOfSafe: nm => ({ name: nm, type: /Instant/.test(nm) ? 'Instant' : 'Creature', cmc: 2 }) });
+  env.GT.you.gy = ['Instant A', 'Creature B'];
+  env.GT.you.lib = ['Old'];
+  env.applySpell(env.GT.you, { name: 'Aquatic Alchemist', type: 'Sorcery', oracle: 'Put target instant or sorcery card from your graveyard on top of your library.' }, 'Aquatic Alchemist');
+  eq(env.GT.you.lib[0], 'Instant A', 'on top');
+  eq(env.GT.you.gy.length, 1, 'gy shrinks');
+});
 
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

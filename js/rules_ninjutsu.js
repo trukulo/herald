@@ -118,6 +118,12 @@
   function doNinjutsu(P, idx, attacker, quiet) {
     if (!P || P !== G.you || !G || G.over) return false;
     if (G.turn !== 'you' || G.phase !== 'combat') return false;
+    return performNinjutsu(P, idx, attacker, quiet);
+  }
+
+  /* el cambio en sí: lo usan el botón del jugador y la IA */
+  function performNinjutsu(P, idx, attacker, quiet) {
+    if (!P || !G || G.over) return false;
     const card = cardFrom(P, idx);
     const cost = ninjutsuCost(card);
     if (!cost || !attacker) return false;
@@ -140,10 +146,72 @@
     P.bf.push(perm);
     if (G.selected && typeof G.selected.add === 'function') G.selected.add(perm.id);
 
-    if (!quiet) log(T('rnj.done', { a: backName, c: nameOf(perm) }), 'you');
+    if (!quiet) log(T('rnj.done', { a: backName, c: nameOf(perm) }), P === G.you ? 'you' : 'ai');
     try { if (typeof applyTrigger === 'function') applyTrigger(P, perm, 'etb'); } catch (e) {}
     paint();
     return true;
+  }
+
+  /* ============================================================
+     5 · LA IA TAMBIÉN LO USA
+     ------------------------------------------------------------
+     Antes solo el jugador (botón) podía usar ninjutsu; la IA no, y en
+     una partida IA contra IA (banco y simulador) nadie lo usaba. Ahora
+     lo usan la IA rival y el piloto automático: en el combate, la IA
+     cambia su peor atacante por un ninja de la mano si el ninja mejora
+     al que vuelve y puede pagar el coste.
+     Aproximaciones (ver PLAN-REGLAS.md):
+       - Se hace antes de declarar bloqueadores (igual que el botón).
+       - No se cambia un atacante por un ninja de valor igual o menor.
+       - El ninja no se vuelve a cambiar en el mismo combate.
+     ============================================================ */
+  function aiPlays(P) {
+    if (!P || !G || G.over) return false;
+    if (P !== G.ai && !(G.auto && P === G.you)) return false;
+    return G.turn === (P === G.you ? 'you' : 'ai');
+  }
+
+  function cardScore(x) {
+    const c = (x && x.card) || {};
+    const p = Number(c.pow != null ? c.pow : (x && x.pow)) || 0;
+    const t = Number(c.tou != null ? c.tou : (x && x.tou)) || 0;
+    return (Number(c.cmc) || 0) + p + t;
+  }
+
+  function aiAttack(P, chosen) {
+    if (!aiPlays(P) || !Array.isArray(chosen) || !chosen.length) return 0;
+    let n = 0;
+    for (let round = 0; round < 2; round++) {
+      let bi = -1, bestScore = -1;
+      for (let i = 0; i < (P.hand || []).length; i++) {
+        const card = cardFrom(P, i);
+        const cost = card ? ninjutsuCost(card) : null;
+        if (!cost) continue;
+        let mana = cost;
+        try { mana = (typeof manaCost === 'function') ? manaCost(cost) : cost; } catch (e) { continue; }
+        if (typeof canPay === 'function' && !canPay(P, mana, 0)) continue;
+        let sc = 0;
+        try { sc = cardScore({ card: card }); } catch (e) { sc = 0; }
+        if (sc > bestScore) { bestScore = sc; bi = i; }
+      }
+      if (bi < 0) break;
+      let worst = -1, worstScore = 1e9;
+      for (let j = 0; j < chosen.length; j++) {
+        const a = chosen[j];
+        if (!a || a.tapped) continue;
+        let sc = 0;
+        try { sc = cardScore(a); } catch (e) { sc = 0; }
+        if (sc < worstScore) { worstScore = sc; worst = j; }
+      }
+      if (worst < 0 || bestScore <= worstScore) break;
+      const attacker = chosen[worst];
+      const ok = performNinjutsu(P, bi, attacker, true);
+      if (!ok) break;
+      const ninja = P.bf[P.bf.length - 1];
+      if (ninja) chosen[worst] = ninja;
+      n++;
+    }
+    return n;
   }
 
   /* ============================================================
@@ -198,5 +266,5 @@
   }
 
   /* ---------- API para el banco de pruebas ---------- */
-  window.NINJUTSU = { version: VERSION, ninjutsuCost, attackers, canNinjutsu, doNinjutsu };
+  window.NINJUTSU = { version: VERSION, ninjutsuCost, attackers, canNinjutsu, doNinjutsu, aiAttack };
 })();

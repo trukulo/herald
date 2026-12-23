@@ -233,7 +233,7 @@
       new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class', 'style'] });
     });
   }
-  window.addEventListener('langchange', sync);
+  document.addEventListener('langchange', sync);
   window.addEventListener('resize', sync);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
   window.addEventListener('load', watch);

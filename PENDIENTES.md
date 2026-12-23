@@ -845,8 +845,8 @@ vidas. Toda la tabla del panel salía invertida, y de ahí la impresión de que 
 azul dominaba: en DOM, WU al 68 % era en realidad 32 %, y BG al 23 % era 72 %.
 Ya gana el que queda vivo; las medidas nuevas están en `CAMBIOS.md`.
 
-Pendiente de decidir: los resultados viejos guardados en `heraldo:battle:v2`
-siguen invertidos hasta que se borren desde el panel.
+Resuelto el 21/12/2026: los resultados viejos de `heraldo:battle:v2` se borran
+solos al cargar el panel. El registro nuevo usa `heraldo:battle:v3`.
 
 ## Verificado en navegador (20/12/2026)
 

@@ -37,7 +37,7 @@
       title: 'Modo horda', sub: '10 cubos · 10 niveles. La horda juega sola.',
       play: 'Jugar nivel {n}', again: 'Repetir nivel {n}', level: 'Nivel {n}',
       best: 'Mejor nivel superado: {n}', none: 'Todavía sin niveles superados.',
-      loading: 'Preparando la horda…', error: 'No se pudo empezar: {e}',
+      loading: 'Preparando la horda…', error: 'No se pudo empezar: {e}', noCubes: 'faltan los cubos', noStart: 'la partida no arrancó',
       pickDeck: 'Elige tu mazo en «Preparar partida» (colección, dos colores o uno de tus mazos) y pulsa Jugar. La horda espera.',
       start: 'La horda despierta. Nivel {n} de 10.',
       wave: 'La horda revela {n} carta(s).', setup: 'La horda se prepara. Te quedan {n} turno(s).',
@@ -61,7 +61,7 @@
       title: 'Horde mode', sub: '10 cubes · 10 levels. The horde plays itself.',
       play: 'Play level {n}', again: 'Replay level {n}', level: 'Level {n}',
       best: 'Best level cleared: {n}', none: 'No levels cleared yet.',
-      loading: 'Setting up the horde…', error: 'Could not start: {e}',
+      loading: 'Setting up the horde…', error: 'Could not start: {e}', noCubes: 'missing cubes', noStart: 'the game did not start',
       pickDeck: 'Pick your deck in «Prepare match» (a collection, two colors or one of your decks) and press Play. The horde is waiting.',
       start: 'The horde wakes. Level {n} of 10.',
       wave: 'The horde reveals {n} card(s).', setup: 'The horde prepares. {n} turn(s) left for you.',
@@ -85,7 +85,7 @@
       title: 'Mode horde', sub: '10 cubes · 10 niveaux. La horde joue seule.',
       play: 'Jouer niveau {n}', again: 'Rejouer niveau {n}', level: 'Niveau {n}',
       best: 'Meilleur niveau réussi : {n}', none: 'Aucun niveau réussi.',
-      loading: 'Préparation de la horde…', error: 'Impossible de commencer : {e}',
+      loading: 'Préparation de la horde…', error: 'Impossible de commencer : {e}', noCubes: 'cubes manquants', noStart: 'la partie n’a pas démarré',
       pickDeck: 'Choisis ton deck dans « Préparer la partie » (collection, deux couleurs ou un de tes decks) et appuie sur Jouer. La horde attend.',
       start: 'La horde se réveille. Niveau {n} sur 10.',
       wave: 'La horde révèle {n} carte(s).', setup: 'La horde se prépare. Il te reste {n} tour(s).',
@@ -205,7 +205,7 @@
     d.last = level;
     write(d);
     var cube = window.HORDE_CUBES && window.HORDE_CUBES[level - 1];
-    if (!cube) { msg(T('error', { e: 'faltan los cubos' })); return; }
+    if (!cube) { msg(T('error', { e: T('noCubes') })); return; }
     starting = true;
     msg(T('loading'));
     var fake = { name: 'La Horda', cards: new Array(40).fill('Plains'), captain: null, basicArtLang: 'en' };
@@ -242,7 +242,7 @@
     }
     /* sin pantalla de preparación: el mazo del día */
     var h = window.__heraldDaily;
-    if (!h) { starting = false; msg(T('error', { e: 'faltan los cubos' })); return; }
+    if (!h) { starting = false; msg(T('error', { e: T('noCubes') })); return; }
     h.dayData(h.today()).then(function (day) {
       if (!day || !day.mine) throw new Error('no hay mazo del día');
       startGame(day.mine, fake, 'duel');
@@ -270,7 +270,7 @@
         }
         return;
       }
-      if (tries++ > 1200) { starting = false; msg(T('error', { e: 'la partida no arrancó' })); return; }
+      if (tries++ > 1200) { starting = false; msg(T('error', { e: T('noStart') })); return; }
       setTimeout(step, 250);
     })();
   }

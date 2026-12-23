@@ -17,11 +17,16 @@
   'use strict';
 
   const COLORS = ['W', 'U', 'B', 'R', 'G'];
+  const _btLang = () => String((typeof LANG !== 'undefined' ? LANG : (document.documentElement.lang || 'es'))).slice(0,2);
+  const _bt = (es, en, fr) => { const l=_btLang(); return l==='fr' ? fr : (l==='es' ? es : en); };
   const PAIRS = [];
   for (let i = 0; i < COLORS.length; i++) for (let j = i + 1; j < COLORS.length; j++) PAIRS.push([COLORS[i], COLORS[j]]);
   const TURN_LIMIT = 40;
   const GAME_MS = 6000;   /* tope por partida: una partida normal dura 30-80 ms */
-  const STORE_KEY = 'heraldo:battle:v2';
+  const STORE_KEY = 'heraldo:battle:v3';
+  /* resultados de la versión anterior: daban la victoria al que perdía, así que
+     se borran al cargar (no se pueden corregir uno a uno). */
+  const LEGACY_KEYS = ['heraldo:battle:v2'];
   const HERALD_KEY = 'heraldo:battle:heralds';
   const MAX_DECKS = 40;
 
@@ -42,6 +47,10 @@
 
   let lastBreathe = 0;
   async function breathe() {
+    /* headless simulator: no yield. Yielding lets page timers (setInterval watchdogs,
+       polls) run in the middle of a game; in the browser they only make the page
+       responsive, so the simulation runs as one task and stays deterministic. */
+    if (window.__simNoYield) return;
     if (Date.now() - lastBreathe < 12) return;
     lastBreathe = Date.now();
     await fastTick();
@@ -56,11 +65,12 @@
 
   /* ---------- registro ---------- */
 
-  function emptyStore() { return { v: 2, decks: {} }; }
+  function emptyStore() { return { v: 3, decks: {} }; }
   function loadStore() {
     try {
+      LEGACY_KEYS.forEach(k => localStorage.removeItem(k));
       const s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-      if (s && s.v === 2 && s.decks) return s;
+      if (s && s.v === 3 && s.decks) return s;
     } catch (e) {}
     return emptyStore();
   }
@@ -70,7 +80,9 @@
       .slice(0, keys.length - MAX_DECKS).forEach(k => { delete s.decks[k]; });
     try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
   }
-  function clearStore() { try { localStorage.removeItem(STORE_KEY); } catch (e) {} }
+  function clearStore() {
+    try { localStorage.removeItem(STORE_KEY); LEGACY_KEYS.forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  }
 
   /* la elección de heraldo de cada pareja se queda entre visitas; el nombre se
      valida contra la colección abierta, así un heraldo de otra colección no vale */
@@ -142,7 +154,7 @@
     s.you = A; s.ai = B; s.seats = [A, B]; s.alive = [true, true]; s.mode = 'duel'; s.active = 0;
     s.turn = 'you'; s.turnNo = 1; s.phase = 'main1'; s.log = []; s.over = false; s.busy = false;
     s.auto = true; s.selected = new Set(); s.diff = 'normal';
-    s._heraldHidden = false; s._skipFirstDraw = null; s._diedTurn = false; s._attacked = false;
+    s._heraldHidden = false; s._skipFirstDraw = 0; s._diedTurn = false; s._attacked = false;
     s.stack = []; s._stackAiPassed = false; s._stackYouPassed = false; s._flashDone = false;
     s._seenBf = new Set(); s._handCount = 0; s._simWinner = null;
   }
@@ -164,6 +176,8 @@
   function simCombat(P, D) {
     const can = (P.bf || []).filter(x => isCreature(x) && !x.tapped && !x.summoning && !hasKw(x, 'defender'));
     if (!can.length) return;
+    /* ninjutsu de la IA: cambia su peor atacante por un ninja de la mano */
+    try { if (window.NINJUTSU && typeof window.NINJUTSU.aiAttack === 'function') window.NINJUTSU.aiAttack(P, can); } catch (e) {}
     can.forEach(a => { try { applyTrigger(P, a, 'attack'); } catch (e) {} });
     let blocks = {};
     try { if (typeof aiBlocks === 'function') blocks = aiBlocks(can.slice(), D, P) || {}; } catch (e) { blocks = {}; }
@@ -193,13 +207,22 @@
     try { untapAll(P); } catch (e) {}
     mark('untap');
     try { upkeepTriggers(P); } catch (e) {}
-    try { draw(P, 1); } catch (e) {}
+    try {
+      /* regla del formato: el jugador que empieza (asiento 0) no roba en su primer turno */
+      const sa = s.seats || [s.you, s.ai];
+      const si = sa.indexOf(P);
+      if (s._skipFirstDraw === si) { s._skipFirstDraw = null; }
+      else { draw(P, 1); }
+    } catch (e) {}
     if (s.over) return;
     mark('draw');
+    /* sagas y planeswalkers: se siembran y avanzan sin depender de renderBoard */
+    try { if (window.SAGA_PW) { window.SAGA_PW.seed(); window.SAGA_PW.tick(); } } catch (e) {}
     let lands = 0;
     try { if (aiPlayLand(P)) lands = 1; } catch (e) {}
     mark('land');
     try { await aiCast(P, 20); } catch (e) { CTX.errors++; }
+    try { if (window.SAGA_PW) window.SAGA_PW.seed(); } catch (e) {}
     mark('cast');
     if (s.over || expired(st, s)) return;
     if (st.turns <= 5) st.lands5 += lands;
@@ -233,7 +256,7 @@
     const st = { turns: 0, lands5: 0, firstCmd: 0, expired: false, deadline: 0 };
     const badStart = countLands(mine.hand) < 2 || countLands(mine.hand) > 5;
     const t0 = Date.now();
-    st.deadline = t0 + GAME_MS;
+    st.deadline = t0 + (Number(window.__simGameMs) || GAME_MS);
     /* el motor mira este tope en `aiCast`: un turno no puede pasarse del
        presupuesto de la partida (antes podía encadenar cartas sin fin) */
     window.__simDeadline = st.deadline;
@@ -253,7 +276,13 @@
        "dominaba" con 68 % cuando en realidad perdía más de lo que ganaba). */
     let winner = 0;
     if (s.over) {
-      if (A.life <= 0 && B.life > 0) winner = 2;
+      /* el motor ya sabe quién gana (endGame o endDraw): se usa ese dato antes de
+         mirar la vida, porque perder por biblioteca vacía deja vida positiva */
+      const ew = s._simWinner;
+      if (ew === 'draw') winner = 0;
+      else if (ew === 'you') winner = 1;
+      else if (ew === 'ai') winner = 2;
+      else if (A.life <= 0 && B.life > 0) winner = 2;
       else if (B.life <= 0 && A.life > 0) winner = 1;
       else if (A.life <= 0 && B.life <= 0) winner = 0;
       else winner = A.life > B.life ? 1 : (B.life > A.life ? 2 : 0);
@@ -301,7 +330,7 @@
     const muted = {};
     mute.forEach(fn => { try { if (typeof window[fn] === 'function') { muted[fn] = window[fn]; window[fn] = function () {}; } } catch (e) {} });
     const realEnd = typeof endGame === 'function' ? endGame : null;
-    try { endGame = function () { const st = g(); if (st && !st.over) st.over = true; }; } catch (e) {}
+    try { endGame = function (w) { const st = g(); if (st && !st.over) { st.over = true; st._simWinner = (w === 'you' || w === 'ai') ? w : null; } }; } catch (e) {}
     const realLog = typeof logLine === 'function' ? logLine : null;
     if (realLog) logLine = function (txt, cls) { const st = g(); if (st && Array.isArray(st.log)) { st.log.push({ t: txt, c: cls || '' }); if (st.log.length > 60) st.log.shift(); } };
     window.__simFast = true;
@@ -568,10 +597,10 @@
     if (!host) return;
     fillHeraldRows();
     const c = col();
-    if (!c) { block('<p class="bt-note">No hay ninguna colección abierta en Mazos.</p>'); return; }
+    if (!c) { block('<p class="bt-note">' + _bt('No hay ninguna colección abierta en Mazos.', 'No collection is open in Decks.', 'Aucune collection ouverte dans Decks.') + '</p>'); return; }
     const pairs = okPairs(c.packs);
     if (!pairs.length) {
-      block('<p class="bt-note">Esta colección está vacía: añade cartas a dos colores para poder probar.</p>');
+      block('<p class="bt-note">' + _bt('Esta colección está vacía: añade cartas a dos colores para poder probar.', 'This collection is empty: add cards to two colours to test.', 'Cette collection est vide : ajoutez des cartes à deux couleurs pour tester.') + '</p>');
       return;
     }
     const store = loadStore();
@@ -592,8 +621,8 @@
       block((older ? warnStrip(older) : '') +
         (older && UI.showPrev ? '<p class="bt-warn">Resultado anterior (colección con otras cartas).</p>' + tableHtml(totalSummary(older).byPair) + '<p class="bt-pv">' + new Date(older.updated).toLocaleString() + '</p>' : '') +
         (testPairs.length
-          ? '<p class="bt-note">Aún no hay pruebas de esta colección. Pulsa «Calcular»: ' + testPairs.length + ' mazos × ' + UI.per + ' partidas = ' + (testPairs.length * UI.per) + '.' + (testPairs.length < pairs.length ? ' Las parejas sin criaturas no se prueban.' : '') + '</p>'
-          : '<p class="bt-note">Ninguna pareja tiene criaturas. El heraldo debe ser una criatura: añade al menos una criatura a cada color.</p>'));
+          ? '<p class="bt-note">' + _bt('Aún no hay pruebas de esta colección. Pulsa «Calcular»: ', 'No tests yet for this collection. Press “Calculate”: ', 'Aucun test pour cette collection. Appuyez sur « Calculer » : ') + testPairs.length + _bt(' mazos × ', ' decks × ', ' decks × ') + UI.per + _bt(' partidas = ', ' games = ', ' parties = ') + (testPairs.length * UI.per) + '.' + (testPairs.length < pairs.length ? _bt(' Las parejas sin criaturas no se prueban.', ' Pairs without creatures are not tested.', ' Les paires sans créatures ne sont pas testées.') : '') + '</p>'
+          : '<p class="bt-note">' + _bt('Ninguna pareja tiene criaturas. El heraldo debe ser una criatura: añade al menos una criatura a cada color.', 'No pair has creatures. The herald must be a creature: add at least one creature to each colour.', 'Aucune paire n’a de créatures. Le héraut doit être une créature : ajoutez au moins une créature par couleur.') + '</p>'));
       const b = document.getElementById('btPrev');
       if (b) b.onclick = () => { UI.showPrev = !UI.showPrev; paint(); };
       if (st && !UI.busy) st.textContent = '';
@@ -601,8 +630,8 @@
     }
 
     if (st && !UI.busy) {
-      st.textContent = testPairs.length + ' mazos · contra ' + (others ? others + ' colección' + (others > 1 ? 'es' : '') + ' guardada' + (others > 1 ? 's' : '') : 'esta misma colección') +
-        ' (sin guardar: ' + (c.dirty ? 'sí' : 'no') + ')';
+      st.textContent = testPairs.length + _bt(' mazos · contra ', ' decks · against ', ' decks · contre ') + (others ? others + _bt(' colección', ' collection', ' collection') + (others > 1 ? _bt('es', 's', 's') : '') + _bt(' guardada', ' saved', ' enregistrée') + (others > 1 ? _bt('s', 's', 's') : '') : _bt('esta misma colección', 'this same collection', 'cette même collection')) +
+        _bt(' (sin guardar: ', ' (unsaved: ', ' (non enregistré : ') + (c.dirty ? _bt('sí', 'yes', 'oui') : _bt('no', 'no', 'non')) + ')';
     }
     block(
       '<div class="bt-kpi"><span><b>' + total.games + '</b> partidas</span><span><b>' + total.winrate + '%</b> victorias</span>' +
@@ -656,14 +685,14 @@
     const sec = document.createElement('section');
     sec.id = 'btPanel';
     sec.innerHTML =
-      '<div class="bt-hd"><b>Probar mazo</b><span>Las 10 parejas de la colección, contra parejas al azar de otras colecciones</span></div>' +
+      '<div class="bt-hd"><b>' + _bt('Probar mazo', 'Test deck', 'Tester le deck') + '</b><span>' + _bt('Las 10 parejas de la colección, contra parejas al azar de otras colecciones', 'The 10 pairs of the collection, against random pairs from other collections', 'Les 10 paires de la collection, contre des paires aléatoires d’autres collections') + '</span></div>' +
       '<div class="bt-row">' +
-      '<label>Partidas por pareja <input id="btN" type="number" min="1" max="50" value="' + UI.per + '"></label>' +
-      '<button id="btGo" type="button">Calcular</button>' +
-      '<button id="btCancel" type="button" disabled>Cancelar</button>' +
-      '<button id="btDel" type="button" class="bt-del" title="Borra los resultados guardados de esta colección">Borrar</button>' +
+      '<label>' + _bt('Partidas por pareja', 'Games per pair', 'Parties par paire') + ' <input id="btN" type="number" min="1" max="50" value="' + UI.per + '"></label>' +
+      '<button id="btGo" type="button">' + _bt('Calcular', 'Calculate', 'Calculer') + '</button>' +
+      '<button id="btCancel" type="button" disabled>' + _bt('Cancelar', 'Cancel', 'Annuler') + '</button>' +
+      '<button id="btDel" type="button" class="bt-del" title="' + _bt('Borra los resultados guardados de esta colección', 'Deletes the saved results of this collection', 'Efface les résultats enregistrés de cette collection') + '">' + _bt('Borrar', 'Delete', 'Effacer') + '</button>' +
       '</div>' +
-      '<details class="bt-hdet"><summary>Heraldo por pareja</summary><div id="btHeralds" class="bt-hlist"></div><div id="btHN" class="bt-note"></div></details>' +
+      '<details class="bt-hdet"><summary>' + _bt('Heraldo por pareja', 'Herald per pair', 'Héraut par paire') + '</summary><div id="btHeralds" class="bt-hlist"></div><div id="btHN" class="bt-note"></div></details>' +
       '<div id="btStatus" class="bt-st"></div><div id="btOut"></div>';
     host.appendChild(sec);
 

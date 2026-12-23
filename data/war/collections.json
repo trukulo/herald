@@ -733,11 +733,12 @@
        "cmc": 5,
        "pt": "5/4",
        "rarity": "uncommon",
-       "role": "answer",
+       "role": "dead",
        "text": "When this creature enters, choose one — • Put a +1/+1 counter on target creature you control. • This creature fights target creature token. • Destroy target artifact or enchantment.",
        "img": "https://cards.scryfall.io/normal/front/8/2/821970a3-a291-4fe9-bb13-dfc54f9c3caf.jpg?1783910809",
        "score": 2.94,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Galewind Moose",
@@ -759,11 +760,12 @@
        "cmc": 2,
        "pt": "",
        "rarity": "uncommon",
-       "role": "removal",
+       "role": "dead",
        "text": "Choose one — • Destroy target creature with flying. • Destroy target enchantment. • Draw a card. Create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")",
        "img": "https://cards.scryfall.io/normal/front/b/8/b82c20ad-0f69-4822-ae76-770832cccdf7.jpg?1783910805",
        "score": 3.14,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers enchantments, not creatures"
       },
       {
        "name": "Peerless Recycling",
@@ -783,11 +785,12 @@
        "cmc": 2,
        "pt": "",
        "rarity": "uncommon",
-       "role": "removal",
+       "role": "dead",
        "text": "Gift a card (You may promise an opponent a gift as you cast this spell. If you do, they draw a card before its other effects.) Destroy target artifact or enchantment. If the gift was promised, instead destroy two target artifacts and/or enchantments.",
        "img": "https://cards.scryfall.io/normal/front/f/d/fded2b83-3b7d-4c8c-83c4-0624a1069628.jpg?1783910800",
        "score": 2.66,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Heaped Harvest",
@@ -806,7 +809,7 @@
      "size": 20,
      "stats": {
       "power": 31.71,
-      "removal": 2,
+      "removal": 0,
       "evasion": 1,
       "body": 51.0
      }
@@ -814,44 +817,44 @@
    },
    "pairs": [
     {
-     "key": "BG",
-     "strength": 80.63
+     "key": "WR",
+     "strength": 67.36
     },
     {
      "key": "WG",
-     "strength": 80.31
-    },
-    {
-     "key": "WB",
-     "strength": 79.88
+     "strength": 66.12
     },
     {
      "key": "RG",
-     "strength": 79.88
+     "strength": 65.86
     },
     {
-     "key": "BR",
-     "strength": 79.45
-    },
-    {
-     "key": "WR",
-     "strength": 79.13
-    },
-    {
-     "key": "UG",
-     "strength": 75.46
-    },
-    {
-     "key": "UB",
-     "strength": 75.03
+     "key": "WB",
+     "strength": 65.23
     },
     {
      "key": "WU",
-     "strength": 74.71
+     "strength": 64.79
+    },
+    {
+     "key": "BR",
+     "strength": 63.77
     },
     {
      "key": "UR",
-     "strength": 74.28
+     "strength": 63.33
+    },
+    {
+     "key": "BG",
+     "strength": 62.53
+    },
+    {
+     "key": "UG",
+     "strength": 61.29
+    },
+    {
+     "key": "UB",
+     "strength": 61.2
     }
    ],
    "power": 37.74
@@ -1014,18 +1017,19 @@
        "cmc": 4,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Exile target artifact or enchantment. Draw a card.",
        "img": "https://cards.scryfall.io/normal/front/2/3/23a4bac2-f6cb-4712-8510-a63657c43a5c.jpg?1783932663",
        "score": 2.12,
-       "stars": 3
+       "stars": 3,
+       "dead": "only answers artifacts/enchantments, not creatures"
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
       "power": 29.94,
-      "removal": 2,
+      "removal": 1,
       "evasion": 4,
       "body": 42.0
      }
@@ -1369,11 +1373,12 @@
        "cmc": 2,
        "pt": "2/1",
        "rarity": "uncommon",
-       "role": "threat",
+       "role": "dead",
        "text": "Destroy target artifact. (Then exile this card. You may cast the creature later from exile.)",
        "img": "https://cards.scryfall.io/normal/front/6/c/6cc73d16-5ed7-4104-91f6-0997a2080e2e.jpg?1783932628",
        "score": 2.1,
-       "stars": 2
+       "stars": 2,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Rimrock Knight // Boulder Rush",
@@ -1626,11 +1631,12 @@
        "cmc": 2,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Choose one — • Destroy target artifact. • Destroy target enchantment. • Exile target card from a graveyard.",
        "img": "https://cards.scryfall.io/normal/front/c/3/c3d5088e-21d0-4255-a14c-ad950133a90e.jpg?1783932605",
        "score": 2.36,
-       "stars": 3
+       "stars": 3,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Trail of Crumbs",
@@ -1661,7 +1667,7 @@
      "size": 20,
      "stats": {
       "power": 27.02,
-      "removal": 2,
+      "removal": 1,
       "evasion": 2,
       "body": 42.0
      }
@@ -1669,44 +1675,44 @@
    },
    "pairs": [
     {
-     "key": "UG",
-     "strength": 79.25
-    },
-    {
-     "key": "UB",
-     "strength": 76.69
-    },
-    {
      "key": "WU",
-     "strength": 76.37
-    },
-    {
-     "key": "BG",
-     "strength": 76.32
-    },
-    {
-     "key": "WG",
-     "strength": 76.0
+     "strength": 62.46
     },
     {
      "key": "UR",
-     "strength": 75.12
+     "strength": 59.76
     },
     {
-     "key": "RG",
-     "strength": 74.75
+     "key": "UG",
+     "strength": 59.54
+    },
+    {
+     "key": "UB",
+     "strength": 59.46
+    },
+    {
+     "key": "WG",
+     "strength": 58.16
     },
     {
      "key": "WB",
-     "strength": 73.44
-    },
-    {
-     "key": "BR",
-     "strength": 72.19
+     "strength": 58.08
     },
     {
      "key": "WR",
-     "strength": 71.87
+     "strength": 57.18
+    },
+    {
+     "key": "BG",
+     "strength": 55.16
+    },
+    {
+     "key": "BR",
+     "strength": 54.18
+    },
+    {
+     "key": "RG",
+     "strength": 53.46
     }
    ],
    "power": 36.4
@@ -1869,18 +1875,19 @@
        "cmc": 3,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Destroy target artifact or enchantment. You gain 4 life.",
        "img": "https://cards.scryfall.io/normal/front/7/f/7ffe72ae-ea5c-4065-9f5b-3d931f72952d.jpg?1783935043",
        "score": 2.24,
-       "stars": 3
+       "stars": 3,
+       "dead": "only answers artifacts/enchantments, not creatures"
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
       "power": 29.38,
-      "removal": 2,
+      "removal": 1,
       "evasion": 2,
       "body": 41.0
      }
@@ -2524,44 +2531,44 @@
    },
    "pairs": [
     {
-     "key": "WR",
-     "strength": 70.42
-    },
-    {
-     "key": "WB",
-     "strength": 68.98
-    },
-    {
-     "key": "WG",
-     "strength": 68.29
-    },
-    {
      "key": "WU",
-     "strength": 68.27
-    },
-    {
-     "key": "BR",
-     "strength": 67.4
-    },
-    {
-     "key": "RG",
-     "strength": 66.71
+     "strength": 60.09
     },
     {
      "key": "UR",
-     "strength": 66.69
+     "strength": 58.24
     },
     {
-     "key": "BG",
-     "strength": 65.27
-    },
-    {
-     "key": "UB",
-     "strength": 65.25
+     "key": "WR",
+     "strength": 58.11
     },
     {
      "key": "UG",
-     "strength": 64.56
+     "strength": 55.79
+    },
+    {
+     "key": "WG",
+     "strength": 55.66
+    },
+    {
+     "key": "UB",
+     "strength": 54.66
+    },
+    {
+     "key": "RG",
+     "strength": 53.81
+    },
+    {
+     "key": "WB",
+     "strength": 53.73
+    },
+    {
+     "key": "BR",
+     "strength": 52.68
+    },
+    {
+     "key": "BG",
+     "strength": 49.43
     }
    ],
    "power": 32.39
@@ -2597,28 +2604,30 @@
        "stars": 4
       },
       {
-       "name": "Kitsune Ace",
-       "type": "Creature — Fox Pilot",
-       "cmc": 2,
-       "pt": "2/2",
-       "rarity": "common",
+       "name": "Ao, the Dawn Sky",
+       "type": "Legendary Creature — Dragon Spirit",
+       "cmc": 5.0,
+       "pt": "5/4",
+       "rarity": "mythic",
        "role": "threat",
-       "text": "Whenever a Vehicle you control attacks, choose one — • That Vehicle gains first strike until end of turn. • Untap this creature.",
-       "img": "https://cards.scryfall.io/normal/front/e/f/ef1d446a-8607-45b8-a01f-dad17bab76e7.jpg?1783923919",
-       "score": 2.63,
-       "stars": 3
+       "dead": null,
+       "text": "Flying, vigilance When Ao dies, choose one — • Look at the top seven cards of your library. Put any number of nonland permanent cards with total mana value 4 or less from among them onto the battlefield. Put the rest on the bottom of your library in a random order. • Put two +1/+1 counters on each permanent you control that's a creature or Vehicle.",
+       "img": "https://cards.scryfall.io/normal/front/8/d/8d2c4063-7322-4041-a870-b95598a03e29.jpg?1783923928",
+       "score": 4.29,
+       "stars": 5
       },
       {
-       "name": "Light-Paws, Emperor's Voice",
-       "type": "Legendary Creature — Fox Advisor",
-       "cmc": 2,
-       "pt": "2/2",
-       "rarity": "rare",
-       "role": "threat",
-       "text": "Whenever an Aura you control enters, if you cast it, you may search your library for an Aura card with mana value less than or equal to that Aura and with a different name than each Aura you control, put that card onto the battlefield attached to Light-Paws, then shuffle.",
-       "img": "https://cards.scryfall.io/normal/front/3/9/39555a72-a57b-45ee-9222-ce3b9e8de126.jpg?1791803693",
-       "score": 3.1,
-       "stars": 4
+       "name": "Wanderer's Intervention",
+       "type": "Instant",
+       "cmc": 2.0,
+       "pt": "",
+       "rarity": "common",
+       "role": "removal",
+       "dead": null,
+       "text": "Wanderer's Intervention deals 4 damage to target attacking or blocking creature.",
+       "img": "https://cards.scryfall.io/normal/front/4/3/43708ec9-a85a-4244-86b4-67b30b41d854.jpg?1783923911",
+       "score": 2.36,
+       "stars": 3
       },
       {
        "name": "Blade-Blizzard Kitsune",
@@ -2688,23 +2697,25 @@
        "cmc": 1,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Choose one — • Put a +1/+1 counter on target creature or Vehicle. Untap it. • Return target permanent you control to its owner's hand.",
        "img": "https://cards.scryfall.io/normal/front/3/a/3a2fd960-c4ec-4dfa-a61d-f8577b9d3519.jpg?1783923919",
        "score": 2.48,
-       "stars": 4
+       "stars": 4,
+       "dead": "refers to Vehicle; the set pools have no Vehicle"
       },
       {
-       "name": "Lucky Offering",
-       "type": "Sorcery",
-       "cmc": 1,
-       "pt": "",
+       "name": "Spirited Companion",
+       "type": "Enchantment Creature — Dog",
+       "cmc": 2.0,
+       "pt": "1/1",
        "rarity": "common",
-       "role": "removal",
-       "text": "Destroy target artifact with mana value 3 or less. You gain 3 life.",
-       "img": "https://cards.scryfall.io/normal/front/2/4/24bbdeb0-9165-4874-a853-d19c20c250ef.jpg?1783923916",
-       "score": 2.48,
-       "stars": 4
+       "role": "threat",
+       "dead": null,
+       "text": "When this creature enters, draw a card.",
+       "img": "https://cards.scryfall.io/normal/front/5/a/5aa91a9e-2fe2-43bc-aa9c-cfb8a71829ff.jpg?1783923912",
+       "score": 1.66,
+       "stars": 2
       },
       {
        "name": "Regent's Authority",
@@ -2734,10 +2745,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 28.57,
-      "removal": 3,
-      "evasion": 3,
-      "body": 35.0
+      "power": 28.67,
+      "removal": 1,
+      "evasion": 4,
+      "body": 36.0
      }
     },
     "U": {
@@ -2792,16 +2803,17 @@
        "stars": 3
       },
       {
-       "name": "Moonfolk Puzzlemaker",
-       "type": "Artifact Creature — Moonfolk Wizard",
-       "cmc": 3,
-       "pt": "1/4",
+       "name": "Mirrorshell Crab",
+       "type": "Artifact Creature — Crab",
+       "cmc": 7.0,
+       "pt": "5/7",
        "rarity": "common",
        "role": "threat",
-       "text": "Flying Whenever this creature becomes tapped, scry 1.",
-       "img": "https://cards.scryfall.io/normal/front/c/9/c9fa6d4c-78dc-4b40-9ce8-a0e593d4001f.jpg?1783923899",
-       "score": 2.55,
-       "stars": 3
+       "dead": null,
+       "text": "Ward {3} (Whenever this creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {3}.) Channel — {2}{U}, Discard this card: Counter target spell or ability unless its controller pays {3}.",
+       "img": "https://cards.scryfall.io/normal/front/0/3/0394c8df-2e8a-4477-93b7-569934d7b936.jpg?1783923900",
+       "score": 2.17,
+       "stars": 2
       },
       {
        "name": "Prosperous Thief",
@@ -2828,16 +2840,17 @@
        "stars": 3
       },
       {
-       "name": "Replication Specialist",
-       "type": "Creature — Moonfolk Artificer",
-       "cmc": 5,
-       "pt": "3/4",
-       "rarity": "uncommon",
+       "name": "Saiba Trespassers",
+       "type": "Artifact Creature — Moonfolk Rogue",
+       "cmc": 5.0,
+       "pt": "3/5",
+       "rarity": "common",
        "role": "threat",
-       "text": "Flying Whenever a nontoken artifact you control enters, you may pay {1}{U}. If you do, create a token that's a copy of that artifact.",
-       "img": "https://cards.scryfall.io/normal/front/4/7/475bb3b5-b648-460c-b0ea-89ecfe0ff226.jpg?1783923895",
-       "score": 2.88,
-       "stars": 4
+       "dead": null,
+       "text": "Channel — {3}{U}, Discard this card: Tap up to two target creatures you don't control. Those creatures don't untap during their controller's next untap step.",
+       "img": "https://cards.scryfall.io/normal/front/c/3/c3dd7f1a-5d43-4218-a9d8-7cc4f6a18ecd.jpg?1783923894",
+       "score": 1.6,
+       "stars": 2
       }
      ],
      "spells": [
@@ -2866,16 +2879,17 @@
        "stars": 2
       },
       {
-       "name": "Anchor to Reality",
-       "type": "Sorcery",
-       "cmc": 4,
-       "pt": "",
-       "rarity": "uncommon",
-       "role": "utility",
-       "text": "As an additional cost to cast this spell, sacrifice an artifact or creature. Search your library for an Equipment or Vehicle card, put that card onto the battlefield, then shuffle. If it has mana value less than the sacrificed permanent's mana value, scry 2.",
-       "img": "https://cards.scryfall.io/normal/front/5/8/58141ad0-32ea-4e07-a133-ff7812d58c0e.jpg?1783923909",
-       "score": 0.62,
-       "stars": 1
+       "name": "Network Disruptor",
+       "type": "Artifact Creature — Moonfolk Rogue",
+       "cmc": 1.0,
+       "pt": "1/1",
+       "rarity": "common",
+       "role": "threat",
+       "dead": null,
+       "text": "Flying When this creature enters, tap target permanent.",
+       "img": "https://cards.scryfall.io/normal/front/5/a/5a37719a-2a87-4870-8f25-12544ca2f2cf.jpg?1783923897",
+       "score": 3.18,
+       "stars": 4
       },
       {
        "name": "Tezzeret, Betrayer of Flesh",
@@ -2893,10 +2907,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 26.53,
+      "power": 27.43,
       "removal": 1,
-      "evasion": 5,
-      "body": 32.0
+      "evasion": 3,
+      "body": 40.0
      }
     },
     "B": {
@@ -2963,16 +2977,17 @@
        "stars": 2
       },
       {
-       "name": "Unforgiving One",
-       "type": "Creature — Spirit",
-       "cmc": 3,
-       "pt": "2/3",
-       "rarity": "uncommon",
+       "name": "Biting-Palm Ninja",
+       "type": "Creature — Human Ninja",
+       "cmc": 3.0,
+       "pt": "3/3",
+       "rarity": "rare",
        "role": "threat",
-       "text": "Menace (This creature can't be blocked except by two or more creatures.) Whenever this creature attacks, return target creature card with mana value X or less from your graveyard to the battlefield, where X is the number of modified creatures you control. (Equipment, Auras you control, and counters are modifications.)",
-       "img": "https://cards.scryfall.io/normal/front/c/f/cfb20c08-a84a-4773-a90c-fb007b94644b.jpg?1783923873",
-       "score": 2.78,
-       "stars": 3
+       "dead": null,
+       "text": "Ninjutsu {2}{B} This creature enters with a menace counter on it. Whenever this creature deals combat damage to a player, you may remove a menace counter from it. When you do, that player reveals their hand and you choose a nonland card from it. Exile that card.",
+       "img": "https://cards.scryfall.io/normal/front/3/0/3017df51-67ae-4c3d-8210-086f83bc2040.jpg?1783923890",
+       "score": 3.62,
+       "stars": 5
       },
       {
        "name": "Kami of Restless Shadows",
@@ -3001,16 +3016,17 @@
      ],
      "spells": [
       {
-       "name": "You Are Already Dead",
+       "name": "Lethal Exploit",
        "type": "Instant",
-       "cmc": 1,
+       "cmc": 2.0,
        "pt": "",
        "rarity": "common",
        "role": "removal",
-       "text": "Destroy target creature that was dealt damage this turn. Draw a card.",
-       "img": "https://cards.scryfall.io/normal/front/7/6/768727ce-4f84-4527-8d69-3c9b7877b748.jpg?1783923872",
-       "score": 2.48,
-       "stars": 4
+       "dead": null,
+       "text": "Target creature gets -2/-2 until end of turn. It gets an additional -1/-1 until end of turn for each modified creature you controlled as you cast this spell. (Equipment, Auras you control, and counters are modifications.)",
+       "img": "https://cards.scryfall.io/normal/front/8/d/8d8edf8f-c2bd-4fd1-8abf-d3162e068b17.jpg?1783923883",
+       "score": 2.36,
+       "stars": 3
       },
       {
        "name": "Malicious Malfunction",
@@ -3037,25 +3053,26 @@
        "stars": 4
       },
       {
-       "name": "Okiba Salvage",
-       "type": "Sorcery",
-       "cmc": 5,
-       "pt": "",
+       "name": "Nezumi Prowler",
+       "type": "Artifact Creature — Rat Ninja",
+       "cmc": 2.0,
+       "pt": "3/1",
        "rarity": "uncommon",
-       "role": "utility",
-       "text": "Return target creature or Vehicle card from your graveyard to the battlefield. Then put two +1/+1 counters on that permanent if you control an artifact and an enchantment.",
-       "img": "https://cards.scryfall.io/normal/front/d/9/d9e4485d-c208-46b4-9b5d-48e55e2ee182.jpg?1783923877",
-       "score": 0.5,
-       "stars": 1
+       "role": "threat",
+       "dead": null,
+       "text": "Ninjutsu {1}{B} ({1}{B}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.) When this creature enters, target creature you control gains deathtouch and lifelink until end of turn.",
+       "img": "https://cards.scryfall.io/normal/front/c/a/ca911e9a-bd04-4531-a81e-3485e9cbe89e.jpg?1783923879",
+       "score": 3.59,
+       "stars": 4
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 27.36,
+      "power": 31.17,
       "removal": 2,
       "evasion": 4,
-      "body": 40.0
+      "body": 41.0
      }
     },
     "R": {
@@ -3086,16 +3103,17 @@
        "stars": 4
       },
       {
-       "name": "Sokenzan Smelter",
-       "type": "Creature — Goblin Artificer",
-       "cmc": 2,
-       "pt": "2/2",
-       "rarity": "uncommon",
+       "name": "Thundering Raiju",
+       "type": "Creature — Spirit",
+       "cmc": 4.0,
+       "pt": "3/3",
+       "rarity": "rare",
        "role": "threat",
-       "text": "At the beginning of combat on your turn, you may pay {1} and sacrifice an artifact. If you do, create a 3/1 red Construct artifact creature token with haste.",
-       "img": "https://cards.scryfall.io/normal/front/7/5/758724f9-93c9-4178-ae40-3fefc75a010e.jpg?1783923858",
-       "score": 2.52,
-       "stars": 3
+       "dead": null,
+       "text": "Haste Whenever this creature attacks, put a +1/+1 counter on target creature you control. Then this creature deals X damage to each opponent, where X is the number of modified creatures you control other than this creature. (Equipment, Auras you control, and counters are modifications.)",
+       "img": "https://cards.scryfall.io/normal/front/e/c/ec1a2920-6d39-4276-921c-65cc16a45f17.jpg?1783923858",
+       "score": 3.06,
+       "stars": 4
       },
       {
        "name": "Go-Shintai of Ancient Wars",
@@ -3172,16 +3190,17 @@
        "stars": 4
       },
       {
-       "name": "Ambitious Assault",
-       "type": "Instant",
-       "cmc": 3,
-       "pt": "",
-       "rarity": "common",
-       "role": "draw",
-       "text": "Creatures you control get +2/+0 until end of turn. If you control a modified creature, draw a card. (Equipment, Auras you control, and counters are modifications.)",
-       "img": "https://cards.scryfall.io/normal/front/d/0/d00d618d-abad-475b-b938-e111282ea1c3.jpg?1783923871",
-       "score": 1.14,
-       "stars": 1
+       "name": "Atsushi, the Blazing Sky",
+       "type": "Legendary Creature — Dragon Spirit",
+       "cmc": 4.0,
+       "pt": "4/4",
+       "rarity": "mythic",
+       "role": "threat",
+       "dead": null,
+       "text": "Flying, trample When Atsushi dies, choose one — • Exile the top two cards of your library. Until the end of your next turn, you may play those cards. • Create three Treasure tokens.",
+       "img": "https://cards.scryfall.io/normal/front/7/3/73b64c17-8a52-4d9d-a28b-7e0e945be059.jpg?1783923871",
+       "score": 4.36,
+       "stars": 5
       },
       {
        "name": "Seismic Wave",
@@ -3196,25 +3215,26 @@
        "stars": 4
       },
       {
-       "name": "Explosive Singularity",
-       "type": "Sorcery",
-       "cmc": 10,
+       "name": "Kami's Flare",
+       "type": "Instant",
+       "cmc": 2.0,
        "pt": "",
-       "rarity": "mythic",
+       "rarity": "common",
        "role": "removal",
-       "text": "As an additional cost to cast this spell, you may tap any number of untapped creatures you control. This spell costs {1} less to cast for each creature tapped this way. Explosive Singularity deals 10 damage to any target.",
-       "img": "https://cards.scryfall.io/normal/front/e/6/e6cdd822-44a1-4d58-9de4-69fc56eae255.jpg?1783923869",
-       "score": 2.6,
-       "stars": 4
+       "dead": null,
+       "text": "Kami's Flare deals 3 damage to target creature or planeswalker. Kami's Flare also deals 2 damage to that permanent's controller if you control a modified creature. (Equipment, Auras you control, and counters are modifications.)",
+       "img": "https://cards.scryfall.io/normal/front/b/e/bef5d58e-b490-4682-9a44-12cd61a94c0f.jpg?1783923863",
+       "score": 2.36,
+       "stars": 3
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 29.72,
+      "power": 33.24,
       "removal": 3,
       "evasion": 2,
-      "body": 47.0
+      "body": 49.0
      }
     },
     "G": {
@@ -3305,16 +3325,17 @@
        "stars": 3
       },
       {
-       "name": "Tales of Master Seshiro // Seshiro's Living Legacy",
-       "type": "Enchantment — Saga // Enchantment Creature — Snake Warrior",
-       "cmc": 5,
-       "pt": "",
-       "rarity": "common",
+       "name": "Spring-Leaf Avenger",
+       "type": "Creature — Insect Ninja",
+       "cmc": 5.0,
+       "pt": "6/5",
+       "rarity": "rare",
        "role": "threat",
-       "text": "(As this Saga enters and after your draw step, add a lore counter.) I, II — Put a +1/+1 counter on target creature or Vehicle you control. It gains vigilance until end of turn. III — Exile this Saga, then return it to the battlefield transformed under your control. Vigilance, haste",
-       "img": "https://cards.scryfall.io/normal/front/5/1/512bc867-3a86-4da2-93f0-dd76d6a6f30d.jpg?1783923845",
-       "score": 0.93,
-       "stars": 1
+       "dead": null,
+       "text": "Ninjutsu {3}{G} ({3}{G}, Return an unblocked attacker you control to hand: Put this card onto the battlefield from your hand tapped and attacking.) Whenever this creature deals combat damage to a player, return target permanent card from your graveyard to your hand.",
+       "img": "https://cards.scryfall.io/normal/front/7/4/74b1ba9c-ee62-461f-8422-f791274e2f1c.jpg?1783923840",
+       "score": 3.0,
+       "stars": 4
       }
      ],
      "spells": [
@@ -3331,28 +3352,30 @@
        "stars": 2
       },
       {
-       "name": "Roaring Earth",
-       "type": "Enchantment",
-       "cmc": 2,
-       "pt": "",
-       "rarity": "uncommon",
-       "role": "utility",
-       "text": "Landfall — Whenever a land you control enters, put a +1/+1 counter on target creature or Vehicle you control. Channel — {X}{G}{G}, Discard this card: Put X +1/+1 counters on target land you control. It becomes a 0/0 green Spirit creature with haste. It's still a land.",
-       "img": "https://cards.scryfall.io/normal/front/8/c/8cbdd88e-c532-4fc0-a1fe-8aa0c26d1092.jpg?1783923842",
-       "score": 0.98,
-       "stars": 1
+       "name": "Kodama of the West Tree",
+       "type": "Legendary Creature — Spirit",
+       "cmc": 3.0,
+       "pt": "3/3",
+       "rarity": "mythic",
+       "role": "threat",
+       "dead": null,
+       "text": "Reach Modified creatures you control have trample. (Equipment, Auras you control, and counters are modifications.) Whenever a modified creature you control deals combat damage to a player, search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+       "img": "https://cards.scryfall.io/normal/front/e/f/ef1e1dff-b559-441d-8df3-b6a418066aca.jpg?1783923845",
+       "score": 3.83,
+       "stars": 5
       },
       {
-       "name": "Fade into Antiquity",
-       "type": "Sorcery",
-       "cmc": 3,
-       "pt": "",
-       "rarity": "common",
-       "role": "removal",
-       "text": "Exile target artifact or enchantment.",
-       "img": "https://cards.scryfall.io/normal/front/5/5/55174ab7-9f2e-42e5-a61b-57458cfd33f3.jpg?1783923851",
-       "score": 2.24,
-       "stars": 3
+       "name": "Kura, the Boundless Sky",
+       "type": "Legendary Creature — Dragon Spirit",
+       "cmc": 5.0,
+       "pt": "4/4",
+       "rarity": "mythic",
+       "role": "threat",
+       "dead": null,
+       "text": "Flying, deathtouch When Kura dies, choose one — • Search your library for up to three land cards, reveal them, put them into your hand, then shuffle. • Create an X/X green Spirit creature token, where X is the number of lands you control.",
+       "img": "https://cards.scryfall.io/normal/front/0/6/06b25752-26be-4189-bc8b-828db6f0e612.jpg?1783923843",
+       "score": 4.23,
+       "stars": 5
       },
       {
        "name": "Storyweave",
@@ -3370,56 +3393,56 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 23.9,
-      "removal": 1,
+      "power": 30.81,
+      "removal": 0,
       "evasion": 2,
-      "body": 32.0
+      "body": 43.0
      }
     }
    },
    "pairs": [
     {
      "key": "BR",
-     "strength": 71.69
-    },
-    {
-     "key": "WB",
-     "strength": 71.44
-    },
-    {
-     "key": "WR",
-     "strength": 70.91
-    },
-    {
-     "key": "UB",
-     "strength": 70.26
-    },
-    {
-     "key": "UR",
-     "strength": 69.73
-    },
-    {
-     "key": "BG",
-     "strength": 69.59
-    },
-    {
-     "key": "WU",
-     "strength": 69.48
+     "strength": 66.81
     },
     {
      "key": "RG",
-     "strength": 69.06
+     "strength": 65.25
+    },
+    {
+     "key": "WR",
+     "strength": 64.31
+    },
+    {
+     "key": "BG",
+     "strength": 63.18
+    },
+    {
+     "key": "UR",
+     "strength": 63.07
+    },
+    {
+     "key": "WB",
+     "strength": 61.04
     },
     {
      "key": "WG",
-     "strength": 68.81
+     "strength": 60.68
+    },
+    {
+     "key": "UB",
+     "strength": 59.8
     },
     {
      "key": "UG",
-     "strength": 67.63
+     "strength": 59.44
+    },
+    {
+     "key": "WU",
+     "strength": 57.3
     }
    ],
-   "power": 33.97
+   "power": 30.26
   },
   {
    "code": "rna",
@@ -3440,16 +3463,17 @@
      "colour": "W",
      "creatures": [
       {
-       "name": "Resolute Watchdog",
-       "type": "Creature � Dog",
-       "cmc": 1,
-       "pt": "1/3",
-       "rarity": "uncommon",
+       "name": "Prowling Caracal",
+       "type": "Creature — Cat",
+       "cmc": 2.0,
+       "pt": "3/1",
+       "rarity": "common",
        "role": "threat",
-       "text": "Defender {1}, Sacrifice this creature: Target creature you control gains indestructible until end of turn. (Damage and effects that say \"destroy\" don't destroy it.)",
-       "img": "https://cards.scryfall.io/normal/front/5/6/56d86909-b7f3-4a46-9904-e173853b79f1.jpg?1783933717",
-       "score": 4.74,
-       "stars": 5
+       "dead": null,
+       "text": "",
+       "img": "https://cards.scryfall.io/normal/front/c/5/c5382fc4-3384-449e-a83f-43a59158d55b.jpg?1783933719",
+       "score": 2.0,
+       "stars": 2
       },
       {
        "name": "Hero of Precinct One",
@@ -3524,16 +3548,17 @@
        "stars": 5
       },
       {
-       "name": "Archway Angel",
-       "type": "Creature � Angel",
-       "cmc": 6,
-       "pt": "3/4",
-       "rarity": "uncommon",
+       "name": "Civic Stalwart",
+       "type": "Creature — Elephant Soldier",
+       "cmc": 4.0,
+       "pt": "3/3",
+       "rarity": "common",
        "role": "threat",
-       "text": "Flying When this creature enters, you gain 2 life for each Gate you control.",
-       "img": "https://cards.scryfall.io/normal/front/b/2/b209d219-b946-4226-a8b4-65a5f3837fac.jpg?1783933726",
-       "score": 2.65,
-       "stars": 3
+       "dead": null,
+       "text": "When this creature enters, creatures you control get +1/+1 until end of turn.",
+       "img": "https://cards.scryfall.io/normal/front/a/a/aa981489-4301-43f6-b1d7-2aa42e00cf75.jpg?1783933724",
+       "score": 1.8,
+       "stars": 2
       }
      ],
      "spells": [
@@ -3562,16 +3587,17 @@
        "stars": 3
       },
       {
-       "name": "Expose to Daylight",
-       "type": "Instant",
-       "cmc": 3,
-       "pt": "",
+       "name": "Concordia Pegasus",
+       "type": "Creature — Pegasus",
+       "cmc": 2.0,
+       "pt": "1/3",
        "rarity": "common",
-       "role": "removal",
-       "text": "Destroy target artifact or enchantment. Scry 1.",
-       "img": "https://cards.scryfall.io/normal/front/0/9/094c2ac3-040f-41fe-9a37-c037d90baec0.jpg?1783933723",
-       "score": 2.24,
-       "stars": 3
+       "role": "threat",
+       "dead": null,
+       "text": "Flying",
+       "img": "https://cards.scryfall.io/normal/front/8/a/8a7fdf7b-022c-4900-9344-9b13d41c1604.jpg?1783933722",
+       "score": 2.88,
+       "stars": 4
       },
       {
        "name": "Angelic Exaltation",
@@ -3589,10 +3615,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 32.3,
-      "removal": 3,
-      "evasion": 3,
-      "body": 45.0
+      "power": 29.35,
+      "removal": 2,
+      "evasion": 2,
+      "body": 44.0
      }
     },
     "U": {
@@ -3623,28 +3649,30 @@
        "stars": 4
       },
       {
-       "name": "Persistent Petitioners",
-       "type": "Creature � Human Advisor",
-       "cmc": 2,
-       "pt": "1/3",
+       "name": "Faerie Duelist",
+       "type": "Creature — Faerie Rogue",
+       "cmc": 2.0,
+       "pt": "1/2",
        "rarity": "common",
        "role": "threat",
-       "text": "{1}, {T}: Target player mills a card. (They put the top card of their library into their graveyard.) Tap four untapped Advisors you control: Target player mills twelve cards. A deck can have any number of cards named Persistent Petitioners.",
-       "img": "https://cards.scryfall.io/normal/front/e/9/e93f0c57-eb80-4dde-bdb0-326970491621.jpg?1783933707",
-       "score": 2.0,
-       "stars": 2
+       "dead": null,
+       "text": "Flash Flying When this creature enters, target creature an opponent controls gets -2/-0 until end of turn.",
+       "img": "https://cards.scryfall.io/normal/front/a/7/a7da9c9b-aeef-4f48-bc8f-39425841cc8c.jpg?1783933709",
+       "score": 2.84,
+       "stars": 4
       },
       {
-       "name": "Coral Commando",
-       "type": "Creature � Merfolk Warrior",
-       "cmc": 3,
-       "pt": "3/2",
+       "name": "Chillbringer",
+       "type": "Creature — Elemental",
+       "cmc": 5.0,
+       "pt": "3/3",
        "rarity": "common",
        "role": "threat",
-       "text": "",
-       "img": "https://cards.scryfall.io/normal/front/8/8/889cc2a0-d9a6-4368-92e0-055a7d7bf9d1.jpg?1783933710",
-       "score": 1.67,
-       "stars": 2
+       "dead": null,
+       "text": "Flying When this creature enters, tap target creature an opponent controls. It doesn't untap during its controller's next untap step.",
+       "img": "https://cards.scryfall.io/normal/front/1/5/158547fa-7313-4e77-949f-afc68ebfb022.jpg?1783933712",
+       "score": 2.38,
+       "stars": 3
       },
       {
        "name": "Skitter Eel",
@@ -3671,15 +3699,16 @@
        "stars": 5
       },
       {
-       "name": "Humongulus",
-       "type": "Creature � Homunculus",
-       "cmc": 5,
-       "pt": "2/5",
-       "rarity": "common",
-       "role": "threat",
-       "text": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)",
-       "img": "https://cards.scryfall.io/normal/front/2/1/21982dc7-4f79-4251-8382-95cd1f627e0f.jpg?1783933709",
-       "score": 1.67,
+       "name": "Precognitive Perception",
+       "type": "Instant",
+       "cmc": 5.0,
+       "pt": "",
+       "rarity": "rare",
+       "role": "draw",
+       "dead": null,
+       "text": "Draw three cards. Addendum — If you cast this spell during your main phase, instead scry 3, then draw three cards.",
+       "img": "https://cards.scryfall.io/normal/front/7/2/724fd1ea-05ad-497c-9989-825ada48e684.jpg?1783933707",
+       "score": 1.7,
        "stars": 2
       },
       {
@@ -3748,10 +3777,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 27.56,
+      "power": 29.14,
       "removal": 4,
-      "evasion": 3,
-      "body": 40.0
+      "evasion": 5,
+      "body": 33.0
      }
     },
     "B": {
@@ -3770,16 +3799,17 @@
        "stars": 5
       },
       {
-       "name": "Thirsting Shade",
-       "type": "Creature � Shade",
-       "cmc": 1,
-       "pt": "1/1",
-       "rarity": "common",
+       "name": "Pestilent Spirit",
+       "type": "Creature — Spirit",
+       "cmc": 3.0,
+       "pt": "3/2",
+       "rarity": "rare",
        "role": "threat",
-       "text": "Lifelink {2}{B}: This creature gets +1/+1 until end of turn.",
-       "img": "https://cards.scryfall.io/normal/front/a/9/a920c2e6-4a1f-487c-ad3f-b772443f0633.jpg?1783933688",
-       "score": 2.44,
-       "stars": 3
+       "dead": null,
+       "text": "Menace, deathtouch Instant and sorcery spells you control have deathtouch. (Any amount of damage they deal to a creature is enough to destroy it.)",
+       "img": "https://cards.scryfall.io/normal/front/5/f/5f9a0387-5116-484b-bb2b-064bd42e7fff.jpg?1783933691",
+       "score": 3.29,
+       "stars": 4
       },
       {
        "name": "Orzhov Enforcer",
@@ -3794,16 +3824,17 @@
        "stars": 4
       },
       {
-       "name": "Noxious Groodion",
-       "type": "Creature � Beast",
-       "cmc": 3,
-       "pt": "2/2",
-       "rarity": "common",
+       "name": "The Haunt of Hightower",
+       "type": "Legendary Creature — Vampire",
+       "cmc": 6.0,
+       "pt": "3/3",
+       "rarity": "mythic",
        "role": "threat",
-       "text": "Deathtouch",
-       "img": "https://cards.scryfall.io/normal/front/b/6/b6cb3d78-1a60-4e9b-b387-afeb58677536.jpg?1783933692",
-       "score": 1.88,
-       "stars": 2
+       "dead": null,
+       "text": "Flying, lifelink Whenever The Haunt of Hightower attacks, defending player discards a card. Whenever a card is put into an opponent's graveyard from anywhere, put a +1/+1 counter on The Haunt of Hightower.",
+       "img": "https://cards.scryfall.io/normal/front/6/1/61a908e8-6952-46c0-94ec-3962b7a4caef.jpg?1783933608",
+       "score": 4.06,
+       "stars": 5
       },
       {
        "name": "Carrion Imp",
@@ -3842,15 +3873,16 @@
        "stars": 2
       },
       {
-       "name": "Debtors' Transport",
-       "type": "Creature � Thrull",
-       "cmc": 6,
-       "pt": "5/3",
+       "name": "Consign to the Pit",
+       "type": "Sorcery",
+       "cmc": 6.0,
+       "pt": "",
        "rarity": "common",
-       "role": "threat",
-       "text": "Afterlife 2 (When this creature dies, create two 1/1 white and black Spirit creature tokens with flying.)",
-       "img": "https://cards.scryfall.io/normal/front/7/c/7cd03b99-d62e-428a-9e0d-097f1227a4da.jpg?1783933694",
-       "score": 2.21,
+       "role": "removal",
+       "dead": null,
+       "text": "Destroy target creature. Consign to the Pit deals 2 damage to that creature's controller.",
+       "img": "https://cards.scryfall.io/normal/front/0/9/09991fad-4282-4a17-bfb1-03eaa13502df.jpg?1783933695",
+       "score": 1.88,
        "stars": 3
       }
      ],
@@ -3907,10 +3939,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 30.77,
+      "power": 33.47,
       "removal": 3,
-      "evasion": 5,
-      "body": 38.0
+      "evasion": 6,
+      "body": 35.0
      }
     },
     "R": {
@@ -4015,16 +4047,17 @@
      ],
      "spells": [
       {
-       "name": "Deface",
+       "name": "Ragefire",
        "type": "Sorcery",
-       "cmc": 1,
+       "cmc": 2.0,
        "pt": "",
        "rarity": "common",
        "role": "removal",
-       "text": "Choose one � � Destroy target artifact. � Destroy target creature with defender.",
-       "img": "https://cards.scryfall.io/normal/front/4/3/43df9f41-944e-4cf3-ac80-524eadac221d.jpg?1783933684",
-       "score": 2.48,
-       "stars": 4
+       "dead": null,
+       "text": "Ragefire deals 3 damage to target creature.",
+       "img": "https://cards.scryfall.io/normal/front/c/b/cb13420d-d295-4000-9c38-fa5d10e06ece.jpg?1783933608",
+       "score": 2.36,
+       "stars": 3
       },
       {
        "name": "Storm Strike",
@@ -4039,34 +4072,36 @@
        "stars": 1
       },
       {
-       "name": "Gates Ablaze",
-       "type": "Sorcery",
-       "cmc": 3,
-       "pt": "",
-       "rarity": "uncommon",
-       "role": "utility",
-       "text": "Gates Ablaze deals X damage to each creature, where X is the number of Gates you control.",
-       "img": "https://cards.scryfall.io/normal/front/2/b/2b574b44-01e1-4197-99bd-57e54aebc5ff.jpg?1783933682",
-       "score": 0.74,
-       "stars": 1
+       "name": "Skarrgan Hellkite",
+       "type": "Creature — Dragon",
+       "cmc": 5.0,
+       "pt": "4/4",
+       "rarity": "mythic",
+       "role": "threat",
+       "dead": null,
+       "text": "Riot (This creature enters with your choice of a +1/+1 counter or haste.) Flying {3}{R}: This creature deals 2 damage divided as you choose among one or two targets. Activate only if this creature has a +1/+1 counter on it.",
+       "img": "https://cards.scryfall.io/normal/front/b/e/be941a2e-4eb0-45b3-9da0-834053907a65.jpg?1783933678",
+       "score": 4.44,
+       "stars": 5
       },
       {
-       "name": "Rubble Reading",
-       "type": "Sorcery",
-       "cmc": 4,
+       "name": "Scorchmark",
+       "type": "Instant",
+       "cmc": 2.0,
        "pt": "",
        "rarity": "common",
        "role": "removal",
-       "text": "Destroy target land. Scry 2.",
-       "img": "https://cards.scryfall.io/normal/front/8/a/8ace095a-3ea9-4121-8ffb-5b3612b96985.jpg?1783933678",
-       "score": 2.12,
+       "dead": null,
+       "text": "Scorchmark deals 2 damage to target creature. If that creature would die this turn, exile it instead.",
+       "img": "https://cards.scryfall.io/normal/front/2/a/2a14834f-78ae-4ca5-9ce0-5b928ad3d76c.jpg?1783933677",
+       "score": 2.36,
        "stars": 3
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 24.46,
+      "power": 28.28,
       "removal": 2,
       "evasion": 2,
       "body": 45.0
@@ -4124,16 +4159,17 @@
        "stars": 2
       },
       {
-       "name": "Axebane Beast",
-       "type": "Creature � Beast",
-       "cmc": 4,
-       "pt": "3/4",
-       "rarity": "common",
+       "name": "Trollbred Guardian",
+       "type": "Creature — Troll Frog Warrior",
+       "cmc": 5.0,
+       "pt": "5/5",
+       "rarity": "uncommon",
        "role": "threat",
-       "text": "",
-       "img": "https://cards.scryfall.io/normal/front/2/f/2f420b35-1f73-41c8-a15f-1aee4af0999c.jpg?1783933673",
-       "score": 1.75,
-       "stars": 2
+       "dead": null,
+       "text": "{2}{G}: Adapt 2. (If this creature has no +1/+1 counters on it, put two +1/+1 counters on it.) Each creature you control with a +1/+1 counter on it has trample.",
+       "img": "https://cards.scryfall.io/normal/front/8/e/8e3e51f6-7091-4cf3-86a3-b8c5946f3796.jpg?1783933662",
+       "score": 2.81,
+       "stars": 4
       },
       {
        "name": "Gruul Beastmaster",
@@ -4148,15 +4184,16 @@
        "stars": 3
       },
       {
-       "name": "Mammoth Spider",
-       "type": "Creature � Spider",
-       "cmc": 5,
-       "pt": "3/5",
+       "name": "Rampaging Rendhorn",
+       "type": "Creature — Beast",
+       "cmc": 5.0,
+       "pt": "4/4",
        "rarity": "common",
        "role": "threat",
-       "text": "Reach (This creature can block creatures with flying.)",
-       "img": "https://cards.scryfall.io/normal/front/9/a/9a684871-ff6e-4474-82da-30757c324c73.jpg?1783933668",
-       "score": 2.59,
+       "dead": null,
+       "text": "Riot (This creature enters with your choice of a +1/+1 counter or haste.)",
+       "img": "https://cards.scryfall.io/normal/front/1/2/12c1b820-0f06-41f6-804f-5c98f60c1529.jpg?1783933667",
+       "score": 2.36,
        "stars": 3
       },
       {
@@ -4186,16 +4223,17 @@
        "stars": 1
       },
       {
-       "name": "Sagittars' Volley",
-       "type": "Instant",
-       "cmc": 3,
-       "pt": "",
+       "name": "Territorial Boar",
+       "type": "Creature — Boar",
+       "cmc": 2.0,
+       "pt": "2/2",
        "rarity": "common",
-       "role": "removal",
-       "text": "Destroy target creature with flying. Sagittars' Volley deals 1 damage to each creature with flying your opponents control.",
-       "img": "https://cards.scryfall.io/normal/front/d/3/d3104cad-e684-4bd7-b26b-5aa862f7a2b3.jpg?1783933665",
-       "score": 2.72,
-       "stars": 4
+       "role": "threat",
+       "dead": null,
+       "text": "Whenever a creature you control with power 4 or greater enters, this creature gets +1/+1 and gains vigilance until end of turn.",
+       "img": "https://cards.scryfall.io/normal/front/5/e/5e9ddae7-7e7c-46c7-ad7d-9a686c256b9d.jpg?1783933662",
+       "score": 2.46,
+       "stars": 3
       },
       {
        "name": "Rampage of the Clans",
@@ -4225,56 +4263,56 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 24.34,
-      "removal": 1,
+      "power": 24.91,
+      "removal": 0,
       "evasion": 2,
-      "body": 46.0
+      "body": 49.0
      }
     }
    },
    "pairs": [
     {
      "key": "WB",
-     "strength": 71.33
+     "strength": 65.22
     },
     {
      "key": "UB",
-     "strength": 69.83
-    },
-    {
-     "key": "WU",
-     "strength": 68.12
+     "strength": 65.01
     },
     {
      "key": "BR",
-     "strength": 66.49
+     "strength": 64.15
+    },
+    {
+     "key": "WU",
+     "strength": 60.89
     },
     {
      "key": "WR",
-     "strength": 65.18
-    },
-    {
-     "key": "BG",
-     "strength": 64.8
+     "strength": 60.03
     },
     {
      "key": "UR",
-     "strength": 63.68
+     "strength": 59.82
     },
     {
-     "key": "WG",
-     "strength": 63.49
+     "key": "BG",
+     "strength": 59.18
     },
     {
      "key": "UG",
-     "strength": 61.99
+     "strength": 56.45
+    },
+    {
+     "key": "WG",
+     "strength": 55.46
     },
     {
      "key": "RG",
-     "strength": 59.05
+     "strength": 54.39
     }
    ],
-   "power": 31.78
+   "power": 29.03
   },
   {
    "code": "grn",
@@ -5046,11 +5084,12 @@
        "cmc": 3,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Choose one — • Destroy target creature with flying. • Destroy target enchantment.",
        "img": "https://cards.scryfall.io/normal/front/c/0/c0c4f213-0ea4-44c0-8429-172a317b77f5.jpg?1783934154",
        "score": 2.72,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers enchantments, not creatures"
       },
       {
        "name": "Sprouting Renewal",
@@ -5058,11 +5097,12 @@
        "cmc": 3,
        "pt": "",
        "rarity": "uncommon",
-       "role": "removal",
+       "role": "dead",
        "text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.) Choose one — • Create a 2/2 green and white Elf Knight creature token with vigilance. • Destroy target artifact or enchantment.",
        "img": "https://cards.scryfall.io/normal/front/6/6/668232ab-5e58-49f3-804a-c938252ff177.jpg?1783934146",
        "score": 2.63,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Circuitous Route",
@@ -5070,18 +5110,19 @@
        "cmc": 4,
        "pt": "",
        "rarity": "uncommon",
-       "role": "utility",
+       "role": "dead",
        "text": "Search your library for up to two basic land cards and/or Gate cards, put them onto the battlefield tapped, then shuffle.",
        "img": "https://cards.scryfall.io/normal/front/5/a/5a970429-6369-4422-a343-00b30267f09d.jpg?1783934153",
        "score": 0.62,
-       "stars": 1
+       "stars": 1,
+       "dead": "needs Gate lands; no deck in the format plays Gates (only basic lands)"
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
       "power": 28.17,
-      "removal": 2,
+      "removal": 0,
       "evasion": 3,
       "body": 46.0
      }
@@ -5089,44 +5130,44 @@
    },
    "pairs": [
     {
-     "key": "UG",
-     "strength": 70.43
-    },
-    {
-     "key": "WG",
-     "strength": 70.2
-    },
-    {
-     "key": "BG",
-     "strength": 69.99
-    },
-    {
-     "key": "RG",
-     "strength": 68.42
-    },
-    {
-     "key": "WU",
-     "strength": 67.17
+     "key": "UR",
+     "strength": 57.05
     },
     {
      "key": "UB",
-     "strength": 66.96
+     "strength": 56.92
     },
     {
-     "key": "WB",
-     "strength": 66.73
-    },
-    {
-     "key": "UR",
-     "strength": 65.39
-    },
-    {
-     "key": "WR",
-     "strength": 65.16
+     "key": "UG",
+     "strength": 56.77
     },
     {
      "key": "BR",
-     "strength": 64.95
+     "strength": 56.77
+    },
+    {
+     "key": "RG",
+     "strength": 56.62
+    },
+    {
+     "key": "BG",
+     "strength": 56.49
+    },
+    {
+     "key": "WU",
+     "strength": 56.47
+    },
+    {
+     "key": "WG",
+     "strength": 56.04
+    },
+    {
+     "key": "WR",
+     "strength": 55.12
+    },
+    {
+     "key": "WB",
+     "strength": 54.99
     }
    ],
    "power": 32.57
@@ -5277,11 +5318,12 @@
        "cmc": 3,
        "pt": "",
        "rarity": "uncommon",
-       "role": "removal",
+       "role": "dead",
        "text": "As an additional cost to cast this spell, you may blight 2. (You may put two -1/-1 counters on a creature you control.) Choose one. If this spell's additional cost was paid, choose both instead. • Destroy target artifact or enchantment. • Destroy target creature with mana value 3 or greater.",
        "img": "https://cards.scryfall.io/normal/front/c/c/cce5b16d-07fb-4e64-8ec9-b8b29ba86cff.jpg?1783904500",
        "score": 2.54,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Liminal Hold",
@@ -5300,7 +5342,7 @@
      "size": 20,
      "stats": {
       "power": 36.51,
-      "removal": 3,
+      "removal": 2,
       "evasion": 3,
       "body": 53.0
      }
@@ -5913,11 +5955,12 @@
        "cmc": 3,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Choose one — • Destroy target creature with flying. • Destroy target enchantment. • Create a 2/2 black and green Elf creature token.",
        "img": "https://cards.scryfall.io/normal/front/0/b/0bef3905-24f8-419b-aeca-396adfc6d0dc.jpg?1783904419",
        "score": 2.72,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers enchantments, not creatures"
       },
       {
        "name": "Prismatic Undercurrents",
@@ -5936,7 +5979,7 @@
      "size": 20,
      "stats": {
       "power": 33.05,
-      "removal": 1,
+      "removal": 0,
       "evasion": 2,
       "body": 67.0
      }
@@ -5945,43 +5988,43 @@
    "pairs": [
     {
      "key": "WB",
-     "strength": 93.25
-    },
-    {
-     "key": "UB",
-     "strength": 92.54
+     "strength": 83.87
     },
     {
      "key": "BG",
-     "strength": 88.26
+     "strength": 80.41
+    },
+    {
+     "key": "UB",
+     "strength": 76.15
     },
     {
      "key": "BR",
-     "strength": 88.2
-    },
-    {
-     "key": "WU",
-     "strength": 83.93
-    },
-    {
-     "key": "UG",
-     "strength": 80.14
+     "strength": 76.02
     },
     {
      "key": "WG",
-     "strength": 79.65
+     "strength": 70.76
+    },
+    {
+     "key": "WU",
+     "strength": 67.3
     },
     {
      "key": "WR",
-     "strength": 79.59
+     "strength": 67.17
     },
     {
-     "key": "UR",
-     "strength": 78.88
+     "key": "UG",
+     "strength": 63.04
     },
     {
      "key": "RG",
-     "strength": 75.4
+     "strength": 62.91
+    },
+    {
+     "key": "UR",
+     "strength": 60.65
     }
    ],
    "power": 41.49
@@ -6799,44 +6842,44 @@
    },
    "pairs": [
     {
-     "key": "WR",
-     "strength": 73.84
+     "key": "WU",
+     "strength": 61.56
     },
     {
-     "key": "WG",
-     "strength": 73.64
+     "key": "WR",
+     "strength": 61.17
     },
     {
      "key": "WB",
-     "strength": 73.14
+     "strength": 60.93
     },
     {
-     "key": "WU",
-     "strength": 72.42
-    },
-    {
-     "key": "RG",
-     "strength": 71.9
-    },
-    {
-     "key": "BR",
-     "strength": 71.4
-    },
-    {
-     "key": "BG",
-     "strength": 71.2
-    },
-    {
-     "key": "UR",
-     "strength": 70.68
+     "key": "WG",
+     "strength": 60.17
     },
     {
      "key": "UG",
-     "strength": 70.48
+     "strength": 58.45
+    },
+    {
+     "key": "UR",
+     "strength": 58.25
+    },
+    {
+     "key": "RG",
+     "strength": 58.06
     },
     {
      "key": "UB",
-     "strength": 69.98
+     "strength": 58.01
+    },
+    {
+     "key": "BR",
+     "strength": 57.62
+    },
+    {
+     "key": "BG",
+     "strength": 56.62
     }
    ],
    "power": 34.73
@@ -6987,11 +7030,12 @@
        "cmc": 3,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Destroy target artifact or enchantment. You gain 4 life.",
        "img": "https://cards.scryfall.io/normal/front/7/c/7c1d36b5-37fb-4e52-ad85-c3a09a990ea0.jpg?1783934606",
        "score": 2.24,
-       "stars": 3
+       "stars": 3,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Hieromancer's Cage",
@@ -7010,7 +7054,7 @@
      "size": 20,
      "stats": {
       "power": 32.77,
-      "removal": 3,
+      "removal": 2,
       "evasion": 2,
       "body": 48.0
      }
@@ -7599,11 +7643,12 @@
        "cmc": 2,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Destroy target artifact or enchantment.",
        "img": "https://cards.scryfall.io/normal/front/3/9/390c40ba-2464-44ae-8d67-93c72ab3c425.jpg?1783934532",
        "score": 2.36,
-       "stars": 3
+       "stars": 3,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Plummet",
@@ -7635,18 +7680,19 @@
        "cmc": 5,
        "pt": "",
        "rarity": "mythic",
-       "role": "removal",
+       "role": "dead",
        "text": "+1: Look at the top four cards of your library. You may reveal a creature or land card from among them and put it into your hand. Put the rest on the bottom of your library in a random order. −3: Destroy target artifact, enchantment, or creature with flying. −8: You get an emblem with \"Creatures you control get +2/+2 and have vigilance, trample, and indestructible.\"",
        "img": "https://cards.scryfall.io/normal/front/6/8/681fbd66-b622-4f20-a860-f101aff21109.jpg?1783934525",
        "score": 4.16,
-       "stars": 5
+       "stars": 5,
+       "dead": "only answers artifacts/enchantments, not creatures"
       }
      ],
      "lands": 8,
      "size": 20,
      "stats": {
       "power": 29.56,
-      "removal": 3,
+      "removal": 1,
       "evasion": 2,
       "body": 57.0
      }
@@ -7655,43 +7701,43 @@
    "pairs": [
     {
      "key": "WB",
-     "strength": 83.78
-    },
-    {
-     "key": "BG",
-     "strength": 83.36
-    },
-    {
-     "key": "WG",
-     "strength": 81.44
-    },
-    {
-     "key": "BR",
-     "strength": 80.79
+     "strength": 67.32
     },
     {
      "key": "WR",
-     "strength": 78.87
+     "strength": 64.66
     },
     {
-     "key": "UB",
-     "strength": 78.86
+     "key": "BG",
+     "strength": 64.11
     },
     {
-     "key": "RG",
-     "strength": 78.45
+     "key": "BR",
+     "strength": 64.04
+    },
+    {
+     "key": "WG",
+     "strength": 63.53
     },
     {
      "key": "WU",
-     "strength": 77.34
+     "strength": 62.75
     },
     {
-     "key": "UG",
-     "strength": 76.92
+     "key": "UB",
+     "strength": 62.13
+    },
+    {
+     "key": "RG",
+     "strength": 61.45
     },
     {
      "key": "UR",
-     "strength": 74.35
+     "strength": 59.47
+    },
+    {
+     "key": "UG",
+     "strength": 58.34
     }
    ],
    "power": 38.53
@@ -8404,11 +8450,12 @@
        "cmc": 3,
        "pt": "3/4",
        "rarity": "uncommon",
-       "role": "threat",
+       "role": "dead",
        "text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
        "img": "https://cards.scryfall.io/normal/front/b/7/b7367813-8be3-44a2-9a75-5f4e48cf34b1.jpg?1783932957",
        "score": 2.93,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Nightpack Ambusher",
@@ -8478,11 +8525,12 @@
        "cmc": 3,
        "pt": "",
        "rarity": "common",
-       "role": "removal",
+       "role": "dead",
        "text": "Destroy target artifact or enchantment. You gain 3 life.",
        "img": "https://cards.scryfall.io/normal/front/8/4/84dcd314-f4d2-461e-a66e-7b1d8f141879.jpg?1783932962",
        "score": 2.24,
-       "stars": 3
+       "stars": 3,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Pulse of Murasa",
@@ -8501,7 +8549,7 @@
      "size": 20,
      "stats": {
       "power": 31.76,
-      "removal": 3,
+      "removal": 2,
       "evasion": 3,
       "body": 50.0
      }
@@ -8509,44 +8557,44 @@
    },
    "pairs": [
     {
-     "key": "WB",
-     "strength": 82.2
+     "key": "BG",
+     "strength": 66.96
     },
     {
      "key": "UB",
-     "strength": 81.78
+     "strength": 66.9
     },
     {
-     "key": "WU",
-     "strength": 80.78
-    },
-    {
-     "key": "BG",
-     "strength": 79.86
-    },
-    {
-     "key": "BR",
-     "strength": 78.88
-    },
-    {
-     "key": "WG",
-     "strength": 78.86
+     "key": "WB",
+     "strength": 66.78
     },
     {
      "key": "UG",
-     "strength": 78.44
+     "strength": 65.86
     },
     {
-     "key": "WR",
-     "strength": 77.88
+     "key": "WG",
+     "strength": 65.74
     },
     {
-     "key": "UR",
-     "strength": 77.46
+     "key": "WU",
+     "strength": 65.68
+    },
+    {
+     "key": "BR",
+     "strength": 63.21
     },
     {
      "key": "RG",
-     "strength": 75.54
+     "strength": 62.17
+    },
+    {
+     "key": "UR",
+     "strength": 62.11
+    },
+    {
+     "key": "WR",
+     "strength": 61.99
     }
    ],
    "power": 38.38
@@ -8606,28 +8654,30 @@
        "stars": 3
       },
       {
-       "name": "Makeshift Battalion",
-       "type": "Creature — Human Soldier",
-       "cmc": 3,
-       "pt": "3/2",
-       "rarity": "common",
+       "name": "Baneslayer Angel",
+       "type": "Creature — Angel",
+       "cmc": 5,
+       "pt": "5/5",
+       "rarity": "mythic",
        "role": "threat",
-       "text": "Battalion — Whenever this creature and at least two other creatures attack, put a +1/+1 counter on this creature.",
-       "img": "https://cards.scryfall.io/normal/front/3/1/31a500e6-01f5-4a3a-8839-68b9b515e919.jpg?1783930738",
-       "score": 1.91,
-       "stars": 2
+       "dead": null,
+       "text": "Flying, first strike, lifelink, protection from Demons and from Dragons",
+       "img": "https://cards.scryfall.io/normal/front/4/b/4bd3014b-94bb-4a9f-92cf-239a2dcc7e97.jpg?1783930746",
+       "score": 5.07,
+       "stars": 5
       },
       {
-       "name": "Vryn Wingmare",
-       "type": "Creature — Pegasus",
-       "cmc": 3,
-       "pt": "2/1",
-       "rarity": "uncommon",
+       "name": "Speaker of the Heavens",
+       "type": "Creature — Human Cleric",
+       "cmc": 1,
+       "pt": "1/1",
+       "rarity": "rare",
        "role": "threat",
-       "text": "Flying Noncreature spells cost {1} more to cast.",
-       "img": "https://cards.scryfall.io/normal/front/1/7/17b59819-4746-4c67-b6e5-4157d498a065.jpg?1783930731",
-       "score": 2.18,
-       "stars": 2
+       "dead": null,
+       "text": "Vigilance, lifelink (Attacking doesn't cause this creature to tap. Damage dealt by this creature also causes you to gain that much life.) {T}: Create a 4/4 white Angel creature token with flying. Activate only if you have at least 7 life more than your starting life total and only as a sorcery.",
+       "img": "https://cards.scryfall.io/normal/front/1/f/1f44b96a-8498-414a-a4ac-54c80dfa9f23.jpg?1783930732",
+       "score": 4.29,
+       "stars": 5
       },
       {
        "name": "Gale Swooper",
@@ -8654,16 +8704,17 @@
        "stars": 4
       },
       {
-       "name": "Rambunctious Mutt",
-       "type": "Creature — Dog",
-       "cmc": 5,
-       "pt": "3/4",
-       "rarity": "common",
-       "role": "answer",
-       "text": "When this creature enters, destroy target artifact or enchantment an opponent controls.",
-       "img": "https://cards.scryfall.io/normal/front/3/f/3f602ecc-c264-4f3e-adeb-d0186668653e.jpg?1783930737",
-       "score": 2.0,
-       "stars": 2
+       "name": "Falconer Adept",
+       "type": "Creature — Human Soldier",
+       "cmc": 4,
+       "pt": "2/3",
+       "rarity": "uncommon",
+       "role": "threat",
+       "dead": null,
+       "text": "Whenever this creature attacks, create a 1/1 white Bird creature token with flying that's tapped and attacking.",
+       "img": "https://cards.scryfall.io/normal/front/f/b/fb4733e6-6fe2-4460-ac9f-82feb583d790.jpg?1783930741",
+       "score": 2.73,
+       "stars": 3
       }
      ],
      "spells": [
@@ -8719,10 +8770,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 27.5,
+      "power": 33.5,
       "removal": 1,
-      "evasion": 4,
-      "body": 39.0
+      "evasion": 6,
+      "body": 41.0
      }
     },
     "U": {
@@ -8789,16 +8840,17 @@
        "stars": 3
       },
       {
-       "name": "Wishcoin Crab",
-       "type": "Creature — Crab",
-       "cmc": 4,
-       "pt": "2/5",
-       "rarity": "common",
-       "role": "threat",
-       "text": "",
-       "img": "https://cards.scryfall.io/normal/front/3/4/348955a0-e988-48d7-a6a0-a8045fcffd25.jpg?1783930713",
-       "score": 1.75,
-       "stars": 2
+       "name": "Unsubstantiate",
+       "type": "Instant",
+       "cmc": 2,
+       "pt": "",
+       "rarity": "uncommon",
+       "role": "removal",
+       "dead": null,
+       "text": "Return target spell or creature to its owner's hand.",
+       "img": "https://cards.scryfall.io/normal/front/2/d/2dc0bafd-debc-4b62-9fe0-56b4aad02484.jpg?1783930714",
+       "score": 2.66,
+       "stars": 4
       },
       {
        "name": "Spined Megalodon",
@@ -8813,15 +8865,16 @@
        "stars": 3
       },
       {
-       "name": "Waker of Waves",
-       "type": "Creature — Whale",
-       "cmc": 7,
-       "pt": "7/7",
-       "rarity": "uncommon",
+       "name": "Ghostly Pilferer",
+       "type": "Creature — Spirit Rogue",
+       "cmc": 2,
+       "pt": "2/1",
+       "rarity": "rare",
        "role": "threat",
-       "text": "Creatures your opponents control get -1/-0. {1}{U}, Discard this card: Look at the top two cards of your library. Put one of them into your hand and the other into your graveyard.",
-       "img": "https://cards.scryfall.io/normal/front/a/b/abb47990-a5a9-4a22-a8bb-d229b17132c6.jpg?1783930714",
-       "score": 2.3,
+       "dead": null,
+       "text": "Whenever this creature becomes untapped, you may pay {2}. If you do, draw a card. Whenever an opponent casts a spell from anywhere other than their hand, draw a card. Discard a card: This creature can't be blocked this turn.",
+       "img": "https://cards.scryfall.io/normal/front/2/8/2810631f-c55c-4947-a26f-4d3ce76024b3.jpg?1783930726",
+       "score": 2.66,
        "stars": 3
       }
      ],
@@ -8851,16 +8904,17 @@
        "stars": 2
       },
       {
-       "name": "Discontinuity",
-       "type": "Instant",
-       "cmc": 6,
-       "pt": "",
-       "rarity": "mythic",
-       "role": "utility",
-       "text": "During your turn, this spell costs {2}{U}{U} less to cast. End the turn. (Exile all spells and abilities from the stack, including this card. The player whose turn it is discards down to their maximum hand size. Damage wears off, and \"this turn\" and \"until end of turn\" effects end.)",
-       "img": "https://cards.scryfall.io/normal/front/b/3/b33ba0a8-04e9-4df6-af20-a3ca4470cdcc.jpg?1783930730",
-       "score": 1.28,
-       "stars": 2
+       "name": "Stormwing Entity",
+       "type": "Creature — Elemental",
+       "cmc": 5,
+       "pt": "3/3",
+       "rarity": "rare",
+       "role": "threat",
+       "dead": null,
+       "text": "This spell costs {2}{U} less to cast if you've cast an instant or sorcery spell this turn. Flying Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.) When this creature enters, scry 2.",
+       "img": "https://cards.scryfall.io/normal/front/0/5/0540ee72-6370-4f70-9526-6f441b3cac1e.jpg?1783930718",
+       "score": 3.48,
+       "stars": 4
       },
       {
        "name": "Sublime Epiphany",
@@ -8878,25 +8932,26 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 27.02,
+      "power": 30.49,
       "removal": 2,
       "evasion": 2,
-      "body": 53.0
+      "body": 35.0
      }
     },
     "B": {
      "colour": "B",
      "creatures": [
       {
-       "name": "Archfiend's Vessel",
-       "type": "Creature — Human Cleric",
-       "cmc": 1,
-       "pt": "1/1",
-       "rarity": "uncommon",
-       "role": "threat",
-       "text": "Lifelink (Damage dealt by this creature also causes you to gain that much life.) When this creature enters, if it entered from your graveyard or you cast it from your graveyard, exile it. If you do, create a 5/5 black Demon creature token with flying.",
-       "img": "https://cards.scryfall.io/normal/front/8/3/83437022-ba00-4370-83c2-ce1260336fcc.jpg?1783930712",
-       "score": 3.92,
+       "name": "Liliana, Waker of the Dead",
+       "type": "Legendary Planeswalker — Liliana",
+       "cmc": 4,
+       "pt": "",
+       "rarity": "mythic",
+       "role": "removal",
+       "dead": null,
+       "text": "+1: Each player discards a card. Each opponent who can't loses 3 life. −3: Target creature gets -X/-X until end of turn, where X is the number of cards in your graveyard. −7: You get an emblem with \"At the beginning of combat on your turn, put target creature card from a graveyard onto the battlefield under your control. It gains haste.\"",
+       "img": "https://cards.scryfall.io/normal/front/e/3/e329a3e2-6702-4758-8aac-c3017e77b619.jpg?1783930705",
+       "score": 3.44,
        "stars": 5
       },
       {
@@ -8912,15 +8967,16 @@
        "stars": 4
       },
       {
-       "name": "Tavern Swindler",
-       "type": "Creature — Human Rogue",
+       "name": "Grasp of Darkness",
+       "type": "Instant",
        "cmc": 2,
-       "pt": "2/2",
-       "rarity": "uncommon",
-       "role": "threat",
-       "text": "{T}, Pay 3 life: Flip a coin. If you win the flip, you gain 6 life.",
-       "img": "https://cards.scryfall.io/normal/front/d/0/d00850e4-6be3-4246-ae45-c0e990e6d6e1.jpg?1783930700",
-       "score": 2.3,
+       "pt": "",
+       "rarity": "common",
+       "role": "removal",
+       "dead": null,
+       "text": "Target creature gets -4/-4 until end of turn.",
+       "img": "https://cards.scryfall.io/normal/front/7/7/7737b578-8ae3-4846-b508-93ef40f25244.jpg?1783930706",
+       "score": 2.36,
        "stars": 3
       },
       {
@@ -8986,15 +9042,16 @@
      ],
      "spells": [
       {
-       "name": "Witch's Cauldron",
-       "type": "Artifact",
-       "cmc": 1,
-       "pt": "",
-       "rarity": "uncommon",
-       "role": "removal",
-       "text": "{1}{B}, {T}, Sacrifice a creature: You gain 1 life and draw a card.",
-       "img": "https://cards.scryfall.io/normal/front/d/4/d43a3eb7-3daf-4667-b824-1f5d801c9341.jpg?1783930697",
-       "score": 2.78,
+       "name": "Massacre Wurm",
+       "type": "Creature — Phyrexian Wurm",
+       "cmc": 6,
+       "pt": "6/5",
+       "rarity": "mythic",
+       "role": "threat",
+       "dead": null,
+       "text": "When this creature enters, creatures your opponents control get -2/-2 until end of turn. Whenever a creature an opponent controls dies, that player loses 2 life.",
+       "img": "https://cards.scryfall.io/normal/front/e/3/e3185b01-0d91-4927-98e9-bc9df6c20917.jpg?1783930703",
+       "score": 3.33,
        "stars": 4
       },
       {
@@ -9037,10 +9094,10 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 30.61,
-      "removal": 3,
-      "evasion": 3,
-      "body": 47.0
+      "power": 30.74,
+      "removal": 2,
+      "evasion": 2,
+      "body": 41.0
      }
     },
     "R": {
@@ -9107,28 +9164,30 @@
        "stars": 2
       },
       {
-       "name": "Turret Ogre",
-       "type": "Creature — Ogre Warrior",
-       "cmc": 4,
-       "pt": "4/3",
-       "rarity": "common",
+       "name": "Terror of the Peaks",
+       "type": "Creature — Dragon",
+       "cmc": 5,
+       "pt": "5/4",
+       "rarity": "mythic",
        "role": "threat",
-       "text": "Reach (This creature can block creatures with flying.) When this creature enters, if you control another creature with power 4 or greater, this creature deals 2 damage to each opponent.",
-       "img": "https://cards.scryfall.io/normal/front/d/4/d47e9653-2a3a-4d37-8f3d-3dab4f468338.jpg?1783930681",
-       "score": 3.04,
-       "stars": 4
+       "dead": null,
+       "text": "Flying Spells your opponents cast that target this creature cost an additional 3 life to cast. Whenever another creature you control enters, this creature deals damage equal to that creature's power to any target.",
+       "img": "https://cards.scryfall.io/normal/front/4/3/432ecd5f-966f-4403-a973-51e175a524a0.jpg?1783930684",
+       "score": 4.18,
+       "stars": 5
       },
       {
-       "name": "Pitchburn Devils",
-       "type": "Creature — Devil",
-       "cmc": 5,
-       "pt": "3/3",
+       "name": "Scorching Dragonfire",
+       "type": "Instant",
+       "cmc": 2,
+       "pt": "",
        "rarity": "common",
-       "role": "threat",
-       "text": "When this creature dies, it deals 3 damage to any target.",
-       "img": "https://cards.scryfall.io/normal/front/f/b/fbd306cf-6625-4414-b9e5-4b909bb1bb13.jpg?1783930686",
-       "score": 1.5,
-       "stars": 1
+       "role": "removal",
+       "dead": null,
+       "text": "Scorching Dragonfire deals 3 damage to target creature or planeswalker. If that creature or planeswalker would die this turn, exile it instead.",
+       "img": "https://cards.scryfall.io/normal/front/a/9/a9a1cce7-1472-42fc-bfd3-c9ed9e563f03.jpg?1783930685",
+       "score": 2.36,
+       "stars": 3
       },
       {
        "name": "Hellkite Punisher",
@@ -9145,16 +9204,17 @@
      ],
      "spells": [
       {
-       "name": "Crash Through",
-       "type": "Sorcery",
+       "name": "Shock",
+       "type": "Instant",
        "cmc": 1,
        "pt": "",
        "rarity": "common",
-       "role": "draw",
-       "text": "Creatures you control gain trample until end of turn. (Each of those creatures can deal excess combat damage to the player or planeswalker it's attacking.) Draw a card.",
-       "img": "https://cards.scryfall.io/normal/front/8/2/8257c205-00cd-4d41-bd58-098575ea2343.jpg?1783930692",
-       "score": 1.53,
-       "stars": 2
+       "role": "removal",
+       "dead": null,
+       "text": "Shock deals 2 damage to any target.",
+       "img": "https://cards.scryfall.io/normal/front/5/9/59fa8e8d-bcb8-47bf-b71a-df11c8d0f2c9.jpg?1783930686",
+       "score": 2.48,
+       "stars": 4
       },
       {
        "name": "Sanctum of Shattered Heights",
@@ -9196,26 +9256,27 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 28.75,
-      "removal": 2,
+      "power": 31.7,
+      "removal": 3,
       "evasion": 2,
-      "body": 49.0
+      "body": 45.0
      }
     },
     "G": {
      "colour": "G",
      "creatures": [
       {
-       "name": "Skyway Sniper",
-       "type": "Creature — Elf Archer",
-       "cmc": 1,
-       "pt": "1/2",
-       "rarity": "uncommon",
+       "name": "Garruk's Gorehorn",
+       "type": "Creature — Beast",
+       "cmc": 5,
+       "pt": "7/3",
+       "rarity": "common",
        "role": "threat",
-       "text": "Reach (This creature can block creatures with flying.) {2}{G}: This creature deals 1 damage to target creature with flying.",
-       "img": "https://cards.scryfall.io/normal/front/1/7/1776f5b4-1292-460f-9719-e1b603cee46c.jpg?1783930666",
-       "score": 4.59,
-       "stars": 5
+       "dead": null,
+       "text": "",
+       "img": "https://cards.scryfall.io/normal/front/3/9/3928bbce-87b7-4b28-9af4-20362935c909.jpg?1783930677",
+       "score": 2.0,
+       "stars": 2
       },
       {
        "name": "Jolrael, Mwonvuli Recluse",
@@ -9247,11 +9308,12 @@
        "cmc": 3,
        "pt": "3/4",
        "rarity": "uncommon",
-       "role": "threat",
+       "role": "dead",
        "text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
        "img": "https://cards.scryfall.io/normal/front/c/6/c6cf27a3-9bcf-475c-a324-7c3af50496dd.jpg?1783930666",
        "score": 2.93,
-       "stars": 4
+       "stars": 4,
+       "dead": "only answers artifacts/enchantments, not creatures"
       },
       {
        "name": "Wildwood Patrol",
@@ -9304,16 +9366,17 @@
      ],
      "spells": [
       {
-       "name": "Return to Nature",
-       "type": "Instant",
-       "cmc": 2,
-       "pt": "",
-       "rarity": "common",
-       "role": "removal",
-       "text": "Choose one — • Destroy target artifact. • Destroy target enchantment. • Exile target card from a graveyard.",
-       "img": "https://cards.scryfall.io/normal/front/3/f/3f1b4490-d96d-4448-835b-6cc453c1f344.jpg?1783930669",
-       "score": 2.36,
-       "stars": 3
+       "name": "Elder Gargaroth",
+       "type": "Creature — Beast",
+       "cmc": 5,
+       "pt": "6/6",
+       "rarity": "mythic",
+       "role": "threat",
+       "dead": null,
+       "text": "Reach, vigilance, trample Whenever this creature attacks or blocks, choose one — • Create a 3/3 green Beast creature token. • You gain 3 life. • Draw a card.",
+       "img": "https://cards.scryfall.io/normal/front/d/5/d51269cf-a333-4a64-94cd-245798d840d2.jpg?1783930678",
+       "score": 4.81,
+       "stars": 5
       },
       {
        "name": "Cultivate",
@@ -9328,15 +9391,16 @@
        "stars": 1
       },
       {
-       "name": "Fungal Rebirth",
-       "type": "Instant",
+       "name": "Llanowar Visionary",
+       "type": "Creature — Elf Druid",
        "cmc": 3,
-       "pt": "",
-       "rarity": "uncommon",
-       "role": "utility",
-       "text": "Return target permanent card from your graveyard to your hand. If a creature died this turn, create two 1/1 green Saproling creature tokens.",
-       "img": "https://cards.scryfall.io/normal/front/4/0/4037e3b2-cb62-4f88-943d-3edcd6827c23.jpg?1783930677",
-       "score": 1.34,
+       "pt": "2/2",
+       "rarity": "common",
+       "role": "threat",
+       "dead": null,
+       "text": "When this creature enters, draw a card. {T}: Add {G}.",
+       "img": "https://cards.scryfall.io/normal/front/d/6/d6e23afa-7e08-4049-baf0-d4d0134ba2c8.jpg?1783930671",
+       "score": 1.99,
        "stars": 2
       },
       {
@@ -9355,56 +9419,56 @@
      "lands": 8,
      "size": 20,
      "stats": {
-      "power": 28.16,
-      "removal": 1,
-      "evasion": 3,
-      "body": 55.0
+      "power": 28.67,
+      "removal": 0,
+      "evasion": 2,
+      "body": 62.0
      }
     }
    },
    "pairs": [
     {
-     "key": "WG",
-     "strength": 78.41
+     "key": "WR",
+     "strength": 67.6
     },
     {
      "key": "WB",
-     "strength": 76.3
-    },
-    {
-     "key": "WR",
-     "strength": 76.25
-    },
-    {
-     "key": "BG",
-     "strength": 75.57
-    },
-    {
-     "key": "RG",
-     "strength": 75.52
+     "strength": 65.44
     },
     {
      "key": "WU",
-     "strength": 75.35
-    },
-    {
-     "key": "UG",
-     "strength": 74.62
+     "strength": 65.19
     },
     {
      "key": "BR",
-     "strength": 73.41
-    },
-    {
-     "key": "UB",
-     "strength": 72.51
+     "strength": 64.84
     },
     {
      "key": "UR",
-     "strength": 72.46
+     "strength": 64.59
+    },
+    {
+     "key": "UB",
+     "strength": 63.63
+    },
+    {
+     "key": "WG",
+     "strength": 63.37
+    },
+    {
+     "key": "RG",
+     "strength": 61.57
+    },
+    {
+     "key": "BG",
+     "strength": 60.61
+    },
+    {
+     "key": "UG",
+     "strength": 60.36
     }
    ],
-   "power": 36.32
+   "power": 31.02
   },
   {
    "code": "fdn",
@@ -10220,43 +10284,43 @@
    "pairs": [
     {
      "key": "WB",
-     "strength": 86.77
-    },
-    {
-     "key": "WG",
-     "strength": 85.99
+     "strength": 70.01
     },
     {
      "key": "WU",
-     "strength": 85.6
-    },
-    {
-     "key": "WR",
-     "strength": 84.68
-    },
-    {
-     "key": "BG",
-     "strength": 84.42
+     "strength": 68.79
     },
     {
      "key": "UB",
-     "strength": 84.03
+     "strength": 67.64
     },
     {
-     "key": "UG",
-     "strength": 83.25
+     "key": "WR",
+     "strength": 66.43
     },
     {
      "key": "BR",
-     "strength": 83.11
+     "strength": 65.28
     },
     {
-     "key": "RG",
-     "strength": 82.33
+     "key": "WG",
+     "strength": 64.67
     },
     {
      "key": "UR",
-     "strength": 81.94
+     "strength": 62.86
+    },
+    {
+     "key": "BG",
+     "strength": 62.72
+    },
+    {
+     "key": "UG",
+     "strength": 61.5
+    },
+    {
+     "key": "RG",
+     "strength": 59.14
     }
    ],
    "power": 40.91

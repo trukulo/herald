@@ -1,6 +1,196 @@
 # Heraldo · cambios de esta versión
 
+## v24m · Web: documento profundo actualizado y paradoja de las cartas únicas (23/12/2026)
+
+- **Web, bloque «Análisis Profundo»:** textos nuevos en ES/EN/FR que anuncian el capítulo 23 y los anexos A4 y A5 en los tres PDF; nota «Novedad (23/12/2026)».
+- **Web, sección «Por qué Heraldo»:** bloque «La paradoja de las cartas únicas» con tres cifras (24 cartas distintas por partida, ~60 cartas únicas en la colección, 9–15 nombres en Standard o Pauper) y nota que remite al capítulo 23 (claves why2.para* en ES/EN/FR).
+- `sw.js` sube a `2026-12-23-011`; `js/herald_guides.js?v=20261223b`.
+
+## v24l · Documento profundo: capítulo 23, anexos A1–A3 fuera y anexos en EN/FR (23/12/2026)
+
+- **Nuevo capítulo 23 «¿Es Heraldo uno de los mejores sistemas para aprender Magic?»** en ES, EN y FR: compara la construcción de mazos en Heraldo (hasta 60 cartas únicas, 24 distintas por partida, 10 parejas obligadas) con Standard y Pauper (9–15 nombres de hechizo), lo que enseña Heraldo, sus límites reales (azar, pila, base de maná, banquillo, metajuego) y las métricas que harían falta para afirmarlo. Añadido a portada, introducción, índice, preguntas al revisor y marcadores.
+- **Anexos:** fuera A1 (generador de sobres), A2 (reglas monocolor) y A3 (motor de reglas) en la edición ES; se quedan A4 (catálogo de sets 2015–2026) y A5 (coste frente a Pauper). Los anexos A4 y A5 se añaden también a EN y FR, traducidos (A4 generado desde `data/herald_study.js`).
+- **Páginas regeneradas:** portada, introducción, índice, capítulo 23, portada de anexos y preguntas al revisor; pies «página N de M» rehechos en todas las páginas. Páginas: ES 55 (antes 58), EN 54 (antes 47), FR 57 (antes 50).
+- **Herramienta:** `tools/deep_doc/build.py` (+ `texts.py`) regenera los tres PDF a partir de los originales; `build.py --preview` vuelca solo las páginas nuevas.
+- **Web, bloque «Análisis Profundo»:** textos actualizados (capítulos 1–23; anexos de sets y costes en los tres idiomas), ES/EN/FR. `sw.js` sube a `2026-12-23-010`; `js/herald_guides.js?v=20261223a`.
+
+## v24k · Arreglo de etiquetas visibles en «Por qué Heraldo» (23/12/2026)
+
+- El bloque «En un grupo casual» mostraba las etiquetas `<b>…</b>` como texto porque `applyI18n` escribe texto plano. Se quitaron las etiquetas en los tres idiomas (ES/EN/FR) y en el HTML estático. `sw.js` sube a `2026-12-23-009`.
+
+## v24j · Guías de set actualizadas y regeneradas (23/12/2026)
+
+- Las 12 guías de set (BLB, DOM, ECL, ELD, FDN, GRN, M19, M20, M21, NEO, ORI, RNA) se regeneraron con los scripts de `tools/guide_*/build.py`.
+- Página «How to use this guide»: la caja «Herald in one minute» recoge las reglas vigentes (cualquier tierra básica entra, Secret Lairs como set prohibido, heraldo criatura, mulligan de 5 con 1/2/3 cartas al fondo, dado, el primero no roba).
+- «What is legal in a pack»: añade que cualquier tierra básica cuenta (también Snow-Covered y Wastes).
+- Nueva página final «10 · Quick reference» en cada guía: Heraldo Pro en un minuto (Bo3, veto al rival, sin repetir color de veto ni pareja, el perdedor elige quién empieza), por qué Heraldo es un buen primer formato (capítulo 22: ecosistema cerrado, menos decisiones, sinergias, grupos casuales), tabla del set (colección, mazo, vida, coste estimado 2026) y «qué cambió el 23/12/2026».
+- Páginas: FDN 29; BLB, DOM, ELD, GRN 21; M20, M21, ECL, NEO, ORI 22; M19 21; RNA 20.
+
+## v24i · Heraldo como primer formato de creación de mazos + Análisis Profundo en la web (23/12/2026)
+
+- **Documento maestro (ES/EN/FR):** nuevo capítulo 22 «Heraldo como primer formato para crear mazos»: ecosistema cerrado, menos decisiones, aprender sinergias, efecto en grupos casuales (todos crean su mazo, menos diferencia de nivel) y límites/comprobaciones. Añadido al índice y referencia en 13.1.
+- **Web, sección «Por qué Heraldo»:** bloque «Tu primer formato para crear mazos» con tres tarjetas (ecosistema cerrado, menos decisiones, aprender sinergias), cuatro puntos sobre grupos casuales y nota de hipótesis (claves why2.first* en ES/EN/FR).
+- **Web, sección «Guías»:** nuevo bloque «Análisis Profundo · Deep Research» con enlaces a los tres PDF profundos (ES/EN/FR) en guides/.
+- **PDF profundos regenerados** con el capítulo 22: ES 58 páginas, EN 47, FR 50 (marcadores actualizados).
+- `sw.js` sube a `2026-12-23-008`; `data/herald_doc.js?v=20261223f` y `js/herald_guides.js?v=20261222e`.
+
+## v24h · Ajustes de reglas y limpieza de la web (23/12/2026)
+
+- **Mulligan:** texto explícito en ES/EN/FR: en el primer mulligan pones 1 carta al fondo, en el segundo 2, en el tercero 3, y así.
+- **Secret Lairs (SLD):** solo se banea el set como colección. Se quitan las referencias a «no de nombres / impresión legal» del documento, la tarjeta de la web y la FAQ.
+- **Tierras básicas:** cualquier carta que sea tierra básica entra, de cualquier impresión (también Snow-Covered y Wastes). Se quita la condición de «sin efectos adicionales». Wastes (sin color) va en el paquete que elija el jugador.
+- **Multijugador:** si todos quedan a la vez a 0 o menos vidas, empate grupal (anexo, 14.11, tarjeta de la web y PDF).
+- **Vetos (Bo3):** cada jugador veta en secreto uno de los cinco colores; el veto afecta solo al rival; un jugador no puede vetar dos veces el mismo color en el mismo Bo3. Actualizados manual, capítulo 8 (incluido el ejemplo), web y PDF.
+- **Jefe final de la campaña:** sigue como excepción guionizada (Nicol Bolas, Dragon-God).
+- **Web:** se quitan los botones «Ver el documento maestro» y «Resumen en 6 reglas» del final del manual; `sw.js` sube a `2026-12-23-007`.
+
+## v24g · Dudas de reglas resueltas y arreglos de la web (23/12/2026)
+
+- **Mulligan de 5:** no hay mulligan gratuito ni límite. Cada mulligan devuelve la mano y robas 5 nuevas; al
+  quedarte pones al fondo 1 carta por mulligan hecho, desde el primero (1 mulligan → mano de 4; 2 → mano de 3…).
+  Coincide con el motor (`playerMulligan`). Actualizado en el manual, 4.6, 7.3, ejemplo de Foundations, FAQ y
+  tarjeta «Apertura» de la web (ES/EN/FR).
+- **Baneo de Secret Lairs (SLD):** es el set como colección, no los nombres. Una carta impresa en un set legal vale
+  con esa impresión. Corregido en manual, 4.5, 4.7 y `js/herald_cards.js` («un solo set prohibido», ES/EN/FR).
+- **Heraldo planeswalker:** la regla sigue siendo criatura (la web solo ofrece criaturas). Se documenta la
+  excepción guionizada del jefe final de la campaña (Nicol Bolas, Dragon-God) en manual, FAQ y 5.1.
+- **Error de sintaxis en `index.html`** (FR `fmt.proP` con apóstrofo recto): corregido; vuelve a funcionar con
+  doble clic (`file://`).
+- **Título y logo:** `document.title` ya no pone «Brawl» (usa el nombre del formato, Heraldo), logo inicial
+  «Heraldo» y título de impresión con el nombre del formato.
+- `sw.js` sube a `2026-12-23-006`; `data/herald_doc.js?v=20261223d` y `js/herald_cards.js?v=20261223b`.
+
+## v24f · Hoja de mesa imprimible en PDF (23/12/2026)
+
+- Nuevo `guides/Herald-Manual-Reglas-ES.pdf`: **una página A4** con el manual de mesa (colección, qué cartas entran
+  con tabla, mazo y heraldo, inicio de partida, cómo se juega, flujo del Bo3 con su alcance, dudas rápidas y
+  multijugador marcado como experimento no oficial). Generado con Chrome headless desde una hoja HTML propia.
+- La sección «Manual de reglas» (`js/herald_manual.js`, ES/EN/FR) muestra al final un bloque «Para imprimir» con
+  el enlace de descarga al PDF. PDF añadido a `PRECACHE` de `sw.js` (versión `2026-12-23-005`);
+  `js/herald_manual.js?v=20261223b` en `index.html`.
+
+## v24e · Inicio de partida y Bo3 acotado al enfrentamiento (23/12/2026)
+
+- **Manual de reglas**, apartados nuevos 9 y 10 (ES/EN/FR): orden de inicio de una partida (vetar color solo en
+  partidas 2 y 3, elegir colores, enseñarlos a la vez, decidir heraldo, enseñar heraldos a la vez, quién empieza y
+  a jugar), dado en la partida 1, el jugador inicial no roba en su primer turno y el perdedor elige quién empieza
+  la siguiente. Heraldo Pro explicado como encuentro Bo3.
+- **Vetos y parejas acotados al Bo3:** los vetos y la prohibición de repetir pareja de colores valen solo dentro de
+  ese Bo3, no para el torneo completo; cada nuevo Bo3 empieza limpio. Aclarado en el capítulo 8 reescrito, en 7.2,
+  en 14.2 y en las tarjetas «Mejor de tres» y «Heraldo Pro» de «El formato».
+- `sw.js` sube a `2026-12-23-004`; `data/herald_doc.js?v=20261223c` en `index.html`.
+
+## v24d · Manual de reglas del Heraldo y multijugador como experimento (23/12/2026)
+
+- Nuevo capítulo **«Manual de reglas del Heraldo»** en `data/herald_doc.js` (ES/EN/FR): el reglamento del jugador
+  para 1 contra 1 (colección, qué cartas entran, mazo, heraldo, preparación, cómo se juega y dudas frecuentes).
+- **Identidad de color aclarada:** manda el color de la carta, no su tipo. Se permiten los artefactos y otras cartas
+  de color (un artefacto blanco entra en el paquete blanco; uno negro, en el negro). Se prohíben las cartas
+  incoloras (artefactos incoloros, Vacío/Devoid y tierras incoloras salvo las básicas) y las multicolores.
+  Corregido en «Empieza aquí», glosario, secciones 4.3 y 4.6 del documento, y en `index.html`,
+  `js/herald_cards.js` y `js/herald_play_hub.js`.
+- **Multijugador aparte:** capítulo «Anexo · Multijugador (experimento, no oficial)», separado del manual, y
+  sección 14.11 marcada como experimento no aprobado oficialmente. Las menciones de 25 vidas en 4.6 remiten al anexo.
+- `sw.js` sube a `2026-12-23-003`; `?v=` de `data/herald_doc.js`, `js/herald_cards.js` y `js/herald_play_hub.js`
+  actualizados en `index.html`.
+- **Inconsistencias corregidas tras revisar las reglas:** el ejemplo de Foundations ya no dice que las 2 tierras de
+  mando «son parte de la mano inicial» (no cuentan como cartas en la mano), y la tarjeta «Multijugador (3-4)» de
+  «El formato» lleva ahora «experimento, no oficial» en ES/EN/FR.
+- **Sección propia en la web:** «Manual de reglas» (`#reglas`, botón de navegación justo después de «El formato»),
+  pintada por `js/herald_manual.js` (nuevo, ES/EN/FR) desde `window.__HERALD_DOC`: manual 1 contra 1, índice de
+  apartados y anexo de multijugador separado y marcado como experimento no oficial. Enlaza con «Documento» y
+  «El formato». Añadido a `PRECACHE` de `sw.js`.
+
+## v24c · Frases 2025–2026 revisadas con la caché (22/12/2026)
+
+- Se revisaron las frases de FRA, SOS, EOE, SPM, TMT, MSH y TRK contra el texto real de sus cartas en
+  `effectcraft/cache`. Correcciones: FRA no va de exilio, va de Jace, prepared y Empower Jace; SOS usa prepared,
+  Repartee, Infusion, Opus e Increment; EOE usa Spacecraft con Station, Warp y Void; SPM usa Web-slinging, Mayhem y
+  Connive; TMT usa Sneak, Alliance y Disappear; MSH usa Power-up y Teamwork (no «team-up»); TRK usa Station, Beam me
+  up, Strange new worlds y Face a dilemma. Se quitaron las afirmaciones sin respaldo (artefactos de telaraña,
+  artefactos de entrenamiento, «muchas cartas incoloras»).
+- Datos usados: keywords por set del campo `keywords` de la caché y porcentaje de cartas de dos colores (FRA 26 %,
+  SOS 32 %, EOE 10 %, SPM 26 %, TMT 23 %, MSH 23 %, TRK 18 %).
+- **Prueba en partida real (banco de mazos, motor completo).** 2 partidas por carta, 9 copias en un mazo de 20. Expel
+  no se llegó a lanzar. Cosmic Hunger, Square Up, On the Job y Flunk se lanzaron, pero el rival no tenía criatura a la
+  que apuntar en ese momento, así que no se vio el efecto. On the Job creó una pista (visible en el registro) y aun así
+  escribió «se resuelve sin efecto». Hallazgo: la IA lanza hechizos con objetivo cuando no hay objetivo legal.
+- `sw.js` sube a `2026-12-22-028`.
+
+## v24b · Frase propia por set y lote 3 de reglas (22/12/2026)
+
+- **Estudio de sets:** las 54 expansiones tienen ahora una frase propia (54 textos distintos) sobre su mecánica y su
+  contenido. Sigue sin ranking, sin nota de fuerza y sin la lista de solo comunes e infrecuentes.
+- **Lote 3 de reglas (20 cartas).** En `applySpell`: Officious Interrogation, On the Job, Out Cold, Slice from the
+  Shadows, Faerie Fencing, Flunk, Terror Tide, Calamitous Cave-In, Frantic Firebolt, Triumphant Chomp, Square Up,
+  Lash of Malice, Mordenkainen's Polymorph, Mercurial Transformation, Relic's Roar, Pollen-Shield Hare, Disturbed
+  Slumber, Betrayal at the Vault, Cosmic Hunger y Expel. 5 pruebas nuevas.
+- **Medida:** `node tests/rules.mjs` 591 en verde. Auditoría central 3250/3615 (89,9 %). `forge_gap` 0 huecos.
+  `x_probe` 149/149. Con capas: 339 cartas sin acción central, 138 resueltas y **201 rotas** (antes 223).
+  `sw.js` sube a `2026-12-22-027`.
+
+## v24a · Sin fuerza de sets, estudio descriptivo y lote 2 de reglas (22/12/2026)
+
+- **Fuera la fuerza medida de la web.** Se borran `js/set_ratings.js` y `data/herald_strength.js`, se quitan sus dos
+  etiquetas `script` de `index.html` y sus entradas de `sw.js`. La tabla de Sets ya no tiene columna «Fuerza» (estrellas
+  y % de victorias), no ordena por ella y no deja notas de simulación. Cada fila mantiene total, colores, Heraldo,
+  dificultad y los tres precios.
+- **Estudio de sets, sin ranking.** `data/herald_study.js` pasa a una lista plana de 54 sets con año, coste y por qué
+  destaca. Fuera «Lista 1 / Lista 2», los tiers 16–25, 26–38 y 39–53 y la lista de solo comunes e infrecuentes.
+  `renderStudy` (en `js/cap_coll.js`) pinta una sola tabla ordenada por año.
+- **Lote 2 de reglas (25 cartas).** En `applySpell`: tutores que quedaban sin acción (Demonic Bargain, Final Parting,
+  Fork in the Road, Harvest Season, Emergent Ultimatum, Beseech the Mirror, Slimefoot's Survey, Nissa's Pilgrimage,
+  Verdant Mastery, Verdant Crescendo, Ruin in Their Wake, Beanstalk Giant, Nissa's Triumph, Oko's Hospitality,
+  Dovin's Dismissal, Nissa's Encouragement, Mastermind's Acquisition, Coveted Prize, Dig Up) y seis de coste
+  adicional (Nahiri's Sacrifice, Draconic Intervention, Channeled Force, Charge of the Forever-Beast, Ruthless
+  Disposal, Vincent's Limit Break).
+- **Medida con capas, más fina.** `tools/layers_probe.py` usa un tablero falso nuevo (atacante, bloqueador, token,
+  aura, planeswalker, tierras giradas, maná y pila), `endTurn` y `endGame` dejan rastro y `checkDeaths` retira lo que
+  muere. Cada carta se prueba en tres tableros y vale si cambia algo en cualquiera. Antes: 267 sin efecto; con el
+  tablero nuevo: 248; después del lote 2: **223**. Resueltas por capas: 141.
+- **Medidas.** `node tests/rules.mjs` 586 en verde (3 pruebas nuevas). Auditoría central 3225/3615 (89,2 %).
+  `forge_gap` 0 huecos. `x_probe` 149/149. Comprobado en el navegador: la tabla de Sets no muestra «Fuerza», el
+  estudio tiene 54 filas y no hay errores de página. `sw.js` sube a `2026-12-22-026`.
+
 Todo lo nuevo vive en archivos propios, enlazados al final de `index.html`; se puede desactivar quitando su línea.
+
+## v23i · Linter de curación y curación quirúrgica de rna, neo y m21 (22/12/2026)
+
+- **Linter de curación** (`tools/war/pool_lint.py`): marca las cartas del simulador cuyo texto depende de una
+  subregla, tipo o ciclo ausente en el formato. Ejemplos: Gates Ablaze y Archway Angel (necesitan Gates; el formato
+  solo usa tierras básicas), Fade into Antiquity, Expose to Daylight, Deface y Return to Nature (solo responden a
+  artefactos/encantamientos, no a criaturas), Light the Way, Kitsune Ace, Anchor to Reality (necesitan Vehículos) y
+  Light-Paws, Unforgiving One, Ambitious Assault (necesitan Auras). Salida en `data/war/pool_lint.json`.
+- `build_collections.py` y `convert_worlds.py` integran el linter: la carta queda con `role: dead` y `dead: motivo`,
+  y `pack_stats` ya no la cuenta como `removal` (interacción). `tools/war/apply_lint.py` aplica las anotaciones a
+  `data/war/collections.json` y recalcula la sinergia de parejas con la misma fórmula.
+- **Prueba de curación quirúrgica**: 3 cartas por color en rna, neo y m21 (45 cambios; ver tabla en el informe).
+  Aplicada en `data/war/collections.json`, `collections_js.json` y `worlds.json` (sin commit).
+- **Lote de validación** (50 torneos, seeds 336–385, grupos sorteados, 2 workers): 0 errores, 0 timeouts, 0
+  fallidas; paridad 336 OK (`49a7227a…`). El lote con linter solo y el lote con linter+curación muestran que la
+  reordenación de parejas por el linter (al dejar de contar removal muerto) mueve mucho la tabla; la curación suma
+  rna +18,6 pts de series sobre el lote con linter solo (+10,1 sobre el original), neo +2,0 (+12,3 sobre el original)
+  y m21 −0,4 (−9,4 sobre el original; su G1 sube +7,0 pero su G2–G3 cae por las parejas tras veto).
+
+## v23h · Reglas que no se aplicaban en el banco y el simulador (22/12/2026)
+
+- **Sagas y planeswalkers sin pintar el tablero.** `js/saga_pw.js` solo avanzaba desde `renderBoard`; el banco
+  (`js/battle_test.js`) y el simulador lo apagan, así que las sagas no ganaban contadores de relato ni resolvían
+  capítulos y se quedaban como encantamientos vacíos. Ahora la capa expone `window.SAGA_PW` (`seed`, `tick`, …) y el
+  arnés llama a `seed()` al empezar el turno y tras lanzar hechizos, y a `tick()` al llegar a la fase principal. La web
+  sigue usando `renderBoard`; las dos llamadas son idempotentes.
+- **La IA usa ninjutsu.** `js/rules_ninjutsu.js` solo lo ofrecía al jugador (botón «忍»). Nueva `aiAttack(P, chosen)`:
+  en el combate, la IA rival o el piloto automático cambia su peor atacante por un ninja de la mano si el ninja mejora
+  al que vuelve y puede pagar el coste. Se llama desde `ai_upgrade.js` (turno de ataque) y desde `simCombat` del arnés.
+  Aproximaciones: se hace antes de declarar bloqueadores (igual que el botón), no cambia por un ninja igual o peor, y
+  no se cambia un ninja dos veces en el mismo combate.
+- **Channel, resurgir y reconfigurar para los dos asientos.** `aiChannel`, `aiUnearth` y `aiReconfigure` exigían
+  `P === G.ai` y `G.turn === 'ai'`. En el banco y el simulador el asiento «you» con piloto automático nunca los usaba.
+  Ahora se activan para la IA rival y para el piloto automático (`G.auto && P === G.you`), en su propio turno; sin
+  piloto el asiento humano no recibe acciones de la IA.
+- `ai_upgrade.js` llama a esas capas para cualquier asiento (cada capa decide); `index.html` y `sw.js` suben de versión.
+- Pruebas: `node tests/rules.mjs` → 583 (5 nuevas: ninjutsu de la IA, no cambiarse por un ninja peor, no jugar por el
+  humano sin piloto, channel con piloto, channel sin piloto). No se tocó el motor de reglas base ni las cartas.
 
 ## v23g · La IA ataca con criterio y juega más rápido (21/12/2026)
 
@@ -937,10 +1127,94 @@ WB 52,8 %, WR 45,8 %, UG 44,4 %, RG 62,5 %, WU 29,2 %, UR 20,8 %. Las cifras
 antiguas de DOM son casi el espejo exacto (WG 44 ↔ 55,6; UB 49 ↔ 55,6; BG 23 ↔
 72,2). El azul no domina: en DOM es el color más flojo de la simulación.
 
-Los resultados ya guardados en el navegador (`heraldo:battle:v2`) siguen
-invertidos: hay que borrarlos con el botón del panel y volver a probar.
+Los resultados viejos (`heraldo:battle:v2`) estaban invertidos y no se podían
+corregir uno a uno, así que **se borran solos al cargar** (21/12/2026): el
+registro pasa a `heraldo:battle:v3` y `loadStore` vacía la clave `v2` antes de
+leer. Los resultados guardados con el código arreglado usan `v3` y no se tocan.
 
 - `index.html`: `battle_test.js?v=20261212e`. `sw.js` sube a `2026-12-12-80`.
+
+## X de verdad en hechizos (21/12/2026)
+
+La X pagada no llegaba a la carta. `castResolved` copiaba la carta con `Object.assign`
+sin la X y `castX` solo cambiaba la X del texto, así que toda capa o rama que lee
+`card.x` recibía `undefined` y usaba 1. Ahora `castX` deja `card.x = x` y
+`castResolved` pasa `x` a `applySpell`.
+
+Dos ramas del analizador central probaban el **nombre** de la carta contra el
+texto de la carta («genesis wave», «displacement wave»), así que nunca entraban.
+Ahora miran `card.name`.
+
+Las listas de objetivos con X ya funcionan: «Destroy X target artifacts» o
+«Destroy 3 target artifacts» borran esa cantidad (`destM` admite `N target` y
+`twice x target`, y el tope sale de la cláusula o de `card.x`).
+
+Además, dos cartas sueltas del bucle:
+
+- **Thunder Salvo** (OTJ): cuenta los hechizos lanzados en el turno. Nuevo contador
+  `P.spellsCast` con marca de turno (`P.spellsStamp`), que sube en las dos vías de
+  lanzamiento; la carta usa «otros hechizos» (el suyo no cuenta).
+- **Analyze the Pollen** (MKM): busca una tierra básica (o una criatura o tierra
+  si no hay) y la pone en la mano. El coste «collect evidence» no se cobra: el
+  motor no guarda la evidencia.
+
+Medido con `node tools/x_probe.mjs` (applySpell central, X = 3): 120 de 149
+hechizos con `{X}` hacen algo, 0 acciones esperadas sin ejecutar. Antes: 116.
+Quedan 29 sin acción central: buscar en la biblioteca por valor de maná X, crear
+copias con X, las «March of …» (coste adicional de exiliar cartas), repartir X
+contadores y exiliar las X primeras cartas. `node tests/rules.mjs` en 574 en
+verde (3 pruebas nuevas). `sw.js` a `2026-12-21-021`. El bucle deja 1 carta
+compleja en `PENDIENTES-AUTO.md`: Break Out (MKM).
+
+## Bucle de correcciones (21/12/2026)
+
+Plan en `PLAN-CORRECCIONES.md`. Se fue en vueltas: cada carta del lote, su
+prueba y la medida otra vez.
+
+- **Fase A (cola de complejas):** Break Out, Doppelgang, Eliminate the
+  Impossible, Expose the Culprit, Hustle y Analyze the Pollen.
+- **Fase B (hechizos con X):** cerrada. `node tools/x_probe.mjs` da 149/149
+  con acción, 0 acciones esperadas sin ejecutar. Antes de la vuelta: 116/149.
+- **Familias nuevas en el analizador central:**
+  - exiliar un permanente objetivo por tipo, lado y estado (con límite «up to N»
+    y «any number of»), sin tocar los textos que devuelven la carta;
+  - daño igual al número de tierras, criaturas o instantáneos y conjuros del
+    cementerio;
+  - buscar en la biblioteca y poner en la mano, por tipo y por básicas;
+  - mirar las N de arriba y poner una o dos en la mano (el resto al fondo o al
+    cementerio, según el texto);
+  - exiliar las X de arriba, copias con X, ganar el control de X criaturas,
+    repartir X contadores, buscar por valor de maná X.
+- **Medida:** auditoría central de 83.9 % a 87.9 % (3176/3615). Siguen 439
+  cartas sin acción central; las capas resuelven muchas.
+- `node tests/rules.mjs` en 578 en verde. `forge_gap` 0 huecos.
+  `sw.js` a `2026-12-21-022`.
+
+### Medida con capas (`tools/layers_probe.py`, 21/12/2026)
+
+La auditoría de textos solo mira el `applySpell` central. La nueva medida abre
+la página en el navegador con las 46 capas `rules_*.js` cargadas y llama al
+`applySpell` real sobre un tablero falso. Compara vida, zonas, tamaño, daño,
+palabras clave y propiedades de cada permanente antes y después.
+
+Dos controles: un texto inventado no cambia nada y Lightning Bolt cambia algo.
+Los dos pasan.
+
+De las 412 cartas sin acción central: 130 las resuelven las capas y 282 no
+tienen efecto conocido. El 282 es un tope: el tablero falso no cubre todos los
+casos y alguna función está anulada (Time Stop sale como rota y no lo está).
+
+### Lote 1 de correcciones (21/12/2026)
+
+Familias «look at the top» y «choose one»: 21 cartas. Entra un motor general de
+«mira las N de arriba y pon hasta M de entre ellas» (a la mano o al campo, con
+filtro de tipo y valor de maná), el sacrificio y el exilio forzados al rival,
+la copia de un objetivo, robar el control de las criaturas de fuerza 4 o más y
+«-X/-X y ganas X vidas».
+
+Después del lote: auditoría central 88.5 % (3200/3615), 389 cartas sin acción
+central, 122 resueltas por capas y **267 sin efecto**. `node tests/rules.mjs` en
+578 en verde. `sw.js` a `2026-12-21-023`.
 
 ## Tablero a pantalla completa (13/12/2026)
 

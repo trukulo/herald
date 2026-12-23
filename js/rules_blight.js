@@ -308,7 +308,12 @@
   applySpell = function (P, card, srcName, quiet) {
     if (!P || !card) return aplBase.apply(this, arguments);
     let oracle = '';
-    try { oracle = enText(card); } catch (e) { oracle = ''; }
+    /* El texto que se va a aplicar es card.oracle: los disparos pasan la frase
+       recortada con el texto completo todavía en card.en. Si aquí se lee enText(card)
+       (card.en primero), el disparo de muerte de Boggart Mischief volvía a ejecutar su
+       «blight 1; create two Goblin tokens» y cada Goblin muerto disparaba otra vez el
+       bucle (miles de fichas). Solo se usa enText si la carta no trae oracle. */
+    try { oracle = String(card.oracle || '') || enText(card); } catch (e) { oracle = ''; }
     if (!/\bblights?\b/i.test(oracle)) return aplBase.apply(this, arguments);
     let next;
     try { next = handleText(P, oracle); } catch (e) { next = oracle; }

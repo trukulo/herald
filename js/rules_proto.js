@@ -355,7 +355,9 @@
      4 · LA IA TAMBIÉN LO USA
      ============================================================ */
   function aiReconfigure(P) {
-    if (!P || !G || G.over || P !== G.ai || G.turn !== 'ai') return 0;
+    if (!P || !G || G.over) return 0;
+    if (P !== G.ai && !(G.auto && P === G.you)) return 0;
+    if (G.turn !== (P === G.you ? 'you' : 'ai')) return 0;
     let n = 0;
     ((P.bf) || []).slice().forEach(perm => {
       if (!isReconf(perm) || isAttached(perm)) return;
@@ -375,7 +377,7 @@
   if (typeof aiCast === 'function') {
     const castBase = aiCast;
     aiCast = async function (P, max) {
-      try { if (P && P === G.ai) aiReconfigure(P); } catch (e) {}
+      try { if (P && (P === G.ai || (G.auto && P === G.you))) aiReconfigure(P); } catch (e) {}
       return castBase.apply(this, arguments);
     };
   }

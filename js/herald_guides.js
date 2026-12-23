@@ -24,6 +24,10 @@
   var TXT = {
     es: {
       'nav.guides': 'Guías',
+      'guides.deepEyebrow': 'Análisis Profundo · Deep Research',
+      'guides.deepT': 'Documento profundo para revisión experta',
+      'guides.deepP': 'El documento maestro completo, actualizado: incluye el capítulo 23 «¿Es Heraldo uno de los mejores sistemas para aprender Magic?» y los anexos A4 (catálogo de sets 2015–2026) y A5 (coste frente a Pauper), además de las preguntas abiertas para revisar el formato. En español, inglés y francés.',
+      'guides.deepNote': 'Novedad (23/12/2026): el capítulo 23 y los anexos A4 y A5 ya están en los tres PDF, en español, inglés y francés.',
       'guides.eyebrow': 'Guías de set',
       'guides.title': 'Guías',
       'guides.desc': 'Guías en PDF de los sets analizados, con la valoración carta a carta. Los sets con vídeo tienen también su guía en YouTube.',
@@ -39,6 +43,10 @@
     },
     en: {
       'nav.guides': 'Guides',
+      'guides.deepEyebrow': 'Deep Research · Deep Analysis',
+      'guides.deepT': 'In-depth document for expert review',
+      'guides.deepP': 'The complete master document, updated: it includes chapter 23 "Is Herald one of the best systems for learning Magic?" and annexes A4 (2015–2026 set catalogue) and A5 (cost versus Pauper), plus the open questions to review the format. In Spanish, English and French.',
+      'guides.deepNote': 'New (23/12/2026): chapter 23 and annexes A4 and A5 are now in all three PDFs, in Spanish, English and French.',
       'guides.eyebrow': 'Set guides',
       'guides.title': 'Guides',
       'guides.desc': 'PDF guides for every analysed set, with card-by-card ratings. Sets with a video also have their guide on YouTube.',
@@ -54,6 +62,10 @@
     },
     fr: {
       'nav.guides': 'Guides',
+      'guides.deepEyebrow': 'Analyse approfondie · Deep Research',
+      'guides.deepT': 'Document profond pour relecture par des experts',
+      'guides.deepP': 'Le document maître complet, mis à jour : il inclut le chapitre 23 « Héraut est-il l’un des meilleurs systèmes pour apprendre Magic ? » et les annexes A4 (catalogue des sets 2015–2026) et A5 (coût face à Pauper), ainsi que les questions ouvertes pour relire le format. En espagnol, anglais et français.',
+      'guides.deepNote': 'Nouveauté (23/12/2026) : le chapitre 23 et les annexes A4 et A5 figurent maintenant dans les trois PDF, en espagnol, en anglais et en français.',
       'guides.eyebrow': 'Guides de set',
       'guides.title': 'Guides',
       'guides.desc': 'Guides PDF des sets analysés, avec la note carte par carte. Les sets en vidéo ont aussi leur guide sur YouTube.',
@@ -70,7 +82,10 @@
   };
 
   function lang() {
-    try { return String(document.documentElement.lang || 'es').toLowerCase().slice(0, 2); } catch (e) { return 'es'; }
+    try {
+      if (typeof LANG === 'string' && LANG) return String(LANG).toLowerCase().slice(0, 2);
+      return String(document.documentElement.lang || 'es').toLowerCase().slice(0, 2);
+    } catch (e) { return 'es'; }
   }
   function T(k) {
     var L = lang();
@@ -161,11 +176,14 @@
       if (e.key === 'Escape') closeViewer();
     });
     try { if (typeof applyI18n === 'function') applyI18n(); } catch (e) {}
+    try { var ov = document.getElementById('guideView'); if (ov) ov.setAttribute('aria-label', T('guides.title')); } catch (e) {}
   }
 
-  window.addEventListener('langchange', function () {
+  document.addEventListener('langchange', function () {
+    try { if (typeof LANG === 'string' && LANG) document.documentElement.lang = LANG; } catch (e) {}
     render();
     try { if (typeof applyI18n === 'function') applyI18n(); } catch (e) {}
+    try { var ov = document.getElementById('guideView'); if (ov) ov.setAttribute('aria-label', T('guides.title')); } catch (e) {}
   });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install);

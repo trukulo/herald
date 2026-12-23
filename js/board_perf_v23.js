@@ -111,7 +111,7 @@
   new MutationObserver(onBody).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   setInterval(function () { if (wasPlaying) watch(false); }, 15000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && wasPlaying) setTimeout(function () { watch(true); }, 1500); });
-  window.addEventListener('langchange', function () {
+  document.addEventListener('langchange', function () {
     LG = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
     if (['es', 'en', 'fr'].indexOf(LG) < 0) LG = 'es';
     paintBtn();

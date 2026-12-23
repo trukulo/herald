@@ -627,6 +627,10 @@
        sin fin (Lorehold Command en el banco de partidas). */
     let oracle = String(card.oracle || card.en || card.oracle_en || '');
     if (!oracle) return aplBase.apply(this, arguments);
+    /* Cartas con rama propia en el motor base: se saltan todos los manejadores
+       para que el oráculo llegue íntegro a applySpell base. */
+    const _guarded = /family reunion|tear asunder|secrets of the key/i.test(String((card && card.name) || srcName || ''));
+    if (_guarded) return aplBase.apply(this, arguments);
     let changed=false;
     /* selector de UN objetivo, con la misma regla para jugador, IA y capas */
     function askTargetNow(P, oracle, card, srcName) {
@@ -911,7 +915,7 @@
       const om = cost.match(/remove (a|an|one|two|three|four|five|\d+) oil counters?/i);
       const oilCost = om ? (OILW[low(om[1])] || (+om[1] || 0)) : 0;
       if (!/\{|pay \d+ life/i.test(cost) && !oilCost) return;
-      if (/add \{/i.test(eff)) return;                       /* fuentes de maná: las usa el motor */
+      if (/\badd \{/i.test(eff)) return;                       /* fuentes de maná: las usa el motor */
       if (!/draw|gain \d+ life|lose \d+ life|damage|destroy|exile|tap |untap|gets [+-]|gains? (?:indestructible|flying|trample|deathtouch|vigilance|lifelink|hexproof|first strike|double strike|menace|reach|haste)|gain lifelink|gains lifelink|counter|token|mill|scry|surveil|discard|put .*onto the battlefield|return .*hand|return .*from your graveyard|adapt \d|monstrosity/i.test(eff)) return;
       const syms = cost.match(/\{[^}]+\}/g) || [];
       const energy = syms.filter(x => /^\{E\}$/i.test(x)).length;
@@ -1479,6 +1483,7 @@
      con tempBoostP/T (clearTemp los devuelve al cambiar de turno) y el texto se
      recorta para que el motor no lo aplique por segunda vez. */
   function singlePump(P, oracle, srcName) {
+    if (/choose one/i.test(String(oracle || ''))) return oracle;
     const o = low(oracle);
     const m = o.match(/(?:up to one |another )?target creature(?: you control)? gets? \+(\d+)\/\+(\d+) until end of turn/);
     if (!m) return oracle;
@@ -1504,6 +1509,7 @@
      el pump en equipo se perdía: el hechizo se resolvía sin tocar a nadie. tempBoost lo
      devuelve al cambiar de turno (clearTemp del tablero) cuando el bono es simétrico. */
   function teamPump(P, oracle, srcName) {
+    if (/choose one/i.test(String(oracle || ''))) return oracle;
     const o = low(oracle);
     /* «Creature tokens you control get +2/+2»: entre «creatures» y «you
        control» puede ir una palabra que filtre (Intangible Virtue y similares) */

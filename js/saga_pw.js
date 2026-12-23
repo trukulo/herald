@@ -504,6 +504,10 @@
   window.__sagaChapters = sagaChapters;
   window.__sagaMax = sagaMax;
   window.__pwAbs = pwAbs;
+  /* las reglas no pueden depender de renderBoard: el banco y el simulador lo apagan.
+     El arnés (js/battle_test.js) llama a seed() y tick() en cada turno; en la web
+     siguen avanzando solas desde renderBoard. Las dos llamadas son idempotentes. */
+  window.SAGA_PW = { version: 'saga-pw 1', seed, tick, sagaFire, sagaChapters, sagaMax, pwAbs, pickLoy, canLoy, useLoy };
 
   /* ---------- la firma de la carta incluye el relato, para que el contador se repinte ---------- */
   if (typeof permSig === 'function') {

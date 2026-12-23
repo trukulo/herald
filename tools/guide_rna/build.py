@@ -379,12 +379,13 @@ td.n, th.n {{ text-align: right; }}
 <div class="chap"><span class="num">01</span><h2>How to use this guide</h2><span class="sub">Read this page first</span></div>
 <div class="box tight" style="margin-bottom:4mm">
 <h4 style="margin-top:0">Herald in one minute</h4>
-<p>One collection is one premier set. You build five packs of 20 cards from it, one per colour. Each pack is
-single-colour, has no duplicates except basic lands, and holds no colourless cards and no nonbasic lands.
-The recommended shape is <b>8 creatures + 4 spells + 8 basic lands</b>, but any legal 20 is a pack.</p>
-<p>For a game you take two packs of different colours, shuffle them into 40 cards and pick one creature as your
-<b>herald</b>. It starts in the command zone and each recast from there costs {mana('{2}')} more. One basic land of each
-colour starts face up in the command zone; you shuffle the other 37, draw 5 and start at 20 life.</p>
+<p>One collection is one premier set. You build five packs of 20 cards, one per colour: single-colour, no duplicates
+except basic lands (any basic land counts, any printing), no colourless cards, no nonbasic lands. Secret Lairs (SLD)
+is the only banned set. The recommended shape is <b>8 creatures + 4 spells + 8 basic lands</b>; any legal 20 is a pack.</p>
+<p>For a game take two packs of different colours (40 cards) and pick one creature as your <b>herald</b> (not a
+planeswalker); each cast from the command zone after the first costs {mana('{2}')} more. One basic land of each colour
+starts face up there; shuffle the other 37, draw 5, start at 20 life. Roll a die; the starting player does not draw on
+their first turn. <b>Mulligan of 5 from the first:</b> bottom 1 card at the first mulligan, 2 at the second, 3 at the third...</p>
 </div>
 
 <h3>What this guide gives you</h3>
@@ -464,7 +465,8 @@ Its card advantage comes from adapt, spectacle and afterlife.</p>
 <h4 style="margin-top:0">What is legal in a pack</h4>
 <p>{len(legal)} of the {total} cards fit a Herald pack: single colour, not a land. The other {len(illegal)} are out:
 {len(lands)} lands, {len(multi)} multicolour and {len(colorless)} colourless. Basic lands are the only colourless
-cards, and they are counted in the 8 lands of each pack.</p>
+cards, and they are counted in the 8 lands of each pack. Any basic land counts, from any printing: also
+Snow-Covered basics and Wastes.</p>
 <p>There is no rarity limit. A pack may hold every mythic of its colour, but a 20-card pack with four mythics has no
 room for a curve.</p>
 </div>
@@ -596,6 +598,54 @@ Read the score as a starting point and the note as the reason.</p>
 its score and a box to tick. Use it to check a collection before you build, or to see at a glance what a colour is
 missing. The letter is the colour of the pack the card belongs to.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm">{check_cols}</div>
+'''))
+
+    html.append(page('''
+<div class="chap"><span class="num">10</span><h2>Quick reference</h2><span class="sub">Pro, first format and what changed</span></div>
+
+<div class="box tight" style="margin-bottom:4mm">
+<h4 style="margin-top:0">Herald Pro in one minute (best of three)</h4>
+<p>First to two wins. Game 1 has no veto. In games 2 and 3 each player secretly vetoes one of the five colours;
+<b>the veto affects only the opponent</b>, and a player cannot veto the same colour twice in the same Bo3. A colour pair
+already played in that Bo3 cannot be repeated. Between games you may change packs and herald, but not your 100 cards.
+The loser of the previous game chooses who starts the next one. Vetoes and played pairs reset at the start of every new
+Bo3: they belong to one Bo3, not to the tournament.</p>
+</div>
+
+<div class="box tight" style="margin-bottom:4mm">
+<h4 style="margin-top:0">Why Herald is a good first format</h4>
+<p>Herald is a closed ecosystem: one set, five packs and only three decisions (the set, the 20 slots of each colour, and
+two packs plus a herald for each game). The restriction is the lesson: each pack is a theme, the colour pair combines
+two plans and the herald is a real card of those 40. In a casual group everyone can build a deck, nobody wins by copying
+a list and the skill gap is smaller: depth comes from the collection and from adaptation, not from the number of cards.</p>
+</div>
+
+<h3>Ravnica Allegiance (RNA) in numbers</h3>
+<table>
+<thead><tr><th>Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Collection</td><td>100 cards: five packs of 20, one per colour, all from Ravnica Allegiance</td></tr>
+<tr><td>Recommended pack</td><td>8 creatures + 4 spells + 8 basic lands</td></tr>
+<tr><td>Deck for a game</td><td>Two packs, 40 cards: 1 creature herald and 2 command lands set aside</td></tr>
+<tr><td>Colour pairs</td><td>10 (WU, WB, WR, WG, UB, UR, UG, BR, BG, RG)</td></tr>
+<tr><td>Starting life</td><td>20; the starting player does not draw on their first turn</td></tr>
+<tr><td>Estimated cost in 2026</td><td>~18 € – 35 € for about 60 playable single-colour cards of this set (Cardmarket)</td></tr>
+<tr><td>Basic lands</td><td>Any card that is a basic land counts, from any printing (also Snow-Covered basics and Wastes)</td></tr>
+<tr><td>Banned</td><td>Secret Lairs (SLD) as a collection, set only</td></tr>
+<tr><td>Full rules</td><td>Rules manual in the web (ES/EN/FR) and the one-page sheet guides/Herald-Manual-Reglas-ES.pdf</td></tr>
+</tbody>
+</table>
+
+<h3>What changed on 23 December 2026</h3>
+<ul>
+<li><b>Mulligan of 5 from the first:</b> bottom 1 card at the first mulligan, 2 at the second, 3 at the third...</li>
+<li><b>Basic lands:</b> any card that is a basic land counts (also Snow-Covered basics and Wastes); the old limit of
+"no additional effects" is gone.</li>
+<li><b>Secret Lairs:</b> the ban is on the set as a collection; there are no banned card names.</li>
+<li><b>Vetoes:</b> the veto affects only the opponent, and nobody can veto the same colour twice in the same Bo3.</li>
+<li><b>Herald:</b> must be a creature; the campaign final boss is the only scripted exception.</li>
+<li><b>Multiplayer (experiment):</b> if all players are at 0 or less life at the same time, it is a group draw.</li>
+</ul>
 '''))
 
     html.append("</body></html>")

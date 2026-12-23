@@ -372,6 +372,24 @@ def upload(args):
         page.locator('#title-textarea').first.wait_for(state="visible", timeout=120000)
         print("Editor de detalles abierto.", flush=True)
 
+        # Limite diario de subidas: aviso en el dialogo. No se puede seguir.
+        time.sleep(1.5)
+        try:
+            notice = page.locator("ytcp-uploads-dialog").first.inner_text(timeout=4000)
+        except Exception:
+            try:
+                notice = page.locator("body").inner_text(timeout=4000)
+            except Exception:
+                notice = ""
+        if re.search(r"L[ií]mite diario de subida|daily upload limit|"
+                     r"upload limit reached|l[ií]mite de subida diario", notice, re.I):
+            print("LIMITE_DIARIO: YouTube ha alcanzado el limite diario de subidas.", flush=True)
+            try:
+                ctx.close()
+            except Exception:
+                pass
+            return 75
+
         # 3. Details
         page.locator('#title-textarea #textbox').first.fill(title[:100])
         if description:
@@ -510,8 +528,8 @@ def edit(args):
         description = args.description
     else:
         description = meta.get("description", "")
-    if not title and not description and not args.schedule:
-        sys.exit("Nada que cambiar: da --meta, --title, --description o --schedule")
+    if not title and not description and not args.schedule and not getattr(args, "thumbnail", None):
+        sys.exit("Nada que cambiar: da --meta, --title, --description, --thumbnail o --schedule")
 
     with sync_playwright() as pw:
         ctx = open_context(pw, headless=args.headless)
@@ -543,6 +561,15 @@ def edit(args):
             page.keyboard.press("Tab")
             time.sleep(0.8)
             print("Descripcion puesta (%d caracteres)" % len(description[:5000]), flush=True)
+        if getattr(args, "thumbnail", None):
+            tp = os.path.abspath(args.thumbnail)
+            if not os.path.isfile(tp):
+                ctx.close()
+                sys.exit("No existe la miniatura: " + tp)
+            fi = page.locator('input#file-loader').first
+            fi.set_input_files(tp)
+            time.sleep(4)
+            print("Miniatura puesta:", os.path.basename(tp), flush=True)
         if args.schedule:
             page.locator("text=Visibilidad").first.click(timeout=10000)
             time.sleep(2)
@@ -680,6 +707,7 @@ def main():
     ed.add_argument("--title")
     ed.add_argument("--description")
     ed.add_argument("--description-file")
+    ed.add_argument("--thumbnail", help="Imagen JPG/PNG para la miniatura del video")
     ed.add_argument("--schedule", help="Fecha y hora local del canal: YYYY-MM-DD HH:MM")
     ed.add_argument("--headless", action="store_true", help="Sin ventana de Chrome")
     rd = sub.add_parser("resume", help="Completar y programar un borrador ya subido")
