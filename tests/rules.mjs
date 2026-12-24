@@ -7546,5 +7546,171 @@ test('complejas: Aquatic Alchemist pone hechizo en cima', () => {
   eq(env.GT.you.gy.length, 1, 'gy shrinks');
 });
 
+/* ---------- new mechanics focused tests ---------- */
+
+function condEnvNew(Gstate) {
+  const G2 = Object.assign({ _attacked: false }, Gstate || {});
+  const { condOk } = load(['condOk'], { G: G2, pwOf: x => (x && x.pow) || 0 });
+  return { condOk, G: G2 };
+}
+test('Revolt: condOk true when permanent left battlefield', () => {
+  const env = condEnvNew({ _leftBattlefieldThisTurn: true });
+  eq(env.condOk({ bf: [] }, 'if a permanent you controlled left the battlefield this turn'), true, 'revolt true');
+});
+test('Revolt: condOk false otherwise', () => {
+  const env = condEnvNew({ _leftBattlefieldThisTurn: false });
+  eq(env.condOk({ bf: [] }, 'if a permanent you controlled left the battlefield this turn'), false, 'revolt false');
+});
+test('Coven: condOk true with 3 distinct powers', () => {
+  const env = condEnvNew({});
+  const bf = [{ card: { type: 'Creature' }, pow: 1 }, { card: { type: 'Creature' }, pow: 2 }, { card: { type: 'Creature' }, pow: 3 }];
+  eq(env.condOk({ bf }, 'if you control three or more creatures with different powers'), true, 'coven true');
+});
+test('Coven: condOk false with same powers', () => {
+  const env = condEnvNew({});
+  const bf = [{ card: { type: 'Creature' }, pow: 2 }, { card: { type: 'Creature' }, pow: 2 }, { card: { type: 'Creature' }, pow: 2 }];
+  eq(env.condOk({ bf }, 'if you control three or more creatures with different powers'), false, 'coven false');
+});
+test('Party: condOk true with a Wizard', () => {
+  const env = condEnvNew({});
+  const bf = [{ card: { type: 'Creature — Wizard' } }];
+  eq(env.condOk({ bf }, 'if you have a party'), true, 'party true');
+});
+test('Party: condOk false with no party types', () => {
+  const env = condEnvNew({});
+  const bf = [{ card: { type: 'Creature — Beast' } }];
+  eq(env.condOk({ bf }, 'if you have a party'), false, 'party false');
+});
+test('Vivid: condOk returns color count', () => {
+  const env = condEnvNew({});
+  const bf = [{ card: { type: 'Creature', ci: ['W','U'] } }, { card: { type: 'Creature', ci: ['R'] } }];
+  eq(env.condOk({ bf }, 'colors among permanents you control'), 3, 'vivid count');
+});
+test('Cohort: condOk true with a Cleric', () => {
+  const env = condEnvNew({});
+  const bf = [{ card: { type: 'Creature — Cleric' } }];
+  eq(env.condOk({ bf }, 'if you have a party'), true, 'cohort true');
+});
+test('Suspect: hasKw grants menace', () => {
+  const x = { card: { kw: [] }, _suspect: true };
+  const { hasKw } = load(['hasKw'], { grantedKw: () => false, staticKw: () => false });
+  eq(hasKw(x, 'menace'), true, 'suspect menace');
+});
+test('Suspect: non-suspect has no menace from suspect', () => {
+  const x = { card: { kw: [] }, _suspect: false };
+  const { hasKw } = load(['hasKw'], { grantedKw: () => false, staticKw: () => false });
+  eq(hasKw(x, 'menace'), false, 'no suspect menace');
+});
+const crimeSrc = fs.readFileSync(new URL('../js/rules_crime.js', import.meta.url), 'utf8');
+function loadCrime() {
+  const ctx = { window: {} };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, crimeSrc + '\nreturn window.RULES_CRIME;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const CRIME = loadCrime();
+test('Crime: detects targeting opponent', () => {
+  eq(CRIME.isCrimeText('Destroy target opponent creature'), true, 'crime opponent');
+});
+test('Crime: detects opponent controls', () => {
+  eq(CRIME.isCrimeText('Destroy a creature an opponent controls'), true, 'crime controls');
+});
+test('Crime: not a crime to target own', () => {
+  eq(CRIME.isCrimeText('Destroy target creature you control'), false, 'not crime');
+});
+const dilemmaSrc = fs.readFileSync(new URL('../js/rules_dilemma.js', import.meta.url), 'utf8');
+function loadDilemma() {
+  const ctx = { window: {} };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, dilemmaSrc + '\nreturn window.RULES_DILEMMA;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const DILEMMA = loadDilemma();
+test('Face a Dilemma: detects modal spell', () => {
+  eq(DILEMMA.isModal('Choose one — Draw a card; or destroy target creature.'), true, 'modal true');
+});
+test('Face a Dilemma: non-modal returns false', () => {
+  eq(DILEMMA.isModal('Draw a card.'), false, 'modal false');
+});
+const ringSrc = fs.readFileSync(new URL('../js/rules_ring.js', import.meta.url), 'utf8');
+test('The Ring tempts you: tempt increases ring level', () => {
+  const G2 = { you: { bf: [] }, ai: { bf: [] }, _ringLevel: 0 };
+  G2.you.bf = [{ card: { type: 'Creature', name: 'Bear', kw: [], oracle: '' }, pow: 2, tou: 2 }];
+  const ctx = { window: {}, G: G2, applySpell: () => {}, logLine: () => {}, cardName: c => (c && c.name) || '' };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, ringSrc + '\nreturn window.RULES_RING;');
+  const RING = fn(...keys.map(k => ctx[k]));
+  RING.tempt(G2.you);
+  eq(G2._ringLevel, 1, 'ring level');
+});
+const costSrc2 = fs.readFileSync(new URL('../js/rules_cost.js', import.meta.url), 'utf8');
+function loadCostNew() {
+  const ctx = { window: {}, G: { turnNo: 1 }, cardOfSafe: () => null, isCreature: x => /creature/i.test(String((x && (x.card && x.card.type)) || '')), pwOf: x => (x && x.pow) || 0 };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, costSrc2 + '\nreturn window.COSTRED;');
+  return fn(...keys.map(k => ctx[k]));
+}
+test('Waterbend: reduction counts untapped artifacts/creatures', () => {
+  const ctx = { window: {}, G: { turnNo: 1 }, cardOfSafe: () => null, isCreature: x => /creature/i.test(String((x && (x.card && x.card.type)) || '')), pwOf: x => (x && x.pow) || 0, costOf: () => ({ generic: 0 }), applySpell: () => {}, playFromHand: () => false, payMana: () => true, canPay: () => true, logLine: () => {}, t: k => k, renderBoard: () => {} };
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, costSrc2 + '\nreturn window.COSTRED;');
+  const COSTRED = fn(...keys.map(k => ctx[k]));
+  const P = { bf: [{ card: { type: 'Artifact' }, tapped: false }, { card: { type: 'Creature' }, tapped: false }, { card: { type: 'Creature' }, tapped: true }] };
+  eq(COSTRED.reductionFor(P, { oracle: 'waterbend {3}' }), 2, 'waterbend reduction');
+});
+
+const balanceSrc = fs.readFileSync(new URL('../js/rules_balance.js', import.meta.url), 'utf8');
+function loadBalance(extra) {
+  const ctx = Object.assign({
+    window: {}, G: { turnNo: 1, you: {}, ai: {} },
+    cardOfSafe: () => null, pwOf: x => (x && x.pow) || 0,
+    logLine: () => {}, t: k => k, renderBoard: () => {},
+  }, extra || {});
+  const keys = Object.keys(ctx);
+  const fn = new Function(...keys, balanceSrc + '\nreturn window.RULES_BALANCE;');
+  return fn(...keys.map(k => ctx[k]));
+}
+const BAL = loadBalance();
+test('Delirium: deliriumOk false with <4 types in gy', () => {
+  const P = { gy: [{ type: 'Creature' }, { type: 'Instant' }] };
+  const perm = { card: { oracle: "Delirium � This creature can't attack or block unless..." } };
+  eq(BAL.deliriumOk(perm, P), false, 'delirium blocked');
+});
+test('Delirium: deliriumOk true with >=4 types in gy', () => {
+  const P = { gy: [{ type: 'Creature' }, { type: 'Instant' }, { type: 'Sorcery' }, { type: 'Artifact' }] };
+  const perm = { card: { oracle: 'Delirium � ...' } };
+  eq(BAL.deliriumOk(perm, P), true, 'delirium allowed');
+});
+test('Delirium: non-delirium creature always ok', () => {
+  const P = { gy: [] };
+  const perm = { card: { oracle: 'Flying' } };
+  eq(BAL.deliriumOk(perm, P), true, 'non-delirium ok');
+});
+test('Additional cost: exile 6 requires 6 in gy', () => {
+  const card = { oracle: 'As an additional cost to cast this spell, exile six cards from your graveyard.' };
+  const ac = BAL.additionalCost(card);
+  eq(ac.kind, 'exile', 'kind');
+  eq(ac.n, 6, 'n');
+  const P1 = { gy: [1,2,3] };
+  eq(BAL.canPayAdditional(P1, ac), false, 'not enough');
+  const P2 = { gy: [1,2,3,4,5,6] };
+  eq(BAL.canPayAdditional(P2, ac), true, 'enough');
+});
+test('Additional cost: sacrifice requires creature', () => {
+  const card = { oracle: 'As an additional cost to cast this spell, sacrifice a creature.' };
+  const ac = BAL.additionalCost(card);
+  eq(ac.kind, 'sacrifice', 'kind');
+  const P1 = { bf: [] };
+  eq(BAL.canPayAdditional(P1, ac), false, 'no creature');
+  const P2 = { bf: [{ card: { type: 'Creature' } }] };
+  eq(BAL.canPayAdditional(P2, ac), true, 'has creature');
+});
+test('Impending: parses impending cost', () => {
+  const card = { oracle: 'Impending 4-{1}{U}{U} (...)' };
+  const imp = BAL.impendingCost(card);
+  eq(imp.n, 4, 'n');
+  eq(imp.cost, '{1}{U}{U}', 'cost');
+});
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

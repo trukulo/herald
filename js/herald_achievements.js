@@ -20,6 +20,10 @@
 
   var LG = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2);
   if (['es', 'en', 'fr'].indexOf(LG) < 0) LG = 'es';
+  function readLang() {
+    var l = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2);
+    LG = ['es', 'en', 'fr'].indexOf(l) >= 0 ? l : 'es';
+  }
 
   var TX = {
     es: {
@@ -276,12 +280,13 @@
 
   function q(id) { return document.getElementById(id); }
 
+  function inSide() { return !!(panel && panel.classList.contains('in-side')); }
   function ensureDom() {
     if (panel) return;
+    readLang();
     panel = document.createElement('div');
     panel.className = 'ha-panel';
     panel.id = 'haPanel';
-    panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', T('title'));
     panel.innerHTML =
       '<div class="ha-head"><span class="ha-title">🏅 ' + esc(T('title')) + '</span>' +
@@ -289,20 +294,28 @@
       '<div class="ha-body" id="haBody"></div>' +
       '<div class="ha-foot"><span class="ha-medals" id="haMedals"></span>' +
       '<button type="button" class="ha-toggle" id="haToggle"></button></div>';
-    document.body.appendChild(panel);
+    var host = q('jRetosHost');
+    if (host) {
+      /* panel lateral único: sin ventana flotante ni pestaña aparte */
+      panel.classList.add('in-side', 'is-open');
+      panel.setAttribute('role', 'region');
+      host.appendChild(panel);
+    } else {
+      panel.setAttribute('role', 'dialog');
+      document.body.appendChild(panel);
+      tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'ha-tab';
+      tab.id = 'haTab';
+      tab.innerHTML = '🏅<i id="haCount">0/3</i>';
+      tab.setAttribute('aria-label', T('open'));
+      tab.addEventListener('click', function () { open(true); });
+      document.body.appendChild(tab);
+      countEl = q('haCount');
+    }
     bodyEl = q('haBody');
     footEl = q('haMedals');
     panel.querySelector('.ha-close').addEventListener('click', function () { open(false); });
-
-    tab = document.createElement('button');
-    tab.type = 'button';
-    tab.className = 'ha-tab';
-    tab.id = 'haTab';
-    tab.innerHTML = '🏅<i id="haCount">0/3</i>';
-    tab.setAttribute('aria-label', T('open'));
-    tab.addEventListener('click', function () { open(true); });
-    document.body.appendChild(tab);
-    countEl = q('haCount');
 
     q('haToggle').addEventListener('click', function () {
       userOff = !userOff;
@@ -349,6 +362,7 @@
 
   function open(on) {
     ensureDom();
+    if (inSide()) { panel.classList.add('is-open'); render(); return; }
     panel.classList.toggle('is-open', !!on);
     if (on) {
       try { if (window.WAR && typeof window.WAR.hide === 'function') window.WAR.hide(); } catch (e) {}
@@ -418,7 +432,7 @@
     /* partida nueva sin startGame (recarga del guardado) */
     if (live && !game && !userOff) reset();
 
-    if (panel && panel.classList.contains('is-open') && !userOff) render();
+    if (panel && (inSide() || panel.classList.contains('is-open')) && !userOff) render();
 
     if (tab && game) {
       var n = 0;
@@ -426,6 +440,16 @@
       if (countEl) countEl.textContent = n + '/3';
     }
   }
+
+  document.addEventListener('langchange', function () {
+    readLang();
+    if (panel) {
+      panel.setAttribute('aria-label', T('title'));
+      var ti = panel.querySelector('.ha-title'); if (ti) ti.textContent = '🏅 ' + T('title');
+      var cl = panel.querySelector('.ha-close'); if (cl) cl.setAttribute('aria-label', T('close'));
+    }
+    render();
+  });
 
   function boot() {
     if (!document.body) { setTimeout(boot, 200); return; }

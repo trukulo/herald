@@ -5,8 +5,16 @@
 (function () {
   'use strict';
 
-  var VERSION = '20261219a';
+  var VERSION = '20261224b';
   var DATA_URL = 'data/war/worlds.json';
+  /* Optional broadcast file: war.html?data=data/war/worlds_swiss48_champs.json */
+  (function () {
+    var m = /[?&]data=([^&#]+)/.exec(location.search || '');
+    if (!m) return;
+    var v = '';
+    try { v = decodeURIComponent(m[1]); } catch (e) { return; }
+    if (/^data\/war\/[A-Za-z0-9_.-]+\.json$/.test(v) && v.indexOf('..') < 0) DATA_URL = v;
+  })();
   var BASE_MS = 2600;
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -127,7 +135,14 @@
   }
 
   function face(w, ring, size) {
-    if (w && w.portrait) return portrait(w.portrait, ring, size || 112);
+    if (w && w.portrait) {
+      /* If the portrait file is missing, fall back to the drawn avatar. */
+      var svg = avatar(w && w.avatar, ring).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+      var fb = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      return '<img class="ww-portrait" src="' + w.portrait + '" alt="player portrait" ' +
+        'width="' + (size || 112) + '" height="' + (size || 112) + '" style="border-color:' + ring + '" ' +
+        'data-fb="' + fb + '" onerror="this.onerror=null;this.src=this.getAttribute(\'data-fb\')">';
+    }
     return avatar(w && w.avatar, ring);
   }
 
@@ -249,17 +264,20 @@
   function buildTable() {
     var box = $('#wwTable');
     box.innerHTML = '';
-    ['A', 'B'].forEach(function (g) {
+    var gnums = [];
+    state.data.standings.forEach(function (s) { if (gnums.indexOf(s.group) === -1) gnums.push(s.group); });
+    gnums.sort();
+    gnums.forEach(function (g) {
       var head = el('li', 'ww-group');
-      head.innerHTML = '<span class="nm"><b>Group ' + g + '</b><span class="st">Wins first · fewest games lost breaks a tie</span></span>';
+      head.innerHTML = '<span class="nm"><b>Group ' + g + '</b><span class="st">Top 4 advance · points</span></span>';
       box.appendChild(head);
       state.data.standings.filter(function (s) { return s.group === g; }).forEach(function (s) {
         var li = el('li');
         li.dataset.code = s.code;
-        li.innerHTML = '<span class="pos">' + (s.rank || 0) + '</span>' +
+        li.innerHTML = '<span class="pos">' + s.points + '</span>' +
           '<span class="nm">' + s.player + '<span class="st">' + s.set +
-          ' · ' + (s.wins || 0) + ' wins · ' + (s.game_losses || 0) + ' games lost</span></span>' +
-          '<span class="pts">' + (s.wins || 0) + '</span>';
+          ' · ' + s.points + ' pts</span></span>' +
+          '<span class="pts">' + s.points + '</span>';
         box.appendChild(li);
       });
     });
@@ -269,31 +287,35 @@
     var box = $('#wwBracket');
     var rounds = state.data.rounds;
     var html = '';
-    var qfs = state.data.playoffs.quarters || [];
-    if (qfs.length) {
-      html += '<div class="row"><b>Quarter-finals</b>';
-      qfs.forEach(function (id) {
+    function stageRow(label, ids) {
+      if (!ids || !ids.length) return '';
+      var h = '<div class="row"><b>' + label + '</b>';
+      ids.forEach(function (id) {
         var m = state.data.matches.filter(function (x) { return x.id === id; })[0];
-        html += '<div>' + m.a.name + ' vs ' + m.b.name + '</div>';
+        if (m) h += '<div>' + m.a.name + ' vs ' + m.b.name + '</div>';
       });
-      html += '</div>';
+      h += '</div>';
+      return h;
     }
-    html += '<div class="row"><b>Semi-finals</b>';
-    state.data.playoffs.semis.forEach(function (id) {
-      var m = state.data.matches.filter(function (x) { return x.id === id; })[0];
-      html += '<div>' + m.a.name + ' vs ' + m.b.name + '</div>';
-    });
-    html += '</div>';
-    var f = state.data.matches.filter(function (x) { return x.id === state.data.playoffs.final; })[0];
-    html += '<div class="row"><b>Final</b><div>' + f.a.name + ' vs ' + f.b.name + '</div></div>';
+    html += stageRow('Round of 16', state.data.playoffs.r16);
+    html += stageRow('Quarter-finals', state.data.playoffs.qf);
+    html += stageRow('Semi-finals', state.data.playoffs.semis);
+    var fids = state.data.playoffs.final;
+    if (!Array.isArray(fids)) fids = fids == null ? [] : [fids];
+    var finals = fids.map(function (id) {
+      return state.data.matches.filter(function (x) { return x.id === id; })[0];
+    }).filter(Boolean);
+    html += '<div class="row"><b>Final</b>' + (finals.length ? finals.map(function (f) {
+      return '<div>' + f.a.name + ' vs ' + f.b.name + '</div>';
+    }).join('') : '<div>Final not played yet</div>') + '</div>';
     html += '<div class="row"><b>Champion</b><div>' + state.data.champion + '</div></div>';
-    html += '<div class="row"><b>Two groups of 6 · ' + rounds.length + ' round-robin rounds</b><div>' +
+    html += '<div class="row"><b>4 groups · round of 16</b><div>' +
       state.data.format + '</div></div>';
     box.innerHTML = html;
   }
 
   function label(m) {
-    var stage = m.round === 'QF' ? 'Quarter-final' : m.round === 'SF' ? 'Semi-final' : m.round === 'F' ? 'Final' :
+    var stage = m.round === 'R16' ? 'Round of 16' : m.round === 'QF' ? 'Quarter-final' : m.round === 'SF' ? 'Semi-final' : m.round === 'F' ? 'Final' :
       ('Round ' + m.round + (m.group ? ' · Group ' + m.group : ''));
     return stage + ' · ' + m.a.world.toUpperCase() + ' vs ' + m.b.world.toUpperCase();
   }
@@ -817,35 +839,208 @@
         if (other) rowOthers.appendChild(n);
         else rowCreatures.appendChild(n);
       });
-      fitLaneRows(box);
+      layoutField(box, side);
     });
     state.animAtk = null;
     state.animBlk = null;
   }
 
-  /* One single row per player: if the cards do not fit at full size, shrink
-     the whole row (and tighten gaps) instead of wrapping to a second row. */
-  function fitLaneRows(box) {
+  /* --------------------------------------------------- board layout
+     One row per lane, like board_big_v24: if the cards do not fit at full
+     size, they overlap (the last one stays whole); the row scales only as
+     a last resort. Card sizes come from the field height, not fixed px. */
+  var CARD_RATIO = 745 / 1040;
+
+  function fieldBoxSize(box) {
+    var cs = getComputedStyle(box);
+    return {
+      w: box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+      h: box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom)
+    };
+  }
+
+  function rowNatural(cards, cw, ch, gap) {
+    var total = 0;
+    for (var i = 0; i < cards.length; i++) {
+      total += cards[i].classList.contains('tapped') ? ch : cw;
+    }
+    return total + gap * Math.max(0, cards.length - 1);
+  }
+
+  function layoutRow(row, cards, avail, cw, ch, gap) {
+    if (!row) return 0;
+    var n = cards.length;
+    row.classList.remove('stacked');
+    row.style.transform = '';
+    if (!n) {
+      row.style.width = '0px';
+      row.style.height = '0px';
+      return 0;
+    }
+    var widths = [], i;
+    for (i = 0; i < n; i++) widths.push(cards[i].classList.contains('tapped') ? ch : cw);
+    var natural = rowNatural(cards, cw, ch, gap);
+    var f = 1, useGap = gap, used = natural;
+    if (natural > avail && n > 1 && avail > 0) {
+      var sumPrev = 0;
+      for (i = 0; i < n - 1; i++) sumPrev += widths[i];
+      f = (avail - widths[n - 1]) / sumPrev;
+      useGap = 0;
+      if (f < 0.24) f = 0.24;
+      used = widths[n - 1] + sumPrev * f;
+      row.classList.add('stacked');
+    }
+    var x = 0;
+    for (i = 0; i < n; i++) {
+      var c = cards[i];
+      var isTapped = widths[i] === ch && ch !== cw;
+      c.style.position = 'absolute';
+      c.style.top = '0px';
+      c.style.left = Math.round(x + (isTapped ? (ch - cw) / 2 : 0)) + 'px';
+      c.style.width = cw + 'px';
+      c.style.height = ch + 'px';
+      c.style.margin = '0';
+      c.style.zIndex = String(i + 1);
+      if (i < n - 1) x += widths[i] * f + useGap;
+    }
+    row.style.width = Math.round(used) + 'px';
+    row.style.height = Math.round(ch) + 'px';
+    if (used > avail && avail > 0) {
+      row.style.transform = 'scale(' + (avail / used).toFixed(4) + ')';
+    }
+    return used;
+  }
+
+  function layoutField(box, side) {
     if (!box) return;
-    var rows = box.querySelectorAll('.ww-lane-row');
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
-      var lane = row.parentNode;
-      if (!lane) continue;
-      row.style.transform = '';
-      row.classList.remove('scaled');
-      lane.classList.remove('tight');
-      var avail = lane.clientWidth;
-      var natural = row.scrollWidth;
-      if (!avail || !natural) continue;
-      if (natural > avail) {
-        var scale = avail / natural;
-        if (scale < 0.32) scale = 0.32;
-        row.style.transform = 'scale(' + scale.toFixed(4) + ')';
-        row.classList.add('scaled');
-        if (scale < 0.82) lane.classList.add('tight');
+    var inner = fieldBoxSize(box);
+    var W = inner.w, H = inner.h;
+    if (W < 20 || H < 20) return;
+    var cw = Math.floor(Math.min(H * CARD_RATIO, 240));
+    if (cw < 60) cw = Math.max(40, Math.floor(H * CARD_RATIO));
+    var ch = Math.floor(cw / CARD_RATIO);
+    box.style.setProperty('--cw', cw + 'px');
+    box.style.setProperty('--ch', ch + 'px');
+    var lanes = box.querySelector('.ww-lanes');
+    if (!lanes) return;
+    var laneLands = lanes.querySelector('.ww-lane-lands');
+    var laneCreatures = lanes.querySelector('.ww-lane-creatures');
+    var laneOthers = lanes.querySelector('.ww-lane-others');
+    var rowLands = laneLands && laneLands.querySelector('.ww-lane-row');
+    var rowCreatures = laneCreatures && laneCreatures.querySelector('.ww-lane-row');
+    var rowOthers = laneOthers && laneOthers.querySelector('.ww-lane-row');
+    var gap = 8;
+
+    /* Basic lands: a vertical stack per colour. Spent lands are rotated
+       and stay at the back of their stack. */
+    var stacks = rowLands ? [].slice.call(rowLands.children) : [];
+    var lw = Math.round(cw * 0.78), lh = Math.round(lw / CARD_RATIO);
+    function stackWidth(st, w, h) {
+      return st.querySelector('.ww-land.tapped') ? h + 4 : w;
+    }
+    if (stacks.length) {
+      var budget = Math.max(40, W * 0.42 - gap * (stacks.length - 1));
+      var total = 0, i;
+      for (i = 0; i < stacks.length; i++) total += stackWidth(stacks[i], lw, lh);
+      if (total > budget) {
+        lw = Math.max(40, Math.floor(lw * budget / total));
+        lh = Math.round(lw / CARD_RATIO);
+        total = 0;
+        for (i = 0; i < stacks.length; i++) total += stackWidth(stacks[i], lw, lh);
+        if (total > budget) {
+          lw = Math.max(34, Math.floor(lw * budget / total));
+          lh = Math.round(lw / CARD_RATIO);
+        }
+      }
+      box.style.setProperty('--lw', lw + 'px');
+      box.style.setProperty('--lh', lh + 'px');
+      stacks.forEach(function (st) {
+        var tiles = [].slice.call(st.children), n = tiles.length;
+        var anyTap = !!st.querySelector('.ww-land.tapped');
+        var sw = anyTap ? lh + 4 : lw;
+        var step = n > 1 ? Math.max(0, Math.min(lh * 0.22, (H - lh) / (n - 1))) : 0;
+        st.style.width = sw + 'px';
+        st.style.height = Math.round(lh + step * (n - 1)) + 'px';
+        for (var j = 0; j < n; j++) {
+          var tile = tiles[j];
+          tile.style.left = Math.round((sw - lw) / 2) + 'px';
+          tile.style.top = Math.round(j * step) + 'px';
+          tile.style.width = lw + 'px';
+          tile.style.height = lh + 'px';
+          tile.style.zIndex = String(j + 1);
+        }
+      });
+    }
+    var landW = 0;
+    for (var s = 0; s < stacks.length; s++) landW += parseFloat(stacks[s].style.width) || 0;
+    if (stacks.length > 1) landW += gap * (stacks.length - 1);
+
+    var otherCards = rowOthers ? [].slice.call(rowOthers.children) : [];
+    var creatureCards = rowCreatures ? [].slice.call(rowCreatures.children) : [];
+    if (laneLands) laneLands.style.display = stacks.length ? '' : 'none';
+    if (laneOthers) laneOthers.style.display = otherCards.length ? '' : 'none';
+    if (laneCreatures) laneCreatures.style.display = creatureCards.length ? '' : 'none';
+
+    /* Other permanents: at most 26% of the width; they overlap if needed. */
+    var availO = 0;
+    if (otherCards.length) {
+      availO = Math.min(rowNatural(otherCards, cw, ch, gap), W * 0.26);
+      if (laneOthers) laneOthers.style.width = Math.ceil(availO) + 'px';
+    }
+    var othersW = layoutRow(rowOthers, otherCards, availO, cw, ch, gap);
+    if (othersW > availO) othersW = availO;
+
+    /* Creatures take every pixel left by the lands and other permanents. */
+    var availC = W;
+    if (landW > 0) availC -= landW + gap;
+    if (othersW > 0) availC -= othersW + gap;
+    if (availC < 1) availC = 1;
+    layoutRow(rowCreatures, creatureCards, availC, cw, ch, gap);
+  }
+
+  /* Hands: overlapping fan that always fits the free width of the seat.
+     The hand count is a separate, fixed plaque (it never scrolls away). */
+  function layoutHand(side) {
+    var box = $('#wwHand' + side.toUpperCase());
+    if (!box) return;
+    var sideBox = box.parentNode;
+    var hw = Math.round(Math.max(50, Math.min(window.innerHeight * 0.076, 82)));
+    sideBox.style.setProperty('--hw', hw + 'px');
+    var cards = box.children, n = cards.length;
+    var avail = box.clientWidth;
+    box.scrollLeft = 0;
+    if (!avail) return;
+    var cw = hw, step = 0;
+    if (n > 1) {
+      step = Math.min(cw * 0.72, (avail - cw) / (n - 1));
+      if (step < 9) {
+        cw = Math.max(30, Math.floor(avail - 9 * (n - 1)));
+        sideBox.style.setProperty('--hw', cw + 'px');
+        step = Math.min(cw * 0.72, Math.max(5, (avail - cw) / (n - 1)));
       }
     }
+    for (var i = 0; i < n; i++) {
+      cards[i].style.marginLeft = (i ? (step - cw) : 0) + 'px';
+      cards[i].style.zIndex = String(i + 1);
+    }
+  }
+
+  function layoutBoard() {
+    if (!state.sides) return;
+    ['a', 'b'].forEach(function (side) {
+      layoutField($('#wwField' + side.toUpperCase()), side);
+      layoutHand(side);
+    });
+  }
+
+  var layoutQueued = false;
+  function queueLayout() {
+    if (layoutQueued) return;
+    layoutQueued = true;
+    requestAnimationFrame(function () {
+      layoutQueued = false;
+      layoutBoard();
+    });
   }
 
   function handNode(c) {
@@ -877,12 +1072,13 @@
       var s = state.sides[side];
       var n = s ? s.hand.length : 0;
       if (count) count.textContent = String(n);
-      if (!s) return;
+      if (!s) { layoutHand(side); return; }
       s.hand.forEach(function (c) {
         var node = handNode(c);
         if (!state.seenHand[side][c.uid]) { state.seenHand[side][c.uid] = true; node.classList.add('enter'); }
         box.appendChild(node);
       });
+      layoutHand(side);
     });
   }
 
@@ -1078,6 +1274,14 @@
       explainCard(cardInfo(ev.card, ev), ev, line, side);
       firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
     } else if (ev.k === 'bounce' && ev.card) {
+      if (ev.foe) {
+        var bo = state.sides[side === 'a' ? 'b' : 'a'];
+        takeFromHand(side, ev.card);
+        s.gy += 1;
+        for (var fi = 0; bo && fi < bo.field.length; fi++) {
+          if (bo.field[fi].name === ev.target) { bo.field.splice(fi, 1); bo.hand.unshift(cardInfo(ev.target, { img: ev.timg })); break; }
+        }
+      } else {
       var bOnField = s.field.some(function (x) { return x.name === ev.card; });
       if (!bOnField) {
         takeFromHand(side, ev.card);
@@ -1093,6 +1297,7 @@
           state.tapped[side][ev.target] -= 1;
         }
         if (ev.cmd) restoreCommandHerald(side);
+      }
       }
       explainCard(cardInfo(ev.card, ev), ev, line, side);
       firstPlayZoom(cardInfo(ev.card, ev), ev, line, side);
@@ -1129,6 +1334,7 @@
       }
     } else if (ev.k === 'counter') {
       if (ev.card) takeFromHand(side, ev.card);
+      if (ev.target) takeFromHand(side === 'a' ? 'b' : 'a', ev.target);
       s.gy += 1;
       if (s.command.length) s.graveyard = s.graveyard.concat(s.command.splice(0));
       s.command.push(cardInfo(ev.card, ev));
@@ -1519,6 +1725,14 @@
         (p.creatures || []).concat(p.spells || []).forEach(function (card) { state.cardMap[card.name] = card; });
       });
     });
+    /* Extra card records saved in the broadcast file (cards outside collections.json). */
+    var extra = state.data && state.data.card_data;
+    if (extra) {
+      Object.keys(extra).forEach(function (name) {
+        var card = extra[name];
+        if (card && typeof card === 'object') state.cardMap[name] = card;
+      });
+    }
   }
 
   function boot() {
@@ -1550,6 +1764,43 @@
     var rulesClose = $('#wwRulesClose');
     if (rulesClose) rulesClose.addEventListener('click', function () { $('#wwRules').hidden = true; });
     document.addEventListener('pointerdown', dragStart);
+
+    /* Broadcast controls (the bar hides itself while the match plays). */
+    var playBtn = $('#wwPlay');
+    if (playBtn) playBtn.addEventListener('click', function () {
+      if (state.playing) stop(); else play();
+    });
+    var matchSel = $('#wwMatch');
+    if (matchSel) matchSel.addEventListener('change', function () {
+      loadMatch(Number(matchSel.value) || 0);
+      play();
+    });
+    var speedSel = $('#wwSpeed');
+    if (speedSel) {
+      speedSel.value = String(state.speed);
+      speedSel.addEventListener('change', function () {
+        state.speed = Number(speedSel.value) || 1.5;
+      });
+    }
+    var volInp = $('#wwVol');
+    if (volInp) {
+      volInp.value = String(state.volume);
+      volInp.addEventListener('input', function () {
+        state.volume = Number(volInp.value);
+        if (audio.master) audio.master.gain.value = state.volume;
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.code !== 'Space') return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag)) return;
+      e.preventDefault();
+      if (state.playing) stop(); else play();
+    });
+    var stageEl = $('.ww-stage');
+    if (window.ResizeObserver && stageEl) new ResizeObserver(queueLayout).observe(stageEl);
+    window.addEventListener('resize', queueLayout);
+
     fetch('data/war/rules_audit.json').then(function (r) { return r.json(); })
       .then(function (a) { state.audit = a; })
       .catch(function () { state.audit = null; });
@@ -1570,7 +1821,7 @@
     for (var i = 0; i < b.length; i++) b[i].classList.remove('show');
   }
 
-  window.WAR = { version: VERSION, state: state, play: play, stop: stop, load: loadMatch, show: showLineAt };
+  window.WAR = { version: VERSION, state: state, play: play, stop: stop, load: loadMatch, show: showLineAt, layout: layoutBoard };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);

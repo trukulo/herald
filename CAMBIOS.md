@@ -1,5 +1,43 @@
 # Heraldo · cambios de esta versión
 
+## 2026-12-24 · Swiss-48 con los campeones del torneo de 4096 (guion y cartas para vídeo)
+
+- **4096 equipos (ya generado, seed 41):** `data/war/worlds_4096.json` (4096 equipos, 4095 eliminatorias) y `campeones.json` (48 mejores equipos, uno por set). Los mazos se reconstruyen completos desde `effectcraft/cache/<code>.json`: 2.878 cartas, 0 sin registro, potencias idénticas al 4096. Guardados en `data/war/decks_campeones_4096.json`.
+- **Swiss-48 de campeones:** nuevo `tools/war/sim_swiss48_champs.py`; mismo formato que el swiss48 oficial (superior 48→24→12→6→3, recuperación 45→1, Final Four; 92 partidas Bo3). Semilla 2026: 92 partidas, 229 games, 16.927 líneas de guion. Campeón: **Ikoria: Lair of Behemoths #1812**; subcampeón: Streets of New Capenna #2464; semifinalistas: Throne of Eldraine #3608 y The Lost Caverns of Ixalan #4018.
+- **Emisión (`data/war/worlds_swiss48_champs.json`, 13,6 MB):** formato de `worlds.json`: 48 `worlds` con mazos completos, 92 `matches` con `script`, `games`, `log` y vetos, `cards` (2.888 nombres → imagen), `card_data` (2.839 fichas completas), `final_four`, `standings`, `rounds`, `playoffs`. Resumen en `TORNEO-swiss48-champs.md`.
+- **Vídeos:** `js/war.js` acepta `war.html?data=data/war/worlds_swiss48_champs.json` y mezcla `card_data` en el mapa de cartas; `effectcraft/war/board_capture.py` acepta `--worlds=` y pasa el `?data=`. Probado en headless: el archivo nuevo carga 48 mundos y 92 partidas, y reproduce el guion de la final (match 92).
+
+## 2026-12-24 · Tablero del torneo (War of the Worlds) para vídeo
+
+- **Contador de mano grande:** la mano de cada jugador lleva una placa fija con el número de cartas (`#wwHandCountA/B`, 38 px) que no se desplaza ni se recorta. Las cartas de la mano se solapan en abanico para caber siempre en el asiento, sin barra de desplazamiento (`js/war.js` → `layoutHand`).
+- **Colocación y tamaño como el tablero normal:** el ancho de las cartas del campo sale del alto del campo (proporción 745/1040, `layoutField`), tierras con pila vertical por color, carriles sin topes del 30 %/22 % y solapamiento antes de encoger; `ResizeObserver` recoloca al cambiar de tamaño.
+- **Plantilla y rejilla (`war.html`, `css/war.css`):** rejilla con áreas (standings + mundos en la columna izquierda, mesa al centro, panel derecho) que ya no deja un hijo fuera de sitio; barra superior con Play/Pausa, selector de partida, velocidad, volumen y comprobación de reglas, oculta durante la emisión; panel de reglas flotante.
+- **Arranque:** `buildBracket` acepta `playoffs.final` como lista (`[87]`), que antes dejaba la página sin datos; retratos ausentes (`effectcraft/avatars/*.png`) caen al avatar dibujado.
+- `js/war.js` y `css/war.css` pasan a `?v=20261224a`.
+
+## 2026-12-24 · Interfaz ordenada, velocidad de la IA y preparación en 3 pasos
+
+- **Velocidad de la IA:** selector x1 (ahora), x2, x4 y x8 dentro de ⚙, junto al piloto. Se guarda en `herald_ai_speed`; `js/ai_upgrade.js` añade los modos y acelera también las pausas mínimas.
+- **Mesa (⚙ y panel):** dentro de ⚙ quedan sonido, animaciones, efectos, modo compacto, piloto, velocidad de la IA, reiniciar y conceder. Fuera quedan fases, vidas, deshacer y el botón principal. El turno de la IA y los retos pasan al panel lateral plegable; sin ventanas flotantes ni pestaña de retos. Textos ES/EN/FR y `#jAuto` traducido desde el arranque.
+- **Menú de 4 apartados:** Jugar · Mazos (sobres, sets, generador) · Aprender (formato, manual, guías, por qué, documento) · Imprimir. El logo vuelve al inicio; el idioma queda en un rincón. `js/herald_ui_v25.js` + `css/herald_ui_v25.css`.
+- **Portada:** botón grande «Jugar», «Continuar partida» si hay partida guardada y los últimos mazos (con Jugar/Ver).
+- **Preparación en 3 pasos:** mazo, heraldo y rival + dificultad. Las opciones de colores manuales quedan en «Opciones avanzadas»; se recuerda la última elección.
+- **Un solo idioma:** se oculta el selector de idioma de cartas y las cartas siguen al idioma de la interfaz. Barra de deshacer y retos traducidos y repintados al cambiar de idioma.
+- `sw.js` sube a `2026-12-24-014` y precachea la capa nueva. La sección «Tus últimos mazos» se muestra en la portada y el selector de idioma de cartas queda oculto también en móvil.
+
+## 2026-12-24 · Core Set 2020 en el simulador e importación de sets
+
+- «Importar JSON» de la biblioteca reconoce un set de sobres y lo guarda en Colecciones (antes: «no es una biblioteca válida»).
+- Disparos «whenever a/an X enters» ya no saltan al entrar la propia carta si no es X (Bishop of Wings, Dread Presence).
+- Un permanente con «choose one» en un disparo posterior ya no elige modo al lanzarse.
+- Cavalier of Gales devuelve 2 cartas (se eligen solas, también para el jugador).
+- Ajani, Inspiring Leader −3: la vida es del rival.
+- Corregidos Yarok's Wavecrasher, Cavalier of Thorns, Cavalier of Flame y Chandra's Flame Wave.
+- `data/war/collections_js.json` regenerado para los 46 sets (`tools/war/rebuild_collections_js.py`).
+- Comprobación nueva: `python tools/m20_check.py`.
+- Mesa: botón ⚙ (piloto, reiniciar, conceder, efectos) y panel lateral plegable (`js/mesa_orden.js`).
+- Sin regenerar: `data/war/worlds.json` (el torneo publicado).
+
 ## v24m · Web: documento profundo actualizado y paradoja de las cartas únicas (23/12/2026)
 
 - **Web, bloque «Análisis Profundo»:** textos nuevos en ES/EN/FR que anuncian el capítulo 23 y los anexos A4 y A5 en los tres PDF; nota «Novedad (23/12/2026)».

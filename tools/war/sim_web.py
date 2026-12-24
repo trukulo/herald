@@ -123,7 +123,7 @@ MATCHUP = os.path.join(ROOT, "data", "war", "pair_matchups.json")
 COLOUR_RATE = {"W": 0.497, "U": 0.397, "B": 0.510, "R": 0.545, "G": 0.498}
 
 
-def payload_from_coll(coll, worlds, shuffle_groups=False, smart=False):
+def payload_from_coll(coll, worlds, shuffle_groups=False, smart=False, no_veto=False, balanced=False):
     """Payload from a collections dict (so a season can mutate its packs)."""
     by_code = {s["code"]: s for s in coll["sets"]}
     wmap = {w["code"]: w for w in worlds["worlds"]}
@@ -151,13 +151,18 @@ def payload_from_coll(coll, worlds, shuffle_groups=False, smart=False):
             out["matchup"] = json.load(open(MATCHUP, encoding="utf-8"))
         except Exception:
             out["matchup"] = {}
+    if no_veto:
+        out["noVeto"] = True
+    if balanced:
+        out["balanced"] = True
+        out["noVeto"] = True
     return out
 
 
-def build_payload(shuffle_groups=False, smart=False):
+def build_payload(shuffle_groups=False, smart=False, no_veto=False, balanced=False):
     coll = json.load(open(COLL, encoding="utf-8"))
     worlds = json.load(open(WORLDS, encoding="utf-8"))
-    return payload_from_coll(coll, worlds, shuffle_groups, smart)
+    return payload_from_coll(coll, worlds, shuffle_groups, smart, no_veto, balanced)
 
 
 def build_cards():
@@ -284,8 +289,8 @@ async def play_one(seed, url, payload, js, cards):
     return res, wall
 
 
-def run_one_process(seed, url, out_path, shuffle_groups=False, smart=False):
-    payload = build_payload(shuffle_groups, smart)
+def run_one_process(seed, url, out_path, shuffle_groups=False, smart=False, no_veto=False, balanced=False):
+    payload = build_payload(shuffle_groups, smart, no_veto, balanced)
     cards = build_cards()
     js = open(JS, encoding="utf-8").read()
     res, wall = asyncio.run(play_one(seed, url, payload, js, cards))
@@ -294,7 +299,7 @@ def run_one_process(seed, url, out_path, shuffle_groups=False, smart=False):
     return entry
 
 
-def run_batch(seeds, workers, url, tmpdir, shuffle_groups=False, smart=False):
+def run_batch(seeds, workers, url, tmpdir, shuffle_groups=False, smart=False, no_veto=False, balanced=False):
     """Run one subprocess per tournament; up to `workers` at the same time."""
     results = {}
 
@@ -305,6 +310,10 @@ def run_batch(seeds, workers, url, tmpdir, shuffle_groups=False, smart=False):
             cmd.append("--shuffle-groups")
         if smart:
             cmd.append("--smart")
+        if no_veto:
+            cmd.append("--no-veto")
+        if balanced:
+            cmd.append("--balanced")
         r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
         if r.returncode != 0 or not os.path.exists(out):
             raise RuntimeError("seed %d failed (rc %d): %s" % (
@@ -348,10 +357,12 @@ def main():
     ap.add_argument("--url", default="")
     ap.add_argument("--shuffle-groups", action="store_true", help="draw the two groups of six at random per seed")
     ap.add_argument("--smart", action="store_true", help="veto and pair choice that respond to the opponent (matchup table)")
+    ap.add_argument("--no-veto", action="store_true", help="disable vetoes (test mode): always pick the best legal pair")
+    ap.add_argument("--balanced", action="store_true", help="balanced pair selection: greedy color-balanced pair choice (test mode)")
     a = ap.parse_args()
 
     if a.one:
-        run_one_process(a.one, a.url, a.out, a.shuffle_groups, a.smart)
+        run_one_process(a.one, a.url, a.out, a.shuffle_groups, a.smart, a.no_veto, a.balanced)
         return
 
     httpd, url = start_server()
@@ -359,8 +370,8 @@ def main():
     try:
         if a.parity:
             s = a.parity
-            r1 = run_batch([s], 1, url, tmpdir, a.shuffle_groups, a.smart)[s]
-            both = run_batch([s, s + 1], 2, url, tmpdir, a.shuffle_groups, a.smart)
+            r1 = run_batch([s], 1, url, tmpdir, a.shuffle_groups, a.smart, a.no_veto, a.balanced)[s]
+            both = run_batch([s, s + 1], 2, url, tmpdir, a.shuffle_groups, a.smart, a.no_veto, a.balanced)
             r2 = both[s]
             h1, h2 = r1["hash"], r2["hash"]
             ok = h1 == h2
@@ -373,7 +384,7 @@ def main():
 
         seeds = [int(x) for x in a.seeds.split(",") if x.strip()] if a.seeds else list(range(a.start, a.start + a.count))
         t0 = time.time()
-        entries = run_batch(seeds, a.workers, url, tmpdir, a.shuffle_groups, a.smart)
+        entries = run_batch(seeds, a.workers, url, tmpdir, a.shuffle_groups, a.smart, a.no_veto, a.balanced)
         total_ms = int((time.time() - t0) * 1000)
         summary = write_summary(entries, a.workers, total_ms, a.out)
         print("seeds %d, workers %d, tournaments %d, games %d, total %.2f s (%.0f ms/tournament avg)" % (

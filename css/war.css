@@ -992,3 +992,140 @@ h1, h2 { font-family: Georgia, "Palatino Linotype", "Times New Roman", serif; }
 .ww-table-area { grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .ww-field { width: 100%; min-width: 0; }
 .ww-lanes { width: 100%; min-width: 0; max-width: 100%; }
+
+/* =====================================================================
+   Layout 2026-12-24: variable-driven board sizing (board_big_v24 style).
+   - Hand count is a big plaque; hand cards overlap in a fan, never scroll.
+   - Field cards take their width from the field height (ratio 745/1040).
+   - Lanes are budgeted in px by js/war.js (layoutField), no 30%/22% caps.
+   - Attack/block badges have reserved padding, so nothing clips.
+   ===================================================================== */
+.ww-top {
+  position: fixed; left: 0; right: 0; top: 0; z-index: 70;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 14px 34px; border-bottom: 1px solid var(--gold-frame);
+  background: linear-gradient(180deg, rgba(34, 21, 12, .97), rgba(14, 9, 6, .97));
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55);
+}
+.ww-top .ww-brand h1 { font-size: 28px; line-height: 1.05; margin: 2px 0 0; color: var(--parchment); }
+.ww-top .ww-kicker { font-size: 10px; letter-spacing: .28em; text-transform: uppercase; color: var(--gold-bright); }
+.ww-top .ww-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ww-top .ww-btn { padding: 7px 14px; font-size: 13px; }
+.ww-top .ww-speed, .ww-top .ww-vol { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; }
+.ww-top .ww-select { padding: 5px 8px; font-size: 12px; max-width: 260px; }
+body.playing .ww-top { display: none !important; }
+body:not(.playing) .ww-grid { padding-top: 104px; }
+
+/* Grid areas: standings + worlds share column 1; the stage fills both rows. */
+.ww-grid {
+  grid-template-columns: 230px minmax(0, 1fr) 340px;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "side stage right" "feed stage right";
+}
+.ww-side { grid-area: side; }
+.ww-feed { grid-area: feed; }
+.ww-stage { grid-area: stage; }
+.ww-right { grid-area: right; }
+@media (min-width: 1600px) {
+  .ww-grid { grid-template-columns: 300px minmax(0, 1fr) 340px; }
+}
+body.playing .ww-grid {
+  grid-template-columns: minmax(0, 1fr) 340px;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "stage right";
+}
+.ww-rules {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(920px, 92vw); max-height: 84vh; overflow: auto; z-index: 90;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .7);
+}
+
+/* Seats: compact so the two battlefields get the height. */
+.ww-seat { gap: 12px; padding: 4px 12px; }
+.ww-fighter { gap: 10px; padding: 4px 8px; }
+.ww-ava svg, .ww-ava .ww-portrait { width: 84px; height: 84px; }
+.ww-world .ww-ava svg, .ww-world .ww-ava .ww-portrait { width: 40px; height: 40px; }
+.ww-name b { font-size: 17px; }
+.ww-life { font-size: 30px; padding: 4px 14px; }
+
+/* Big hand counter plaque. */
+.ww-hand-side { gap: 10px; }
+.ww-hand-count {
+  flex: 0 0 auto; width: calc(var(--hw, 76px) * .96); height: calc(var(--hw, 76px) * .96);
+  display: grid; place-items: center; align-content: center; gap: 1px;
+  border-radius: 50%; line-height: 1;
+  background: radial-gradient(circle at 35% 28%, #3a2414, #190e07 74%);
+  border: 2px solid var(--gold-bright);
+  box-shadow: inset 0 0 0 2px rgba(232, 197, 116, .18), 0 6px 14px rgba(0, 0, 0, .55);
+}
+.ww-hand-count b {
+  font-family: Georgia, "Palatino Linotype", serif; font-weight: 700;
+  font-size: calc(var(--hw, 76px) * .46); color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+.ww-hand-count span {
+  font-size: calc(var(--hw, 76px) * .105); letter-spacing: .14em;
+  text-transform: uppercase; color: #d8c8a2; white-space: nowrap;
+}
+.ww-seat[data-side="b"] .ww-hand-count { border-color: #8fd0ff; }
+.ww-seat[data-side="b"] .ww-hand-count b { color: #d6efff; }
+
+/* Hands: overlap fan like board_big_v24, no scrollbars, no clipping. */
+.ww-hand {
+  overflow: visible; gap: 0; align-items: flex-end;
+  padding: 2px 4px 2px 2px; min-height: 0; height: auto;
+}
+.ww-hcard, .ww-hcard.land {
+  width: var(--hw, 76px); height: auto; aspect-ratio: 745 / 1040;
+  flex: 0 0 auto; margin: 0; border-radius: 6px; overflow: hidden;
+  border: 1px solid rgba(232, 197, 116, .45); background: #120d09;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, .6);
+}
+.ww-hcard img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ww-hand::-webkit-scrollbar { display: none; }
+
+/* Battlefields: the field box gives the card size. */
+.ww-field { padding: 4px 8px !important; overflow: visible; }
+#wwFieldB { padding: 28px 8px 4px !important; }
+#wwFieldA { padding: 4px 8px 28px !important; }
+.ww-lanes { display: flex; gap: 8px; align-items: stretch; width: 100%; height: 100%; min-width: 0; }
+.ww-lane {
+  display: flex; align-items: flex-end; flex: 0 0 auto; min-width: 0;
+  height: 100%; flex-wrap: nowrap !important; max-width: none; justify-content: flex-start;
+}
+#wwFieldB .ww-lane { align-items: flex-start; }
+#wwFieldA .ww-lane { align-items: flex-end; }
+.ww-lane-creatures { flex: 1 1 0; min-width: 0; justify-content: center; }
+.ww-lane-lands, .ww-lane-others { flex: 0 0 auto; }
+.ww-lane-others { justify-content: flex-end; }
+.ww-lane-row {
+  position: relative; display: block; flex: 0 0 auto; gap: 0;
+  transition: transform .18s ease;
+}
+.ww-lane-creatures .ww-lane-row { transform-origin: center bottom; }
+.ww-lane-others .ww-lane-row { transform-origin: right bottom; }
+.ww-lane-row > .ww-card { position: absolute; top: 0; margin: 0 !important; }
+.ww-lane-lands .ww-lane-row { display: flex; align-items: flex-end; gap: 8px; }
+.ww-lane-row.stacked .ww-tags, .ww-lane-row.scaled .ww-tags { display: none; }
+
+.ww-card {
+  width: var(--cw, 214px); height: var(--ch, 299px); aspect-ratio: 745 / 1040;
+  flex: 0 0 auto; border-radius: 8px; overflow: hidden;
+}
+.ww-card img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.ww-card.atk, .ww-card.blk, .ww-card.att-arrow, .ww-card.blk-arrow { overflow: visible; }
+.ww-card-fallback { width: 100%; height: 100%; min-height: 0; }
+.ww-pt { font-size: calc(var(--cw, 214px) * .056); right: 4px; bottom: 4px; }
+.ww-counter, .ww-temp { font-size: calc(var(--cw, 214px) * .052); }
+
+/* Lands: vertical stack per colour, spent lands rotated at the back. */
+.ww-land-stack { position: relative; display: block; flex: 0 0 auto; width: var(--lw, 167px); height: var(--lh, 233px); }
+.ww-land {
+  position: absolute; left: 0; top: 0; width: var(--lw, 167px); height: var(--lh, 233px);
+  margin: 0 !important; rotate: 0deg; aspect-ratio: 745 / 1040; border-radius: 6px;
+  border: 0 !important; box-shadow: none !important; background: transparent !important;
+  transition: rotate .3s ease;
+}
+.ww-land img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 6px; }
+.ww-land-stack .ww-land + .ww-land { margin-left: 0 !important; }
+.ww-land.tapped { rotate: 90deg; margin: 0 !important; z-index: 4; }

@@ -39,8 +39,8 @@
           s: ['Elige una colección (o la del día).', 'Pulsa «Empezar campaña».', 'Gana cada capítulo para abrir el siguiente.'] },
         free: { n: 'Partida libre', tag: 'A tu medida', prep: 'Montar tu mazo', who: 'Para tu propio mazo',
           d: 'Tu combinación de sobres contra la IA. Tú decides colección, colores, heraldo y dificultad.',
-          s: ['Pulsa «Empezar partida»: se abre la preparación.', 'Elige colección y dos colores (a mano o al azar), o uno de tus mazos de 40.',
-            'Elige tu heraldo y pulsa Jugar.', 'Ajusta la dificultad de la IA si quieres.'] },
+          s: ['Pulsa «Empezar partida»: se abre la preparación en tres pasos.', 'Paso 1: elige tu mazo (colección, colores en «Opciones avanzadas» o un mazo de 40).',
+            'Paso 2: elige tu heraldo. Paso 3: rival y dificultad; pulsa «Empezar partida».'] },
         horde: { n: 'Horda', tag: 'Medio', prep: 'Elegir mazo', who: 'Para un reto distinto',
           d: 'La horda juega sola: no tiene mano ni maná. 10 niveles; ganas vaciando su biblioteca y su campo.',
           s: ['Elige un nivel del 1 al 10.', 'Elige tu mazo en «Preparar partida» y pulsa Jugar.', 'Hazle 40 de daño y elimina sus criaturas antes de quedarte sin vidas.'] }
@@ -70,8 +70,8 @@
           s: ['Pick a collection (or today’s).', 'Press “Start campaign”.', 'Win each chapter to unlock the next.'] },
         free: { n: 'Free match', tag: 'Your way', prep: 'Build your deck', who: 'For your own deck',
           d: 'Your pack combination against the AI. You choose collection, colours, herald and difficulty.',
-          s: ['Press “Start game”: the setup opens.', 'Pick a collection and two colours (by hand or random), or one of your 40-card decks.',
-            'Pick your herald and press Play.', 'Adjust the AI difficulty if you like.'] },
+          s: ['Press “Start game”: the setup opens in three steps.', 'Step 1: pick your deck (collection, colours in “Advanced options” or a 40-card deck).',
+            'Step 2: pick your herald. Step 3: opponent and difficulty; press “Start game”.'] },
         horde: { n: 'Horde', tag: 'Medium', prep: 'Pick a deck', who: 'For a different challenge',
           d: 'The horde plays itself: no hand, no mana. 10 levels; you win by emptying its library and its board.',
           s: ['Pick a level from 1 to 10.', 'Pick your deck in “Prepare match” and press Play.', 'Deal it 40 damage and remove its creatures before you run out of life.'] }
@@ -101,8 +101,8 @@
           s: ['Choisissez une collection (ou celle du jour).', 'Appuyez sur « Commencer la campagne ».', 'Gagnez chaque chapitre pour ouvrir le suivant.'] },
         free: { n: 'Partie libre', tag: 'Sur mesure', prep: 'Monter votre deck', who: 'Pour votre propre deck',
           d: 'Votre combinaison de paquets contre l’IA. Vous choisissez collection, couleurs, héraut et difficulté.',
-          s: ['Appuyez sur « Commencer » : la préparation s’ouvre.', 'Choisissez une collection et deux couleurs (à la main ou au hasard), ou l’un de vos decks de 40.',
-            'Choisissez votre héraut et appuyez sur Jouer.', 'Réglez la difficulté de l’IA si vous voulez.'] },
+          s: ['Appuyez sur « Commencer » : la préparation s’ouvre en trois étapes.', 'Étape 1 : choisissez votre deck (collection, couleurs dans « Options avancées » ou un deck de 40).',
+            'Étape 2 : choisissez votre héraut. Étape 3 : adversaire et difficulté ; appuyez sur « Commencer ».'] },
         horde: { n: 'Horde', tag: 'Moyen', prep: 'Choisir un deck', who: 'Pour un autre défi',
           d: 'La horde joue seule : ni main ni mana. 10 niveaux ; vous gagnez en vidant sa bibliothèque et son terrain.',
           s: ['Choisissez un niveau de 1 à 10.', 'Choisissez votre deck dans « Préparer la partie » et appuyez sur Jouer.', 'Infligez-lui 40 dégâts et éliminez ses créatures avant de tomber à 0.'] }

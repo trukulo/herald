@@ -517,7 +517,8 @@
     savedStatus(L('exported', { n: col.name || col.set }));
   }
   function importFile(file) {
-    if (!file) return;
+    if (!file) return Promise.resolve();
+    return new Promise(function (done) {
     var reader = new FileReader();
     reader.onload = async function () {
       try {
@@ -537,12 +538,16 @@
         try { if (window.__capColl && window.__capColl.reload) window.__capColl.reload(); } catch (e) {}
         savedStatus(L('imported', { n: col.name }));
         renderSaved();
+        toast(L('imported', { n: col.name }));
       } catch (e) {
         savedStatus(L('importFail', { e: (e && e.message) || e }), true);
+        toast(L('importFail', { e: (e && e.message) || e }));
       }
+      done();
     };
-    reader.onerror = function () { savedStatus(L('readFail'), true); };
+    reader.onerror = function () { savedStatus(L('readFail'), true); done(); };
     reader.readAsText(file);
+    });
   }
 
   async function renderSaved() {
@@ -721,9 +726,7 @@
     b.type = 'button';
     b.setAttribute('data-go', 'generador');
     b.textContent = (TX[lang] || TX.es).nav;
-    var doc = nav.querySelector('[data-go="documento"]');
-    var anchor = nav.querySelector('[data-go="jugar"]');
-    nav.insertBefore(b, doc ? doc.nextSibling : (anchor || null));
+    nav.appendChild(b);
   }
 
   function boot() { addNav(); build(); }
@@ -740,6 +743,6 @@
   });
   window.__capGen = {
     load: load, generateFive: generateFive, generateOne: generateOne,
-    save: saveCollection, get packs() { return lastPacks; }
+    save: saveCollection, importFile: importFile, get packs() { return lastPacks; }
   };
 })();

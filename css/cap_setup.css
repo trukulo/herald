@@ -34,4 +34,23 @@ html.fmt-captain #jSetup .grid.g3 > div:has(#jTheir),
 html.fmt-captain #jPairRow,
 html.fmt-captain #jSetup .row:has(#jCap),
 html.fmt-captain #jSetup .row:has(#jRoles),
+html.fmt-captain #jSetup .grid.g3 > div:has(#jDiff),
 html.fmt-captain #jSetup #jFormatRow{display:none!important}
+
+/* Preparación en tres pasos: mazo, heraldo y rival con dificultad. */
+#cpsOver .cps-steps{display:flex;gap:6px;list-style:none;margin:0 0 14px;padding:0;flex-wrap:wrap}
+#cpsOver .cps-steps li{display:flex;align-items:center;justify-content:center;gap:6px;flex:1 1 auto;min-width:0;padding:6px 10px;border:1px solid var(--line,#2b3442);border-radius:999px;font-size:.76rem;color:var(--mu,#93a0b1);white-space:nowrap}
+#cpsOver .cps-steps li i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;font-weight:700;font-size:.72rem}
+#cpsOver .cps-steps li.on{color:#f3efe6;border-color:#c8a24a;background:#c8a24a14}
+#cpsOver .cps-steps li.on i{background:#c8a24a;color:#171207}
+#cpsOver .cps-steps li.done i{background:#8fd39a;color:#0c1a10}
+#cpsOver .cps-adv{margin:4px 0 12px;border:1px solid var(--line,#2b3442);border-radius:10px;background:#0b1017}
+#cpsOver .cps-adv summary{cursor:pointer;padding:9px 12px;font-size:.82rem;color:var(--mu,#93a0b1);list-style:none}
+#cpsOver .cps-adv summary::-webkit-details-marker{display:none}
+#cpsOver .cps-adv summary::before{content:"▸ ";color:#c8a24a}
+#cpsOver .cps-adv[open] summary::before{content:"▾ "}
+#cpsOver .cps-advbody{padding:4px 12px 12px;border-top:1px solid var(--line,#2b3442)}
+#cpsOver .cps-adv .cps-mode{margin-top:8px}
+#cpsOver .cps-rival{margin:6px 0 12px;font-size:.9rem;line-height:1.45;color:var(--tx,#e9edf3);opacity:.9}
+#cpsOver .cps-last{margin:10px 0 0;font-size:.76rem;color:var(--mu,#93a0b1)}
+#cpsOver #cpsStatus3{flex:1 1 100%;min-height:1.1em}

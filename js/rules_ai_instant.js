@@ -81,6 +81,7 @@
     const o = low(EN(card));
     if (/destroy target|exile target|deals? \d+ damage to (?:target|any target)|fights? target|tap target creature/.test(o)) return 3;
     if (/draw (?:a|one|two|three|four|\d+) cards?/.test(o)) return 2;
+    if (/return target (?:spell|creature|permanent)/.test(o)) return 2;
     if (/gain \d+ life|gets? \+/.test(o)) return 1;
     return 0;
   }
@@ -109,9 +110,43 @@
     return payable(P, card);
   }
 
+  function isUnblockable(cardOrPerm) {
+    try {
+      const c = (cardOrPerm && cardOrPerm.card) ? cardOrPerm.card : cardOrPerm;
+      if (!c) return false;
+      const kw = (c.kw || []).map(k => String(k).toLowerCase());
+      if (kw.some(k => /unblockable|can'?t be blocked|cannot be blocked/.test(k))) return true;
+      const o = low(EN(c));
+      return /can'?t be blocked|cannot be blocked|can not be blocked|\bunblockable\b/.test(o);
+    } catch (e) { return false; }
+  }
+
+  function permPower(x) {
+    try { if (typeof pwOf === 'function') return Number(pwOf(x)) || 0; } catch (e) {}
+    const c = x && x.card;
+    return Number((c && (c.pow != null ? c.pow : c.power)) || x.pow || 0);
+  }
+
+  function threatScore(x) {
+    if (!x || !x.card) return 0;
+    const pw = permPower(x);
+    const tou = Number((x.card.tou != null ? x.card.tou : x.tou) || 0) + Number(x.b || 0);
+    let s = pw * 10 + tou;
+    if (isUnblockable(x)) s += 1000;
+    if (pw >= 5) s += 50;
+    if (pw >= 10) s += 200;
+    return s;
+  }
+
+  function unblockableThreats(P) {
+    const foe = (P === G.you) ? G.ai : G.you;
+    return ((foe && foe.bf) || []).filter(x => x && x.card && isCre(x.card) && isUnblockable(x));
+  }
+
   /* objetivo para el instantáneo: la mejor criatura del rival (o la propia,
      si el texto pide «creature you control»). Sin objetivo, el hechizo se
-     resolvería sin efecto. */
+     resolvería sin efecto. Se priorizan las amenazas imbloqueables (Mindskinner)
+     y las de mayor poder. */
   function pickTarget(P, card) {
     if (!P || !card) return null;
     const t = low(EN(card));
@@ -120,13 +155,28 @@
     const foe = P === G.you ? G.ai : G.you;
     const cre = x => !!(x && x.card && isCre(x.card) && x.id != null);
     const nonLeg = /nonlegendary/.test(t);
-    const legal = x => !(nonLeg && x.card.legendary);
+    const nonBlack = /nonblack/.test(t);
+    const nonArtifact = /nonartifact/.test(t);
+    const legal = x => {
+      if (nonLeg && x.card.legendary) return false;
+      if (nonBlack) {
+        const cols = [].concat(x.card.colors || (x.card.color ? [x.card.color] : []));
+        const isBlack = cols.some(c => /^b(lack)?$/i.test(String(c))) || /black/i.test(String(x.card.colorIdentity || ''));
+        if (isBlack) return false;
+      }
+      if (nonArtifact && /artifact/i.test(String(x.card.type || ''))) return false;
+      return true;
+    };
     let list = (own ? (P.bf || []) : (foe.bf || [])).filter(cre).filter(legal);
     if (!list.length) {
-      if (nonLeg) return null;            /* sin objetivo legal, no se lanza */
+      if (nonLeg || nonBlack || nonArtifact) return null;            /* sin objetivo legal, no se lanza */
       list = [].concat((foe.bf || []), (P.bf || [])).filter(cre);
     }
-    const best = list.slice().sort((a, b) => (Number(b.card.cmc) || 0) - (Number(a.card.cmc) || 0))[0];
+    const best = list.slice().sort((a, b) => {
+      const d = threatScore(b) - threatScore(a);
+      if (d !== 0) return d;
+      return (Number(b.card.cmc) || 0) - (Number(a.card.cmc) || 0);
+    })[0];
     return best ? best.id : null;
   }
 
@@ -327,6 +377,9 @@
       playable,
       instantScore,
       isQuick,
+      isUnblockable,
+      threatScore,
+      unblockableThreats,
       playerCanRespond,
       pumpOf,
       pumpCombat,

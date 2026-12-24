@@ -1459,6 +1459,99 @@
 
   /* ---------- API para el banco de pruebas ---------- */
   if (typeof window !== 'undefined') {
+  /* «draw three cards, then put two cards from your hand on top of your library»
+     (Cavalier of Gales, Brainstorm…): el motor robaba y no devolvía ninguna.
+     Aproximación: se elige sola, primero las tierras que sobran y luego lo más caro. */
+  const PUT_BACK = /draws? [a-z0-9]+ cards?, then puts? (a|one|two|three|\d+) cards? from (?:your|their) hand on (?:the )?top of (?:your|their) library/i;
+  const applyBeforePutBack = applySpell;
+  applySpell = function (P, card, srcName, quiet) {
+    const m = P && card ? PUT_BACK.exec(String(card.oracle || '')) : null;
+    const libBefore = m ? (P.lib || []).length : 0;
+    const r = applyBeforePutBack.apply(this, arguments);
+    if (m && (P.lib || []).length < libBefore) {
+      const lands = (P.hand || []).filter(n => { const c = cardOfN(n); return c && c.land; }).length;
+      let spare = Math.max(0, lands - 2);
+      for (let i = 0; i < numOf(m[1]) && P.hand.length; i++) {
+        let at = -1;
+        if (spare > 0) { at = P.hand.findIndex(n => { const c = cardOfN(n); return c && c.land; }); spare--; }
+        if (at < 0) {
+          let best = -1;
+          P.hand.forEach((n, j) => {
+            const c = cardOfN(n) || {};
+            const v = c.land ? -1 : Number(c.cmc || 0);
+            if (v > best || at < 0) { best = v; at = j; }
+          });
+        }
+        P.lib.unshift(P.hand.splice(at, 1)[0]);
+      }
+      paint();
+    }
+    return r;
+  };
+
+  /* Cuatro disparos de Core Set 2020 que el motor resolvía mal. Se resuelven
+     aquí enteros y su frase se quita del texto que sigue hacia el motor. */
+  const BOUNCE_OTHER = /return another creature you control to its owner[’']s hand\.?/i;
+  const TOP5_LAND = /reveal the top five cards of your library\. put a land card from among them onto the battlefield and the rest into your graveyard\.?/i;
+  const LOOT_ANY = /discard any number of cards, then draw that many cards\.?/i;
+  const WAVE = /deals (\d+) damage to target player and each creature that player controls/i;
+  const applyBeforeM20 = applySpell;
+  applySpell = function (P, card, srcName, quiet) {
+    const o = String((card && card.oracle) || '');
+    if (P && BOUNCE_OTHER.test(o)) {
+      /* «another»: la última copia en el campo es la que acaba de entrar */
+      let self = null;
+      (P.bf || []).forEach(x => { if (x.card && x.card.name === card.name) self = x; });
+      const x = (P.bf || []).filter(y => y !== self && isCrea(y))
+        .sort((a, b) => (a.token ? -1 : valX(a)) - (b.token ? -1 : valX(b)))[0];
+      if (x) {
+        P.bf = P.bf.filter(y => y !== x);
+        if (!x.token) P.hand.push(x.name);
+        paint();
+      }
+      return true;
+    }
+    /* el disparo de entrada llega partido por frases: se mira la carta entera */
+    const full = String(((card && cardOfN(card.name)) || {}).oracle || '');
+    if (P && TOP5_LAND.test(full) && /reveal the top five cards of your library/i.test(o)) {
+      const top = (P.lib || []).splice(0, 5);
+      const at = top.findIndex(n => { const c = cardOfN(n); return c && c.land; });
+      if (at >= 0) {
+        const land = instantiate(top.splice(at, 1)[0], false, P.deck);
+        land.summoning = false;
+        P.bf.push(land);
+      }
+      top.forEach(n => P.gy.push(n));
+      paint();
+      return true;
+    }
+    if (P && LOOT_ANY.test(o)) {
+      /* se tiran las tierras que sobran (con 2 en la mano, o ninguna si ya hay 6) */
+      let keep = (P.bf || []).filter(x => x.card && x.card.land).length >= 6 ? 0 : 2;
+      let n = 0;
+      P.hand = (P.hand || []).filter(nm => {
+        const c = cardOfN(nm);
+        if (!c || !c.land) return true;
+        if (keep > 0) { keep--; return true; }
+        P.gy.push(nm); n++;
+        return false;
+      });
+      drawCards(P, n);
+      paint();
+      return true;
+    }
+    const w = P ? WAVE.exec(o) : null;
+    const foe = P === G.you ? G.ai : G.you;
+    const hit = w && foe ? (foe.bf || []).filter(isCrea) : [];
+    const r = applyBeforeM20.apply(this, arguments);
+    if (hit.length) {
+      hit.forEach(x => { if (foe.bf.indexOf(x) >= 0) x.dmg = (x.dmg || 0) + Number(w[1]); });
+      try { checkDeaths(); } catch (e) {}
+      paint();
+    }
+    return r;
+  };
+
     window.WOW = {
       version: VERSION,
       hasChangeling, grantsAllTypes, syncPerm, syncAll, markNoCreatureTypes, makeChangelingToken,

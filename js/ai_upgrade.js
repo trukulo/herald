@@ -159,8 +159,9 @@
   }
   /* Ritmo visual de la IA. Las decisiones (atacar, lanzar, bloquear) se calculan al instante;
      lo único que tarda son estas pausas, que solo existen para que se vea la jugada.
-     Modos: normal (como antes), fast (por defecto), instant (casi sin pausas). */
-  var SPEEDS = { normal: 1, fast: 0.6, instant: 0.15 };
+     Modos: x1 (ahora, antes fast), x2, x4 y x8 (más rápido para ver las jugadas).
+     Se conservan normal/fast/instant por compatibilidad. */
+  var SPEEDS = { normal: 1, fast: 0.6, instant: 0.15, x1: 0.6, x2: 0.3, x4: 0.15, x8: 0.075 };
   function animScale(){
     var m = (typeof window !== 'undefined' && window.__aiSpeed) || null;
     if (!m){
@@ -180,7 +181,9 @@
     if (typeof window !== 'undefined' && (window.__simFast || (typeof G !== 'undefined' && G && G.auto))) return Promise.resolve();
     /* __aiPace ya incluye el modo de velocidad (se envuelve en whenReady); sin él, se escala aquí */
     var t1 = typeof window.__aiPace === 'function' ? window.__aiPace(ms) : Math.round(ms * animScale());
-    var t = Math.max(floor || 0, t1);
+    /* el mínimo de una animación también se acelera (x8 deja ~25 ms) */
+    var fl = floor ? Math.max(25, Math.round(floor * animScale() / SPEEDS.fast)) : 0;
+    var t = Math.max(fl, t1);
     return new Promise(function(r){ setTimeout(r, t); });
   }
 
@@ -804,8 +807,11 @@
               /* improvisación: solo en fácil o en una partida «caótica»; en normal y difícil no se
                  termina el turno guardando maná al azar */
               if (casts > 0 && (diff === 'easy' || isChaotic(P)) && Math.random() < (diff === 'easy' ? 0.25 : 0.12)) break;
-              var opts = (P.hand || []).map(function(n, i){ return { n: n, i: i, c: cardOfSafe(n) }; })
+              var _baseOpts = (P.hand || []).map(function(n, i){ return { n: n, i: i, c: cardOfSafe(n), adv: false }; })
                 .filter(function(x){ return x.c && !x.c.land && !failed[x.n] && canPay(P, costOf(x.c), 0); });
+              var _advOpts = (P.hand || []).map(function(n, i){ return { n: n, i: i, c: cardOfSafe(n), adv: true }; })
+                .filter(function(x){ return x.c && !x.c.land && isAdventureCard(x.c) && !failed[x.n] && canPay(P, costOf(x.c), 0); });
+              var opts = _baseOpts.concat(_advOpts);
               if (!opts.length) break;
               var pick = null;
               if (diff === 'easy'){
@@ -854,7 +860,7 @@
                   return s;
                 };
                 opts.sort(function(a, b){
-                  var d = rank(b.c) - rank(a.c);
+                  var d = (rank(b.c) + (b.adv ? 20 : 0)) - (rank(a.c) + (a.adv ? 20 : 0));
                   if (!d && diff === 'hard') return costG(b.c) - costG(a.c);
                   return d;
                 });
@@ -870,7 +876,10 @@
                   pick = opts[0];
                 }
               }
-              if (!playFromHand(P, pick.i, false)){
+              if (pick.adv) P._asAdventure = true;
+              var _pfhRes = playFromHand(P, pick.i, false);
+              if (pick.adv) P._asAdventure = false;
+              if (!_pfhRes){
                 /* antes un solo fallo cortaba el bucle y se acababa el turno con maná y cartas jugables */
                 failed[pick.n] = true;
                 if (++fails > 5) break;
@@ -886,6 +895,28 @@
               if (playFromHand(P, -1, true)){ casts++; await wait(700); }
             }
           } catch (e){ console.error('aiCast: no se pudo lanzar una carta', e); }
+          /* activar habilidades de lealtad de planeswalkers */
+          try {
+            var _pwList = (P.bf || []).filter(function(x){ return x && x.card && /planeswalker/i.test(String(x.card.type||'')) && x.loyalty != null && x._pwActivatedTurn !== (G.turnNo||0); });
+            _pwList.forEach(function(pw){
+              if (pw._pwActivatedTurn === (G.turnNo||0)) return;
+              var txt = String(pw.card.oracle || pw.card.en || '');
+              var abs = [];
+              var re = /([+\-]\d+):\s*([^+\-\n]+)/g, m;
+              while ((m = re.exec(txt))) abs.push({ cost: parseInt(m[1],10), effect: m[2].trim() });
+              if (!abs.length) return;
+              // pick: prefer +1 if affordable, else lowest-cost affordable
+              var affordable = abs.filter(function(a){ return (pw.loyalty + a.cost) >= 0; });
+              if (!affordable.length) return;
+              var pick = affordable.find(function(a){ return a.cost >= 0; }) || affordable.sort(function(a,b){ return a.cost - b.cost; })[0];
+              if (!pick) return;
+              pw.loyalty += pick.cost;
+              pw._pwActivatedTurn = (G.turnNo||0);
+              try { applySpell(P, Object.assign({}, pw.card, { oracle: pick.effect }), pw.card.name); } catch (e) {}
+              try { checkDeaths(); } catch (e) {}
+              casts++;
+            });
+          } catch (e) {}
           postCast(P);
           return casts;
         };

@@ -297,8 +297,7 @@
     b.type = 'button';
     b.setAttribute('data-go', 'documento');
     b.textContent = (TX[lang] || TX.es).nav;
-    var play = nav.querySelector('[data-go="jugar"]');
-    nav.insertBefore(b, play || null);
+    nav.appendChild(b);
   }
 
   function boot() { addNav(); build(); }

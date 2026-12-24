@@ -154,7 +154,7 @@
     s.you = A; s.ai = B; s.seats = [A, B]; s.alive = [true, true]; s.mode = 'duel'; s.active = 0;
     s.turn = 'you'; s.turnNo = 1; s.phase = 'main1'; s.log = []; s.over = false; s.busy = false;
     s.auto = true; s.selected = new Set(); s.diff = 'normal';
-    s._heraldHidden = false; s._skipFirstDraw = 0; s._diedTurn = false; s._attacked = false;
+    s._heraldHidden = false; s._skipFirstDraw = 0; s._diedTurn = false; s._attacked = false; s._leftBattlefieldThisTurn = false;
     s.stack = []; s._stackAiPassed = false; s._stackYouPassed = false; s._flashDone = false;
     s._seenBf = new Set(); s._handCount = 0; s._simWinner = null;
   }
@@ -325,7 +325,7 @@
 
     const saved = {};
     ['you', 'ai', 'seats', 'alive', 'mode', 'active', 'turn', 'turnNo', 'phase', 'log', 'over', 'busy', 'auto', 'selected', 'diff',
-      '_heraldHidden', '_skipFirstDraw', '_diedTurn', '_attacked', '_simWinner'].forEach(k => { saved[k] = s[k]; });
+      '_heraldHidden', '_skipFirstDraw', '_diedTurn', '_attacked', '_leftBattlefieldThisTurn', '_simWinner'].forEach(k => { saved[k] = s[k]; });
     const mute = ['renderBoard', 'renderPhase', 'renderCommand', 'renderLog', 'jBanner', 'toast', 'burstAt', 'jimpact', 'floatAt', 'paint'];
     const muted = {};
     mute.forEach(fn => { try { if (typeof window[fn] === 'function') { muted[fn] = window[fn]; window[fn] = function () {}; } } catch (e) {} });

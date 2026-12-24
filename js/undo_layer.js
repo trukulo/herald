@@ -21,6 +21,21 @@
 
   function el(id) { return document.getElementById(id); }
 
+  /* Textos ES/EN/FR: la barra y el aviso de reanudar siguen al idioma de la interfaz. */
+  function LG() {
+    var l = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2).toLowerCase();
+    return ['es', 'en', 'fr'].indexOf(l) >= 0 ? l : 'es';
+  }
+  var TX = {
+    es: { waitAI: 'Espera a que termine la IA', noBack: 'No hay más atrás', undoTip: 'Deshacer (Ctrl+Z)', redoTip: 'Rehacer (Ctrl+Y)',
+      undoWaitTip: 'Puedes deshacer cuando termine la IA', saved: 'Partida guardada', turn: 'turno', cont: 'Continuar', discard: 'Descartar' },
+    en: { waitAI: 'Wait for the AI to finish', noBack: 'Nothing further back', undoTip: 'Undo (Ctrl+Z)', redoTip: 'Redo (Ctrl+Y)',
+      undoWaitTip: 'You can undo when the AI finishes', saved: 'Saved game', turn: 'turn', cont: 'Continue', discard: 'Discard' },
+    fr: { waitAI: 'Attendez la fin de l’IA', noBack: 'Rien de plus ancien', undoTip: 'Annuler (Ctrl+Z)', redoTip: 'Rétablir (Ctrl+Y)',
+      undoWaitTip: 'Vous pourrez annuler quand l’IA aura fini', saved: 'Partie enregistrée', turn: 'tour', cont: 'Continuer', discard: 'Écarter' }
+  };
+  function T() { return TX[LG()] || TX.es; }
+
   /* ---------- copia segura (sin Sets, sin funciones, sin ciclos) ---------- */
   function clone(v, stack) {
     if (v === null || typeof v !== 'object') return v;
@@ -126,15 +141,15 @@
 
   function undo() {
     if (!G || !G.you) return;
-    if (G.busy || G.turn !== 'you') { flashBar('Espera a que termine la IA'); return; }
+    if (G.busy || G.turn !== 'you') { flashBar(T().waitAI); return; }
     var i = prevMine(pos - 1);
-    if (i < 0) { flashBar('No hay más atrás'); return; }
+    if (i < 0) { flashBar(T().noBack); return; }
     applyAt(i);
   }
 
   function redo() {
     if (!G || pos >= hist.length - 1) return;
-    if (G.busy || G.turn !== 'you') { flashBar('Espera a que termine la IA'); return; }
+    if (G.busy || G.turn !== 'you') { flashBar(T().waitAI); return; }
     applyAt(pos + 1);
   }
 
@@ -144,8 +159,8 @@
     barEl = document.createElement('div');
     barEl.id = 'undoBar';
     barEl.innerHTML =
-      '<button type="button" id="undoDo" title="Deshacer (Ctrl+Z)">&#8630;</button>' +
-      '<button type="button" id="undoRedo" title="Rehacer (Ctrl+Y)">&#8631;</button>' +
+      '<button type="button" id="undoDo" title="' + T().undoTip + '">&#8630;</button>' +
+      '<button type="button" id="undoRedo" title="' + T().redoTip + '">&#8631;</button>' +
       '<span id="undoStep"></span>';
     document.body.appendChild(barEl);
     el('undoDo').onclick = function (e) { e.preventDefault(); undo(); };
@@ -171,9 +186,12 @@
     var aiTurnNow = !!(G && G.you && (G.turn !== 'you' || G.busy));
     if (b1) {
       b1.disabled = aiTurnNow || prevMine(pos - 1) < 0;
-      b1.title = aiTurnNow ? 'Puedes deshacer cuando termine la IA' : 'Deshacer (Ctrl+Z)';
+      b1.title = aiTurnNow ? T().undoWaitTip : T().undoTip;
     }
-    if (b2) b2.disabled = aiTurnNow || pos >= hist.length - 1;
+    if (b2) {
+      b2.disabled = aiTurnNow || pos >= hist.length - 1;
+      b2.title = T().redoTip;
+    }
     if (sp && !flashing) {
       /* lo último del registro: lo que acaba de pasar en la mesa */
       var label = lastLog() || (hist[pos] && hist[pos].label) || '';
@@ -223,36 +241,48 @@
     return true;
   }
 
-  function offerResume() {
-    var raw;
-    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
-    if (!raw) return;
-    var saved;
-    try { saved = JSON.parse(raw); } catch (e) { localStorage.removeItem(KEY); return; }
-    if (!saved || !saved.s) { localStorage.removeItem(KEY); return; }
-    if (el('undoResume')) return;
-    var box = document.createElement('div');
-    box.id = 'undoResume';
-    box.className = 'on';
+  var resumeBox = null, resumeData = null;
+  function paintResume() {
+    if (!resumeBox || !resumeData) return;
+    var saved = resumeData, tx = T();
     var when = '';
     try {
       when = new Date(saved.at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     } catch (e) { }
-    box.innerHTML = '<span class="ut">Partida guardada' +
+    resumeBox.innerHTML = '<span class="ut">' + tx.saved +
       (saved.deck ? ' · <b>' + String(saved.deck).replace(/[<>&]/g, '') + '</b>' : '') +
-      (saved.turnNo ? ' · turno <b>' + saved.turnNo + '</b>' : '') +
+      (saved.turnNo ? ' · ' + tx.turn + ' <b>' + saved.turnNo + '</b>' : '') +
       (when ? ' · ' + when : '') +
-      '</span><button type="button" class="pri" id="undoCont">Continuar</button>' +
-      '<button type="button" id="undoDiscard">Descartar</button>';
-    document.body.appendChild(box);
+      '</span><button type="button" class="pri" id="undoCont">' + tx.cont + '</button>' +
+      '<button type="button" id="undoDiscard">' + tx.discard + '</button>';
     el('undoCont').onclick = function () {
-      box.remove();
+      resumeBox.remove(); resumeBox = null;
       if (!resume(saved)) localStorage.removeItem(KEY);
     };
     el('undoDiscard').onclick = function () {
-      box.remove();
+      resumeBox.remove(); resumeBox = null; resumeData = null;
       try { localStorage.removeItem(KEY); } catch (e) { }
     };
+  }
+  function readSaved() {
+    var raw;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return null; }
+    if (!raw) return null;
+    var saved;
+    try { saved = JSON.parse(raw); } catch (e) { try { localStorage.removeItem(KEY); } catch (x) {} return null; }
+    if (!saved || !saved.s) { try { localStorage.removeItem(KEY); } catch (x) {} return null; }
+    return saved;
+  }
+  function offerResume() {
+    var saved = readSaved();
+    if (!saved) return;
+    if (resumeBox) return;
+    resumeBox = document.createElement('div');
+    resumeBox.id = 'undoResume';
+    resumeBox.className = 'on';
+    resumeData = saved;
+    paintResume();
+    document.body.appendChild(resumeBox);
   }
 
   /* ---------- engancharse ---------- */
@@ -300,8 +330,23 @@
     try { if (!flashing && G && G.you && document.body.classList.contains('playing')) renderBar(); } catch (e) { }
   }, 700);
 
+  document.addEventListener('langchange', function () {
+    paintResume();
+    renderBar();
+  });
+
   window.__undo = {
     undo: undo, redo: redo, push: push,
+    hasSaved: function () { return !!readSaved(); },
+    resumeSaved: function () {
+      var saved = readSaved();
+      if (!saved) return false;
+      if (resumeBox) { resumeBox.remove(); resumeBox = null; }
+      var old = el('undoResume'); if (old) old.remove();
+      var ok = resume(saved);
+      if (!ok) { try { localStorage.removeItem(KEY); } catch (e) { } }
+      return ok;
+    },
     hist: function () { return hist.length; },
     pos: function () { return pos; },
     dump: function () {

@@ -11,6 +11,40 @@
   /* El editor y el generador de Herald guardan en `herald_tcg_db`; en el
      tablero unificado la base sigue siendo `captain_tcg_db`. */
   var IDB_NAME=(window.__CAPTAIN_ONLY===true)?'herald_tcg_db':'captain_tcg_db';
+  var LAST_KEY='herald_cps_last', heraldCre=[];
+  try{
+    Object.assign(I18N.es,{
+      'cps.sub':'Tres pasos: tu mazo, tu heraldo y el rival con la dificultad.',
+      'cps.st1':'Tu mazo','cps.st2':'Tu heraldo','cps.st3':'Rival y dificultad',
+      'cps.adv':'Opciones avanzadas: elegir los colores a mano',
+      'cps.step3p':'El rival sortea dos sobres nuevos del mismo set. Elige la dificultad de la IA.',
+      'cps.diff':'Dificultad de la IA','cps.last':'Se recuerda tu última elección.','cps.nextStep':'Siguiente'
+    });
+    Object.assign(I18N.en,{
+      'cps.sub':'Three steps: your deck, your herald, and the opponent with the difficulty.',
+      'cps.st1':'Your deck','cps.st2':'Your herald','cps.st3':'Opponent and difficulty',
+      'cps.adv':'Advanced options: pick the colours by hand',
+      'cps.step3p':'The opponent draws two new packs from the same set. Pick the AI difficulty.',
+      'cps.diff':'AI difficulty','cps.last':'Your last choice is remembered.','cps.nextStep':'Next'
+    });
+    Object.assign(I18N.fr,{
+      'cps.sub':'Trois étapes : votre deck, votre héraut, puis l’adversaire et la difficulté.',
+      'cps.st1':'Votre deck','cps.st2':'Votre héraut','cps.st3':'Adversaire et difficulté',
+      'cps.adv':'Options avancées : choisir les couleurs à la main',
+      'cps.step3p':'L’adversaire tire deux nouveaux packs du même set. Choisissez la difficulté de l’IA.',
+      'cps.diff':'Difficulté de l’IA','cps.last':'Votre dernier choix est mémorisé.','cps.nextStep':'Suivant'
+    });
+  }catch(e){}
+  function lastGet(){try{var o=JSON.parse(localStorage.getItem(LAST_KEY)||'{}');return (o&&typeof o==='object')?o:{}}catch(e){return {}}}
+  function lastSet(patch){try{var o=lastGet();for(var k in patch)o[k]=patch[k];localStorage.setItem(LAST_KEY,JSON.stringify(o))}catch(e){}}
+  function saveDiff(v){try{localStorage.setItem('cx_g_jDiff',v)}catch(e){}}
+  function getDiff(){
+    var v='normal';
+    try{v=localStorage.getItem('cx_g_jDiff')||(el('jDiff')&&el('jDiff').value)||'normal'}catch(e){}
+    if(['easy','normal','hard'].indexOf(v)<0)v='normal';
+    return v;
+  }
+  function modeVal(){var m=document.querySelector('input[name="cpsMode"]:checked');return (m&&m.value==='colors')?'colors':'random'}
   function el(id){return document.getElementById(id)}
   /* el idioma de herald.html manda al entrar */
   try{
@@ -115,9 +149,16 @@
       '<div id="cpsOver" role="dialog" aria-modal="true" aria-labelledby="cpsTitle">'
       +'<div class="cps-card">'
       +'<h2 id="cpsTitle"></h2><p class="cps-sub" id="cpsSub"></p>'
+      +'<ol class="cps-steps" id="cpsSteps">'
+      +'<li data-s="1"><i>1</i><span id="cpsS1"></span></li>'
+      +'<li data-s="2"><i>2</i><span id="cpsS2"></span></li>'
+      +'<li data-s="3"><i>3</i><span id="cpsS3"></span></li>'
+      +'</ol>'
       +'<div id="cpsStep1">'
       +'<div class="cps-row"><label><span id="cpsAL"></span><select id="cpsA"></select></label></div>'
       +'<div class="cps-note" id="cpsNote" style="display:none"></div>'
+      +'<details class="cps-adv" id="cpsAdv"><summary id="cpsAdvSum"></summary>'
+      +'<div class="cps-advbody">'
       +'<div class="cps-mode" id="cpsColL"></div>'
       +'<div class="cps-modes">'
       +'<label class="cps-rad"><input type="radio" name="cpsMode" value="random" checked><span id="cpsRandL"></span></label>'
@@ -127,6 +168,7 @@
       +'<label><span id="cpsC1L"></span><select id="cpsC1">'+opts+'</select></label>'
       +'<label><span id="cpsC2L"></span><select id="cpsC2">'+opts+'</select></label>'
       +'</div>'
+      +'</div></details>'
       +'<div class="cps-actions"><button type="button" class="btn" id="cpsNext"></button>'
       +'<button type="button" class="btn sec" id="cpsBack1"></button>'
       +'<span class="mu sm" id="cpsStatus"></span></div>'
@@ -134,27 +176,58 @@
       +'<div id="cpsStep2" style="display:none">'
       +'<div class="cps-count mu sm" id="cpsCount"></div>'
       +'<div class="cps-list" id="cpsList" role="listbox"></div>'
-      +'<div class="cps-actions"><button type="button" class="btn" id="cpsGo"></button>'
+      +'<div class="cps-actions"><button type="button" class="btn" id="cpsTo3"></button>'
       +'<button type="button" class="btn sec" id="cpsBack2"></button>'
       +'<span class="mu sm" id="cpsStatus2"></span></div>'
       +'</div>'
+      +'<div id="cpsStep3" style="display:none">'
+      +'<p class="cps-rival" id="cpsRival"></p>'
+      +'<div class="cps-row"><label><span id="cpsDiffL"></span><select id="cpsDiff">'
+      +'<option value="easy"></option><option value="normal" selected></option><option value="hard"></option>'
+      +'</select></label></div>'
+      +'<p class="cps-last" id="cpsLastNote"></p>'
+      +'<div class="cps-actions"><button type="button" class="btn" id="cpsGo"></button>'
+      +'<button type="button" class="btn sec" id="cpsBack3"></button>'
+      +'<span class="mu sm" id="cpsStatus3"></span></div>'
+      +'</div>'
       +'</div></div>');
     el('cpsNext').onclick=next; el('cpsBack1').onclick=back;
-    el('cpsBack2').onclick=function(){showStep(1)}; el('cpsGo').onclick=go;
-    el('cpsA').onchange=function(){fillColors();syncNote()};
-    Array.prototype.forEach.call(document.querySelectorAll('input[name="cpsMode"]'),function(r){r.onchange=syncMode});
+    el('cpsTo3').onclick=toStep3;
+    el('cpsBack2').onclick=function(){showStep(1)};
+    el('cpsBack3').onclick=function(){showStep(2)};
+    el('cpsGo').onclick=go;
+    el('cpsA').onchange=function(){fillColors();syncNote();lastSet({col:el('cpsA').value})};
+    Array.prototype.forEach.call(document.querySelectorAll('input[name="cpsMode"]'),function(r){
+      r.onchange=function(){syncMode();lastSet({mode:modeVal()})};
+    });
+    ['cpsC1','cpsC2'].forEach(function(id){
+      el(id).onchange=function(){lastSet({c1:el('cpsC1').value,c2:el('cpsC2').value})};
+    });
+    el('cpsDiff').onchange=function(){
+      var v=el('cpsDiff').value; var jd=el('jDiff'); if(jd)jd.value=v;
+      saveDiff(v); lastSet({diff:v});
+    };
     el('cpsOver').addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();back()}});
     syncMode();
   }
   function texts(){
     el('cpsTitle').textContent=t('cps.title');
-    el('cpsSub').textContent=t('cps.sub')+' '+t('cps.rival');
+    el('cpsSub').textContent=t('cps.sub');
+    el('cpsS1').textContent=t('cps.st1'); el('cpsS2').textContent=t('cps.st2'); el('cpsS3').textContent=t('cps.st3');
+    el('cpsAdvSum').textContent=t('cps.adv');
     el('cpsAL').textContent=t('cps.collection'); el('cpsColL').textContent=t('cps.colors');
     el('cpsRandL').textContent=t('cps.colRandom'); el('cpsPickL').textContent=t('cps.colPick');
     el('cpsC1L').textContent=t('cps.c1'); el('cpsC2L').textContent=t('cps.c2');
-    el('cpsNext').textContent=t('cps.next'); el('cpsBack1').textContent=t('cps.back');
-    el('cpsBack2').textContent=t('cps.back'); el('cpsGo').textContent=t('cps.capGo');
-    el('cpsStatus').textContent=''; el('cpsStatus2').textContent='';
+    el('cpsNext').textContent=t('cps.next'); el('cpsTo3').textContent=t('cps.nextStep');
+    el('cpsBack1').textContent=t('cps.back');
+    el('cpsBack2').textContent=t('cps.back'); el('cpsBack3').textContent=t('cps.back');
+    el('cpsGo').textContent=t('cps.capGo');
+    el('cpsRival').textContent=t('cps.step3p'); el('cpsDiffL').textContent=t('cps.diff');
+    ['easy','normal','hard'].forEach(function(v){
+      var o=el('cpsDiff').querySelector('option[value="'+v+'"]'); if(o)o.textContent=t('gp.'+v);
+    });
+    el('cpsLastNote').textContent=t('cps.last');
+    el('cpsStatus').textContent=''; el('cpsStatus2').textContent=''; el('cpsStatus3').textContent='';
   }
   function syncMode(){
     var m=document.querySelector('input[name="cpsMode"]:checked');
@@ -220,6 +293,12 @@
   function showStep(n){
     el('cpsStep1').style.display=n===1?'':'none';
     el('cpsStep2').style.display=n===2?'':'none';
+    el('cpsStep3').style.display=n===3?'':'none';
+    Array.prototype.forEach.call(el('cpsSteps').children,function(li){
+      var s=+li.getAttribute('data-s');
+      li.classList.toggle('on',s===n);
+      li.classList.toggle('done',s<n);
+    });
   }
   function genPack(col,set){
     var sc=String(set||'fdn').toLowerCase();
@@ -277,34 +356,53 @@
       fullDeck=A.full?A.name:null; defCap=A.cap||null;
       var cre=uniqueCreatures(pool);
       if(!cre.length)throw new Error(t('cps.capNone'));
-      picked=(defCap&&cre.some(function(x){return x.name===defCap}))?defCap:cre[0].name;
-      el('cpsCount').textContent=t('cps.count',{n:cre.length})+(fullDeck?' · '+fullDeck:'')+(poolName?' · '+poolName:'');
-      el('cpsList').innerHTML=cre.map(function(x){
-        return '<button type="button" class="cps-cap'+(x.name===picked?' on':'')+'" data-nm="'+esc(x.name)+'">'
-          +'<span class="nm">'+esc(cardName(cardOf(x.name)||{name:x.name}))+'</span>'
-          +'<span class="mu xs">'+(x.legendary?t('cm.an.cmdT')+' · ':'')+'CMC '+(x.cmc||0)+'</span></button>';
-      }).join('');
-      Array.prototype.forEach.call(el('cpsList').querySelectorAll('.cps-cap'),function(b){
-        b.onclick=function(){
-          picked=b.getAttribute('data-nm');
-          Array.prototype.forEach.call(el('cpsList').querySelectorAll('.cps-cap'),function(o){o.classList.remove('on')});
-          b.classList.add('on');
-        };
-      });
+      heraldCre=cre;
+      var savedH=lastGet().herald;
+      picked=(defCap&&cre.some(function(x){return x.name===defCap}))?defCap
+        :((savedH&&cre.some(function(x){return x.name===savedH}))?savedH:cre[0].name);
+      paintHeralds();
+      lastSet({col:sel,mode:modeVal(),c1:el('cpsC1').value,c2:el('cpsC2').value,herald:picked});
       st.textContent='';
       showStep(2);
-      el('cpsGo').focus();
+      el('cpsTo3').focus();
     }catch(e){
       console.error('heraldo setup',e);
       st.textContent=t('cps.err',{e:(e&&e.message)||e});
     }finally{btn.disabled=false}
+  }
+  function paintHeralds(){
+    var cre=heraldCre||[];
+    el('cpsCount').textContent=t('cps.count',{n:cre.length})+(fullDeck?' · '+fullDeck:'')+(poolName?' · '+poolName:'');
+    el('cpsList').innerHTML=cre.map(function(x){
+      return '<button type="button" class="cps-cap'+(x.name===picked?' on':'')+'" data-nm="'+esc(x.name)+'">'
+        +'<span class="nm">'+esc(cardName(cardOf(x.name)||{name:x.name}))+'</span>'
+        +'<span class="mu xs">'+(x.legendary?t('cm.an.cmdT')+' · ':'')+'CMC '+(x.cmc||0)+'</span></button>';
+    }).join('');
+    Array.prototype.forEach.call(el('cpsList').querySelectorAll('.cps-cap'),function(b){
+      b.onclick=function(){
+        picked=b.getAttribute('data-nm');
+        lastSet({herald:picked});
+        Array.prototype.forEach.call(el('cpsList').querySelectorAll('.cps-cap'),function(o){o.classList.remove('on')});
+        b.classList.add('on');
+      };
+    });
+  }
+  function toStep3(){
+    var cap=picked||autoCaptain(pool);
+    lastSet({herald:cap});
+    var dv=getDiff();
+    if(el('cpsDiff'))el('cpsDiff').value=dv;
+    var jd=el('jDiff'); if(jd)jd.value=dv;
+    el('cpsStatus3').textContent=''; el('cpsStatus2').textContent='';
+    showStep(3);
+    try{el('cpsGo').focus()}catch(e){}
   }
   function autoCaptain(cards){
     var cre=uniqueCreatures(cards);
     return cre.length?cre[0].name:(cards[0]||'');
   }
   async function go(){
-    var st=el('cpsStatus2'), btn=el('cpsGo');
+    var st=el('cpsStatus3'), btn=el('cpsGo');
     btn.disabled=true; st.textContent=t('cps.prep');
     try{
       var cap=picked||autoCaptain(pool);
@@ -325,6 +423,9 @@
       var opp={id:'cap_ai_'+Date.now(),name:poolName?poolName+' · IA':'Heraldo '+ocol.join(''),cards:ocards,
         captain:ocap,commander:ocap,identity:ocol,sets:sc.toUpperCase(),
         source:fromCol?'collection':'fdn',basicArt:{},basicArtLang:''};
+      var dv=el('cpsDiff')?el('cpsDiff').value:'normal';
+      var jd=el('jDiff'); if(jd)jd.value=dv;
+      saveDiff(dv); lastSet({herald:cap,diff:dv});
       window.__capLast={mine:deck,opp:opp};
       window.__capDeckPair={mine:deck,opp:opp};
       st.textContent='';
@@ -340,13 +441,70 @@
     if(window.__CAPTAIN_ONLY){el('cpsOver').classList.remove('on');return}
     location.href='index.html';
   }
+  function restoreLast(){
+    if(!el('cpsA'))return;
+    var L=lastGet();
+    var has=function(sel,v){return Array.prototype.some.call(sel.options,function(o){return o.value===v})};
+    if(L.col&&has(el('cpsA'),L.col))el('cpsA').value=L.col;
+    fillColors();
+    if(L.mode==='colors'){
+      var rc=document.querySelector('input[name="cpsMode"][value="colors"]'); if(rc)rc.checked=true;
+      if(!isFullSel(el('cpsA').value)){
+        if(L.c1&&has(el('cpsC1'),L.c1))el('cpsC1').value=L.c1;
+        if(L.c2&&has(el('cpsC2'),L.c2))el('cpsC2').value=L.c2;
+        if(el('cpsC1').value===el('cpsC2').value){
+          var alt=Array.prototype.filter.call(el('cpsC2').options,function(o){return o.value!==el('cpsC1').value})[0];
+          if(alt)el('cpsC2').value=alt.value;
+        }
+      }
+      el('cpsAdv').open=true;
+    }else{
+      var rr=document.querySelector('input[name="cpsMode"][value="random"]'); if(rr)rr.checked=true;
+      el('cpsAdv').open=false;
+    }
+    syncMode(); syncNote();
+    var dv=L.diff||getDiff(); if(['easy','normal','hard'].indexOf(dv)<0)dv='normal';
+    if(el('cpsDiff'))el('cpsDiff').value=dv;
+    var jd=el('jDiff'); if(jd)jd.value=dv;
+  }
   function open(){
     if(!made)buildUI();
     texts(); showStep(1);
     el('cpsOver').classList.add('on');
     el('cpsStatus').textContent=t('cps.loading');
-    loadExt().then(function(){fillCollections();el('cpsStatus').textContent='';try{el('cpsNext').focus()}catch(e){}});
+    loadExt().then(function(){
+      fillCollections();
+      restoreLast();
+      el('cpsStatus').textContent='';
+      if(!(EXT||[]).length)el('cpsStatus').textContent=t('cps.empty');
+      var prefer=null;
+      try{prefer=window.__capPreferDeck;window.__capPreferDeck=null}catch(e){}
+      if(prefer){
+        var val='deck:'+String(prefer);
+        var has=Array.prototype.some.call(el('cpsA').options,function(o){return o.value===val});
+        if(has){
+          el('cpsA').value=val; fillColors(); syncNote(); lastSet({col:val});
+          setTimeout(function(){if(el('cpsOver').classList.contains('on'))next()},30);
+          return;
+        }
+      }
+      try{el('cpsNext').focus()}catch(e){}
+    });
   }
+  document.addEventListener('langchange',function(){
+    if(!made)return;
+    texts();
+    if(!el('cpsOver').classList.contains('on'))return;
+    var v=el('cpsA').value,c1=el('cpsC1').value,c2=el('cpsC2').value;
+    fillCollections();
+    var has=function(sel,x){return Array.prototype.some.call(sel.options,function(o){return o.value===x})};
+    if(v&&has(el('cpsA'),v))el('cpsA').value=v;
+    fillColors();
+    if(c1&&has(el('cpsC1'),c1))el('cpsC1').value=c1;
+    if(c2&&has(el('cpsC2'),c2))el('cpsC2').value=c2;
+    syncMode(); syncNote();
+    if(heraldCre&&heraldCre.length&&el('cpsList').children.length)paintHeralds();
+  });
   /* API para la capa cap-pro (encuentro Pro bo3) */
   window.__capApi={gen:genPack,cap:autoCaptain,
     close:function(){el('cpsOver').classList.remove('on')},

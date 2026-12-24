@@ -298,10 +298,14 @@
           if (effect.kind === 'gainLife') {
             /* «target player gains N life» no elige objetivo aquí: se cobra al
                lanzador, como hasta ahora (elegir es cosa del motor). */
-            if (moved(sourcePlayer, 'life')) return;
+            /* «its controller gains N life» (Ajani −3): la vida es del dueño del
+               objetivo, que aquí es el rival */
+            const toFoe = /(?:its|that [a-z]+'s) controller gains \d+ life/i.test(String(card.oracle || ''));
+            const gainer = toFoe && opponent ? opponent : sourcePlayer;
+            if (moved(gainer, 'life')) return;
             handled = true;
             effects.push(effect);
-            this.gainLife(sourcePlayer, effect.amount, sourceName);
+            this.gainLife(gainer, effect.amount, sourceName);
           } else if (effect.kind === 'loseLife') {
             const who = effect.target === 'each player' ? [G && G.you, G && G.ai]
               : effect.target === 'each opponent' ? [G && G.you, G && G.ai].filter(p => p && p !== sourcePlayer)

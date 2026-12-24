@@ -133,7 +133,7 @@ def cards_of_audit(limit):
                          encoding="utf-8", errors="replace").stdout
     rows = []
     for line in out.splitlines():
-        m = re.match(r"^\s*\[([A-Z]+)\]\s*(.+?)\s*::\s*(.+)$", line)
+        m = re.match(r"^\s*\[([A-Z0-9]+)\]\s*(.+?)\s*::\s*(.+)$", line)
         if m:
             rows.append((m.group(1), m.group(2).strip()))
     return rows

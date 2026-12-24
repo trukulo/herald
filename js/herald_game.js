@@ -37,18 +37,34 @@
     };
     logLine.__hpGame = true;
   }
+  function hostEl() { return $('jAiTurn'); }
+  function clearSummary() {
+    var h = hostEl(); if (h) h.innerHTML = '—';
+    var old = $('hpAiSum'); if (old && old.parentNode === document.body) old.remove();
+  }
+  function paintHeader() {
+    var h = document.querySelector('#jAiTurnPanel > b'); if (h) h.textContent = T().ai;
+  }
   function showSummary(lines) {
     var tb = $('jTable');
     if (!tb || !tb.offsetParent || !lines.length || (ok() && G.auto)) return;
     var uniq = [];
     lines.forEach(function (l) { if (uniq[uniq.length - 1] !== l) uniq.push(l); });
     var shown = uniq.slice(0, 8), extra = uniq.length - shown.length;
+    var list = shown.map(function (l) { return '<li data-k="' + kind(l) + '">' + esc(l) + '</li>'; }).join('') +
+      (extra > 0 ? '<li class="more">' + T().more.replace('{n}', extra) + '</li>' : '');
+    var host = hostEl();
+    if (host) {
+      /* dentro del panel lateral: sin ventana flotante ni cierre automático */
+      host.innerHTML = '<div id="hpAiSum" class="in-side" role="status" aria-live="polite">' +
+        '<button type="button" class="hs-x" aria-label="' + esc(T().close) + '">✕</button><ul>' + list + '</ul></div>';
+      var x = host.querySelector('.hs-x'); if (x) x.addEventListener('click', clearSummary);
+      return;
+    }
     var old = $('hpAiSum'); if (old) old.remove();
     var box = document.createElement('div');
     box.id = 'hpAiSum'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
-    box.innerHTML = '<div class="hs-h"><b>' + T().ai + '</b><button type="button" aria-label="' + T().close + '">✕</button></div><ul>' +
-      shown.map(function (l) { return '<li data-k="' + kind(l) + '">' + esc(l) + '</li>'; }).join('') +
-      (extra > 0 ? '<li class="more">' + T().more.replace('{n}', extra) + '</li>' : '') + '</ul>';
+    box.innerHTML = '<div class="hs-h"><b>' + T().ai + '</b><button type="button" aria-label="' + T().close + '">✕</button></div><ul>' + list + '</ul>';
     document.body.appendChild(box);
     var gone = function () { if (box.parentNode) box.remove(); };
     box.querySelector('button').addEventListener('click', gone);
@@ -59,7 +75,12 @@
     if (untapWrapped || typeof untapAll !== 'function' || untapAll.__hpGame) return;
     var base = untapAll;
     untapAll = function (P) {
-      try { if (ok() && P === G.you && aiLines.length) { var l = aiLines; aiLines = []; setTimeout(function () { showSummary(l); }, 350); } } catch (e) {}
+      try {
+        if (ok() && P === G.you) {
+          if (aiLines.length) { var l = aiLines; aiLines = []; setTimeout(function () { showSummary(l); }, 350); }
+          else clearSummary();
+        }
+      } catch (e) {}
       return base.apply(this, arguments);
     };
     untapAll.__hpGame = true; untapWrapped = true;
@@ -147,8 +168,13 @@
     applyCompact();
   }
 
-  function boot() { hookLog(); hookUntap(); hookEnd(); watchLog(); compactButton(); }
+  function boot() { hookLog(); hookUntap(); hookEnd(); watchLog(); compactButton(); paintHeader(); }
   boot();
+  document.addEventListener('langchange', function () {
+    paintHeader();
+    applyCompact();
+    var b = $('hpCompactBtn'); if (b) b.title = T().compactTip;
+  });
   /* ai_upgrade.js y otras capas reasignan funciones poco después de cargar: se reengancha por encima */
   setTimeout(function () { untapWrapped = false; endWrapped = false; boot(); }, 700);
   window.addEventListener('load', function () { setTimeout(watchLog, 300); });

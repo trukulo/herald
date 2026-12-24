@@ -1,0 +1,128 @@
+/* Heraldo v25 · interfaz ordenada
+   - Menú de cuatro apartados (Jugar, Mazos, Aprender, Imprimir); el idioma en un rincón.
+   - Portada con acción clara: Jugar, Continuar partida y últimos mazos.
+   - Mesa: ⚙ con sonido, animaciones, efectos, piloto, velocidad de la IA, reiniciar y conceder.
+   - Panel lateral único y plegable: zona de mando, turno de la IA, retos y registro.
+   - Un solo idioma: las cartas siguen al idioma de la interfaz. */
+
+/* ---------- cabecera y menú ---------- */
+html.fmt-captain #nav{overflow:visible!important}
+nav .navportal{display:none!important}
+#nav .navgroup{position:relative;display:inline-flex;align-items:stretch}
+#nav .navgroup>.navtop{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#nav .navgroup.has-menu>.navtop::after{content:"▾";font-size:10px;opacity:.65;margin-left:2px}
+#nav .navgroup.has-menu.open>.navtop{color:var(--tx);background:#ffffff0a}
+#nav .navsub{position:absolute;top:calc(100% + 6px);left:0;z-index:85;display:none;flex-direction:column;gap:2px;min-width:232px;padding:6px;
+  border:1px solid #ffffff1f;border-radius:12px;background:#0d1117f7;box-shadow:0 18px 44px #000c;backdrop-filter:blur(8px)}
+#nav .navgroup.has-menu.open>.navsub,
+#nav .navgroup.has-menu:hover>.navsub,
+#nav .navgroup.has-menu:focus-within>.navsub{display:flex}
+#nav .navsub button{display:flex!important;width:100%;justify-content:flex-start!important;text-align:left;min-height:40px;padding:8px 12px!important;border-radius:8px!important;white-space:nowrap;background:none!important}
+#nav .navsub button:hover{background:#ffffff12!important;color:var(--tx)!important}
+#nav .navsub button.on{background:#d2ab5e22!important;color:var(--au2)!important;box-shadow:none!important}
+#nav .navsub button.on::after{display:none!important}
+#nav .navsub button::before{display:none!important}
+#navSw,nav .navgroup>.navtop{color:var(--mu)}
+
+/* El idioma, en un rincón; sin selector de idioma de cartas (un solo idioma a la vez). */
+.langsel,html.fmt-captain .langsel,html.fmt-captain header .langsel{display:none!important}
+header .langsw,.langsw{display:flex!important}
+html.fmt-captain .langsw{margin-left:0}
+html.fmt-captain .logo{cursor:pointer}
+
+/* ---------- portada ---------- */
+html.fmt-captain #inicio .hero .row{gap:12px;align-items:center;flex-wrap:wrap}
+.hq-big{min-height:60px!important;font-size:clamp(17px,1.6vw,20px)!important;font-weight:700!important;padding:14px 30px!important;
+  border-radius:12px!important;letter-spacing:.01em;min-width:min(230px,100%)}
+.hq-big.hq-play{background:linear-gradient(180deg,var(--au2,#efd9a6),var(--au,#d2ab5e))!important;color:#171207!important;
+  border-color:transparent!important;box-shadow:0 10px 26px #d2ab5e33}
+.hq-big.hq-play:hover{filter:brightness(1.06)}
+.hq-big.hq-cont{border-color:#8fb6dd66!important;background:#172536!important;color:#f3efe6!important}
+.hq-big.hq-cont[hidden]{display:none!important}
+#hqRecent{display:block;margin:10px 0 22px;padding:14px 16px;border:1px solid var(--ln,#2b3a4c);border-radius:14px;background:#0c1219b8}
+#hqRecent h3{margin:0 0 10px;font:700 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--au2,#efd9a6)}
+.hq-decks{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.hq-deck{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #ffffff16;border-radius:11px;background:#0f1620}
+.hq-dmeta{min-width:0;flex:1}
+.hq-deck b{display:block;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hq-deck small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:3px;color:var(--mu,#93a0b1);font-size:11.5px}
+.hq-dot{display:inline-block;width:9px;height:9px;border-radius:50%;border:1px solid #ffffff33}
+.hq-dot.W{background:#f0e5b4}.hq-dot.U{background:#6db2ee}.hq-dot.B{background:#a690c4}.hq-dot.R{background:#ee7e5e}.hq-dot.G{background:#6fcb7c}
+.hq-act{display:flex;gap:6px;flex:none}
+.hq-act button{min-height:34px;padding:6px 10px!important;font-size:12px!important;border-radius:8px!important}
+.hq-empty{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mu,#93a0b1);font-size:13.5px}
+@media (max-width:700px){
+  .hq-big{width:100%!important}
+  .hq-deck{flex-wrap:wrap}
+  .hq-act{width:100%;justify-content:flex-end}
+}
+
+/* ---------- mesa: ⚙ y panel lateral ---------- */
+.jtabs--none{display:none}
+.jside.jfold > :not(.jtools){display:none!important}
+#jGearMenu{position:absolute;top:calc(100% + 6px);left:0;z-index:90;display:flex;flex-direction:column;gap:6px;width:min(282px,calc(100vw - 24px));
+  max-height:min(72vh,540px);overflow:auto;padding:10px;border-radius:12px;background:#12161dfa;border:1px solid #ffffff24;
+  box-shadow:0 18px 44px #000d;color:#f3efe6}
+#jGearMenu[hidden]{display:none!important}
+#jGearMenu .jg-title{font:700 11px 'Hanken Grotesk',system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--au2,#efd9a6);padding:2px 2px 4px}
+#jGearMenu .jg-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px}
+#jGearMenu label.jg-row{font:600 12.5px/1.2 'Hanken Grotesk',system-ui,sans-serif;color:var(--tx,#f3efe6);margin:0}
+#jGearMenu select{min-height:36px;max-width:140px;padding:6px 8px;border-radius:9px;border:1px solid #ffffff24;background:#0e131a;color:#f0e4c4;font:600 12.5px 'Hanken Grotesk',system-ui,sans-serif}
+#jGearMenu .btn,
+#jGearMenu #jAuto,#jGearMenu #jRestart,#jGearMenu #jConcede,#jGearMenu #jFx,#jGearMenu #tfxBtn,#jGearMenu #hpCompactBtn,#jGearMenu #jGearSound,
+#jGearMenu .badge{width:100%!important;max-width:none!important;min-width:0!important;min-height:38px!important;height:auto!important;flex:0 0 auto!important;
+  margin:0!important;padding:9px 12px!important;border-radius:9px!important;font:600 13px/1.2 'Hanken Grotesk',system-ui,sans-serif!important;
+  letter-spacing:0!important;text-transform:none!important;text-align:left!important;white-space:normal!important;position:static!important;
+  inset:auto!important;opacity:1!important;transform:none!important;box-shadow:none!important;display:flex!important;align-items:center;justify-content:flex-start;gap:8px;
+  background:#1c2632!important;color:#f0e4c4!important;border:1px solid #ffffff24!important}
+#jGearMenu .btn:hover,#jGearMenu #jAuto:hover,#jGearMenu #jRestart:hover,#jGearMenu #jConcede:hover,#jGearMenu #jFx:hover,#jGearMenu #tfxBtn:hover,#jGearMenu #hpCompactBtn:hover,#jGearMenu #jGearSound:hover{background:#263445!important;border-color:#e8cf9166!important}
+#jGearMenu #jDiffBadge{min-height:0!important;justify-content:center!important;text-align:center!important;padding:4px 8px!important;font-size:11px!important;
+  background:#ffffff0d!important;border-style:dashed!important;color:var(--mu,#93a0b1)!important}
+#jGearMenu #jFx::before,#jGearMenu #tfxBtn::before,#jGearMenu #hpCompactBtn::before,#jGearMenu #jAuto::before,#jGearMenu #jRestart::before,#jGearMenu #jConcede::before{display:none!important}
+#jGearMenu .jg-sep{height:1px;background:#ffffff14;margin:2px 0}
+#jGearMenu .jg-hint{font-size:11px;line-height:1.35;color:var(--mu,#93a0b1);padding:0 2px}
+
+/* el sonido flotante de fuera sobra mientras se juega: está dentro de ⚙ */
+body.playing #sfxToggle{display:none!important}
+body:has(#inicio.on) #undoResume{display:none!important}
+
+/* turno de la IA dentro del panel lateral */
+#jAiTurn{min-height:1.2em}
+#jAiTurnPanel #jAiTurn .in-side{position:relative!important;inset:auto!important;transform:none!important;width:auto!important;max-width:none!important;
+  z-index:auto!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;
+  box-shadow:none!important;animation:none!important;color:inherit!important}
+#hpAiSum.in-side ul{font-size:12px;line-height:1.45;margin:0;padding:0}
+#hpAiSum.in-side li{padding:3px 0 3px 22px}
+#hpAiSum.in-side .hs-h{display:none}
+#hpAiSum.in-side .hs-x{position:absolute;right:0;top:-2px;border:0;background:transparent;color:var(--mu,#93a0b1);font-size:13px;cursor:pointer;padding:2px 4px;line-height:1}
+#hpAiSum.in-side .hs-x:hover{color:var(--tx,#f3efe6)}
+
+/* retos dentro del panel lateral (sin ventana flotante ni pestaña) */
+#jRetosHost:empty{display:none}
+#jRetosHost .ha-panel.in-side{position:static!important;left:auto!important;bottom:auto!important;width:auto!important;max-width:none!important;
+  max-height:none!important;min-height:0!important;opacity:1!important;pointer-events:auto!important;transform:none!important;z-index:auto!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+  color:inherit!important;font:inherit!important;gap:6px!important;overflow:visible!important}
+#jRetosHost .ha-close{display:none!important}
+#jRetosHost .ha-title{font:700 10.5px 'Hanken Grotesk',system-ui,sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:var(--au2,#efd9a6)!important}
+#jRetosHost .ha-body{overflow:visible!important;max-height:none!important;gap:4px!important}
+#jRetosHost .ha-hint,#jRetosHost .ha-none{font-size:11px!important;color:var(--mu,#93a0b1)!important}
+#jRetosHost .ha-row{background:#ffffff08!important;padding:5px 8px!important;font-size:12px!important}
+#jRetosHost .ha-foot{border-top:1px solid #ffffff14!important;padding-top:6px!important;font-size:11px!important;color:var(--mu,#93a0b1)!important}
+#jRetosHost .ha-toggle{background:#1c2632!important;border:1px solid #ffffff24!important;color:#f0e4c4!important;padding:3px 9px!important}
+#jRetosHost .ha-medals{font-size:11px!important}
+#haTab{display:none!important}
+
+/* ---------- móvil: barra inferior de 4 apartados con submenú ---------- */
+@media (max-width:720px){
+  html.fmt-captain #nav{overflow:visible!important;justify-content:space-around!important;gap:0!important}
+  #nav .navgroup{flex:1 1 0!important;min-width:0!important;display:flex!important;justify-content:center}
+  #nav .navgroup>.navtop{flex:1 1 auto!important;width:100%;min-width:64px!important}
+  #nav .navgroup.has-menu>.navtop::after{display:none}
+  #nav .navgroup>.navtop[data-navtop="mazos"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='3' width='13' height='17' rx='2'/%3E%3Cpath d='M4 7v13a1 1 0 001 1h11'/%3E%3C/svg%3E")}
+  #nav .navgroup>.navtop[data-navtop="aprender"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z'/%3E%3Cpath d='M8 9h8M8 13h6'/%3E%3C/svg%3E")}
+  #nav .navgroup .navsub{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(var(--ux-nav-h,64px) + 8px)!important;
+    min-width:0!important;max-height:55vh;overflow:auto;z-index:80!important;padding:8px!important;gap:4px!important}
+  #nav .navsub button{min-height:46px!important;padding:10px 14px!important;font-size:14px!important;flex-direction:row!important;justify-content:flex-start!important;background:#ffffff08!important}
+  #nav .navsub button::before{display:none!important}
+}

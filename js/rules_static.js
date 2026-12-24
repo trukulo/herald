@@ -94,11 +94,14 @@
   /* ============================================================
      2 · LEER LA CONDICIÓN
      ============================================================ */
-  function localCond(P, cond) {
+  function localCond(P, cond, perm) {
     const t = low(cond);
     const bf = (P && P.bf) || [];
     const isC = x => /creature/.test(typeOf(x)) || !!(x && x.card && x.card.creature);
     let m;
+    /* Skyknight Squire: contadores propios */
+    m = t.match(/^(?:this creature|it) has (\w+) or more \+1\/\+1 counters on it/);
+    if (m) return !!perm && (perm.ctr || 0) >= num(m[1]);
     m = t.match(/^you have (\d+) or (more|less|fewer) life/);
     if (m) return m[2] === 'more' ? (+P.life >= +m[1]) : (+P.life <= +m[1]);
     m = t.match(/^there are (\w+) or more instant and\/or sorcery cards? in your graveyard/);
@@ -116,12 +119,26 @@
   function condOn(perm, cond) {
     const P = owner(perm);
     if (!P || !cond) return false;
+    /* «this creature has three or more +1/+1 counters on it» (Skyknight Squire) */
+    const ct = low(cond).match(/has (two|three|four|five|\d+) or more \+1\/\+1 counters on it/);
+    if (ct) return (perm.ctr || 0) >= ({ two: 2, three: 3, four: 4, five: 5 }[ct[1]] || +ct[1]);
+    /* «any player controls a black permanent» (Knight of Grace / Malice) */
+    const any = low(cond).match(/^any player controls an? (white|blue|black|red|green) permanent/);
+    if (any) {
+      const c = { white: 'W', blue: 'U', black: 'B', red: 'R', green: 'G' }[any[1]];
+      return [G.you, G.ai].some(Q => ((Q && Q.bf) || []).some(x => {
+        const k = x && x.card;
+        if (!k || k.land) return false;
+        return k.mana ? String(k.mana).indexOf(c) >= 0 : (k.ci || []).indexOf(c) >= 0;
+      }));
+    }
     try {
       if (typeof window !== 'undefined' && typeof window.condOk === 'function') {
         const r = window.condOk(P, 'if ' + cond);
         if (r === true || r === false) return r;
       }
     } catch (e) {}
+    if (/counters on it/i.test(cond)) return localCond(P, cond, perm) === true;
     return localCond(P, cond) === true;
   }
 

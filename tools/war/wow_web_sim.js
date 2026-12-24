@@ -22,14 +22,42 @@
     };
   }
 
+  /* balanced: elige la pareja que mantiene el uso de colores lo mas equilibrado
+     posible (en vez de barajar al azar el orden). */
+  function colorCounts(set) {
+    if (!D.colorUse) D.colorUse = {};
+    if (!D.colorUse[set.code]) D.colorUse[set.code] = { W: 0, U: 0, B: 0, R: 0, G: 0 };
+    return D.colorUse[set.code];
+  }
+  function pairImbalance(set, key, counts) {
+    var c = counts;
+    var next = {};
+    for (var cc in c) next[cc] = c[cc];
+    next[key[0]]++; next[key[1]]++;
+    var mx = 0, mn = 1e9, sum = 0, sq = 0;
+    for (var cc2 in next) { mx = Math.max(mx, next[cc2]); mn = Math.min(mn, next[cc2]); sum += next[cc2]; sq += next[cc2] * next[cc2]; }
+    return (mx - mn) * 10 + (sq - sum * sum / 5);
+  }
   function bestPair(set, banned, used) {
+    var cands = [];
     for (var i = 0; i < set.pairs.length; i++) {
       var k = set.pairs[i][0];
       if (banned && k.indexOf(banned) >= 0) continue;
       if (used.indexOf(k) >= 0) continue;
-      return k;
+      cands.push(k);
     }
-    return null;
+    if (!cands.length) return null;
+    if (D.balanced) {
+      var counts = colorCounts(set);
+      var best = null, bs = 1e18;
+      for (var j = 0; j < cands.length; j++) {
+        var sc = pairImbalance(set, cands[j], counts);
+        if (sc < bs || (sc === bs && strengthOf(set, cands[j]) > strengthOf(set, best))) { bs = sc; best = cands[j]; }
+      }
+      if (best) { counts[best[0]]++; counts[best[1]]++; }
+      return best;
+    }
+    return cands[0];
   }
 
   function strengthOf(set, key) {
@@ -112,7 +140,7 @@
   }
   /* K_MATCH puede variar por mundo (ver K_MATCH_OVERRIDE). */
   var K_MATCH_DEFAULT = 30;
-  var K_MATCH_OVERRIDE = { m21: 10, rna: 0, eld: 5 };
+  var K_MATCH_OVERRIDE = {};
   function kMatch(set) {
     if (set && set.code && Object.prototype.hasOwnProperty.call(K_MATCH_OVERRIDE, set.code)) return K_MATCH_OVERRIDE[set.code];
     return K_MATCH_DEFAULT;
@@ -164,7 +192,7 @@
     for (var gi = 0; gi < 3; gi++) {
       var pa, pb, veto = null;
       if (!D.smart) {
-        if (gi === 0) {
+        if (D.noVeto || gi === 0) {
           pa = bestPair(A, null, usedA);
           pb = bestPair(B, null, usedB);
         } else {
@@ -172,7 +200,7 @@
           pb = bestPair(B, veto.a, usedB);
           pa = bestPair(A, veto.b, usedA);
         }
-      } else if (gi === 0) {
+      } else if (D.noVeto || gi === 0) {
         /* cada uno elige la pareja que mejor responde a la mejor pareja del otro */
         var bEst = bestPair(B, null, usedB);
         pa = bestResponse(A, null, usedA, bEst);
@@ -257,7 +285,8 @@
     var wins = {}, losses = {}, gl = {};
     Object.keys(D.sets).forEach(function (c) { wins[c] = 0; losses[c] = 0; gl[c] = 0; });
     /* optional: draw the two groups of six at random from the 12 worlds, seeded by seed */
-    var groups = D.groups;
+    /* D.groups is a list of {group, codes, points}; support 4 groups */
+    var groupList = D.groups;
     if (D.shuffleGroups) {
       var all = Object.keys(D.sets).slice();
       var srng = rng((Math.imul(seed, 0x27D4EB2F) ^ 0x9E3779B9) >>> 0);
@@ -265,17 +294,26 @@
         var j = Math.floor(srng() * (i + 1));
         var tmp = all[i]; all[i] = all[j]; all[j] = tmp;
       }
-      var half = Math.floor(all.length / 2);
-      groups = { A: all.slice(0, half), B: all.slice(half) };
+      var ngroups = 4, gsize = Math.ceil(all.length / ngroups);
+      var rebuilt = [];
+      for (var gi = 0; gi < ngroups; gi++) {
+        rebuilt.push({ group: gi + 1, codes: all.slice(gi * gsize, (gi + 1) * gsize) });
+      }
+      groupList = rebuilt;
     }
-    var sched = { A: roundRobin(groups.A), B: roundRobin(groups.B) };
-    for (var rnd = 1; rnd <= 5; rnd++) {
-      for (var gi = 0; gi < 2; gi++) {
-        var gname = gi === 0 ? 'A' : 'B';
-        var pairs = sched[gname][rnd - 1];
-        for (var pi = 0; pi < pairs.length; pi++) {
-          var x = pairs[pi][0], y = pairs[pi][1];
-          var m = await playSeries(x, y, mid, rnd, gname, seed, stats);
+    /* balanced */
+    if (D.balanced) {
+      D.colorUse = {};
+      Object.keys(D.sets).forEach(function (code) { D.colorUse[code] = { W: 0, U: 0, B: 0, R: 0, G: 0 }; });
+    }
+    /* group stage: round robin within each group */
+    var groupCodes = groupList.map(function (g) { return g.codes.slice(); });
+    for (var gi = 0; gi < groupCodes.length; gi++) {
+      var grp = groupCodes[gi];
+      for (var a = 0; a < grp.length; a++) {
+        for (var b = a + 1; b < grp.length; b++) {
+          var x = grp[a], y = grp[b];
+          var m = await playSeries(x, y, mid, 'G' + (gi + 1), gi + 1, seed, stats);
           matches.push(m);
           if (m.winnerCode === x) { wins[x]++; losses[y]++; } else { wins[y]++; losses[x]++; }
           m.games.forEach(function (g) { if (g.winner === 'a') gl[y]++; else gl[x]++; });
@@ -291,26 +329,44 @@
         return a < b ? -1 : (a > b ? 1 : 0);
       });
     }
-    var ta = table(groups.A), tb = table(groups.B);
-    var qfs = [[ta[0], tb[3]], [ta[1], tb[2]], [tb[0], ta[3]], [tb[1], ta[2]]];
+    var qualified = [];
+    for (var gi = 0; gi < groupCodes.length; gi++) {
+      var t = table(groupCodes[gi]);
+      for (var k = 0; k < Math.min(4, t.length); k++) qualified.push(t[k]);
+    }
+    /* R16 */
+    var r16Pairs = [];
+    var nq = qualified.length;
+    for (var i = 0; i < Math.floor(nq / 2); i++) r16Pairs.push([qualified[i], qualified[nq - 1 - i]]);
+    var r16W = [];
+    for (var qi = 0; qi < r16Pairs.length; qi++) {
+      var q = await playSeries(r16Pairs[qi][0], r16Pairs[qi][1], mid, 'R16', null, seed, stats);
+      matches.push(q); r16W.push(q.winnerCode); mid++;
+    }
+    /* QF */
+    var qfPairs = [];
+    for (var i = 0; i < r16W.length; i += 2) qfPairs.push([r16W[i], r16W[i + 1]]);
     var qfW = [];
-    for (var qi = 0; qi < 4; qi++) {
-      var q = await playSeries(qfs[qi][0], qfs[qi][1], mid, 'QF', null, seed, stats);
+    for (var qi = 0; qi < qfPairs.length; qi++) {
+      var q = await playSeries(qfPairs[qi][0], qfPairs[qi][1], mid, 'QF', null, seed, stats);
       matches.push(q); qfW.push(q.winnerCode); mid++;
     }
-    var sfPairs = [[qfW[0], qfW[3]], [qfW[1], qfW[2]]];
+    /* SF */
+    var sfPairs = [];
+    for (var i = 0; i < qfW.length; i += 2) sfPairs.push([qfW[i], qfW[i + 1]]);
     var sfW = [];
-    for (var si = 0; si < 2; si++) {
+    for (var si = 0; si < sfPairs.length; si++) {
       var s = await playSeries(sfPairs[si][0], sfPairs[si][1], mid, 'SF', null, seed, stats);
       matches.push(s); sfW.push(s.winnerCode); mid++;
     }
+    /* F */
     var f = await playSeries(sfW[0], sfW[1], mid, 'F', null, seed, stats);
     matches.push(f);
     var records = {};
     Object.keys(D.sets).forEach(function (c) { records[c] = { w: wins[c], l: losses[c], gl: gl[c], power: D.power[c], name: D.names[c] }; });
     return {
       seed: seed, champion: f.winner, championCode: f.winnerCode, matches: matches,
-      groups: groups, tables: { A: ta, B: tb }, records: records, stats: stats,
+      groups: groupCodes, tables: {}, records: records, stats: stats,
     };
   }
 

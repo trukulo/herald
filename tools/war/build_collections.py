@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build the twelve collections for the War of the Worlds tournament.
+"""Build the collections for the War of the Worlds tournament.
 
 For every set it keeps the Herald-legal cards (monocolour, no lands), scores
 them, and builds the five 20-card packs that a Herald collection needs:
@@ -22,9 +22,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 try:
     import pool_lint
     _lint_card = pool_lint.lint_card
-except Exception:      # sin el linter, la curación sigue funcionando
+except Exception:
     pool_lint = None
-
 
     def _lint_card(card, pool_types=None):
         return None
@@ -58,13 +57,87 @@ WORLDS = [
      dict(skin="#eec9a2", hair="#8f8f8f", style="bald", acc="clock", shirt="#3f6f8f")),
     ("fdn", "Foundations", "Sorin", "The beginner who somehow keeps winning.",
      dict(skin="#f2d3b3", hair="#a0522d", style="bob", acc="shield", shirt="#8a6d3b")),
+    ("ltr", "The Lord of the Rings", "Frodo", "One ring, nine walkers, no plan B.",
+     dict(skin="#f0c9a4", hair="#5b3a1e", style="curly", acc="ring", shirt="#3f6f4f")),
+    ("fin", "Final Fantasy", "Cloud", "Materia, swords and a lot of drama.",
+     dict(skin="#f4d2b0", hair="#f0e68c", style="spiky", acc="sword", shirt="#4a6b8a")),
+    ("trk", "Star Trek", "Picard", "Make it so. Then draw a card.",
+     dict(skin="#e8bf95", hair="#c0c0c0", style="bald", acc="visor", shirt="#2f4b6e")),
+    ("tla", "Avatar: The Last Airbender", "Aang", "Bends mana, not just elements.",
+     dict(skin="#f3cba6", hair="#1f1f1f", style="bald", acc="arrow", shirt="#f4a460")),
+    ("msh", "Marvel Super Heroes", "Spider-Man", "With great power comes great topdecks.",
+     dict(skin="#d99a6c", hair="#3a2a1e", style="spiky", acc="mask", shirt="#b22222")),
+    ("mid", "Innistrad", "Arlinn", "Gothic horror, one card at a time.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("fra", "Reality Fracture", "Nahiri", "Reality bends. So does the mana curve.",
+     dict(skin="#e8bf95", hair="#c0c0c0", style="bald", acc="visor", shirt="#8a6d3b")),
+    ("eoe", "Edge of Eternities", "Sarkhan", "Space: the final frontier for mana.",
+     dict(skin="#f3cba6", hair="#1f1f1f", style="bald", acc="arrow", shirt="#4a6b8a")),
+    ("otj", "Outlaws of Thunder Junction", "Annie", "Wanted dead or alive. Preferably alive.",
+     dict(skin="#f4d2b0", hair="#f0e68c", style="spiky", acc="sword", shirt="#b22222")),
+    ("dsk", "Duskmourn: House of Horror", "Valgavoth", "Enter the house. Don't leave.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("thb", "Theros Beyond Death", "Elspeth", "Gods are dead. The mana is not.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("tmt", "Teenage Mutant Ninja Turtles", "Donatello", "Cowabunga. Then draw a card.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("lci", "The Lost Caverns of Ixalan", "Huatli", "Dinosaurs, caves and a lot of mana.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("mkm", "Murders at Karlov Manor", "Kaya", "A murder mystery in Ravnica.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("znr", "Zendikar Rising", "Ashaya", "The land rises. So does the curve.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("snc", "Streets of New Capenna", "Giada", "Five families, one city, no parking.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("emn", "Eldritch Moon", "Gisa", "Cosmic horror meets mana fixing.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("woe", "Wilds of Eldraine", "Rowan", "Fairy tales with a mana cost.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("stx", "Strixhaven: School of Mages", "Will", "Study hard. Topdeck harder.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("sos", "Secrets of Strixhaven", "Zimone", "Secrets hidden in the syllabus.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("iko", "Ikoria: Lair of Behemoths", "Vivien", "Monsters, mutate and more monsters.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("dmu", "Dominaria United", "Karn", "Dominaria, united against phyrexia.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("khm", "Kaldheim", "Valki", "Vikings, gods and snow-covered lands.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("xln", "Ixalan", "Vona", "Pirates, dinosaurs and treasure.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("war", "War of the Spark", "Tezzeret", "Planeswalkers everywhere. Mana nowhere.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("tdm", "Tarkir: Dragonstorm", "Narset", "Dragons, storms and a lot of fire.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("kld", "Kaladesh", "Saheeli", "Inventors, aether and artifice.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("afr", "Adventures in the Forgotten Realms", "Drizzt", "Dungeons, dragons and d20s.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("one", "Phyrexia: All Will Be One", "Elesh", "Compleation is just a keyword.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("bro", "The Brothers' War", "Urza", "Two brothers, one war, zero mana.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("rna", "Ravnica Allegiance", "Ral", "Guilds at war. Mana at stake.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("dtk", "Dragons of Tarkir", "Atarka", "Dragons rule. Humans pay mana.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("bfz", "Battle for Zendikar", "Ob Nixilis", "Eldrazi everywhere. Mana nowhere.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("frf", "Fate Reforged", "Yasova", "Time travel and a lot of mana.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("mom", "March of the Machine", "Karn", "Phyrexia everywhere. Mana nowhere.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
+    ("vow", "Crimson Vow", "Sorin", "Vampires, blood and a lot of mana.",
+     dict(skin="#f2cba8", hair="#2f4b6e", style="short", acc="book", shirt="#4a3a5a")),
 ]
 
-# chibi portraits from effectcraft/avatars (gen_avatars.py, ComfyUI)
 PORTRAIT = {
     "blb": "ajani", "eld": "garruk", "dom": "teferi", "neo": "tamiyo",
     "rav": "jace", "grn": "gideon", "ecl": "nissa", "ori": "liliana",
     "m19": "bolas", "m20": "chandra", "m21": "ugin", "fdn": "sorin",
+    "ltr": "garruk", "fin": "jace", "trk": "tamiyo", "tla": "nissa",
+    "msh": "bolas", "mid": "liliana", "fra": "nissa", "eoe": "jace",
+    "otj": "bolas", "dsk": "liliana",
 }
 
 KEYWORDS = {
@@ -83,19 +156,45 @@ RAMP = re.compile(r"add (\{[WUBRG]\}|\{|one mana)|search your library for a (bas
 TOKEN = re.compile(r"create (a|two|three|\d+) .*token", re.I)
 PUMP = re.compile(r"gets? \+[0-9X]", re.I)
 
+COND_COUNTERS = re.compile(r"enters with (\d+|a|an|one|two|three|four|five|six|seven|eight|nine|ten) -1/-1 counters?", re.I)
+WORD_NUM = {"a":1,"an":1,"one":1,"two":2,"three":3,"four":4,"five":5,"six":6,
+            "seven":7,"eight":8,"nine":9,"ten":10}
 
-def num(x):
+DEAD_CARDS = {
+    "ecl": {"Moonshadow", "Dawnhand Dissident", "Spinerock Tyrant"},
+    "grn": set(),
+    "m19": {"Novice Knight", "Demon of Catastrophes", "Phylactery Lich", "Gigantosaurus"},
+    "m21": {"Archfiend's Vessel"},
+    "msh": {"Whiplash, Vengeful Engineer"},
+}
+
+_CURRENT_CODE = None
+
+
+def effective_pt(card):
+    t = (card.get("oracle_text") or "").lower()
     try:
-        return float(str(x))
-    except (TypeError, ValueError):
-        return 0.0
+        p = int(card.get("power"))
+        u = int(card.get("toughness"))
+    except (ValueError, TypeError):
+        return 0.0, 0.0
+    m = COND_COUNTERS.search(t)
+    if m:
+        n = m.group(1)
+        n = int(n) if n.isdigit() else WORD_NUM.get(n, 1)
+        p = max(p - n, 0)
+        u = max(u - n, 0)
+    return float(p), float(u)
 
 
 def role(card):
+    global _CURRENT_CODE
+    if _CURRENT_CODE and card.get("name") in DEAD_CARDS.get(_CURRENT_CODE, set()):
+        return "dead"
     t = (card.get("oracle_text") or "").lower()
     tl = card["type_line"]
     if _lint_card(card):
-        return "dead"      # carta muerta por mecanica ausente: no cuenta como interaccion
+        return "dead"
     if "Creature" not in tl:
         if "Enchant" in tl and "Aura" in tl:
             return "aura"
@@ -118,12 +217,17 @@ def role(card):
 
 
 def score(card):
+    global _CURRENT_CODE
+    if _CURRENT_CODE and card.get("name") in DEAD_CARDS.get(_CURRENT_CODE, set()):
+        return 0.0
     t = (card.get("oracle_text") or "").lower()
     kw = sum(v for k, v in KEYWORDS.items() if k in t)
     r = RARITY.get(card.get("rarity"), 0.0)
     cmc = max(float(card.get("cmc") or 0), 0.0)
     if "Creature" in card["type_line"]:
-        eff = (num(card.get("power")) + num(card.get("toughness"))) / max(cmc, 1.0)
+        p, u = effective_pt(card)
+        eff = (p + u) / max(cmc, 1.0)
+        eff = min(eff, 6.0)
         bonus = 0.0
         if "enters" in t:
             bonus += 0.5
@@ -155,7 +259,6 @@ def score(card):
 
 
 def star(score_value, kind):
-    """Map the raw score to the five stars the guide uses."""
     if kind == "creature":
         cuts = [1.6, 2.2, 2.8, 3.6]
     else:
@@ -199,7 +302,6 @@ def record(c):
 
 
 def pick_creatures(cards, n=8):
-    """Eight creatures: two cheap, three mid, two big, one best of the rest."""
     by_cost = sorted(cards, key=lambda c: -c["score"])
     buckets = [[c for c in by_cost if c["cmc"] <= 2],
                [c for c in by_cost if 3 <= c["cmc"] <= 4],
@@ -246,14 +348,22 @@ def pack_stats(pack):
                   if s["role"] in ("removal", "counter", "answer") and not s.get("dead"))
     evasion = sum(1 for c in creatures if "flying" in c["text"].lower()
                   or "menace" in c["text"].lower() or "trample" in c["text"].lower())
-    body = sum(float(c["pt"].split("/")[0]) + float(c["pt"].split("/")[1]) for c in creatures if c["pt"])
+    def _ptsum(s):
+        try:
+            a, b = s.split("/")
+            return float(a) + float(b)
+        except (ValueError, AttributeError):
+            return 0.0
+    body = sum(_ptsum(c["pt"]) for c in creatures if c["pt"])
     p = round(sum(c["score"] for c in creatures) + sum(s["score"] for s in pack["spells"]), 2)
     return {"power": p, "removal": removal, "evasion": evasion, "body": round(body, 1)}
 
 
 def main():
+    global _CURRENT_CODE
     sets = []
     for code, set_name, player, tagline, avatar in WORLDS:
+        _CURRENT_CODE = code
         raw = json.load(open(os.path.join(CACHE, code + ".json"), encoding="utf-8"))
         cards = legal(raw)
         by_colour = {c: [x for x in cards if x["colors"][0] == c] for c in COLORS}
@@ -282,7 +392,7 @@ def main():
         sets.append({
             "code": code, "set": set_name, "player": player, "tagline": tagline,
             "avatar": avatar, "legal": len(cards),
-            "portrait": "effectcraft/avatars/%s.png" % PORTRAIT[code],
+            "portrait": "effectcraft/avatars/%s.png" % code,
             "packs": packs, "pairs": pairs,
             "power": round(sum(packs[c]["stats"]["power"] for c in COLORS) / 5, 2),
         })
@@ -290,7 +400,7 @@ def main():
                                                            pairs[0]["key"], pairs[0]["strength"]))
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    json.dump({"generated": "2026-12-14", "sets": sets}, open(OUT, "w", encoding="utf-8"),
+    json.dump({"generated": "2026-12-23", "sets": sets}, open(OUT, "w", encoding="utf-8"),
               ensure_ascii=False, indent=1)
     print("written", OUT)
 

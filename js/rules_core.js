@@ -255,6 +255,7 @@
     if (!perm || !P || (P.bf || []).indexOf(perm) < 0) return false;
     P.bf = P.bf.filter(y => y !== perm);
     P.bf.forEach(y => { if (y.equipTo === perm.id) y.equipTo = null; });
+    try { if (typeof G !== 'undefined' && G) G._leftBattlefieldThisTurn = true; } catch (e) {}
     /* El heraldo no va al cementerio: se queda en la zona de mando (CR 903.9).
        La marca `_cmd` la pone `playFromHand` al lanzarlo desde allí. */
     if (!perm.token && !perm._cmd) P.gy.push(perm.name);
@@ -997,7 +998,34 @@
     return true;
   }
 
+  /* Aryel: «Tap X untapped Knights: destroy target creature with power X or less» */
+  const isKnight = x => /knight/i.test(String(x.card.type || '')) ||
+    [].concat(G.you.bf, G.ai.bf).some(d => d.attachTo === x.id && /is a knight/i.test(String(d.card.oracle || '')));
+  function knightDestroy(P, perm, a) {
+    const foe = P === G.you ? G.ai : G.you;
+    const knights = P.bf.filter(x => x !== perm && !x.tapped && isCrea(x) && isKnight(x));
+    const pool = foe.bf.filter(x => isCrea(x) && pOf(x) <= knights.length && !(typeof hasKw === 'function' && (hasKw(x, 'hexproof') || hasKw(x, 'indestructible'))));
+    if (!pool.length || perm.tapped || perm.summoning || (a.mana && !canPay(P, costOf({ mana: a.mana }), 0))) {
+      if (P === G.you && typeof toast === 'function') toast('Aryel: no hay objetivo, maná o caballeros suficientes.');
+      return false;
+    }
+    const go = victim => {
+      if (!victim || perm.tapped || (a.mana && !payMana(P, costOf({ mana: a.mana }), 0))) return;
+      perm.tapped = true;
+      knights.slice(0, Math.max(0, pOf(victim))).forEach(k => { k.tapped = true; });
+      foe.bf = foe.bf.filter(x => x !== victim);
+      if (!victim.token && !victim._cmd) foe.gy.push(victim.name);
+      log(cardNameOf(perm.card) + ': ' + cardNameOf(victim.card) + ' ✖', who(P));
+      try { checkDeaths(); renderBoard(); } catch (e) {}
+    };
+    if (P === G.you && !autoPilot()) {
+      picker(cardNameOf(perm.card), a.cost, pool.map(x => ({ label: cardNameOf(x.card) + ' · ' + pOf(x) + '/' + tOf(x), tip: cardNameOf(x.card), img: typeof cardImg === 'function' ? cardImg(x.card) : '' })), i => go(pool[i]));
+    } else go(pool.sort((x, y) => valOf(y) - valOf(x))[0]);
+    return true;
+  }
+
   function use(P, perm, a) {
+    if (/tap x untapped knights/i.test(a.cost)) return knightDestroy(P, perm, a);
     if (!canUse(P, perm, a)) {
       if (P === G.you && typeof toast === 'function') toast(T('r.needMana', { c: cardNameOf(perm.card) }));
       return false;
@@ -1130,6 +1158,7 @@
     if (!a || !b || !a.card || !b.card) return true;
     if (unblockable(a)) return false;
     if (landwalkBlocked(a, b)) return false;
+    if (b && b._suspect) return false;   /* suspected creature can't block */
     if (/can'?t block\b/.test(low(enText(b.card)))) return false;
     const ev = evasionOf(a);
     const bArt = /artifact/.test(low(b.card.type));
@@ -1261,6 +1290,7 @@
       F0.bf = F0.bf.filter(x => x !== tg);
       F0.bf.forEach(y => { if (y.equipTo === tg.id) y.equipTo = null; });
       if (!tg.token) F0.exile.push(tg.name);
+      try { if (typeof G !== 'undefined' && G) G._leftBattlefieldThisTurn = true; } catch (e) {}
       log(T('r.exile', { c: srcName, t: cardNameOf(tg.card) }), who(P));
       try { checkDeaths(); renderBoard(); } catch (e) {}
     };
@@ -2307,6 +2337,7 @@
         if (!P || !card) return r;
         const ty = String(card.type || ''), nm = String(card.name || '');
         if (!/artifact|legendary|saga/i.test(ty) && !/legendar/i.test(nm)) return r;
+        window.__histDone = true;
         (P.bf || []).forEach(y => {
           if (!y || !y.card) return;
           const o = low(y.card.oracle);
@@ -2316,7 +2347,7 @@
             .forEach(s => {
               const eff = s.replace(/^.*?whenever you cast a historic spell,?\s*/i, '').trim();
               if (!eff) return;
-              try { applySpell(P, Object.assign({}, y.card, { oracle: eff }), cardNameOf(y.card), true, y); } catch (e) {}
+              try { applySpell(P, Object.assign({}, y.card, { oracle: eff, en: eff }), cardNameOf(y.card), true, y); } catch (e) {}
             });
         });
       } catch (e) {}
@@ -2471,9 +2502,10 @@
         const card = nm && typeof cardOfSafe === 'function' ? cardOfSafe(nm) : null;
         hist = !!card && (/artifact|legendary|saga/i.test(String(card.type || '')) || /legendar/i.test(String(card.name || '')));
       } catch (e) {}
+      window.__histDone = false;
       const r = playHist.apply(this, arguments);
       try {
-        if (hist && P && nm && (P.hand || []).indexOf(nm) < 0) {
+        if (hist && !window.__histDone && P && nm && (P.hand || []).indexOf(nm) < 0) {
           (P.bf || []).forEach(y => {
             if (!y || !y.card || !/historic/.test(low(y.card.oracle))) return;
             String(low(y.card.oracle)).replace(/\n/g, ' ').split(/\.\s+/)
@@ -2481,7 +2513,7 @@
               .forEach(s => {
                 const eff = s.replace(/^.*?whenever you cast a historic spell,?\s*/i, '').trim();
                 if (!eff) return;
-                try { applySpell(P, Object.assign({}, y.card, { oracle: eff }), (y.card && y.card.name) || '', true, y); } catch (e) {}
+                try { applySpell(P, Object.assign({}, y.card, { oracle: eff, en: eff }), (y.card && y.card.name) || '', true, y); } catch (e) {}
               });
           });
         }

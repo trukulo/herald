@@ -46,6 +46,10 @@
   var KW_TRIBES = ['flying', 'trample', 'lifelink', 'deathtouch', 'first strike', 'menace', 'vigilance', 'haste', 'reach', 'flash'];
 
   /* ---------- roles ---------- */
+  function isAdventure(c) {
+    var t = txt(c);
+    return isCreature(c) && /you may cast the creature later from exile/i.test(t);
+  }
   function roles(c) {
     var t = txt(c), r = {};
     if (isCreature(c)) {
@@ -53,6 +57,12 @@
       if ((has(c, 'flying') || has(c, 'menace') || has(c, 'trample')) && cmc(c) <= 4) r.evasion = 1;
       if (cmc(c) >= 5 && (pw(c) >= 4 || tou(c) >= 5)) r.finisher = 1;
       if (cmc(c) <= 2) r.early = 1;
+      /* Adventure: la aventura cuenta como removal/valor aunque sea criatura */
+      if (isAdventure(c)) {
+        if (RE_REMOVAL.test(t)) r.removal = 1;
+        if (RE_VALUE.test(t)) r.value = 1;
+        if (RE_SWEEPER.test(t)) r.sweeper = 1;
+      }
     } else {
       if (RE_SWEEPER.test(t)) r.sweeper = 1;
       else if (RE_REMOVAL.test(t)) r.removal = 1;

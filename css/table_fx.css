@@ -1,0 +1,14 @@
+/* Mesa viva: movimiento, sombras y menos ruido (table_fx) */
+.tfx{position:fixed;left:0;top:0;pointer-events:none;z-index:200;margin:0!important;transform-origin:50% 50%}
+.tfx-num{position:fixed;pointer-events:none;z-index:220;font:800 38px/1 Georgia,serif;color:#ff6b5b;text-shadow:0 2px 6px #000,0 0 2px #000;translate:-50% -50%}
+.tfx-spot{position:fixed;left:50%;top:44%;height:min(48vh,430px);translate:-50% -50%;border-radius:14px;box-shadow:0 30px 70px #000c;pointer-events:none;z-index:190}
+.tfx-svg{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:195}
+.tfx-svg path{fill:none;stroke:#ffd36b;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 2px 3px #000)}
+#tfxBtn{position:fixed;left:8px;top:8px;z-index:60;font:600 11px system-ui;padding:4px 8px;border-radius:8px;border:1px solid #ffffff33;background:#000a;color:#eee;opacity:.5;cursor:pointer}
+#tfxBtn:hover{opacity:1}
+html.tfx-on body.playing #jTable .bcard[data-perm]{box-shadow:0 6px 14px #0009;transition:left .28s ease,top .28s ease,transform .25s ease,box-shadow .2s,translate .2s;rotate:var(--tilt,0deg)}
+html.tfx-on body.playing #jTable .bcard[data-perm]:hover{translate:0 -6px;box-shadow:0 18px 30px #000b}
+html.tfx-on body.playing :is(#hwTab,.undoBar){opacity:.35;transition:opacity .2s}
+html.tfx-on body.playing :is(#hwTab,.undoBar):hover{opacity:1}
+html.tfx-on body.playing .toast{opacity:.85;font-size:12px}
+html.tfx-on body.playing #hwPanel{left:auto!important;right:8px!important;top:auto!important;bottom:56px!important;transform:none!important;translate:none!important;width:min(300px,22vw)!important;max-height:34vh;overflow:auto;opacity:.95}

@@ -43,6 +43,10 @@
   const S={
     click(){ tone(660,0.05,'square',0.12); },
     card(){ noise(0.1,1400,0.18); tone(520,0.1,'triangle',0.2,-140); },
+    /* sonidos de mesa: deslizar una carta, ponerla y barajar */
+    slide(){ noise(0.09,3200,0.09); setTimeout(()=>noise(0.07,2200,0.07),45); },
+    place(){ noise(0.035,1400,0.2); tone(120,0.07,'sine',0.18,-40); },
+    shuffle(){ for(let i=0;i<9;i++) setTimeout(()=>noise(0.04,2400+(i%3)*500,0.11), i*55+(i>4?90:0)); },
     land(){ tone(180,0.16,'sine',0.3,-60); noise(0.05,350,0.12); },
     draw(){ tone(900,0.04,'sine',0.15); },
     damage(){ tone(170,0.16,'sawtooth',0.35,-100); noise(0.08,280,0.18); },
@@ -79,14 +83,14 @@
     if(document.getElementById('sfxToggle')) return;
     const b=document.createElement('button');
     b.id='sfxToggle'; b.type='button'; b.textContent=muted?'🔇':'🔊';
-    try { var _sl = String(document.documentElement.lang || 'es').slice(0, 2); b.setAttribute('aria-label', _sl === 'en' ? 'Sound' : (_sl === 'fr' ? 'Son' : 'Sonido')); } catch (e) { b.setAttribute('aria-label', 'Sonido'); }
+    try { var _sl = String((typeof LANG !== 'undefined' && LANG) || document.documentElement.lang || 'es').slice(0, 2); var _lb = _sl === 'en' ? 'Sound' : (_sl === 'fr' ? 'Son' : 'Sonido'); b.setAttribute('aria-label', _lb); b.title = _lb; } catch (e) { b.setAttribute('aria-label', 'Sonido'); }
     Object.assign(b.style,{position:'fixed',bottom:'14px',left:'14px',zIndex:999999,width:'34px',height:'34px',borderRadius:'50%',border:'1px solid rgba(255,255,255,.2)',background:'rgba(0,0,0,.6)',color:'#fff',cursor:'pointer',fontSize:'16px',lineHeight:'1',padding:'0'});
     b.addEventListener('click',e=>{e.stopPropagation(); window.SFX.setMuted(!muted);});
     (document.body||document.documentElement).appendChild(b);
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', makeToggle, {once:true});
   else makeToggle();
-  try { document.addEventListener('langchange', function(){ var b=document.getElementById('sfxToggle'); if(!b) return; var _sl=String(document.documentElement.lang||'es').slice(0,2); b.setAttribute('aria-label', _sl==='en'?'Sound':(_sl==='fr'?'Son':'Sonido')); }); } catch(e) {}
+  try { document.addEventListener('langchange', function(){ var b=document.getElementById('sfxToggle'); if(!b) return; var _sl=String((typeof LANG!=='undefined'&&LANG)||document.documentElement.lang||'es').slice(0,2); var _lb=_sl==='en'?'Sound':(_sl==='fr'?'Son':'Sonido'); b.setAttribute('aria-label', _lb); b.title=_lb; }); } catch(e) {}
 
   // observers
   let lastLife={you:0,ai:0}, lastHand=-1, lastAiHand=-1, lastYouBf=-1, lastYouLand=-1, lastAiBf=-1, lastOver=false, logSeen=0, lastTurnText='', lastMull=false;

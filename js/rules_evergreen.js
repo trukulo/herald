@@ -66,6 +66,8 @@
     if (U.kwOn(a, 'flying') && !(U.kwOn(b, 'flying') || U.kwOn(b, 'reach'))) return false;
     if (/\bcan['’]t be blocked\b(?! except| by)/i.test(oracleOf(a.card))) return false;
     if (/\bcan['’]t block\b/i.test(oracleOf(b.card)) && !/\bcan['’]t block (?:alone|creatures with)/i.test(oracleOf(b.card))) return false;
+    const small = oracleOf(a.card).match(/can['’]t be blocked by creatures with power (\d+) or less/i);
+    if (small && pwOf(b) <= +small[1]) return false;
     return true;
   }
   function sanitizeBlocks(atkP, defP, attackers, blocks) {

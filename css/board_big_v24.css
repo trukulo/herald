@@ -1,0 +1,39 @@
+/* Tablero grande (v24): tierras, criaturas y encantamientos en una fila; mano en abanico */
+@media (min-width:761px){
+html body.playing{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;overflow:hidden!important}
+html body.playing>footer{display:none!important}
+html body.playing>main{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding:0!important;margin:0!important}
+html body.playing #jugar,html body.playing #jugar #jTable,html body.playing #jugar #jTable .jgrid{height:100%!important;max-height:100%!important;min-height:0!important;margin:0!important}
+html body.playing #jugar{padding:0!important}
+html body.playing #jugar #jTable .jgrid{grid-template-rows:minmax(0,1fr)!important}
+html body.playing #jugar #jTable .jgrid>*{min-height:0!important}
+html body.playing #jugar #jTable .jmain{display:flex!important;flex-direction:column!important;height:100%!important;min-height:0!important;overflow:hidden!important;padding:6px 6px 0!important}
+html body.playing #jugar #jTable .jbody{flex:1 1 auto!important;height:auto!important;min-height:0!important}
+html body.playing #jugar #jTable .jplay{position:relative;display:flex!important;flex-direction:column!important;gap:4px!important;min-width:0;min-height:0!important;height:100%!important}
+html body.playing #jugar #jTable #jAiHand{display:none!important}
+html body.playing #jugar #jTable .jinfo{position:absolute!important;right:6px;z-index:20;margin:0!important;width:auto!important;min-height:0!important}
+html body.playing #jugar #jTable .jinfo.ai{top:2px}
+html body.playing #jugar #jTable .jinfo.me{bottom:6px}
+html body.playing #jugar #jTable .jmid{flex:0 0 auto!important;min-height:0!important;margin:0!important;padding:2px!important}
+html body.playing #jugar #jTable .jrow{display:flex;gap:10px;flex:1 1 0;min-height:110px;min-width:0}
+html body.playing #jugar #jTable .jrow>.jzone{position:relative!important;display:block!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important}
+html body.playing #jugar #jTable .jrow>.jzone.jlands{flex:0 0 var(--landw,90px)!important;width:var(--landw,90px)!important}
+html body.playing #jugar #jTable .jrow>.jzone:not(.jlands){flex:1 1 0!important;min-width:0}
+html body.playing #jugar #jTable .jrow .bcard[data-perm]{position:absolute!important;margin:0!important;height:auto!important;max-width:none!important;min-width:0!important;aspect-ratio:.716}
+html body.playing #jugar #jTable .jrow .jlands .stkn{display:none!important}
+html body.playing #jugar #jTable .jrow .jlands .bcard.tapped{transform:rotate(7deg)!important;filter:brightness(.55)}
+html body.playing #jugar #jTable .jrow .jlands .bcard:hover{z-index:60!important}
+html body.playing #jugar #jTable .jrow .jempty{display:block;padding:12px;text-align:center}
+html body.playing #jugar #jTable #jYouHand.jzone{display:flex!important;justify-content:center;align-items:flex-start!important;flex:0 0 var(--hh,170px)!important;height:var(--hh,170px)!important;min-height:0!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:10px 0 0!important;border:0!important;background:none!important;box-shadow:none!important;position:relative;z-index:30}
+html body.playing #jugar #jTable #jYouHand .hcard{flex:0 0 var(--hw)!important;width:var(--hw)!important;min-width:0!important;max-width:var(--hw)!important;height:auto!important;aspect-ratio:.716!important;transform-origin:50% 100%;transform:translateY(calc(var(--lift,0px)*3)) rotate(calc(var(--rot,0deg)*1.6))!important;animation:none!important}
+html body.playing #jugar #jTable #jYouHand .hcard img{width:100%;height:100%;object-fit:cover}
+html body.playing #jugar #jTable #jYouHand .hcard:hover{transform:translateY(calc(10px - var(--rise,0px))) scale(1.08)!important;z-index:90!important}
+}
+@media (min-width:761px){
+html body.playing #jugar #jTable .jinfo.ai{top:-40px;right:150px}
+html body.playing .toast{top:8px!important;bottom:auto!important}
+html body.playing #jugar #jTable .jrow .bcard[data-ov] .pt{right:auto!important;left:3px!important}
+html body.playing #jugar #jTable .jrow .bcard[data-perm]:hover{z-index:60!important}
+}
+@media (min-width:761px){html body.playing #hwTab{left:78%!important;right:auto!important}}
+@media (min-width:761px){html body.playing #jugar #jTable .jinfo.ai{position:static!important;flex:0 0 auto!important;align-self:flex-end}}

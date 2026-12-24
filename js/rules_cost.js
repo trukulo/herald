@@ -63,6 +63,8 @@
         out.push({ n: n, kind: 'own', desc: own[1].split(/\s+and\s+\{/)[0].trim() });
         continue;
       }
+      /* coste reducido si se recogió evidencia */
+      if (/evidence was collected/.test(tail)) { out.push({ n: n, kind: 'evidence', desc: '' }); continue; }
       /* otra condición conocida pero no leída (objetivo, bargin, cementerio…) */
       if (/^,?\s*(if|for each|as long as)\b/.test(tail)) continue;
       out.push({ n: n, kind: 'flat', desc: '' });            /* «costs {2} less to cast» */
@@ -156,8 +158,8 @@
   function reductionFor(P, card) {
     if (!P || !card) return 0;
     const text = enText(card);
-    if (/less to cast/i.test(text) === false) return 0;
     let total = 0;
+    if (/less to cast/i.test(text)) {
     clauses(text).forEach(c => {
       if (c.kind === 'flat') total += c.n;
       else if (c.kind === 'each') total += c.n * countEach(P, c.desc);
@@ -165,7 +167,22 @@
       else if (c.kind === 'own') {
         if (((P.bf) || []).some(x => x && x.card && matchDesc(x, c.desc))) total += c.n;
       }
+      else if (c.kind === 'evidence') {
+        if (P && P._evidenceCollected) total += c.n;
+      }
     });
+    }
+    /* Power-up: reduce coste por su coste de mana si entro este turno */
+    if (/power-up/i.test(text) && P && card && (card._enteredThisTurn || card.born === G.turnNo)) {
+      try { total += (card.cmc || 0); } catch (e) {}
+    }
+    /* Waterbend: coste adicional pagable girando artefactos/criaturas */
+    const wb = text.match(/waterbend \{(\d+)\}/i);
+    if (wb) {
+      const n = +wb[1] || 0;
+      const pool = ((P && P.bf) || []).filter(x => x && !x.tapped && x.card && (/artifact/i.test(String(x.card.type||'')) || /creature/i.test(String(x.card.type||''))));
+      total += Math.min(n, pool.length);
+    }
     return Math.max(0, total);
   }
 
