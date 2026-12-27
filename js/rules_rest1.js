@@ -1076,7 +1076,7 @@
             const ids = [].concat(blocks[id] == null ? [] : blocks[id]);
             const keep = ids.filter(bid => {
               const b = (defP.bf || []).find(x => x && String(x.id) === String(bid));
-              if (!b) return false;
+              if (!b) return true; /* CR 509.1h: sigue bloqueado */
               if (hasDecayed(b)) return false;
               if (!skulkBlockOk(a, b)) return false;
               return true;

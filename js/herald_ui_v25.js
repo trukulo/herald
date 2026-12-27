@@ -142,15 +142,52 @@
           var sub = document.createElement('div');
           sub.className = 'navsub';
           sub.setAttribute('role', 'menu');
+          /* Abrir y cerrar sin dejar el menu pegado:
+             - raton: se abre al pasar por encima y se cierra al salir (130 ms de margen
+               para cruzar el hueco hasta el submenu; el clic no lo deja fijado);
+             - tactil y teclado: un clic abre o cierra. */
+          var closeTimer = null;
+          function setOpen(on) {
+            if (on) {
+              closeMenus();
+              g.classList.add('open');
+              top.setAttribute('aria-expanded', 'true');
+            } else {
+              g.classList.remove('open');
+              top.setAttribute('aria-expanded', 'false');
+            }
+          }
           top.addEventListener('click', function (e) {
             e.preventDefault();
             e.stopPropagation();
-            var willOpen = !g.classList.contains('open');
-            closeMenus();
-            if (willOpen) {
-              g.classList.add('open');
-              top.setAttribute('aria-expanded', 'true');
-            }
+            var withMouse = e.pointerType === 'mouse' ||
+              (e.detail > 0 && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+            if (withMouse) { clearTimeout(closeTimer); setOpen(true); return; }
+            setOpen(!g.classList.contains('open'));
+          });
+          g.addEventListener('pointerenter', function (e) {
+            if (e.pointerType !== 'mouse') return;
+            clearTimeout(closeTimer);
+            setOpen(true);
+          });
+          g.addEventListener('pointerleave', function (e) {
+            if (e.pointerType !== 'mouse') return;
+            clearTimeout(closeTimer);
+            closeTimer = setTimeout(function () { setOpen(false); }, 130);
+          });
+          g.addEventListener('focusin', function () {
+            setTimeout(function () {
+              var a = document.activeElement;
+              if (a && g.contains(a) && a.matches && a.matches(':focus-visible')) {
+                clearTimeout(closeTimer);
+                setOpen(true);
+              }
+            }, 0);
+          });
+          g.addEventListener('focusout', function () {
+            setTimeout(function () {
+              if (!g.contains(document.activeElement)) setOpen(false);
+            }, 0);
           });
           g.appendChild(top);
           g.appendChild(sub);

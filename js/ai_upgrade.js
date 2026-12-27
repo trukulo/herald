@@ -159,9 +159,9 @@
   }
   /* Ritmo visual de la IA. Las decisiones (atacar, lanzar, bloquear) se calculan al instante;
      lo único que tarda son estas pausas, que solo existen para que se vea la jugada.
-     Modos: x1 (ahora, antes fast), x2, x4 y x8 (más rápido para ver las jugadas).
-     Se conservan normal/fast/instant por compatibilidad. */
-  var SPEEDS = { normal: 1, fast: 0.6, instant: 0.15, x1: 0.6, x2: 0.3, x4: 0.15, x8: 0.075 };
+     Modos: x1 (lento: el doble de la x1 anterior de 4,8), x2, x4 y x8 (más rápido para ver las jugadas).
+     La velocidad vale para la IA oponente y para el piloto. Se conservan normal/fast/instant por compatibilidad. */
+  var SPEEDS = { normal: 1, fast: 0.6, instant: 0.15, x1: 9.6, x2: 4.8, x4: 2.4, x8: 1.2 };
   function animScale(){
     var m = (typeof window !== 'undefined' && window.__aiSpeed) || null;
     if (!m){
@@ -177,11 +177,11 @@
   };
   /* `floor`: mínimo en ms para pausas que dejan ver una animación (el ataque). */
   function wait(ms, floor){
-    /* el banco de partidas y el piloto automático juegan sin esperas */
-    if (typeof window !== 'undefined' && (window.__simFast || (typeof G !== 'undefined' && G && G.auto))) return Promise.resolve();
+    /* solo el banco de partidas juega sin esperas; el piloto automático pausa igual que la IA */
+    if (typeof window !== 'undefined' && window.__simFast) return Promise.resolve();
     /* __aiPace ya incluye el modo de velocidad (se envuelve en whenReady); sin él, se escala aquí */
     var t1 = typeof window.__aiPace === 'function' ? window.__aiPace(ms) : Math.round(ms * animScale());
-    /* el mínimo de una animación también se acelera (x8 deja ~25 ms) */
+    /* el mínimo de una animación se escala igual que la pausa (x1 lo multiplica por 8) */
     var fl = floor ? Math.max(25, Math.round(floor * animScale() / SPEEDS.fast)) : 0;
     var t = Math.max(fl, t1);
     return new Promise(function(r){ setTimeout(r, t); });
@@ -231,10 +231,12 @@
       if (!aiTurnOpen()){ GUARD.since = 0; return; }
       var now = Date.now();
       if (!GUARD.since){ GUARD.since = now; return; }
-      if (now - GUARD.since < GUARD.limit * 1000) return;
+      /* en x1 el turno dura ~8 veces más: el límite crece en la misma proporción */
+      var lim = GUARD.limit * Math.max(1, animScale() / SPEEDS.fast);
+      if (now - GUARD.since < lim * 1000) return;
       GUARD.since = 0;
       GUARD.forced++;
-      console.error('Turno de la IA bloqueado ' + GUARD.limit + ' s: se cierra el turno');
+      console.error('Turno de la IA bloqueado ' + lim + ' s: se cierra el turno');
       try { if (typeof finishAiTurn === 'function') finishAiTurn(); } catch (e){ console.error(e); }
     };
     if (!GUARD.timer){
@@ -651,8 +653,9 @@
     if (!s || s.over || s.turn !== 'you' || s.phase !== 'main1') return;
     var P = s.you;
     s.selected.clear();
-    /* tierra: primero la de la mano; si no hay, una de la zona de mando */
-    var FAST = !!(window.__simFast || (typeof G !== 'undefined' && G && G.auto));
+    /* tierra: primero la de la mano; si no, una de la zona de mando */
+    /* pausas también con el piloto encendido: solo el banco (__simFast) va sin esperas */
+    var FAST = !!window.__simFast;
     if (typeof aiPlayLand === 'function'){
       if (aiPlayLand(P)){ renderBoard(); if(!FAST) await wait(700); }
     } else {

@@ -760,7 +760,7 @@
 
 <script id="gamepad-support" src="js/gamepad_support.js?v=20261128f"></script>
 
-<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261224a"></script>
+<script id="ai-upgrade" src="js/ai_upgrade.js?v=20261224d"></script>
 <script id="battle-test" src="js/battle_test.js?v=20261222h"></script>
 
 <script id="bracket-rules" src="js/bracket_rules.js?v=20261129a"></script>
@@ -6928,14 +6928,21 @@ const cardOf=n=>CARD[n]||(ALIAS[n]?CARD[ALIAS[n]]:null)||null;
    (se ve igual la jugada; solo deja de esperar). Las del jugador no cambian. */
 window.__aiPace=function(ms){
   try{
-    if(typeof G==='undefined'||!G||G.turn!=='ai')return ms;
-    const key=G.turnNo+'|ai';
+    if(typeof G==='undefined'||!G)return ms;
+    /* la velocidad elegida manda en el turno de la IA y también cuando la IA oponente
+       responde en tu turno (bloqueos, combate, instantes). Las microesperas de la
+       interfaz del jugador (<200 ms) no cambian. */
+    if(G.turn!=='ai' && !(ms>=200))return ms;
+    const key=G.turnNo+'|'+(G.turn==='ai'?'ai':'you');
     if(G.__paceKey!==key){G.__paceKey=key;G.__paceT0=Date.now();}
-    if(Date.now()-G.__paceT0>5000)return Math.min(ms,60);
+    /* en x1/normal la IA va lenta a propósito: no se omite la espera pasados 5 s */
+    let slow=true;
+    try{const m=window.__aiSpeed||(window.localStorage&&localStorage.getItem('herald_ai_speed'));slow=!m||m==='x1'||m==='normal';}catch(e){}
+    if(!slow&&G.turn==='ai'&&Date.now()-G.__paceT0>5000)return Math.min(ms,60);
     return Math.round(ms*0.6);
   }catch(e){return ms}
 };
-const sleep=ms=>(window.__simFast||(typeof G!=='undefined'&&G&&G.auto))?Promise.resolve():new Promise(r=>setTimeout(r,window.__aiPace(ms)));
+const sleep=ms=>(window.__simFast)?Promise.resolve():new Promise(r=>setTimeout(r,window.__aiPace(ms)));
 
 const pip=c=>c?(c==='C'?'<span class="pip pC">C</span>':`<span class="pip p${c}">${c}</span>`):'';
 
@@ -13574,6 +13581,11 @@ const NONPERM=/\b(Instant|Sorcery)\b/i;
 
 function isPermanentCard(c){return !!c&&!NONPERM.test(c.type||'')&&(c.creature||/\b(Artifact|Enchantment|Planeswalker|Battle)\b/i.test(c.type||''))}
 
+/* CR 107.4: {W} {C} exigen ese tipo; {G/W} se paga con cualquiera de los dos;
+   {2/W} con ese color o con dos de maná cualquiera. */
+function isManaPip(k){return /^(?:[WUBRGC]|[WUBRG]\/[WUBRGP]|2\/[WUBRG])$/.test(k)}
+function unitPays(unit,key){return String(key).split('/').some(k=>unit.includes(k))}
+const pipRank=k=>/^2\/|\/P$/.test(k)?2:(k.length>1?1:0);
 function costOf(card){
 
   const out={generic:0,colors:{},raw:card.mana||''};
@@ -13582,8 +13594,7 @@ function costOf(card){
 
     if(/^\d+$/.test(k))out.generic+=+k;
 
-    else if('WUBRG'.includes(k))out.colors[k]=(out.colors[k]||0)+1;
-
+    else if(isManaPip(k))out.colors[k]=(out.colors[k]||0)+1;
     else if(k==='X'||k==='S'){ if(card.x) out.generic += (card.x||0); }
 
     else out.generic+=1;
@@ -13612,7 +13623,7 @@ function costText(card,extra){
 
 function untapBack(tapped){(tapped||[]).forEach(x=>x.tapped=false)}
 
-function payMana(P,cost,extra){
+function payMana(P,cost,extra,dry){
 
   const need={...cost.colors};
 
@@ -13651,7 +13662,7 @@ function payMana(P,cost,extra){
 
     avail.forEach(a=>{
 
-      const i=a.units.findIndex(u=>!col||u.includes(col));
+      const i=a.units.findIndex(u=>!col||unitPays(u,col));
 
       if(i<0)return;
 
@@ -13669,17 +13680,20 @@ function payMana(P,cost,extra){
 
   };
 
-  let ok=true;
-
-  Object.keys(need).forEach(col=>{
-
-    for(let i=0;i<need[col]&&ok;i++)ok=take(col);
-
+  let ok=true,life=0;
+  Object.keys(need).sort((a,b)=>pipRank(a)-pipRank(b)).forEach(col=>{
+    for(let i=0;i<need[col]&&ok;i++){
+      ok=take(col);
+      if(!ok&&/^2\//.test(col)){generic+=2;ok=true}
+      else if(!ok&&/\/P$/.test(col)&&P.life-life>=2){life+=2;ok=true}
+    }
   });
 
   while(ok&&generic>0){ok=take(null);generic--}
 
-  return ok?tapped:fail();
+  if(!ok)return fail();
+  if(life&&!dry)P.life-=life;
+  return tapped;
 
 }
 
@@ -13687,8 +13701,7 @@ function payMana(P,cost,extra){
 
 function canPay(P,cost,extra){
 
-  const t=payMana(P,cost,extra);
-
+  const t=payMana(P,cost,extra,true);
   if(!t)return false;
 
   untapBack(t);
@@ -13769,6 +13782,24 @@ function permKinds(x){
 
 /* CR 115.1: las permanentes que ese texto puede elegir, primero el lado que
    nombre el texto (o el rival, que es lo normal en un removal). */
+/* ¿puede `ctrl` hacer objetivo a `x` con `src`? Velo, antimaleficio y protección. */
+function canBeTargeted(x,ctrl,src){
+  if(!x||!x.card)return false;
+  if(hasKw(x,'shroud'))return false;
+  src=src||(typeof G!=='undefined'&&G&&G._srcCard)||null;
+  const foe=!(ctrl&&ctrl.bf&&ctrl.bf.indexOf(x)>=0);
+  const o=String(x.card.oracle||'').toLowerCase();
+  if(foe){
+    const from=o.match(/hexproof from (white|blue|black|red|green)/g);
+    if(from){
+      const L={white:'W',blue:'U',black:'B',red:'R',green:'G'};
+      const cols=(src&&(src.colors||src.ci))||[];
+      if(from.some(f=>cols.includes(L[f.split(' ').pop()])))return false;
+    }else if(hasKw(x,'hexproof'))return false;
+  }
+  if(src&&combatProtects(x.card,src))return false;
+  return true;
+}
 function targetsForSpec(P,spec){
 
   if(!P||!spec||!spec.kinds.length||spec.player)return [];
@@ -13787,8 +13818,7 @@ function targetsForSpec(P,spec){
 
     const k=permKinds(x);
 
-    if(spec.kinds.some(w=>k.indexOf(w)>=0))out.push(x);
-
+    if(spec.kinds.some(w=>k.indexOf(w)>=0)&&canBeTargeted(x,P))out.push(x);
   }));
 
   return out;
@@ -14370,7 +14400,7 @@ function applySpell(P,card,srcName,quiet){
       return types.some(k=>k==='permanent'?!/\b(?:land|instant|sorcery)\b/.test(ty):ty.indexOf(k)>=0);
     };
     const pool=[];
-    const pushSide=Q=>{(Q.bf||[]).forEach((x,i)=>{if(matchType(x))pool.push({owner:Q,perm:x,score:(pwOf(x)||0)*10+(thOf(x)||0)})})};
+    const pushSide=Q=>{(Q.bf||[]).forEach((x,i)=>{if(matchType(x)&&(allMode||canBeTargeted(x,P,card)))pool.push({owner:Q,perm:x,score:(pwOf(x)||0)*10+(thOf(x)||0)})})};
     if(onlyMine)pushSide(self);
     else if(onlyFoe)pushSide(foe);
     else if(allMode){pushSide(foe);pushSide(self)}
@@ -14595,7 +14625,7 @@ function applySpell(P,card,srcName,quiet){
     const sac=bestTargets(P,'self')[0];
     if(sac&&isCreature(sac)){
       const pw=pwOf?pwOf(sac): (sac.pow||0);
-      P.bf=P.bf.filter(x=>x!==sac);P.bf.forEach(y=>{if(y.equipTo===sac.id)y.equipTo=null});if(!sac.token&&!sac._cmd)P.gy.push(sac.name);if(!G.over&&!sac._cmd&&typeof diesTrigger==='function')diesTrigger(P,sac);
+      P.bf=P.bf.filter(x=>x!==sac);P.bf.forEach(y=>{if(y.equipTo===sac.id)y.equipTo=null});if(!sac.token&&!sac._cmd)P.gy.push(sac.name);if(!G.over&&typeof diesTrigger==='function')diesTrigger(P,sac);
       const tg=bestTargets(P,'foe')[0];
       if(tg&&typeof tg.life==='number'){tg.life-=pw;logLine(t('game.dmgTo',{c:srcName,n:pw,t:tg.name}),who);did=true}
       else if(tg){tg.dmg=(tg.dmg||0)+pw;logLine(t('game.dmgTo',{c:srcName,n:pw,t:cardName(tg.card)}),who);checkDeaths();did=true}
@@ -15700,7 +15730,7 @@ function killPermanent(P,perm){
 
   /* «muere» = va al cementerio (CR 700.4). El heraldo vuelve a la zona de
      mando, así que sus disparos de muerte no se activan. */
-  if(!G.over&&!perm._cmd)diesTrigger(P,perm);
+  if(!G.over)diesTrigger(P,perm);
 
   return true;
 
@@ -15787,7 +15817,7 @@ function checkDeaths(){
 
       /* «muere» = va al cementerio (CR 700.4). El heraldo vuelve a la zona de
          mando, así que sus disparos de muerte no se activan. */
-      if(!G.over&&!x._cmd)diesTrigger(P,x);
+      if(!G.over)diesTrigger(P,x);
 
     });
 
@@ -15849,6 +15879,22 @@ function kickerCounters(card){
 
 }
 
+/* Solo casos inequívocos: instantáneo o conjuro con un único «target» de permanente. */
+function lacksTarget(P,card){
+  if(!card||!/\b(instant|sorcery)\b/i.test(card.type||''))return false;
+  const o=String(card.oracle||'').toLowerCase().replace(/\([^)]*\)/g,' ');
+  if((o.match(/\btarget\b/g)||[]).length!==1)return false;
+  const m=o.match(/\b(?:destroy|exile|tap|untap|return|to) target (?:(?:nonland|attacking|blocking|tapped|untapped) )?(creature|artifact|enchantment|planeswalker|permanent|land)\b([^.;]*)/);
+  if(!m||/\bor\b|\bcard\b|graveyard|spell/.test(m[2])||/choose|up to|any number|any target|\bif\b|kicker|overload|cycling/.test(o))return false;
+  return !targetsForSpec(P,targetSpecOf(o)).some(x=>canBeTargeted(x,P,card));
+}
+/* CR 107.3: al resolver, X vale lo que se pagó («gain X life», «draw X cards»…). */
+function withX(card){
+  if(!/\{X\}/i.test(String(card.mana||''))||/where x is/i.test(card.oracle||''))return card;
+  const n=Number(card.x)||0;
+  const oracle=String(card.oracle||'').replace(/\b(gains?|loses?|draws?|deals?|mills?) X\b/gi,(m,v)=>v+' '+n);
+  return Object.assign({},card,{oracle,x:n});
+}
 function isAdventureCard(card){
   if(!card)return false;
   const n=String(card.name||'');
@@ -15926,6 +15972,9 @@ function playFromHand(P,idx,asCommander,asAdventure){
     return true;
 
   }
+
+  /* CR 601.2c: sin un objetivo legal el hechizo no se puede lanzar */
+  if(lacksTarget(P,card)){if(P===G.you)toast('No hay objetivo legal');return false}
 
   const extra=isCmd?P.cmdCount*2:0;
 
@@ -16014,8 +16063,8 @@ function playFromHand(P,idx,asCommander,asAdventure){
 
     }
 
-    applySpell(P,card,cardName(card));
-
+    applySpell(P,withX(card),cardName(card));
+    if(card.x)card.x=0;
     P.gy.push(card.name);
 
     logLine(t('game.castN',{p:P.name,c:cardName(card),cost:costText(card,extra)}),P===G.you?'you':'ai');
@@ -16618,7 +16667,7 @@ async function aiCast(P,max){
 
   for(let k=0;k<(max||6);k++){
 
-    const baseOpts=P.hand.map((n,i)=>({n,i,c:cardOfSafe(n),adv:false})).filter(x=>x.c&&!x.c.land&&canPay(P,costOf(x.c),0));
+    const baseOpts=P.hand.map((n,i)=>({n,i,c:cardOfSafe(n),adv:false})).filter(x=>x.c&&!x.c.land&&!lacksTarget(P,x.c)&&canPay(P,costOf(x.c),0));
     const advOpts=P.hand.map((n,i)=>({n,i,c:cardOfSafe(n),adv:true})).filter(x=>x.c&&!x.c.land&&isAdventureCard(x.c)&&canPay(P,costOf(x.c),0));
     const opts=baseOpts.concat(advOpts);
     if(!opts.length)break;
@@ -16638,9 +16687,9 @@ async function aiCast(P,max){
 
     renderBoard();
 
-    /* la pausa es para que el jugador vea la jugada; en el banco de partidas
-       (`__simFast`) y con el piloto automático se omite para no bloquear el turno */
-    if(!(typeof window !== 'undefined' && (window.__simFast || (G && G.auto)))) await sleep(1000);
+    /* la pausa es para que el jugador vea la jugada; solo se omite en el banco de partidas (`__simFast`).
+       Con el piloto automático también se pausa (como la IA). */
+    if(!(typeof window !== 'undefined' && window.__simFast)) await sleep(1000);
 
     if(typeof window !== 'undefined' && window.__simFast && window.__simDeadline && Date.now() > window.__simDeadline) break;
 
@@ -16745,7 +16794,6 @@ async function aiFinishCombat(P){
 }
 
 function finishAiTurn(){
-
   if(G.over)return;
 
   G.turn='you';G.turnNo++;G.phase='main1';untapAll(G.you);G.you.landPlayed=false;
@@ -16788,7 +16836,7 @@ async function aiTurn(){
 
   const P=G.ai;
 
-  const FAST = !!(window.__simFast || (G && G.auto));
+  const FAST = !!(typeof window !== 'undefined' && window.__simFast);
 
   jBanner(t('game.turnAi'),t('game.turn',{n:G.turnNo}));
 
@@ -16812,9 +16860,7 @@ async function aiTurn(){
 
   /* segunda fase principal: gastar el maná que haya sobrado */
   await aiCast(P,4);
-
   if(!FAST)await sleep(600);
-
   finishAiTurn();
 
 }
@@ -16865,7 +16911,7 @@ async function aiTurnForSeat(seatIdx){
 
   const D=G.seats[defSeat]||G.seats[0];
 
-  const FAST = !!(window.__simFast || (G && G.auto));
+  const FAST = !!(typeof window !== 'undefined' && window.__simFast);
 
   jBanner(t('game.turnAi'),t('game.turn',{n:G.turnNo}));
 
@@ -16891,7 +16937,6 @@ async function aiTurnForSeat(seatIdx){
   await aiCast(P,4);
 
   await sleep(600);
-
   try{endStepTriggers(P);clearTemp(P);G._diedTurn=false;G._attacked=false;G._leftBattlefieldThisTurn=false}catch(e){}
 
   advanceTurn();
@@ -16904,7 +16949,7 @@ async function autoPlayYou(){
 
   const P=G.you;
 
-  const FAST = !!(window.__simFast || (G && G.auto));
+  const FAST = !!(typeof window !== 'undefined' && window.__simFast);
 
   G.selected.clear();
 
@@ -16961,13 +17006,9 @@ function endTurn(){
   G.phase='end';renderPhase();
 
   setTimeout(()=>{
-
     G.busy=false;
-
     if(G.over)return;
-
     advanceTurn();
-
   },260);
 
 }
@@ -17901,8 +17942,7 @@ function abilityCost(raw){
 
     if(/^\d+$/.test(k))out.generic+=+k;
 
-    else if('WUBRG'.includes(k))out.colors[k]=(out.colors[k]||0)+1;
-
+    else if(isManaPip(k))out.colors[k]=(out.colors[k]||0)+1;
     else if(k!=='X'&&k!=='S')out.generic+=1;
 
     return m;
@@ -23871,15 +23911,12 @@ resolveCombat=function(atkP,defP,attackers,blocks){
     /* menaza: un solo bloqueador no es un bloqueo legal, dos si */
 
     const ok=bs.length&&!(hasKw(a,'menace')&&bs.length<2);
-
-    return {a,bs:ok?bs:[]};
-
+    /* CR 509.1h: si el bloqueador abandona el campo, el atacante sigue bloqueado */
+    const gone=ids.length>0&&ids.every(id=>!defP.bf.some(x=>x.id===id));
+    return {a,bs:ok?bs:[],gone};
   });
-
   const alive=x=>!!x&&(atkP.bf.includes(x)||defP.bf.includes(x));
-
   const firstOf=x=>!!x&&(hasKw(x,'first strike')||hasKw(x,'double strike'));
-
   /* infectar / marchitar: el daño a criaturas son contadores -1/-1 y el de infectar a un jugador, veneno */
   const _orc=x=>String((x&&x.card&&x.card.oracle)||'');
   const infectKw=x=>!!x&&(hasKw(x,'infect')||/\binfect\b/i.test(_orc(x)));
@@ -23923,7 +23960,7 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
   const step=mode=>{
 
-    pairs.forEach(({a,bs})=>{
+    pairs.forEach(({a,bs,gone})=>{
 
       if(!alive(a))return;
 
@@ -23937,7 +23974,7 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
         /* nadie bloquea (o ya murieron): libre; si murieron, solo arrollar pasa */
 
-        if(acts(a,fa)&&(!bs.length||hasKw(a,'trample')))toPlayerHit(a,pwOf(a));
+        if(acts(a,fa)&&((!bs.length&&!gone)||hasKw(a,'trample')))toPlayerHit(a,pwOf(a));
 
         return;
 
@@ -23963,7 +24000,12 @@ resolveCombat=function(atkP,defP,attackers,blocks){
 
       });
 
-      if(aHits&&hasKw(a,'lifelink')&&pwOf(a)-left>0)atkP.life+=pwOf(a)-left;
+      /* CR 510.1c: sin arrollar, lo que sobra también se hace al bloqueador */
+      if(aHits&&left>0&&!hasKw(a,'trample')){
+        const last=live.filter(b=>!(window.combatProtects&&window.combatProtects(b.card,a.card))).pop();
+        if(last){dmgTo(a,last,left);if(hasKw(a,'lifelink'))atkP.life+=left;left=0}
+      }
+      if(aHits&&hasKw(a,'lifelink')&&pwOf(a)-left>0&&live.some(b=>!(window.combatProtects&&window.combatProtects(b.card,a.card))))atkP.life+=pwOf(a)-left-(hasKw(a,'trample')?0:Math.max(0,pwOf(a)-live.reduce((n,b)=>n+(hasKw(a,'deathtouch')?1:thOf(b)),0)));
 
       if(aHits&&hasKw(a,'trample')&&left>0)toPlayerHit(a,left);
 
@@ -34898,7 +34940,9 @@ body.playing #soloBar{display:flex}
 
             var b = (defP && defP.bf || []).filter(function (x) { return x.id === bid; })[0];
 
-            if (!a || !b) return false;
+            if (!a) return false;
+
+            if (!b) return true; /* CR 509.1h: se conserva para que siga bloqueado */
 
             return !(typeof hasKw === 'function' && hasKw(b, "can't block"));
 
@@ -37018,8 +37062,8 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script src="js/board_big_v24.js?v=20261224a"></script>
 <script src="js/rules_enter.js?v=20261224c"></script>
 <link rel="stylesheet" href="css/table_fx.css?v=20261224b">
-<script src="js/table_fx.js?v=20261224c"></script>
-<script src="js/mesa_orden.js?v=20261224b"></script>
+<script src="js/table_fx.js?v=20261224d"></script>
+<script src="js/mesa_orden.js?v=20261224d"></script>
 </body>
 
 </html>
@@ -37090,7 +37134,7 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <script id="rules-keywords2" src="js/rules_keywords2.js?v=20261210a"></script>
 <script id="rules-more2" src="js/rules_more2.js?v=20261211a"></script>
 <script id="rules-extra" src="js/rules_extra.js?v=20261210a"></script>
-<script id="rules-phyrexian" src="js/rules_phyrexian.js?v=20261212a"></script>
+<script id="rules-phyrexian" src="js/rules_phyrexian.js?v=20261227a"></script>
 
 <script id="rules-delirium" src="js/rules_delirium.js?v=20261211a"></script>
 <script id="rules-random" src="js/rules_random.js?v=20261211a"></script>
@@ -37135,12 +37179,12 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 <style id="pt-tags-css">@import url("css/pt_tags.css?v=20261215a");</style>
 <script id="pt-tags" src="js/pt_tags.js?v=20261215a"></script>
 <script id="herald-mass" src="js/herald_mass.js?v=20261215b"></script>
-<script id="rules-mono" src="js/rules_mono.js?v=20261219a"></script>
+<script id="rules-mono" src="js/rules_mono.js?v=20261227a"></script>
 <script id="rules-evergreen" src="js/rules_evergreen.js?v=20261224a"></script>
 <script id="rules-select" src="js/rules_select.js?v=20261220a"></script>
-<script id="rules-wow" src="js/rules_wow.js?v=20261224d"></script>
-<script id="rules-rest1" src="js/rules_rest1.js?v=20261220a"></script>
-<script id="rules-rest2" src="js/rules_rest2.js?v=20261220b"></script>
+<script id="rules-wow" src="js/rules_wow.js?v=20261227a"></script>
+<script id="rules-rest1" src="js/rules_rest1.js?v=20261227a"></script>
+<script id="rules-rest2" src="js/rules_rest2.js?v=20261227a"></script>
 <script id="rules-continuous" src="js/rules_continuous.js?v=20261221f"></script>
 <style id="ux-pro-css">@import url("css/ux_pro.css?v=20261213a");</style>
 <style id="board-visual-v19">@import url("css/board_visual_v19.css?v=20261222z");</style>
@@ -37150,10 +37194,10 @@ document.querySelectorAll('[data-i18n^="fmt.neg"]').forEach(function(el){el.text
 
 <!-- Herald v21 cinematic game juice -->
 <style id="board-cinematic-v21">@import url("css/board_cinematic_v21.css?v=20261222z");</style>
-<script id="board-cinematic-v21-js" src="js/board_cinematic_v21.js?v=20261222z"></script>
+<script id="board-cinematic-v21-js" src="js/board_cinematic_v21.js?v=20261224a"></script>
 <script id="board-perf-v23" src="js/board_perf_v23.js?v=20261222h"></script>
 <style id="herald-play-hub-css">@import url("css/herald_play_hub.css?v=20261222b");</style>
 <script id="herald-play-hub" src="js/herald_play_hub.js?v=20261224b"></script>
 <script id="herald-guides" src="js/herald_guides.js?v=20261223b"></script>
-<link rel="stylesheet" href="css/herald_ui_v25.css?v=20261224b">
-<script id="herald-ui-v25" src="js/herald_ui_v25.js?v=20261224a"></script>
+<link rel="stylesheet" href="css/herald_ui_v25.css?v=20261224d">
+<script id="herald-ui-v25" src="js/herald_ui_v25.js?v=20261224b"></script>

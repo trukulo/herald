@@ -19,20 +19,20 @@
     es: {
       title: 'Opciones de la partida', fold: 'Plegar panel', show: 'Mostrar panel',
       sound: 'Sonido', soundTip: 'Activar o silenciar los efectos de sonido', yes: 'sí', no: 'no',
-      speed: 'Velocidad de la IA', speedTip: 'x1 es la velocidad de ahora; x2, x4 u x8 hacen las jugadas de la IA más rápidas para verlas mejor',
-      now: 'ahora', auto: 'Piloto', on: 'sí', off: 'no', opts: 'Opciones', speedRow: 'Velocidad de juego de la IA'
+      speed: 'Velocidad de la IA', speedTip: 'x1 es la velocidad lenta; x2, x4 u x8 hacen las jugadas de la IA más rápidas para verlas mejor',
+      now: 'lenta', auto: 'Piloto', on: 'sí', off: 'no', opts: 'Opciones', speedRow: 'Velocidad de juego de la IA'
     },
     en: {
       title: 'Game options', fold: 'Hide panel', show: 'Show panel',
       sound: 'Sound', soundTip: 'Turn sound effects on or off', yes: 'on', no: 'off',
-      speed: 'AI speed', speedTip: 'x1 is the current speed; x2, x4 or x8 make the AI plays faster so you can follow them',
-      now: 'now', auto: 'Autopilot', on: 'on', off: 'off', opts: 'Options', speedRow: 'AI play speed'
+      speed: 'AI speed', speedTip: 'x1 is the slow speed; x2, x4 or x8 make the AI plays faster so you can follow them',
+      now: 'slow', auto: 'Autopilot', on: 'on', off: 'off', opts: 'Options', speedRow: 'AI play speed'
     },
     fr: {
       title: 'Options de la partie', fold: 'Replier le panneau', show: 'Afficher le panneau',
       sound: 'Son', soundTip: 'Activer ou couper les effets sonores', yes: 'oui', no: 'non',
-      speed: 'Vitesse de l’IA', speedTip: 'x1 est la vitesse actuelle ; x2, x4 ou x8 accélèrent les actions de l’IA pour mieux les voir',
-      now: 'maintenant', auto: 'Pilote', on: 'oui', off: 'non', opts: 'Options', speedRow: 'Vitesse de jeu de l’IA'
+      speed: 'Vitesse de l’IA', speedTip: 'x1 est la vitesse lente ; x2, x4 ou x8 accélèrent les actions de l’IA pour mieux les voir',
+      now: 'lente', auto: 'Pilote', on: 'oui', off: 'non', opts: 'Options', speedRow: 'Vitesse de jeu de l’IA'
     }
   };
   function T() { return TX[LG()] || TX.es; }
@@ -200,11 +200,41 @@
   }
 
   /* ---------- abrir / cerrar ---------- */
+  /* El menú cuelga del lateral derecho: se coloca fijo y pegado al borde
+     derecho del botón ⚙, siempre dentro de la pantalla. */
+  function place() {
+    if (menu.hidden) return;
+    var r = gear.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    menu.style.position = 'fixed';
+    menu.style.left = 'auto';
+    menu.style.right = 'auto';
+    menu.style.bottom = 'auto';
+    menu.style.top = '0px';
+    var mw = Math.min(282, Math.max(180, vw - 16));
+    menu.style.width = mw + 'px';
+    menu.style.maxHeight = Math.min(Math.round(vh * 0.72), 540) + 'px';
+    var left = Math.max(8, Math.min(r.right - mw, vw - mw - 8));
+    menu.style.left = Math.round(left) + 'px';
+    var mh = menu.offsetHeight || 0;
+    var below = vh - r.bottom - 8;
+    var above = r.top - 8;
+    if (below >= mh || below >= above) {
+      var top = Math.max(8, Math.min(r.bottom + 6, vh - 8 - Math.min(mh, vh - 16)));
+      menu.style.top = Math.round(top) + 'px';
+    } else {
+      menu.style.top = 'auto';
+      menu.style.bottom = Math.round(Math.max(8, vh - r.top + 6)) + 'px';
+    }
+  }
   function open(v) {
     menu.hidden = !v;
     gear.setAttribute('aria-expanded', String(!!v));
-    if (v) paintLabels();
+    if (v) { paintLabels(); place(); }
   }
+  window.addEventListener('resize', place);
+  document.addEventListener('scroll', place, true);
   gear.addEventListener('click', function (e) {
     e.stopPropagation();
     open(menu.hidden);

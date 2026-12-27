@@ -438,7 +438,7 @@
     const take = col => {
       let best = null;
       avail.forEach(a => {
-        const i = a.units.findIndex(u => !col || u.includes(col));
+        const i = a.units.findIndex(u => !col || unitPays(u, col));
         if (i < 0) return;
         if (!best || a.units[i].length < best.u.length) best = { a: a, i: i, u: a.units[i] };
       });

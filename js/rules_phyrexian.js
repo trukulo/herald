@@ -180,7 +180,7 @@
         const o = txtOf(card);
         if (hasCorr(o) && /costs \{2\} less to cast/i.test(o)) {
           const owner = (G.you && G.you.hand && Array.isArray(G.you.hand) && G.you.hand.indexOf(card.name) >= 0) ? G.you : G.ai;
-          if (corrupted(owner)) n = Math.max(0, n - 2);
+          if (corrupted(owner)) n.generic = Math.max(0, (n.generic || 0) - 2);
         }
       } catch (e) {}
       return n;

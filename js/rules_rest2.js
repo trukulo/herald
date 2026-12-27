@@ -99,7 +99,7 @@
     const out = { generic: 0, colors: {}, raw: str || '' };
     String(str || '').replace(/\{([^}]+)\}/g, (m, k) => {
       if (/^\d+$/.test(k)) out.generic += Number(k);
-      else if (/^[WUBRG]$/i.test(k)) out.colors[k.toUpperCase()] = (out.colors[k.toUpperCase()] || 0) + 1;
+      else if (isManaPip(k.toUpperCase())) out.colors[k.toUpperCase()] = (out.colors[k.toUpperCase()] || 0) + 1;
       else if (k === 'X' || k === 'S') { /* X y snow no cuestan aquí */ }
       else out.generic += 1;
       return m;

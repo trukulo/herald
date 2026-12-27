@@ -50,6 +50,9 @@
   const publish = () => { try { document.documentElement.setAttribute('data-hfx', tier); } catch (e) {} };
   publish();
   const enabled = () => tier !== 'off' && !reducedMQ.matches && !document.hidden;
+  /* Si table_fx (botón «Animaciones») ya vuela las cartas y hace la embestida, esta capa
+     aporta solo el choque (destello, sacudida, chispas) y no crea una segunda copia. */
+  const tfxLive = () => { try { return !!(window.TableFX && typeof window.TableFX.live === 'function' && window.TableFX.live()); } catch (e) { return false; } };
   const Q = () => TIERS[tier] || TIERS.mid;
   let active = 0;                       /* efectos vivos ahora mismo */
   const slot = () => { if (active >= Q().max) return false; active++; return true; };
@@ -237,6 +240,16 @@
     shake(2);
   }
 
+  /* aterrizaje de una carta que ya movió table_fx: solo el golpe visual en su casilla */
+  function landFx(permId, colors) {
+    const fin = permEl(permId);
+    if (!fin) return;
+    const r = fin.getBoundingClientRect(), c = centre(r);
+    if (!r.width) return;
+    burst(c.x, r.bottom - r.height * .12, colors, 'summon');
+    shake(1.5); flash(c.x, c.y, colors[0]);
+  }
+
   /* ---------- gancho: lanzar / invocar ---------- */
   function installCastHook() {
     const base = window.playFromHand;
@@ -272,8 +285,13 @@
              los permanentes que no son la carta (fichas del ETB) no cuentan */
           const perm = (P.bf || []).find(p => !snap.before.has(p.id) && p.card && !p.card.land && p.card.name === snap.card.name);
           if (perm && permEl(perm.id)) {
-            hide(perm.id);                          /* la carta real aparece cuando aterriza el vuelo */
-            flyCard({ from: snap.from, src: snap.src, back: snap.back, faceDown: snap.isAI, permId: perm.id, colors: snap.colors, label: snap.card.name });
+            if (tfxLive()) {
+              /* table_fx ya vuela la carta: aquí solo el choque al aterrizar */
+              setTimeout(() => { try { landFx(perm.id, snap.colors); } catch (e) {} }, 420);
+            } else {
+              hide(perm.id);                          /* la carta real aparece cuando aterriza el vuelo */
+              flyCard({ from: snap.from, src: snap.src, back: snap.back, faceDown: snap.isAI, permId: perm.id, colors: snap.colors, label: snap.card.name });
+            }
           } else {
             castSpell(snap.from, snap.colors);
           }
@@ -305,12 +323,22 @@
     return { rows, defLife: defP.life, lifeRect: lifeEl ? lifeEl.getBoundingClientRect() : null };
   }
 
-  async function strike(r, target, outcome) {
-    if (!slot()) { restore(r.perm.id); return; }
+  async function strike(r, target, outcome, fxOnly) {
+    if (!fxOnly && !slot()) { restore(r.perm.id); return; }
     let ghost;
     try {
       const A = centre(r.rect), v = { x: target.x - A.x, y: target.y - A.y };
       const len = Math.hypot(v.x, v.y) || 1, k = Math.max(.55, Math.min(.86, (len - r.rect.height * .45) / len));
+      const dur = 640;
+      const impact = () => {                                /* instante del impacto */
+        burst(A.x + v.x * k, A.y + v.y * k, r.colors, 'impact');
+        shake(Math.min(6, r.power || 2));
+        outcome.blockers.forEach(b => dissolveOrJolt(b, v, fxOnly));
+      };
+      if (fxOnly) {                                         /* table_fx embiste con su copia: aquí solo el choque */
+        setTimeout(impact, dur * .52);
+        return;
+      }
       ghost = makeGhost(r.rect, r.src, r.colors, { label: r.perm.card && r.perm.card.name });
       layer().appendChild(ghost);
       const T0 = 'translate3d(0,0,0) scale(1)';
@@ -322,24 +350,20 @@
            { transform: 'translate3d(' + v.x * (k - .04) + 'px,' + v.y * (k - .04) + 'px,0) scale(.8) rotateZ(6deg)', opacity: 0 }]
         : [{ transform: T0, easing: 'ease-out' }, { transform: wind, offset: .22, easing: 'cubic-bezier(.5,0,.9,.4)' },
            { transform: hitAt, offset: .5 }, { transform: hitAt, offset: .6, easing: 'cubic-bezier(.2,.7,.3,1)' }, { transform: T0 }];
-      const dur = 640, anim = ghost.animate(frames, { duration: dur, fill: 'forwards' });
-      setTimeout(() => {                                    /* instante del impacto */
-        burst(A.x + v.x * k, A.y + v.y * k, r.colors, 'impact');
-        shake(Math.min(6, r.power || 2));
-        outcome.blockers.forEach(b => dissolveOrJolt(b, v));
-      }, dur * .52);
+      const anim = ghost.animate(frames, { duration: dur, fill: 'forwards' });
+      setTimeout(impact, dur * .52);
       await anim.finished.catch(() => {});
     } catch (e) {
     } finally {
       if (ghost) ghost.remove();
-      restore(r.perm.id);
-      free();
+      if (!fxOnly) { restore(r.perm.id); free(); }
     }
   }
   /* bloqueador: si murió se deshace en una copia; si sobrevive, sacudida del nodo real */
-  function dissolveOrJolt(b, dir) {
+  function dissolveOrJolt(b, dir, fxOnly) {
     try {
       if (b.died) {
+        if (fxOnly) return;                                  /* table_fx ya lleva su copia al cementerio */
         if (!slot()) return;
         const g = makeGhost(b.rect, b.src, [COLORS.C], {});
         layer().appendChild(g);
@@ -355,13 +379,14 @@
 
   function playCombat(snap, atkP, defP) {
     const lost = Math.max(0, snap.defLife - defP.life);
+    const fxOnly = tfxLive();
     const T = snap.lifeRect ? centre(snap.lifeRect) : (() => { const t = $('#jTable').getBoundingClientRect(); return { x: t.left + t.width / 2, y: t.top + t.height / 2 }; })();
     snap.rows.forEach((r, i) => {
       r.blockers.forEach(b => { b.died = !(defP.bf || []).includes(b.perm); });
       const outcome = { attackerDied: !(atkP.bf || []).includes(r.perm), blockers: r.blockers };
       const target = r.blockers.length ? centre(r.blockers[0].rect) : T;
-      hide(r.perm.id, 1600 + snap.rows.length * 110);       /* el nodo real vuelve a verse al terminar la copia */
-      setTimeout(() => strike(r, target, outcome), i * 110);
+      if (!fxOnly) hide(r.perm.id, 1600 + snap.rows.length * 110);       /* el nodo real vuelve a verse al terminar la copia */
+      setTimeout(() => strike(r, target, outcome, fxOnly), i * 110);
     });
     if (lost > 0 && snap.lifeRect) setTimeout(() => burst(T.x, T.y, [COLORS.R, '#fff'], 'impact'), 420 + Math.min(300, snap.rows.length * 110));
   }

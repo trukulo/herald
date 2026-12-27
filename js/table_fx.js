@@ -163,4 +163,8 @@
   /* la IA deja un poco mas de aire para que se vea cada jugada */
   var pace = window.__aiPace;
   if (pace) window.__aiPace = function (ms) { var v = pace.apply(this, arguments); return live() && ms >= 500 ? Math.round(v * 1.25) : v; };
+
+  /* Otras capas de efectos preguntan si esta ya mueve las cartas (vuelo y embestida),
+     para no dibujar una segunda copia de la misma carta. */
+  window.TableFX = { live: live };
 })();

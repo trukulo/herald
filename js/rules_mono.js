@@ -106,7 +106,7 @@
   function ownerOfPerm(x) { var r = null; seats().forEach(function (S) { if (S && (S.bf || []).indexOf(x) >= 0) r = S; }); return r; }
   function shuf(a) { try { return shuffle(a); } catch (e) { return a.sort(function () { return Math.random() - 0.5; }); } }
   function redraw() { try { checkDeaths(); } catch (e) {} try { renderBoard(); } catch (e) {} }
-  function hexOK(x, P) { var S = ownerOfPerm(x); if (S === P) return true; return !(kwOn(x, 'hexproof') || kwOn(x, 'shroud')); }
+  function hexOK(x, P, src) { return canBeTargeted(x, P, src); }
 
   var NUMW = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   function num(s) { s = low(s); return /^\d+$/.test(s) ? +s : (NUMW[s] || 0); }
