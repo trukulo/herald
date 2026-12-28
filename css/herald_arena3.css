@@ -1,0 +1,26 @@
+body.playing .jzone .bcard,body.playing .jhand .hcard{transition:translate .14s ease-out,scale .14s ease-out,box-shadow .14s}
+body.playing .jzone .bcard:hover{translate:0 -7px;scale:1.07;z-index:30}
+body.playing .jhand.me .hcard:hover{translate:0 -26px;scale:1.16;z-index:40}
+body.playing .bcard:active,body.playing .hcard:active{scale:.97}
+#hxTip{position:fixed;z-index:100600;width:min(300px,92vw);max-height:92vh;overflow:auto;pointer-events:none;background:#07122bf5;color:#eaf2ff;border:1px solid #5d9be8;border-radius:12px;padding:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 18px 40px #000c}
+#hxTip img{width:100%;border-radius:10px}#hxTip b{font-size:15px}#hxTip p{margin:7px 0 0}#hxTip small{display:block;color:#9db8de}#hxTip small.ok{color:#7ee29a}
+#hxBtn{position:fixed;left:12px;bottom:70px;z-index:100400}
+#hxLog{position:fixed;z-index:100500;left:12px;bottom:110px;width:min(440px,94vw);max-height:60vh;overflow:auto;background:#07122bfa;color:#eaf2ff;border:1px solid #5d9be8;border-radius:12px;padding:12px;font:12px/1.45 system-ui,sans-serif}
+#hxLog div{border-top:1px solid #ffffff1f;padding:6px 0}#hxLog .no{color:#ffb86b}
+.hxNum{position:fixed;z-index:100550;font:800 30px system-ui;pointer-events:none;text-shadow:0 2px 6px #000}
+@media(max-width:760px){#hxTip{left:4vw!important;top:auto!important;bottom:8px;max-height:45vh}#hxTip img{display:none}}
+@media(prefers-reduced-motion:reduce){body.playing .bcard,body.playing .hcard{transition:none}}
+
+/* una sola vista ampliada, y fuera el Teatro de guerra */
+html body #hwPanel,html body #hwTab{display:none!important}
+html body.playing #cardZoom,html body.playing #cardZoomInfo,html body.playing #cardZoomKw{display:none!important}
+html body.playing .jhand.me .hcard:hover{scale:1.04;translate:0 -18px}
+html body #hxTip{display:flex;gap:10px;align-items:flex-start;width:auto;max-width:96vw;background:none;border:0;box-shadow:none;padding:0;overflow:visible}
+html body #hxTip[hidden]{display:none}
+#hxTip img{width:auto;height:min(440px,46vh);border-radius:14px;box-shadow:0 18px 40px #000c}
+#hxTip .side{width:270px;max-height:min(440px,46vh);overflow:hidden;background:#07122bf7;border:1px solid #5d9be8;border-radius:12px;padding:12px}
+@media(max-width:760px){html body #hxTip .side{width:92vw}}
+
+html body #hxCopy{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:100700;padding:14px 22px;font-size:16px}
+html body #hxCopy[hidden]{display:none}
+#hxText{position:fixed;left:10vw;top:15vh;width:80vw;height:60vh;z-index:100690}

@@ -1,0 +1,15 @@
+/* Mesa cenital: solo actúa con body.mesa-top */
+html body.playing.mesa-top #jTable .jgrid>.jmain{perspective:2400px!important;perspective-origin:50% 55%!important}
+html body.playing.mesa-top #jTable .jbody{transform:rotateX(5deg)!important;transform-origin:50% 100%!important;border-radius:14px;
+ background:radial-gradient(circle at 50% 46%,transparent 0 17%,#4a86d855 17.2% 17.7%,transparent 18% 20%,#4a86d830 20.2% 20.5%,transparent 20.8%),
+ linear-gradient(#0000 49.8%,#5d9be855 50%,#0000 50.2%),
+ radial-gradient(ellipse at 50% 50%,#173f86,#0b2153 55%,#050d24)!important;box-shadow:inset 0 0 0 1px #3f73bd66,inset 0 0 90px #000a!important}
+html body.playing.mesa-top #jTable .jplay{background:none!important}
+html body.playing.mesa-top #jTable .jplay>.jzone{background:none!important;border-color:transparent!important;box-shadow:none!important}
+html body.playing.mesa-top #jTable .jplay>.jlands{background:#02081a55!important;border-radius:10px}
+html body.playing.mesa-top #jTable .jplay>.ai:is(.jlands,#jAiBf){scale:.95}
+html body.playing.mesa-top #jTable .jhand.me .hcard:not(.off){box-shadow:0 0 0 2px #ffb52e,0 0 16px 3px #ff7a00aa!important;border-radius:8px}
+html body.playing.mesa-top #jTable .jdice{border-radius:50%!important;width:54px;height:54px;display:inline-grid;place-items:center;font-size:22px;color:#fff!important;
+ background:radial-gradient(circle at 50% 35%,#2b5ea8,#081634)!important;border:3px solid #6fa8ef!important}
+html body.playing.mesa-top #jTable .jinfo.me .jdice{background:radial-gradient(circle at 50% 35%,#a8641b,#2b1503)!important;border-color:#ffb52e!important}
+html body.playing.mesa-top{background:#040916!important}

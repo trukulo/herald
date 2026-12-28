@@ -379,7 +379,10 @@
 
   function playCombat(snap, atkP, defP) {
     const lost = Math.max(0, snap.defLife - defP.life);
-    const fxOnly = tfxLive();
+    const owner = window.HeraldDomain
+      ? window.HeraldDomain.combatAnimationOwner(tfxLive())
+      : (tfxLive() ? 'table' : 'cinematic');
+    const fxOnly = owner === 'table';
     const T = snap.lifeRect ? centre(snap.lifeRect) : (() => { const t = $('#jTable').getBoundingClientRect(); return { x: t.left + t.width / 2, y: t.top + t.height / 2 }; })();
     snap.rows.forEach((r, i) => {
       r.blockers.forEach(b => { b.died = !(defP.bf || []).includes(b.perm); });
